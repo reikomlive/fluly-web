@@ -1,9 +1,12 @@
 ---
-title: "What is the Immersion Method for Language Learning (And Does It Actually Work?)"
-excerpt: "Learn why the Immersion Method works when learning a new Language and how to apply the Mass Immersion Approach."
+title: >-
+  What is the Immersion Method for Language Learning (And Does It Actually
+  Work?)
+excerpt: >-
+  Learn why the Immersion Method works when learning a new Language and how to
+  apply the Mass Immersion Approach.
 date: 2026-05-25
 ---
-
 Summary: Do the immersion method at home, expose yourself to the language. That's all. Let's go deeper.
 
 ## What is the Immersion Method?
@@ -24,15 +27,15 @@ Start by getting the basics down using apps like Duolingo. It will help with a f
 
 ## What Apps to Use to Learn With the Immersion Method?
 
-LingQ, Readlang, Language Reactor for YouTube, or our app Fluly. With Fluly you can import any local video or any YouTube video in your target language and use it to listen and learn. Import your favorite anime and use it to learn Japanese. You can also play word games to help with remembering and [pronunciation](/blog/mastering-pronunciation). Some people enjoy games, that's for them. 
+LingQ, Readlang, Language Reactor for YouTube, or our app Fluly. With Fluly you can import any local video or any YouTube video in your target language and use it to listen and learn. Import your favorite anime and use it to learn Japanese. You can also play word games to help with remembering and [pronunciation](/blog/mastering-pronunciation). Some people enjoy games, that's for them.
 
 If you like Anki, we also have a smart system that helps you remember words through [spaced repetition](/blog/importance-of-spaced-repetition). The algorithm is similar to Anki but honestly ours is better because it also links those words in context; it will show you which sentence you learned a word in. When you tap on new words in Fluly they are automatically saved to be reviewed which removes the hassle of saving words manually. It is just you enjoying the content, when you tap, it saves. Nothing else for you to do. The Fluly app is created with enjoyment in mind.
 
 ## The Mass Immersion Approach (MIA)
 
-For those looking to take immersion to the absolute limit, the **Mass Immersion Approach** advocates for thousands of hours of passive and active listening before attempting to produce the language. 
+For those looking to take immersion to the absolute limit, the **Mass Immersion Approach** advocates for thousands of hours of passive and active listening before attempting to produce the language.
 
-The idea is that outputting (speaking or writing) too early can solidify bad habits. By just consuming massive amounts of media—often turning on subtitles in the target language and capturing sentences for your flashcards (sentence mining)—you build an incredibly robust, native-like intuition. Fluly is specifically built to enable sentence mining effortlessly by capturing the video frame, subtitle, and context simultaneously.
+The idea is that outputting (speaking or writing) too early can solidify bad habits. By just consuming massive amounts of media-often turning on subtitles in the target language and capturing sentences for your flashcards (sentence mining)-you build an incredibly robust, native-like intuition. Fluly is specifically built to enable sentence mining effortlessly by capturing the video frame, subtitle, and context simultaneously.
 
 ## Why the Immersion Method Works
 

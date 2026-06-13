@@ -3,6 +3,11 @@ import { getCollection } from 'astro:content';
 export async function GET() {
   const allPosts = await getCollection('blog');
   
+  const languages = [
+    'english', 'french', 'spanish', 'german', 'italian', 'portuguese',
+    'russian', 'chinese', 'japanese', 'korean', 'arabic', 'hindi', 'swahili'
+  ];
+
   const pages = [
     { url: '/', lastmod: new Date().toISOString() },
     { url: '/about', lastmod: new Date().toISOString() },
@@ -12,20 +17,16 @@ export async function GET() {
     { url: '/privacy', lastmod: new Date().toISOString() },
     { url: '/terms', lastmod: new Date().toISOString() },
     { url: '/cookies', lastmod: new Date().toISOString() },
-    { url: '/learn', lastmod: new Date().toISOString() },
-    { url: '/learn/french', lastmod: new Date().toISOString() },
-    { url: '/learn/french/immersion-guide', lastmod: new Date().toISOString() },
-    { url: '/learn/french/common-mistakes', lastmod: new Date().toISOString() },
-    { url: '/learn/french/resources', lastmod: new Date().toISOString() },
-    { url: '/learn/spanish', lastmod: new Date().toISOString() },
-    { url: '/learn/spanish/immersion-guide', lastmod: new Date().toISOString() },
-    { url: '/learn/spanish/common-mistakes', lastmod: new Date().toISOString() },
-    { url: '/learn/spanish/resources', lastmod: new Date().toISOString() },
-    { url: '/learn/german', lastmod: new Date().toISOString() },
-    { url: '/learn/german/immersion-guide', lastmod: new Date().toISOString() },
-    { url: '/learn/german/common-mistakes', lastmod: new Date().toISOString() },
-    { url: '/learn/german/resources', lastmod: new Date().toISOString() },
+    { url: '/language', lastmod: new Date().toISOString() },
   ];
+
+  // Add all language pages
+  languages.forEach(lang => {
+    pages.push({ url: `/language/${lang}`, lastmod: new Date().toISOString() });
+    pages.push({ url: `/language/${lang}/immersion-guide`, lastmod: new Date().toISOString() });
+    pages.push({ url: `/language/${lang}/common-mistakes`, lastmod: new Date().toISOString() });
+    pages.push({ url: `/language/${lang}/resources`, lastmod: new Date().toISOString() });
+  });
 
   // Add blog posts
   allPosts.forEach(post => {

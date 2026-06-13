@@ -34,4 +34,4 @@ Keywords: `passive language learning`, `active vs passive language learning`
 
 ---
 
- The Duolingo post targets high-volume frustrated learners who are actively looking for an alternative — exactly who Fluly is for.
+ The Duolingo post targets high-volume frustrated learners who are actively looking for an alternative - exactly who Fluly is for.

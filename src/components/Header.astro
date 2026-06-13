@@ -10,11 +10,21 @@
         <li><a href="/blog">Blog</a></li>
 
         <li class="nav-dropdown">
-          <a href="/learn" class="nav-dropdown-trigger">Languages</a>
+          <a href="/language" class="nav-dropdown-trigger">Languages</a>
           <ul class="nav-dropdown-menu" role="menu">
-            <li role="none"><a href="/learn/french" role="menuitem">🇫🇷 French</a></li>
-            <li role="none"><a href="/learn/german" role="menuitem">🇩🇪 German</a></li>
-            <li role="none"><a href="/learn/spanish" role="menuitem">🇪🇸 Spanish</a></li>
+            <li role="none"><a href="/language/english" role="menuitem">🇬🇧 English</a></li>
+            <li role="none"><a href="/language/french" role="menuitem">🇫🇷 French</a></li>
+            <li role="none"><a href="/language/spanish" role="menuitem">🇪🇸 Spanish</a></li>
+            <li role="none"><a href="/language/german" role="menuitem">🇩🇪 German</a></li>
+            <li role="none"><a href="/language/italian" role="menuitem">🇮🇹 Italian</a></li>
+            <li role="none"><a href="/language/portuguese" role="menuitem">🇧🇷 Portuguese</a></li>
+            <li role="none"><a href="/language/russian" role="menuitem">🇷🇺 Russian</a></li>
+            <li role="none"><a href="/language/chinese" role="menuitem">🇨🇳 Chinese</a></li>
+            <li role="none"><a href="/language/japanese" role="menuitem">🇯🇵 Japanese</a></li>
+            <li role="none"><a href="/language/korean" role="menuitem">🇰🇷 Korean</a></li>
+            <li role="none"><a href="/language/arabic" role="menuitem">🇸🇦 Arabic</a></li>
+            <li role="none"><a href="/language/hindi" role="menuitem">🇮🇳 Hindi</a></li>
+            <li role="none"><a href="/language/swahili" role="menuitem">🇰🇪 Swahili</a></li>
           </ul>
         </li>
 
@@ -160,7 +170,7 @@
     position: relative;
   }
 
-  /* Suppress the underline animation on the dropdown trigger —
+  /* Suppress the underline animation on the dropdown trigger -
      it's a hub link so the hover underline still works, but we
      don't want it competing visually with the dropdown panel */
   .nav-dropdown-trigger::after {
@@ -178,14 +188,18 @@
     border: 1px solid rgba(168, 157, 255, 0.15);
     border-radius: 12px;
     padding: 0.5rem;
-    min-width: 180px;
+    min-width: 420px;
+    max-width: 840px;
+    max-height: calc(100vh - 120px);
+    overflow-y: auto;
     list-style: none;
     margin: 0;
     box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4);
     opacity: 0;
     visibility: hidden;
     transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s;
-    z-index: 100;
+    z-index: 1000;
+    right: auto;
   }
 
   /* Show on hover (desktop) */
@@ -311,22 +325,39 @@
       border: 1px solid rgba(168, 157, 255, 0.1);
       border-radius: 8px;
       margin-top: 0.5rem;
+      min-width: auto;
+      max-width: none;
       opacity: 0;
       max-height: 0;
       overflow: hidden;
       visibility: hidden;
       transition: opacity 0.2s ease, max-height 0.25s ease, visibility 0.2s;
       box-shadow: none;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.25rem;
+      padding: 0.5rem;
     }
 
     .nav-dropdown-menu.open {
       opacity: 1;
       visibility: visible;
-      max-height: 200px;
+      max-height: 70vh;
+      overflow-y: auto;
       transform: none;
     }
 
-    /* Disable CSS hover on mobile — only JS .open class applies */
+    .nav-dropdown-menu li {
+      margin: 0;
+    }
+
+    .nav-dropdown-menu a {
+      font-size: 0.8rem;
+      padding: 0.4rem 0.5rem;
+      padding-bottom: 0.4rem;
+    }
+
+    /* Disable CSS hover on mobile - only JS .open class applies */
     .nav-dropdown:hover .nav-dropdown-menu:not(.open) {
       opacity: 0;
       visibility: hidden;

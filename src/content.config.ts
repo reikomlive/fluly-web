@@ -6,7 +6,7 @@ const blogCollection = defineCollection({
   schema: z.object({
     title: z.string(),
     excerpt: z.string(),
-    date: z.date(),
+    date: z.coerce.date(),
   })
 });
 
