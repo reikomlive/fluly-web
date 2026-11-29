@@ -41,9 +41,11 @@ Flutter downloads whole Tatoeba pair files (up to 20 MB each) from GitHub releas
 
 More patches are added here as the ported features need them (the live room token server, see below).
 
+> **Rules deploy, 2026-11-29:** monorepo `firestore.rules` at 23d966b deployed with `firebase deploy --only firestore:rules` (indexes not deployed). Checked first: every rule removed from the old live ruleset is replaced by a stricter one; production data has no lesson without `userId` (12,253 lessons: 60 user, 12,193 system), no odd room member entries (2 rooms), no leaderboard rows yet, and `forum_posts` only has `likes` and `comments` subcollections; Flutter only edits lessons the person owns (`lesson_card_utils.dart` `isOwner`, otherwise a copy with a new id); integration suite 125 passed. After deploy: anonymous unfiltered `generated_lessons` query refused, `isPublic == true` query and `lessons` reads work. Still to do: the released-app check of rooms, join requests, video requests and reports.
+
 ## `firestore-rules-social.patch` (Firestore rules, `apps/fluly/firestore.rules`)
 
-One patch for every rules problem the web port found with the emulator tests, so it can be decided once. **Status: applied to `apps/fluly/firestore.rules` in the monorepo (with the user's approval), not deployed yet.** The patch file is kept as the record of the change.
+One patch for every rules problem the web port found with the emulator tests, so it can be decided once. **Status: applied to `apps/fluly/firestore.rules` in the monorepo (with the user's approval) and DEPLOYED on 2026-11-29 (ruleset e8794c99; the previous live ruleset 11d074a2 can be re-released to roll back).** The patch file is kept as the record of the change.
 `npm run test:integration` runs the suite against the rules file as it is now (patched): follow, like and comment work, and every abuse case (counter +5, a second like, changing another field, somebody else's uid, a private generated lesson) is denied.
 `npm run test:integration -- --rules=pre-patch` runs it against `firestore.rules.pre-social-patch` (the file from before the patch) and asserts the old holes: refused follow, like and comment, lesson takeover, private generated lessons readable.
 The writes in those tests are the ones the Flutter apps make (`UserService.followUser`, `CommunityLessonsService.toggleLike`, `addComment`, `incrementLessonViews`), so the patch is meant not to change anything for mobile.
@@ -119,7 +121,7 @@ The web change is small (call the function, `PUT` the WAV to `signedUrl`, use `p
 
 ## `firestore-lesson-comments.patch` (Firestore rules, `apps/fluly/firestore.rules`)
 
-**Status: applied to `apps/fluly/firestore.rules` in the monorepo on 2026-11-29 (with the user's approval), not deployed yet.** The default `npm run test:integration` detects it and runs the strict half of the tests.
+**Status: applied to `apps/fluly/firestore.rules` in the monorepo on 2026-11-29 (with the user's approval) and DEPLOYED the same day (ruleset e8794c99).** The default `npm run test:integration` detects it and runs the strict half of the tests.
 
 `lessons/{lessonId}/comments/{docId}` currently has `allow write: if isAuthenticated()`, so any signed-in person can create a comment in somebody else's name, edit any comment, or delete any comment. The patch:
 
@@ -133,7 +135,7 @@ Rollout risk: low. Flutter has no screen that writes lesson comments today (the 
 
 ## `firestore-rules-rooms.patch` (Firestore rules, `apps/fluly/firestore.rules`, live rooms)
 
-**Status: applied to `apps/fluly/firestore.rules` in the monorepo on 2026-11-29 (with the user's approval), not deployed yet.** The default `npm run test:integration` now runs with these rules (the runner detects the applied patch). Deploy order: deploy the rules, then check that live rooms, join requests, video requests and reports still work on a released mobile build.
+**Status: applied to `apps/fluly/firestore.rules` in the monorepo on 2026-11-29 (with the user's approval) and DEPLOYED the same day (ruleset e8794c99).** The default `npm run test:integration` now runs with these rules (the runner detects the applied patch). Deploy order: deploy the rules, then check that live rooms, join requests, video requests and reports still work on a released mobile build.
 
 Found while porting the room features (whiteboard, YouTube, lock, rename). The emulator tests in `tests/integration/rooms-features.test.ts` assert each hole with the current rules, and the fix with `npm run test:integration -- --rules=rooms-patch` (the runner applies this patch to its copy of the rules; the original file is not touched).
 
@@ -157,7 +159,7 @@ Also in the web, not a backend change: leaving when the tab closes. A Firestore 
 
 ## `firestore-game-leaderboards.patch` (Firestore rules, `apps/fluly/firestore.rules`)
 
-**Status: applied to `apps/fluly/firestore.rules` in the monorepo on 2026-11-29 (with the user's approval), not deployed yet.** The default `npm run test:integration` detects it and runs the strict half of the tests.
+**Status: applied to `apps/fluly/firestore.rules` in the monorepo on 2026-11-29 (with the user's approval) and DEPLOYED the same day (ruleset e8794c99).** The default `npm run test:integration` detects it and runs the strict half of the tests.
 
 `games/{gameType}/leaderboards/{userId}` allows `write` to the owner with no limits, so a player can write any numbers into their own row (999999 XP, 500 wins) or delete it, and the new Game Hub leaderboard of the web shows those numbers to everybody. The patch keeps the row owner-written (the client still computes it, as `MatchmakingService.updateLeaderboard` does) but limits each write:
 
