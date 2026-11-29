@@ -41,13 +41,15 @@ describe('streak transaction', () => {
 		const now = new Date();
 		const local = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
 		const event = activityFromMap({ id: `${now.getTime() * 1000}_lessonRead`, localDate: local, startedAtUtc: now.toISOString(), timeZoneId: 'UTC', activity: 'lessonRead', xpEarned: 0, completedLesson: true });
-		const state = await b.runStreakTransaction(uid, (stateDoc, userDoc) => planStreakSync({ stateDoc, userDoc, pending: [event], now, timeZoneId: 'UTC', fallbackUserStreak: 0, fallbackLastLogin: null }));
+		// Under the wallet lock (WALLET_LOCK=1) the client leaves the coins to the wallet function (tests/integration/wallet.test.ts).
+		const locked = process.env.WALLET_LOCK_PATCHED === '1';
+		const state = await b.runStreakTransaction(uid, (stateDoc, userDoc) => planStreakSync({ stateDoc, userDoc, pending: [event], now, timeZoneId: 'UTC', fallbackUserStreak: 0, fallbackLastLogin: null, creditCoins: !locked }));
 		expect(state.current).toBe(1);
 		expect(await adminGet(`users/${uid}/streakState/current`)).toMatchObject({ version: 2, current: 1, lastActiveDate: local });
 		expect(await adminList(`users/${uid}/streakDays`)).toEqual([local]);
 		expect(await adminList(`users/${uid}/streakEvents`)).toEqual([`extended_${local}_1`]);
 		const user = await adminGet(`users/${uid}`);
-		expect(user).toMatchObject({ streakDays: 1, longestStreak: 1, lastActiveDate: local, lastStreakActivity: 'lessonRead', wallet: { coins: 5 } });
+		expect(user).toMatchObject({ streakDays: 1, longestStreak: 1, lastActiveDate: local, lastStreakActivity: 'lessonRead', wallet: { coins: locked ? 0 : 5 } });
 		expect(user?.lastLoginDate).toBeTruthy();
 		expect(user?.streakUpdatedAt).toBeTruthy();
 		expect(user).not.toHaveProperty('streakRepairDeadline');

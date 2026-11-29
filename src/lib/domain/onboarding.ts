@@ -1,4 +1,4 @@
-// Port of OnboardingPreferences, GuestLevel and the age gate flag (shared_ui services/onboarding), on the same
+// Port of OnboardingPreferences, and GuestLevel (shared_ui services/onboarding), on the same
 // shared keys as Flutter Web.
 import type { PrefsStore } from '../storage/prefs';
 
@@ -7,7 +7,6 @@ export const COMPLETED_USER_ID_KEY = 'onboarding_completed_user_id';
 export const PERSONALIZATION_SAVED_USER_ID_KEY = 'onboarding_personalization_saved_user_id';
 export const GUEST_LANGUAGE_CODE_KEY = 'guest_language_code';
 export const GUEST_ACCESS_KEY = 'onboarding_guest_access';
-export const AGE_GATE_BLOCKED_KEY = 'onboarding_age_gate_blocked';
 export const guestLevelKey = (code: string) => `guest_level_${code.toLowerCase()}`;
 
 export function markComplete(prefs: PrefsStore, userId: string): void {
@@ -39,7 +38,6 @@ export function saveGuestSetup(prefs: PrefsStore, languageCode: string, level: s
 }
 
 export const hasGuestLanguage = (prefs: PrefsStore) => (prefs.getString(GUEST_LANGUAGE_CODE_KEY) ?? '') !== '';
-export const isAgeGateBlocked = (prefs: PrefsStore) => prefs.getBool(AGE_GATE_BLOCKED_KEY) === true;
 
 /** LevelHelper.resolveCode */
 export function resolveLevelCode(raw: string | null | undefined): string {

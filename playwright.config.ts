@@ -19,10 +19,13 @@ export default defineConfig({
 			reuseExistingServer: true
 		},
 		{
-			// e2e build: fixture catalog, fake Firebase backend (mode "e2e" only), mock Firestore REST for SSR.
+			// e2e build: fixture catalog, fake Firebase backend (mode "e2e" only), the browser's Firestore REST reads pointed at the mock
+			// server. Served exactly as production is: static files under the real Hosting config (scripts/serve-hosting.mjs), no app server.
 			command:
-				'npx tsx tests/e2e/make-catalog.ts && CATALOG_DIR=.catalog-e2e BUILD_DIR=build-e2e KIT_OUT_DIR=.svelte-kit-e2e npx vite build --mode e2e > /dev/null 2>&1 && ' +
-				`CATALOG_DIR=.catalog-e2e FIRESTORE_REST_BASE=http://localhost:4390/v1/projects/lingua-flowy/databases/\\(default\\)/documents PORT=${PORT} node build-e2e/index.js`,
+				'npx tsx tests/e2e/make-catalog.ts && CATALOG_DIR=.catalog-e2e BUILD_DIR=build-e2e KIT_OUT_DIR=.svelte-kit-e2e ' +
+				'VITE_FIRESTORE_REST_BASE=http://localhost:4390/v1/projects/lingua-flowy/databases/\\(default\\)/documents npx vite build --mode e2e > /dev/null 2>&1 && ' +
+				'FLULY_BUILD_DIR=build-e2e node scripts/merge-into-hosting.mjs build-e2e/hosting && ' +
+				`node scripts/serve-hosting.mjs --config hosting/firebase.proposed.json --public build-e2e/hosting --port ${PORT}`,
 			port: PORT,
 			timeout: 240_000,
 			reuseExistingServer: !process.env.CI

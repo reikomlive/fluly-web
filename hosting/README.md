@@ -1,7 +1,11 @@
 # Proposed Hosting changes (not applied)
 
-`hosting/firebase.proposed.json` is a proposal. The repo's `firebase.json`, `.firebaserc` and `.firebase/` are untouched,
-and nothing here has been deployed or checked against a real Hosting site.
+`hosting/firebase.proposed.json` is a proposal. The repo's `firebase.json`, `.firebaserc` and `.firebase/` are untouched.
+`firebase.preview.json` is the same site config for the preview channel of site `fluuuly` (a unit test keeps their rewrites and
+headers identical). Nothing here has been deployed to production.
+
+The web is **plain static Firebase Hosting**. There is no Cloud Run service, no Cloud Function and no other Google Cloud compute
+for it: the build uses `@sveltejs/adapter-static`, and the only server code Fluly runs is in Supabase Edge Functions (monorepo).
 
 ## Diff against the current `firebase.json`
 
@@ -9,42 +13,55 @@ and nothing here has been deployed or checked against a real Hosting site.
 | --- | --- | --- |
 | `public` | `dist` | `hosting/public` (assembled by `npm run merge-into-hosting`) |
 | `cleanUrls`, `trailingSlash` | `true`, `false` | unchanged |
-| `rewrites` | none | `/lesson/**` to Cloud Run service `fluly-web` in `europe-west1` |
+| `rewrites` | none | browser-rendered paths to the static `/_shell.html`: `/profile/**`, `/profile-details/**`, `/playlist/**`, `/quiz/**`, `/speak/room/**`, `/r/**` and `/lesson/**` (files only, no `run` or `function`) |
 | `redirects` | none | `/lesson` to `/` (301) |
-| `headers` | none | immutable cache for `/_app/immutable/**`, short cache for lessons, security headers |
+| `headers` | none | immutable cache for `/_app/immutable/**`, short cache for `/lesson/**` and `/catalog/lessons/**`, security headers (`nosniff`, `Referrer-Policy`, `X-Frame-Options: SAMEORIGIN`) |
 | `app` target (`build/web`) | unchanged | unchanged |
 
 ## How it works
 
-1. `npm run build` builds the catalog (`FLULY_CODEBASE_DIR`), prerenders every marketing page and every bundled
-   `/lesson/<id>` page (5,732), and writes the Node server to `build/`.
-2. `npm run merge-into-hosting` copies `build/client` and `build/prerendered` into `hosting/public`.
-3. Hosting serves static files first (`cleanUrls` maps `/lesson/<id>` to `lesson/<id>.html`). Only paths with no static file
-   (Firestore lessons, unknown ids) hit the `/lesson/**` rewrite, which runs the SSR service.
-4. The Cloud Run image (`Dockerfile`) holds no credentials. It reads public Firestore documents through the REST API,
-   unauthenticated, so the Firestore rules stay the only authority.
+1. `npm run build` builds the catalog (`FLULY_CODEBASE_DIR`) and prerenders every marketing page, every bundled `/lesson/<id>`
+   page (5,732) and, for each, its data file `/catalog/lessons/<id>.json`. Output: `build/prerendered` (pages, lesson JSON,
+   `_app/env.js`) and `build/client` (JS, CSS, `static/`).
+2. `npm run merge-into-hosting` copies both into `hosting/public` (skipping `__data.json` and precompressed copies) and writes
+   `_app/env.js` from the `PUBLIC_` variables (`$env/dynamic/public`; the app does not start without it).
+3. Hosting serves static files first (`cleanUrls` maps `/lesson/<id>` to `lesson/<id>.html`), so a bundled lesson is its
+   prerendered HTML with the text in it, exactly as before.
+4. Any other `/lesson/<id>` (AI stories from the story creator, community and shared lessons, unknown ids) has no file and hits the
+   `/lesson/**` rewrite: Hosting returns `/_shell.html` with status 200, the client router resolves `/lesson/<id>`, and the
+   lesson route's universal load reads it from Firestore **in the browser**, through the unauthenticated REST API with the public
+   key: `lessons/{id}`, then `generated_lessons/{id}` only when `isPublic` is true. That is exactly what an anonymous visitor may
+   read today, so the Firestore rules stay the only authority. The page shows a loading state, then the lesson, "This lesson was
+   not found." or an outage message with Try again. The three non-lesson states carry `noindex`. A signed-in user's own
+   `users/{uid}/lessons/{id}` is still tried from the not-found state, as before.
 
-## Browser-only parameterised routes use a static shell
+`npm run preview` assembles `hosting/public` and serves it with `scripts/serve-hosting.mjs` on port 4176.
 
-`/profile/:userId`, `/profile-details/:userId` and `/playlist/:type` have no data to prerender and need no server: Hosting rewrites them to the
-prerendered `/_shell.html` (an empty SvelteKit page with `ssr = false`), and the client router resolves the real URL. No Cloud Run request. `tests/unit/shell.test.ts`
-checks the shell is in the merged output and that these rewrites point at it, not at `run`.
+## In-app navigation to a lesson
 
-## `__data.json` for in-app lesson navigation
+Opening a lesson from the app (home, library, the story creator's `goto`, the now-playing bar) is a client-side transition so audio
+keeps playing. The lesson route has **no server `load`** (its `+page.server.ts` only holds `prerender` and `entries`), so SvelteKit
+never requests `/lesson/<id>/__data.json`, which a static host could only answer with the HTML shell. Instead the universal load
+(`+page.ts`) fetches `/catalog/lessons/<id>.json`: a static file for a bundled lesson, a real 404 for anything else (that path is
+outside `/lesson/**`, so no rewrite turns the 404 into HTML), and on that 404 it reads Firestore. The service worker caches these
+JSON files like it cached `__data.json` before.
 
-Opening a lesson from the app (home, library, the now-playing bar) is a client-side transition so audio keeps playing. SvelteKit
-requests `/lesson/<id>/__data.json` for it. `merge-into-hosting` copies those files for every prerendered lesson, so Hosting serves them
-statically and Cloud Run is not hit; the `/lesson/**/__data.json` header rule above sets cache and content type. (Marketing pages never request
-one.) A unit test (`tests/unit/merge-hosting.test.ts`) checks that the merged output contains a lesson's `__data.json`.
-The publish rule that makes `lesson/<id>.html` and the `lesson/<id>/` folder coexist under `cleanUrls` is part of what the preview channel must confirm.
+Why this and not a client-side catalog manifest: a manifest of 5,732 ids would add to every first load (or need its own request
+before each navigation), and every link and `goto` would have to consult it. The 404 of the JSON file is the manifest, it costs
+nothing for bundled lessons, and it works the same for direct loads and in-app navigation.
 
-## Not verified (needs a deploy to a preview channel)
+## Checked locally
 
-- That static files win over the `run` rewrite for `/lesson/**` with `cleanUrls: true` (assumption A4).
-- Ids that contain a dot (for example `story_en_0265_tell-me.now-happy-and-sad`) or non-ASCII letters: the static file names
-  exist and the Node server serves them, but Hosting's handling is untested. If Hosting does not match them, they fall through to the
-  `run` rewrite, and the image includes the catalog (`.catalog/`), so SSR serves them too.
-- Cloud Run deploy, region, min instances, and the CDN cache behaviour.
+`scripts/serve-hosting.mjs` serves a folder under this config's rules, in Hosting's documented order (redirects, static files with
+`cleanUrls` and `trailingSlash`, file rewrites, 404, headers). The e2e suite runs against it, and `tests/unit/hosting-rules.test.ts`
+checks what the rules mean for lesson URLs, ids with dots and accents included. It is a stand-in, not Hosting itself.
+
+## Not verified (needs a deploy to the preview channel)
+
+- That Hosting matches ids that contain a dot (for example `story_en_0265_tell-me.now-happy-and-sad`) or non-ASCII letters to their
+  static `.html` files. If it does not, those URLs fall through to the shell, and the browser still renders the lesson from its
+  bundled `/catalog/lessons/<id>.json` (without the text in the initial HTML). The preview should confirm a few of them.
+- The CDN cache behaviour of the shell response for `/lesson/**`.
 
 ## Transition (documented only)
 

@@ -5,8 +5,8 @@ All commands are run from the root of the project, from a terminal:
 | :------------------------- | :------------------------------------------------------------- |
 | `npm install`              | Installs dependencies                                          |
 | `npm run dev`              | Starts the SvelteKit dev server (Vite) at `localhost:5173`     |
-| `npm run build`            | Builds the catalog, then the Node server and prerendered pages in `./build/` |
-| `npm run preview`          | Serves the production build (`node build/index.js`)            |
+| `npm run build`            | Builds the catalog, then the static site (adapter-static): `build/prerendered` and `build/client` |
+| `npm run preview`          | Assembles `hosting/public` and serves it under the Hosting rules (`scripts/serve-hosting.mjs`) |
 | `npm run check`            | `svelte-check` (TypeScript strict)                             |
 | `npm test`                 | Unit tests (Vitest)                                            |
 | `npm run test:parity`      | URL parity of the prerendered site against the Astro sitemap baseline in `tests/parity/` |

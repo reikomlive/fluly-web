@@ -27,7 +27,7 @@ These override anything below that conflicts with them.
 ### Implementation notes (slice 1 as built)
 
 - **Reader chunk.** The interactive reader (playback, word taps, highlights, auth) is one lazy chunk that loads on the first interaction
-  (pointer, key, touch, focus) or after 5 idle seconds. The first paint ships only the framework runtime plus the server-rendered text.
+  (pointer, key, touch, focus) or after 5 idle seconds. The first paint ships only the framework runtime plus the prerendered text.
 - **Vocabulary listener** is the whole-collection listener with a client-side language filter (Flutter's behaviour, which keeps legacy
   documents without a `language`), not the `where language ==` query of 7.4, because A3 cannot be checked without real Firestore data.
 - **Lesson direction** uses the Dart `isRTL` list (`ar he fa ur ps ary syr sd ku kmr`), not the shorter list in 8.4.
@@ -51,7 +51,7 @@ These override anything below that conflicts with them.
 - **Analytics:** `analyticsJournal` batches use the shared Flutter keys and the exact rule shape (`platform: 'web'`); LCP, INP and CLS are `webVital` rows.
   Guest batches are written with the unauthenticated Firestore REST API so the Firestore SDK is not downloaded for guests. The real REST and SDK writes were
   never run against Firebase; the rule is checked in `src/lib/domain/analytics-rules.ts`.
-- **Not ported:** Apple sign-in is built but switched off until an Apple Services ID exists (setup in "Round 4 notes"); playlist reordering and removing; the guided first lesson cannot skip catalog lessons without text. Everything else on the earlier list (mini-lesson, age gate, playlist opening, AI story creator, tutorials) is ported, see "Round 4 notes". Old-link 301s from app.fluly.io and fluly.co are documented, not implemented (need approval).
+- **Not ported:** Apple sign-in is built but switched off until an Apple Services ID exists (setup in "Round 4 notes"); playlist reordering and removing; the guided first lesson cannot skip catalog lessons without text. Everything else on the earlier list (playlist opening, AI story creator, tutorials) is ported, see "Round 4 notes"; the mini-lesson and the age gate were ported and then removed from the web on purpose, see "Onboarding" in Round 4 notes. Old-link 301s from app.fluly.io and fluly.co are documented, not implemented (need approval).
 
 ### Analytics event compatibility (backend change proposed, not approved)
 
@@ -104,7 +104,7 @@ Flutter's `/community` (app) and the public marketing page `/community` (kept fo
 - Rules: `repair` and `planRestDay` in `src/lib/domain/streak.ts` are ports of `StreakEngine`; `tests/unit/streak-repair.test.ts` compares them with goldens produced by the real Dart engine (`tests/unit/fixtures/streak-repair-golden.dart.txt`).
 - Writes: `StreakTracker.repairWithCoins` and `planRestDay` run the same single Firestore transaction as Flutter (`Backend.runStreakAction`): repair writes `users/{uid}/streakDays/{date}`, `streakRepairs/{date}`, `streakEvents/repairStarted_*` and `repairCompleted_*`, `streakState/current`, and merges `wallet`, `streakDays`, `longestStreak`, `streakPrevious`, `lastActiveDate`, deletes `streakRepairDeadline`, sets `streakUpdatedAt` on `users/{uid}`. Rest days write `streakDays/{date}` and `streakState/current` only. No Supabase function is involved in Flutter for either, and the rules allow both (owner catch-all), so the web does the same. Checked against the real rules in `tests/integration/streak-repair.test.ts` (including: another person's documents are refused).
 - Cost: 50 coins, free for Premium (read from `users/{uid}.isPremium` inside the transaction, never written). Window: 48 hours after the end of the first missed day. Rest days: two per week, tomorrow to 28 days ahead.
-- **Security gap (not fixed, needs a backend decision).** `users/{uid}.wallet.coins` is writable by the owner (the `users/{id}` update rule only locks the Premium fields), so anyone can give themselves coins and the 50 coin price protects nothing; the streak transaction itself also credits earned coins from the client. Proposal: move wallet writes (streak coins, repair, referral) into a Supabase function and lock `wallet` in the rules like the Premium fields. The web copies Flutter's behaviour until then.
+- **Security gap (fix written, not deployed: backend-patches/README.md, "Wallet function").** `users/{uid}.wallet.coins` is writable by the owner (the `users/{id}` update rule only locks the Premium fields), so anyone can give themselves coins and the 50 coin price protects nothing; the streak transaction itself also credits earned coins from the client. Proposal: move wallet writes (streak coins, repair, referral) into a Supabase function and lock `wallet` in the rules like the Premium fields. The web copies Flutter's behaviour until then.
 - **Flutter differences, on purpose.** (1) Flutter's `repairWithCoins` hands back `coins - 50` as the new balance even for Premium (cost 0), so a Premium account sees a wrong balance until the next read; the web uses the real cost. (2) Flutter shows "Restore for 50 coins" to Premium too; the web keeps the button text (same string) but the confirmation says "Included with Premium". (3) The date picker is the browser's `<input type="date">` in a dialog (same limits as `showDatePicker`). (4) `ProductAnalytics.streakRepaired` is Firebase Analytics, which the web does not use, so it is not sent.
 
 **Community: lesson comments, view counts, Nearby (ported).**
@@ -222,15 +222,15 @@ Not for web: `send-push`, `retention-reminders`, `premium-sweep`, `apple-notific
 
 ## 2. Recommended architecture
 
-**Hybrid static + SSR on Firebase Hosting, migrated with a strangler pattern.**
+**Fully static on Firebase Hosting, migrated with a strangler pattern.** (Decision updated 2026-11-29: no Cloud Run and no Google Cloud compute of any kind. Server code lives only in Supabase Edge Functions.)
 
-- A new SvelteKit app at `apps/fluly_web/` using `@sveltejs/adapter-node`, deployed as one Cloud Run service (`fluly-web`, `europe-west1`, next to Firestore `eur3`).
-- Every bundled public lesson (about 5,750) is **prerendered** to a static HTML file at build time. Firebase Hosting serves static files before it evaluates rewrites, so these never hit Cloud Run.
-- `/lesson/**` paths that have no static file **rewrite to Cloud Run**, which server-renders Firestore lessons and returns a public, CDN-cacheable response.
+- A SvelteKit app using `@sveltejs/adapter-static`. The build output is plain files served by Firebase Hosting (site `fluuuly`); there is no app server at runtime.
+- Every bundled public lesson (5,732) is **prerendered** to a static HTML file at build time, with its text in the HTML, plus its data file `/catalog/lessons/<id>.json`. Firebase Hosting serves static files before it evaluates rewrites.
+- `/lesson/**` paths that have no static file **rewrite to the static `/_shell.html`**. The browser reads those lessons (Firestore `lessons`, public `generated_lessons`) through the Firestore REST API, unauthenticated, and renders them with the same reader. They have no text in the initial HTML.
 - During migration both apps share one Hosting site and one origin. SvelteKit owns only the routes it has ported. The Flutter `**` rewrite still catches everything else. Rollback for any phase is a Hosting release rollback.
-- The browser loads Firebase Auth and Firestore lazily. The server holds **no privileged credentials**: it reads public Firestore documents through the REST API unauthenticated, so the existing rules stay the single authority.
+- The browser loads Firebase Auth and Firestore lazily. Non-bundled lessons are read **as an anonymous visitor** (REST, public key, no auth header), so the existing rules stay the single authority.
 
-Why not pure static: Firestore lessons and `generated_lessons` change without a deploy, and the requirement is lesson text in the initial HTML. Why not pure SSR: cold starts would hurt LCP on the most shared pages, and bundled content only changes on deploy anyway.
+Trade-off accepted with the static decision: lesson text in the initial HTML is guaranteed for bundled lessons (the shared, indexed ones) only. Firestore lessons (AI stories, community and shared lessons) render in the browser after a loading state; their loading, not-found and outage states are `noindex`. Bundled content only changes on deploy anyway.
 
 ---
 
@@ -242,8 +242,8 @@ Why not pure static: Firestore lessons and `generated_lessons` change without a 
 | URL (unchanged) | Rendering | Data | Hosting mechanism | Phase |
 |---|---|---|---|---|
 | `/lesson/:id` (bundled + storybooks) | Prerendered HTML, hydrated | build-time catalog | static file `lesson/<id>.html`, `cleanUrls: true` | 1 |
-| `/lesson/:id` (Firestore `lessons`, `generated_lessons`) | SSR | Firestore REST, unauthenticated | `run` rewrite to `fluly-web`, `Cache-Control: public, max-age=60, s-maxage=300, stale-while-revalidate=86400` | 1 |
-| `/lesson/:id` (user's own `users/{uid}/lessons`, or unknown id) | SSR returns 404 shell with `noindex`; browser then tries the signed-in user's own lesson | Firestore client SDK | same rewrite | 1 |
+| `/lesson/:id` (Firestore `lessons`, `generated_lessons` with `isPublic`) | Browser only: static shell, then the universal load reads Firestore | Firestore REST, unauthenticated, in the browser | `/lesson/**` rewrite to `/_shell.html` (files win first) | 1 |
+| `/lesson/:id` (user's own `users/{uid}/lessons`, or unknown id) | Browser: "This lesson was not found." with `noindex`, then tries the signed-in user's own lesson | Firestore client SDK | same rewrite | 1 |
 | `/` (`?tab=` kept as URL state) | Prerendered shell, browser-loaded content | client SDK, personalized | static | 2 |
 | `/library` | Prerendered shell + browser data | catalog JSON + client SDK | static | 2 |
 | `/login`, `/login/email?mode=`, `/web-login`, `/welcome`, `/onboarding` | Browser only (`ssr = false`), prerendered empty shell | Auth | static | 2 |
@@ -266,7 +266,7 @@ Why not pure static: Firestore lessons and `generated_lessons` change without a 
   "predeploy": ["...stage_web_storybooks.py", "...stage_web_offline.py", "node apps/fluly_web/scripts/merge-into-hosting.mjs"],
   "rewrites": [
     { "source": "/r/**", "destination": "/web_room_landing.html" },
-    { "source": "/lesson/**", "run": { "serviceId": "fluly-web", "region": "europe-west1" } },
+    { "source": "/lesson/**", "destination": "/_shell.html" },
     { "source": "**", "destination": "/index.html" }
   ],
   "headers": [
@@ -278,7 +278,7 @@ Why not pure static: Firestore lessons and `generated_lessons` change without a 
 `merge-into-hosting.mjs` copies SvelteKit's client output (`_app/`) and prerendered pages into `build/web` after Flutter is built. Paths do not collide: Flutter uses `/assets`, `/canvaskit`, `/dart`, `/main.dart.js`; SvelteKit uses `/_app` and `/lesson/*.html`.
 
 ### 3.3 Lesson text in the initial HTML, interactive features on demand
-- `+page.server.ts` returns a serializable `Lesson`. The page renders `<article lang={lesson.language} dir={dir}>` with `<h1>`, metadata, and one `<p data-i={n} data-start={t}>` per sentence. No per-word elements in the HTML.
+- The universal load (`+page.ts`) returns a serializable `LessonView`, fetched from `/catalog/lessons/<id>.json` (inlined into the prerendered page at build time). The page renders `<article lang={lesson.language} dir={dir}>` with `<h1>`, metadata, and one `<p data-i={n} data-start={t}>` per sentence. No per-word elements in the HTML.
 - Interactive features are dynamic `import()`s:
   - `playback`: loaded when the user presses Play (or on idle for media lessons). YouTube IFrame API loads only after Play (thumbnail facade before that).
   - `word-card` + translation: loaded on first word tap.
@@ -289,8 +289,8 @@ Why not pure static: Firestore lessons and `generated_lessons` change without a 
 ### 3.4 New and updated public lessons without breaking links
 - Lesson ids are permanent and never reused. The URL is always `/lesson/<id>`.
 - Bundled catalogs and storybooks: picked up at the next deploy (same as today). The build reuses `stage_web_storybooks.py` output and the same catalog list as `stage_web_offline.py`, so the prerendered set equals the current `web-lesson-index.json`.
-- Firestore lessons (`lessons`, `generated_lessons`): available immediately through SSR, cached at the CDN for at most 5 minutes (`s-maxage=300`), served stale for up to a day if Firestore errors.
-- A storybook published to the GitHub release between deploys: SSR falls back to Firestore `lessons/{id}` (Flutter does the same, `hybrid_lesson_service.dart:256,287`).
+- Firestore lessons (`lessons`, `generated_lessons`): available immediately, read in the browser on each visit (no CDN copy). An outage shows an outage state with Try again, never "not found".
+- A storybook published to the GitHub release between deploys: the browser falls back to Firestore `lessons/{id}` (Flutter does the same, `hybrid_lesson_service.dart:256,287`).
 - Removed lessons: add an entry to `apps/fluly_web/redirects.json`, emitted into Hosting `redirects` (301 to the series or library) instead of returning 404.
 - `web-lesson-index.json` keeps being generated while Flutter Web is live, because the Flutter reader and in-app navigation still need it.
 
@@ -301,7 +301,6 @@ Why not pure static: Firestore lessons and `generated_lessons` change without a 
 ```
 apps/fluly_web/
   package.json            svelte.config.js   vite.config.ts   tsconfig.json
-  Dockerfile              (adapter-node, Cloud Run)
   redirects.json
   scripts/
     build-catalog.ts      reads ../fluly/assets + build/web/storybooks -> .catalog/{index.json, lessons/<id>.json}
@@ -374,7 +373,7 @@ Rules of placement:
 
 ### Round 4 notes: onboarding mini-lesson, age gate, playlists, AI story creator, tutorials, Apple sign-in
 
-**Onboarding mini-lesson (ported, `features/auth/OnboardingFlow.svelte`).** Flow of `WebLanguageOnboardingScreen`: language, (birthday), level (`What is your level in {language}?`, A1 to C2), then for A1 and A2 with a starter phrase: phrase (tap a word to hear it, play the phrase), quiz (a wrong answer shows "Try again", and like Flutter **Continue is not gated** on a right answer); for B1 and above, or a language without a starter phrase, the guided first lesson step (`StepFirstActivity` with `earlyStarter`). The phrase and quiz data are generated from `onboarding_mini_lessons.dart` (`tests/unit/onboarding-extra.test.ts` compares the count). Strings are Flutter's own keys, so all 21 languages come from the shared files (the `{flag}` placeholder is passed empty, as Flutter Web does). Differences: (1) the guided step picks its lesson from the bundled catalog heads (`guided`, then `audio`, then `stories`) of the learner's language and exact level with `pickFirstLesson` (`domain/first-lesson.ts`, a port of `first_lesson_picker.dart`); catalog cards carry no transcript flag, so "lessons with no text are skipped" cannot be applied; (2) "Start Guided Lesson" saves the setup first and then opens `/lesson/<id>` (Flutter pushes the reader and saves when it reports completion); a person who leaves the lesson early is already set up; (3) the first-time tutorial is not started by this flow, exactly as in Flutter's `earlyStarter` path. Tests: `tests/e2e/auth.spec.ts`, `tests/unit/first-lesson.test.ts`.
+**Onboarding (changed on 2026-11-29, differs from Flutter mobile; `features/auth/OnboardingFlow.svelte`).** The web onboarding is now: pick a language, then the first lesson. There is no birth-date question, no level screen, no starter phrase, no quiz and no guided-lesson screen. The age gate (13+) is removed on the web by the user's decision on 2026-11-29; Flutter mobile (`WebLanguageOnboardingScreen`, `age_gate.dart`, the mini-lesson steps) is unchanged and still asks. Picking a language sets the level to the stored level for that language (signed-in profile, case-insensitive key) or A1, then loads a bundled lesson at exactly that level with `pickFirstLesson` (`domain/first-lesson.ts`) from the catalog heads `guided`, then `audio`, then `stories`. The setup is saved first (signed in: `updateProfile` like `AuthTargetLanguageChanged` plus the completion keys; guest: the shared Flutter keys), then the page goes to `/lesson/<id>`; with no bundled lesson it goes to `/home` (or the `?tab=` target). The session refresh that makes onboarding "complete" happens after the navigation to the lesson, otherwise the route guard would send `/onboarding` to `/home` first. An old `onboarding_age_gate_blocked` key on a device is ignored. Analytics use the ledger's accepted step names: `targetLanguage` (viewed and completed), `firstActivity` (viewed and completed). Removed with it: `domain/age-gate.ts`, `features/auth/mini-lesson*.ts`, `tests/unit/onboarding-extra.test.ts`. Tests: `tests/e2e/auth.spec.ts`, `tests/e2e/analytics.spec.ts`, `tests/unit/first-lesson.test.ts`.
 
 **Birth-date age gate (ported).** Same rule as `age_gate.dart`: minimum age 13 (`MINIMUM_AGE`), `ageOn` and `isOldEnough` unchanged, same shared preference key `onboarding_age_gate_blocked` (so a block set on Flutter Web in the same browser also blocks here, and the reverse). A person under 13 sees "We can't create your account", the block is remembered across reloads, a signed-in person can sign out. **Stored fields are the same as Flutter's: none on the profile.** The birthday is only checked in memory ("Your birthday isn't saved to your profile"); the first web version wrote `birthDate` to the profile, which Flutter never does, and that write is removed. Behaviour for under-age people: the flag is set, and a signed-in account that has no language level yet (a brand new one) is deleted like `AuthDeleteAccount` (`user.delete()`, so on the web the Firestore `users/{uid}` data stays behind, see the known backend gap above); an established account is never deleted because of a typed date. A stored profile `birthDate` under 13 blocks as well (Flutter prefills the step and checks it). The picker allows 1900 up to today (a future date is refused); the year, month and day selects became a native date input. Differences: after "Sign out" the web goes to the start page (the explicit sign-out rule of the route guard) and the blocked screen shows again at `/onboarding`.
 **Flutter gap found:** Flutter's own web onboarding (`WebLanguageOnboardingScreen`) has no age check at all; the gate exists only in the mobile `OnboardingScreen`. Anyone can use Flutter Web without it. The SvelteKit app asks everybody.
@@ -465,7 +464,7 @@ Flutter splits zh/ja/th/lo/km/my and any CJK/Thai text into single characters, s
 - All user data lives under `users/{uid}/...`, enforced by the owner-only catch-all rule. The web app writes only: `vocabulary/{cleanId}`, `usage/dictionary_limit`, `lesson_progress/{lessonId}` (migration), `guest_activity/{guestId}`, `guest_migrations/{guestId}`, and allowed fields on `users/{uid}`.
 - Premium status is read from the user doc and is never written by the client; rules already block it.
 - Supabase calls send `Authorization: Bearer <Firebase ID token>` from `getIdToken()`.
-- SSR reads `lessons/{id}` and `generated_lessons/{id}` via `https://firestore.googleapis.com/v1/projects/lingua-flowy/databases/(default)/documents/...?key=<public api key>` with no auth header, so rules apply as for an anonymous visitor. The Cloud Run service account needs no Firestore IAM role. SSR never reads cookies, so every SSR response is safe to cache publicly.
+- The browser reads non-bundled `lessons/{id}` and `generated_lessons/{id}` via `https://firestore.googleapis.com/v1/projects/lingua-flowy/databases/(default)/documents/...?key=<public api key>` with no auth header (`src/lib/firebase/firestore-rest.ts`, `src/lib/features/reader/public-lesson.ts`), so rules apply as for an anonymous visitor. `generated_lessons` is shown only when `isPublic === true`. No service account or IAM role is involved.
 
 ### 7.4 Realtime listeners and pagination
 - Phase 1 has one listener: `watchVocabulary(uid, lang)`, opened when the reader mounts with a signed-in user, closed on unmount, sign-out, or language change.
@@ -552,7 +551,7 @@ Rollout:
 ## 9. Phased migration plan with rollback
 
 ### Phase 0: foundation (no user-visible change)
-- Scaffold `apps/fluly_web`, CI (typecheck, vitest, Playwright, Lighthouse CI budgets), Cloud Run service, preview channel.
+- Scaffold `apps/fluly_web`, CI (typecheck, vitest, Playwright, Lighthouse CI budgets), preview channel (static Hosting only).
 - `build-catalog.ts` produces the same id set as `web-lesson-index.json` (diff test).
 - Port `domain/` with fixtures from real assets and an export of sample Firestore docs (old and new vocabulary docs, lessons with Timestamp and string `createdAt`).
 - Verify assumptions A1-A4 (section 12).
@@ -562,7 +561,7 @@ Rollout:
 ### Phase 1: first slice, `/lesson/:id`
 - SvelteKit serves `/lesson/:id` on hard loads and shared links. All other routes stay Flutter. In-app navigation inside Flutter still uses the Flutter reader.
 - Deploy to the preview channel, run acceptance tests (section 10), then production.
-- Rollback: `firebase hosting:rollback` (or the console's release rollback) restores the previous release in seconds. The Flutter reader is still in the bundle, so `/lesson/*` falls through to `**` and works. Data needs no rollback because the web writes the same shapes as Flutter. Cloud Run: previous revision kept at 0% traffic.
+- Rollback: `firebase hosting:rollback` (or the console's release rollback) restores the previous release in seconds. The Flutter reader is still in the bundle, so `/lesson/*` falls through to `**` and works. Data needs no rollback because the web writes the same shapes as Flutter. There is no server revision to roll back: a Hosting release is the whole web app.
 
 ### Future slice: Blog linked to lessons (after the landing page slice; no code in slice 1)
 - Location: `(marketing)/blog/` and `(marketing)/blog/[slug]/`, prerendered.
@@ -596,7 +595,7 @@ Rollout:
 
 ### Deep links
 - [ ] Every id in the current `web-lesson-index.json` returns 200 at `/lesson/<id>` with the lesson title in `<h1>` and the first sentence in the raw HTML (checked with `curl`, no JS).
-- [ ] A Firestore-only lesson in `lessons` and a public `generated_lessons` doc return 200 with text in the HTML via SSR, with `Cache-Control: public, ... s-maxage=300`.
+- [ ] A Firestore-only lesson in `lessons` and a public `generated_lessons` doc render in the browser from the static shell (directly and by in-app navigation); a private `generated_lessons` doc and an unknown id show "This lesson was not found." with `noindex`.
 - [ ] A `generated_lessons` doc with `isPublic != true` returns 404 with `noindex`.
 - [ ] An unknown id returns 404 with `noindex`; when the signed-in user owns `users/{uid}/lessons/<id>`, the page then renders it client-side.
 - [ ] `/lesson/<id>/` and `/lesson/<id>.html` redirect to `/lesson/<id>`. `/lesson` redirects to `/`.
@@ -634,7 +633,7 @@ Rollout:
 
 | # | Decision | Recommendation |
 |---|---|---|
-| D1 | Add a Cloud Run service for SSR (Firestore lessons in initial HTML), or go fully static and load Firestore-only lessons in the browser | Cloud Run. It is the only way to meet "text in initial HTML" for Firestore lessons. Cost is low with CDN caching and min-instances 0. |
+| D1 | Add a Cloud Run service for SSR (Firestore lessons in initial HTML), or go fully static and load Firestore-only lessons in the browser | **Decided: fully static.** No Cloud Run and no Google Cloud compute; server code only in Supabase Edge Functions. Firestore-only lessons render in the browser (static shell); bundled lessons keep their text in the HTML. |
 | D2 | Canonical domain: share links use `fluly.co` (`S/widgets/share_button.dart:80,108`), but app links cover `app.fluly.io` and `lingua-flowy.web.app`, and `index.html` canonical is `app.fluly.io` | **Updated: canonical is `https://fluly.io`.** 301 `app.fluly.io/lesson/*` and `fluly.co/lesson/*` to `fluly.io/lesson/*` (later, Flutter-side hosting change, needs approval) and add the domain to Android/iOS app-link config in a mobile release. |
 | D3 | Translation lookups call unofficial Google, MyMemory, and LibreTranslate from the browser | Keep for slice 1 for parity; move behind `web-tools` or a server endpoint in Phase 2 for reliability and quota control. |
 | D4 | Apple sign-in on web | Defer to Phase 2; needs an Apple Services ID and return URL. |
@@ -665,7 +664,7 @@ You are implementing the first slice of the Fluly Web migration from Flutter Web
 A guest opens an existing public lesson URL `/lesson/<id>`, reads the lesson text (present in the initial HTML), plays its audio, then signs in and saves a word. Everything else on the site continues to be served by Flutter Web.
 
 ### Stack
-SvelteKit 2, Svelte 5 runes, TypeScript (strict), plain CSS (no Tailwind, no UI library), Firebase JS SDK v12 modular, `@sveltejs/adapter-node`, Vitest, Playwright, Lighthouse CI. No state library, no zod (hand-written parsers), no CSS framework.
+SvelteKit 2, Svelte 5 runes, TypeScript (strict), plain CSS (no Tailwind, no UI library), Firebase JS SDK v12 modular, `@sveltejs/adapter-static`, Vitest, Playwright, Lighthouse CI. No state library, no zod (hand-written parsers), no CSS framework.
 
 ### Repository facts you need
 - Monorepo root: `/Users/mac/projects/fluly_codebase`. New app goes in `apps/fluly_web/`.
@@ -683,11 +682,11 @@ SvelteKit 2, Svelte 5 runes, TypeScript (strict), plain CSS (no Tailwind, no UI 
 ### Architecture to follow
 Use sections 3.3, 4, 5, 6, and 7 of this plan as the spec. Specifically:
 1. `src/lib/server/lesson-source.ts`: `getPublicLesson(id)` looks up the build-time catalog, then Firestore REST `lessons/{id}`, then `generated_lessons/{id}` only if `isPublic === true`. Unauthenticated REST with the public API key. Returns `Lesson | null`.
-2. `src/routes/lesson/[id]/+page.server.ts`: `export const prerender = 'auto'`; `entries()` returns every catalog id; `load` calls `getPublicLesson`, sets cache headers for SSR responses, throws `error(404)` when null.
+2. `src/routes/lesson/[id]/+page.server.ts`: `export const prerender = true`; `entries()` returns every catalog id; no `load`. `+page.ts` (universal) fetches `/catalog/lessons/<id>.json` and, in the browser on a 404, reads Firestore (`loadRemoteLesson`).
 3. `+page.svelte` renders semantic HTML per 3.3 and mounts `LessonReader` which lazy-loads playback, word card, auth, and Firestore.
 4. `domain/` functions are pure and unit tested against fixtures from real files. Port behaviour exactly, including defaults and the tokenizer.
 5. Shared state is browser-only (section 5 server-side rule).
-6. Hosting: add `apps/fluly_web/scripts/merge-into-hosting.mjs` and a **proposed** `firebase.json` diff (rewrite `/lesson/**` to Cloud Run `fluly-web` in `europe-west1`, `cleanUrls: true`, headers). Do not deploy to production. Deploy only to a preview channel when asked.
+6. Hosting: add `apps/fluly_web/scripts/merge-into-hosting.mjs` and a **proposed** `firebase.json` diff (rewrite `/lesson/**` to the static `/_shell.html`, `cleanUrls: true`, headers). Do not deploy to production. Deploy only to a preview channel when asked.
 7. No service worker in this slice. Do not modify `apps/fluly/web/fluly-offline-worker.js`.
 
 ### Work order (one PR per step, each green before the next)

@@ -4,6 +4,9 @@ import { session } from '$lib/state/session.svelte';
 import { browserPrefs } from '$lib/storage/prefs';
 import { readDate } from '$lib/domain/streak-sync';
 import { StreakTracker, type StreakUser } from './streak-tracker';
+import { env } from '$env/dynamic/public';
+import { PUBLIC_SUPABASE_URL } from '$env/static/public';
+import { createWalletClient, isWalletFunctionEnabled } from '$lib/features/wallet/wallet-client';
 
 let tracker: StreakTracker | null = null;
 
@@ -12,7 +15,13 @@ export function getStreakTracker(): StreakTracker {
 		prefs: browserPrefs(),
 		backend: getBackend,
 		// RetentionAnalytics.record(vocabularyReviewed | practiceCompleted | learning) for non-lesson activities
-		onRecorded: (activity) => track(activity === 'flashcardReview' ? 'vocabularyReviewed' : activity === 'pronunciationPractice' ? 'practiceCompleted' : 'learning')
+		onRecorded: (activity) => track(activity === 'flashcardReview' ? 'vocabularyReviewed' : activity === 'pronunciationPractice' ? 'practiceCompleted' : 'learning'),
+		// backend-patches/README.md, "wallet function": coins change only on the server once this is on.
+		wallet: isWalletFunctionEnabled(env.PUBLIC_WALLET_FUNCTION) ? createWalletClient({ baseUrl: PUBLIC_SUPABASE_URL, getToken: async () => (await getBackend()).getIdToken() }) : null,
+		onCoins: (coins) => {
+			const wallet = (session.profile?.doc.wallet as Record<string, unknown> | undefined) ?? {};
+			session.mergeProfileDoc({ wallet: { ...wallet, coins } });
+		}
 	});
 	return tracker;
 }

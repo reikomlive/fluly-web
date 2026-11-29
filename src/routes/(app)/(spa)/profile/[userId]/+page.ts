@@ -1,3 +1,3 @@
-// Parameterised screens cannot be prerendered (there is no id list). The server renders the empty shell on demand and
-// the browser loads the data; Hosting rewrites these paths to the SSR service (hosting/firebase.proposed.json).
+// Parameterised screens cannot be prerendered (there is no id list). Hosting serves the static /_shell.html for them and
+// the browser loads the data (the rewrite is in hosting/firebase.proposed.json).
 export const prerender = false;

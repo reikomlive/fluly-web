@@ -32,7 +32,7 @@
       </ul>
     </nav>
     <div class="header-actions">
-      <a href="https://app.fluly.io/" class="btn btn-primary header-cta">Use on Web</a>
+      <a href="/home" class="btn btn-primary header-cta">Use on Web</a>
     </div>
     <button class="mobile-menu-toggle" id="menuToggle" aria-label="Menu" aria-expanded="false">
       <span class="hamburger-line"></span>

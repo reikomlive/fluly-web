@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { enterBirthday, ready, seedFake } from './helpers';
+import { ready, seedFake } from './helpers';
 
 test.use({ locale: 'en-US' });
 const done = { isPremium: false, nativeLanguage: 'en', currentLanguage: 'fr', targetLanguages: ['fr'], languageLevels: { fr: 'A1' }, displayName: 'Ana', email: 'ana@example.com' };
@@ -137,12 +137,8 @@ test.describe('analytics journal', () => {
 	test('onboarding records its steps', async ({ page }) => {
 		await seedFake(page, { sessionUid: null, users: {} });
 		await page.goto('/onboarding');
+		await page.route('**/catalog/cards/*/*/head.json', (r) => r.fulfill({ json: [] })); // no lesson to offer: /home
 		await page.getByTestId('lang-es').click();
-		await enterBirthday(page);
-		await page.getByTestId('level-B1').check();
-		await page.route('**/catalog/cards/*/*/head.json', (r) => r.fulfill({ json: [] })); // B1: the guided first lesson step, nothing to offer
-		await page.getByTestId('start').click();
-		await page.getByTestId('guided-start').click();
 		await expect(page).toHaveURL(/\/home$/);
 		await page.waitForFunction(() => !!(window as any).__flulyAnalytics);
 		await flush(page);

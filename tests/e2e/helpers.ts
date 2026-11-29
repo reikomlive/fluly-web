@@ -84,9 +84,3 @@ export function lsJson(page: Page, key: string): Promise<unknown> {
 		return raw === null ? null : JSON.parse(raw);
 	}, key);
 }
-
-/** Fills the onboarding birth-date step (an adult by default) and continues. */
-export async function enterBirthday(page: Page, year = 1990, month = 1, day = 15): Promise<void> {
-	await page.getByTestId('b-date').fill(`${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`);
-	await page.getByTestId('b-next').click();
-}

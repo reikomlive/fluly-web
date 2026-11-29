@@ -1,0 +1,43 @@
+<script lang="ts">
+	// One lesson: head metadata, the article (text in the HTML for prerendered lessons) and the lazily loaded reader.
+	// Used for bundled lessons and for lessons read from Firestore in the browser.
+	import { PUBLIC_SITE_ORIGIN } from '$env/static/public';
+	import { onMount } from 'svelte';
+	import type { LessonView } from '$lib/domain/lesson-view';
+	import LessonArticle from './LessonArticle.svelte';
+	import { hasResumeFor, loadReaderOnDemand } from './lazy-reader';
+	import { readSignedInHint } from '$lib/state/hint';
+
+	let { view }: { view: LessonView } = $props();
+	let active = $state(-1);
+	let Reader = $state<typeof import('./LessonReader.svelte').default | null>(null);
+	onMount(() =>
+		// First interaction or Play loads the reader. Signed-in returners (hint) and lessons with a saved position also load it on idle.
+		loadReaderOnDemand(
+			() => void import('./LessonReader.svelte').then((m) => (Reader = m.default)),
+			readSignedInHint() || hasResumeFor(view.id) ? 1500 : null
+		)
+	);
+	const origin = PUBLIC_SITE_ORIGIN || 'https://fluly.io';
+	const canonical = $derived(`${origin}/lesson/${encodeURIComponent(view.id)}`);
+	const title = $derived(`${view.title} | Fluly`);
+</script>
+
+<svelte:head>
+	<title>{title}</title>
+	<meta name="description" content={view.description} />
+	<link rel="canonical" href={canonical} />
+	<meta property="og:type" content="article" />
+	<meta property="og:site_name" content="Fluly" />
+	<meta property="og:title" content={title} />
+	<meta property="og:description" content={view.description} />
+	<meta property="og:url" content={canonical} />
+	<meta property="og:image" content={view.imageUrl ?? `${origin}/images/fluly_home_lessons.webp`} />
+	<meta name="twitter:card" content="summary_large_image" />
+	<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+</svelte:head>
+
+{#key view.id}
+	<LessonArticle {view} activeIndex={active} />
+	{#if Reader}<Reader {view} onActive={(i: number) => (active = i)} />{/if}
+{/key}

@@ -24,7 +24,7 @@ can run without a Gemini key in any client.
 
 Used by the home's AI story creator (`src/lib/features/home/StoryCreator.svelte`). The action already existed and is called as Flutter Web calls it (`{ action: "story", topic, language, level }`, same gateway headers and Firebase token header as the other actions). What it lacked: a model answer that is not valid JSON, or that has no title, no text or empty sentences, reached the catch-all and came back as 503 "The service is temporarily unavailable", and a story that `GeminiService.generateLesson` would reject was passed on. The patch parses and checks the answer (a title, a text and a non-empty list of non-empty sentences) and answers a retryable **502 "The story was incomplete."** otherwise. A good answer is returned unchanged, so no client changes. The client treats a missing `difficulty` as the requested level, as Flutter does. No change to keys, model, quota (15 stories a day per person, 429 afterwards) or limits.
 - **Checked:** `git apply --check` against the monorepo working tree, and in both orders together with `web-tools-daily-quiz.patch` (the changed lines do not overlap); `deno check` on the patched function passes. Not run against Gemini.
-- **Apply:** `git apply backend-patches/web-tools-story-validate.patch` from the monorepo root, then deploy the function. Without it the creator still works; a bad answer only shows the generic error.
+- **Status:** applied to `apps/fluly/supabase/functions/web-tools/index.ts` in the monorepo on 2026-11-29 (with the user's approval), `deno check` passes, not deployed. Deploy the function to take effect. Without it the creator still works; a bad answer only shows the generic error.
 - Not covered: the Flutter mobile app still holds a Gemini key (see ARCHITECTURE.md, "Secrets held by the Flutter client").
 
 ## Tatoeba virtual units (`tatoeba_N` quiz levels): ported at build time
@@ -105,7 +105,7 @@ The web change is small (call the function, `PUT` the WAV to `signedUrl`, use `p
 
 ## `firestore-lesson-comments.patch` (Firestore rules, `apps/fluly/firestore.rules`)
 
-**Status: written and checked with `git apply --check` against the monorepo, not applied, not deployed.**
+**Status: applied to `apps/fluly/firestore.rules` in the monorepo on 2026-11-29 (with the user's approval), not deployed yet.** The default `npm run test:integration` detects it and runs the strict half of the tests.
 
 `lessons/{lessonId}/comments/{docId}` currently has `allow write: if isAuthenticated()`, so any signed-in person can create a comment in somebody else's name, edit any comment, or delete any comment. The patch:
 
@@ -143,7 +143,7 @@ Also in the web, not a backend change: leaving when the tab closes. A Firestore 
 
 ## `firestore-game-leaderboards.patch` (Firestore rules, `apps/fluly/firestore.rules`)
 
-**Status: written and checked with `git apply --check` against the monorepo, not applied, not deployed.**
+**Status: applied to `apps/fluly/firestore.rules` in the monorepo on 2026-11-29 (with the user's approval), not deployed yet.** The default `npm run test:integration` detects it and runs the strict half of the tests.
 
 `games/{gameType}/leaderboards/{userId}` allows `write` to the owner with no limits, so a player can write any numbers into their own row (999999 XP, 500 wins) or delete it, and the new Game Hub leaderboard of the web shows those numbers to everybody. The patch keeps the row owner-written (the client still computes it, as `MatchmakingService.updateLeaderboard` does) but limits each write:
 
@@ -152,3 +152,64 @@ Also in the web, not a backend change: leaving when the tab closes. A Firestore 
 - no delete.
 
 Both the Flutter and the web write are of that shape (`tests/integration/games.test.ts` runs a whole duel under both rule sets: `LEADERBOARD_PATCHED=1 FLULY_RULES=<patched rules>`). Not covered: a cheater can still play fake games one write at a time. Rollout check: rows written by old builds where `gamesPlayed` differs from wins+losses+draws would be refused on their next update; run a one-off query for such rows before deploying.
+
+## Wallet function (`wallet`), `wallet-flutter-client.patch`, `firestore-wallet-lock.patch`
+
+**The gap:** `users/{uid}.wallet` (and every other field that holds coins or money) can be written by its owner, so anyone can give themselves coins and the 50 coin price of a streak repair protects nothing. The streak sync transaction of both apps also credits earned coins from the client.
+
+**Status:** the function is written in the monorepo (`apps/fluly/supabase/functions/wallet/`, `_shared/wallet_core.ts`, `_shared/firestore_tx.ts`, `_shared/wallet_handler.ts`, `_shared/google_auth.ts`, a copy of the streak engine in `_shared/streak_engine.ts`) and registered in `supabase/config.toml` (`verify_jwt = false`, like `premium`). It is NOT deployed, so nothing live changed. The web change is in this repo behind `PUBLIC_WALLET_FUNCTION` (off by default). The two patches are NOT applied; both pass `git apply --check` against the monorepo working tree (the rules patch on top of the already applied social, rooms, lesson comments and leaderboard patches).
+
+### Where coins are read and written today
+
+| Where | What it does today | After the change |
+| --- | --- | --- |
+| Flutter `StreakTracker._syncPending` (streak_tracker.dart) | In the streak sync transaction, adds the coins of the new events (5 per streak day, 2 per day of a milestone) to `wallet.coins`, computed on the device | No wallet write; extended and milestone events get `walletClaim: true`; after the sync the app calls `streak_claim` |
+| Flutter `StreakTracker.repairWithCoins` | Client transaction: reads `wallet.coins` and `isPremium`, cost 50 (0 for Premium), writes the debit with the repair records; hands back `coins - 50` even for Premium | Calls `streak_repair`; the server does the whole transaction |
+| Flutter account creation (`AuthService.signUp`, Google sign-in, profile recovery, `AuthBloc` Apple sign-in) | `UserModel.toMap()`: `wallet` all zeros, empty `transactionHistory`, `giftsReceived`, `giftsSent`, zero `earningsStats` and `totalGiftsValue` | Unchanged; the lock still accepts exactly this (also with Dart's `0.0` doubles) |
+| Flutter `StreakOverviewCard`, `UserModel.fromMap` | Read and show the balance | Unchanged |
+| Flutter `GiftCatalog` coin packages and gifts | Models only: no screen, purchase or writer exists | Unchanged (locked fields) |
+| Supabase `referral` | Server: once per new account (14 days), not your own code, at most 50 per inviter; one atomic commit increments both `wallet.coins` by 50 and `referralCount` | Unchanged (service account, not affected by the lock). The wallet transactions read the balance, so a concurrent referral increment makes them retry, never lose it |
+| Supabase `premium`, `premium-sweep`, `apple-notifications` | Do not touch the wallet. `isPremium` (server-owned) decides the free repair | Unchanged |
+| Web `planStreakSync` (`src/lib/domain/streak-sync.ts`) | Same earning as Flutter | With the flag: `creditCoins: false`, events marked, `streak_claim` after each sync |
+| Web `planRepair` + `runStreakAction` | Same repair transaction as Flutter | With the flag: `streak_repair` (`StreakTracker.repairOnServer`), retried once with the same request id when the answer was lost |
+| Web `newUserDoc` (`src/lib/domain/user-profile.ts`) | Zero defaults at registration | Unchanged |
+| Web `StreakCard.svelte` | Shows the balance, merges the new balance locally after a repair | Unchanged; claims update it through `onCoins` |
+| Lessons, games, coin purchases, promo codes, admin top-ups | **Do not exist.** No code earns coins from a lesson or a game result, sells coins, or gives coins for a promo code (codes give Premium only). Admins could only write the field by hand through the rules | `admin_adjust` is the admin path |
+
+### The function
+
+`POST /functions/v1/wallet` with `Authorization: Bearer <Firebase ID token>` (verified with Google's keys, as `premium` does; admin = verified email in `ADMIN_EMAILS`). Writes go through the service account (`FIREBASE_SERVICE_ACCOUNT`, the existing secret) as Firestore read-write transactions over REST (`beginTransaction`, transactional `batchGet` and `runQuery`, `commit`; retried up to 5 times on contention). The client never sends an amount.
+
+| Action | Input | What the server checks and writes |
+| --- | --- | --- |
+| `streak_repair` | `requestId` (8 to 64 of `A-Za-z0-9_-`), `timeZoneId` (label only) | Reads `streakState/current` and `users/{uid}`. Refuses (`{ok:false, code:'not_repairable'}`) without a stored state, when the stored deadline is later than the engine can produce for the missed day (end of that day in UTC-12 plus 48 hours, plus 2 hours of slack), when the window has closed by the **server's** clock, or when the engine rejects the repair. Cost: 0 if `isPremium == true`, else 50; `not_enough_coins` below that. In one transaction: `streakDays/{date}`, `streakState/current`, `streakRepairs/{date}`, both `streakEvents`, `users/{uid}` (`wallet.coins` only, streak legacy fields, deletes `streakRepairDeadline`) and `walletLedger/{uid}/entries/repair_{requestId}`. A repeated `requestId` returns the stored result and charges nothing; two different taps at once repair and charge once (tested against the emulator) |
+| `streak_claim` | none | Reads `users/{uid}/streakEvents` with `localDate` from 2 days before to 1 day after the server's UTC date. Pays only events marked `walletClaim: true`, with ids `extended_{date}_{n}` (5 coins, once per local date) and `milestone_{date}_{n}` for a real milestone (n x 2 coins, once per account, as the engine's `claimedMilestones`). At most 2 streak days and 1 milestone per UTC day. Writes the balance, one ledger entry per payment and the day's counters in `walletLedger/{uid}`. Safe to call any number of times |
+| `admin_adjust` | `userId`, `amount` (whole, 1 to 100000 or the negative), `reason` (up to 200 characters), `requestId` | Admins only (403 otherwise). Never below zero. Ledger entry with the admin's email; a repeated `requestId` changes nothing |
+
+Answers: `{ok:true,...}`; a repair refusal is `{ok:false, code}` with status 200; bad input 422; no or invalid token 401; anything unexpected 503 (nothing written). The ledger (`walletLedger/...`) matches no rule, so clients can neither read nor write it (tested).
+
+**Verified on the server:** the repair (stored streak state, server clock, deadline bound, server-owned `isPremium`, balance), referrals (existing function), admin changes (admin token).
+**Only capped, not verified:** streak day coins and milestone coins. The streak events and the streak state are written by the app, so the server cannot know a day was really practiced. The caps bound a cheater to what a perfect learner earns: about 5 coins a day from streak days (one per date, the date window moves one day a day, at most 2 a day) and the eight milestones once each (1538 coins per account, at most one a day). There is no lesson or game coin earning to check against `lesson_progress` or game results; if one is added it should be a new action that reads those server-side facts.
+
+### Rollout order
+
+1. Deploy the function: `supabase functions deploy wallet` (the secret `FIREBASE_SERVICE_ACCOUNT` is already set for `premium`). Nothing calls it yet.
+2. Turn on the web flag: `PUBLIC_WALLET_FUNCTION=true` (runtime env, `$env/dynamic/public`). The web then never writes the wallet.
+3. Release mobile with `wallet-flutter-client.patch` (adds `lib/services/wallet/wallet_service.dart` and its test, changes `StreakTracker`). Checked: `git apply --check`, `dart analyze` (0 errors) and `flutter test` (the new test and `streak_engine_test.dart`, 25 passing) on a scratch copy of `packages/`.
+4. Wait until old app versions are gone (a minimum supported version or forced update is the safe way to know).
+5. Deploy the rules lock: `firestore-wallet-lock.patch`. `users/{uid}` update refuses any change to `wallet`, `transactionHistory`, `earningsStats`, `giftsReceived`, `giftsSent`, `totalGiftsValue`, `referralCount`, `referralCode`; create only accepts those fields with no coins and no money (exactly what both apps write). Admins keep full access.
+
+### Tests
+
+- Monorepo: `deno check` on the function and `deno test -A supabase/functions/_shared/` (wallet: 12 core, 7 handler, 3 REST client tests). `wallet_emulator_test.ts` runs real transactions, including two concurrent repairs, against the Firestore emulator (`firebase emulators:exec --only firestore --project demo-fluly "deno test -A .../wallet_emulator_test.ts"`).
+- Web: `tests/unit/wallet.test.ts` (client, flag, `creditCoins: false`, tracker in function mode). `tests/integration/wallet.test.ts` drives the web client against the **real** function code (imported from the monorepo, `FLULY_FUNCTIONS` to override the path; only the HTTP shell and the signature check are replaced) on the emulator.
+- `WALLET_LOCK=1 npm run test:integration` applies `firestore-wallet-lock.patch` to the copy of the current monorepo rules (sets `WALLET_LOCK_PATCHED=1`) and runs the **whole** suite: every other write the apps make to `users/{uid}` keeps working, every coin field write by the owner is refused, Flutter's exact `UserModel.toMap()` create still works, old-style repair and old-style sync are refused, admins can still write. The three client-side repair tests of `streak-repair.test.ts` are skipped in that mode (that path is what the lock forbids), and `progress.test.ts` syncs without the wallet field.
+
+### Risks
+
+- **Locking too early breaks old apps badly**: their streak sync writes the wallet whenever a new day is earned, so the whole transaction is refused and the streak never reaches Firestore (it stays queued on the device), and their repair fails ("The repair window ended or you need more coins."). Hence step 4.
+- Between steps 3 and 5, someone using an old and a new app version on the same day can be paid twice for that day (the old app credits it itself). Bounded by the caps.
+- A client `set()` of a whole profile with a stale balance is refused after the lock (as with the Premium fields today). Only account creation does that in the current code of both apps.
+- Server repairs need `streakState/current`. Flutter could repair from its local cached state when that document did not exist yet; such a repair is now refused.
+- The streak itself is still written by the apps (`streakState`, `streakDays`, `streakEvents`), so a person can still forge a long streak or a repair without paying. This closes the coin forgery, not streak forgery.
+- One extra function call per streak sync (`streak_claim`).

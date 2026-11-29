@@ -1,6 +1,6 @@
 import { expect } from 'vitest';
 import type { Backend } from '../../src/lib/firebase/backend';
-import { decodeFields } from '../../src/lib/server/firestore-rest';
+import { decodeFields } from '../../src/lib/firebase/firestore-rest';
 
 export const FS = process.env.FIRESTORE_EMULATOR_HOST ?? '127.0.0.1:8080';
 export const AUTH = process.env.FIREBASE_AUTH_EMULATOR_HOST ?? '127.0.0.1:9099';

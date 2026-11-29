@@ -1,22 +1,47 @@
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-const cfg = JSON.parse(readFileSync('hosting/firebase.proposed.json', 'utf8')).hosting[0] as { rewrites: Array<{ source: string; destination?: string; run?: unknown }> };
+type Site = { rewrites: Array<{ source: string; destination?: string; run?: unknown; function?: unknown }>; headers: Array<{ source: string; headers: Array<{ key: string; value: string }> }> };
+const proposed = JSON.parse(readFileSync('hosting/firebase.proposed.json', 'utf8')).hosting[0] as Site;
+const preview = JSON.parse(readFileSync('firebase.preview.json', 'utf8')).hosting as Site;
 
-describe('static SPA shell for browser-only parameterised routes', () => {
-	it('the proposed rewrites send them to /_shell.html, never to the run service', () => {
-		for (const source of ['/profile/**', '/profile-details/**', '/playlist/**', '/quiz/**', '/speak/room/**', '/r/**']) {
-			const r = cfg.rewrites.find((x) => x.source === source);
+describe('static SPA shell for browser-rendered paths', () => {
+	it('the rewrites send every browser-rendered path, /lesson/** included, to /_shell.html; nothing runs a server', () => {
+		for (const source of ['/profile/**', '/profile-details/**', '/playlist/**', '/quiz/**', '/speak/room/**', '/r/**', '/lesson/**']) {
+			const r = proposed.rewrites.find((x) => x.source === source);
 			expect(r, source).toBeTruthy();
 			expect(r!.destination).toBe('/_shell.html');
-			expect(r!.run).toBeUndefined();
 		}
-		// they must come before any catch-all that could take them
-		const idx = (s: string) => cfg.rewrites.findIndex((x) => x.source === s);
-		expect(idx('/profile/**')).toBeLessThan(idx('/lesson/**'));
+		for (const cfg of [proposed, preview]) for (const r of cfg.rewrites) expect(r.run ?? r.function, r.source).toBeUndefined();
+	});
+
+	it('every route that is not prerendered is browser-only and has a /_shell.html rewrite (static hosting has no server)', () => {
+		const files = readdirSync('src/routes', { recursive: true, encoding: 'utf8' }).map((f) => f.split('\\').join('/'));
+		const dynamic = files
+			.filter((f) => /(^|\/)\+page(\.server)?\.ts$/.test(f) && /export const prerender = false/.test(readFileSync(join('src/routes', f), 'utf8')))
+			.map((f) => '/' + f.replace(/\/\+page(\.server)?\.ts$/, '').split('/').filter((s) => !/^\(.+\)$/.test(s)).join('/'));
+		expect(dynamic.length).toBeGreaterThan(0);
+		for (const route of dynamic) {
+			expect(route, route).toMatch(/^\/(?:profile|profile-details|playlist|quiz|r|speak\/room)\/\[/); // all under the (spa) group: ssr = false
+			const prefix = route.replace(/\/\[.*$/, '');
+			expect(proposed.rewrites.find((r) => r.source === `${prefix}/**`)?.destination, route).toBe('/_shell.html');
+		}
+		// nothing exports a server endpoint or page that would need a runtime server
+		for (const f of files.filter((f) => /\+server\.ts$/.test(f))) expect(readFileSync(join('src/routes', f), 'utf8'), f).toMatch(/export const prerender = true/);
+		for (const f of files.filter((f) => /\+(page|layout)\.server\.ts$/.test(f))) expect(readFileSync(join('src/routes', f), 'utf8'), f).not.toMatch(/export const (actions|prerender = (false|'auto'))/);
+	});
+
+	it('the preview channel config has the same rewrites and headers as the proposal', () => {
+		expect(preview.rewrites).toEqual(proposed.rewrites);
+		expect(preview.headers).toEqual(proposed.headers);
+	});
+
+	it('the bundled lesson JSON is not under /lesson/** (the shell rewrite would answer a missing one with HTML)', () => {
+		expect(proposed.headers.some((h) => h.source === '/catalog/lessons/**')).toBe(true);
+		expect(proposed.headers.some((h) => h.source.includes('__data.json'))).toBe(false);
 	});
 
 	it.skipIf(!existsSync('build/prerendered/_shell.html'))('the built shell is a client-resolved page and is copied into the merged hosting output', () => {
@@ -26,6 +51,7 @@ describe('static SPA shell for browser-only parameterised routes', () => {
 		try {
 			execFileSync('node', ['scripts/merge-into-hosting.mjs', out], { stdio: 'pipe' });
 			expect(existsSync(join(out, '_shell.html'))).toBe(true);
+			expect(existsSync(join(out, '_app/env.js'))).toBe(true);
 		} finally {
 			rmSync(out, { recursive: true, force: true });
 		}

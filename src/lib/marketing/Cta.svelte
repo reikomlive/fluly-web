@@ -16,7 +16,7 @@
         <a href="/features" class="btn btn-outline">View Features</a>
       </div>
       <p class="cta-note">Free on iOS • No credit card required</p>
-      <a href="https://app.fluly.io/" class="btn btn-outline cta-web-link">Use on Web</a>
+      <a href="/home" class="btn btn-outline cta-web-link">Use on Web</a>
     </div>
   </div>
 </section>

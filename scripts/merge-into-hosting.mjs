@@ -1,11 +1,11 @@
-// Assembles the Firebase Hosting public folder from the adapter-node output:
-//   build/client       -> _app/immutable/**, static files (favicons, images, robots.txt)
-//   build/prerendered  -> every prerendered page as <path>.html (marketing pages and /lesson/<id>)
-// Lesson `__data.json` files ARE included: in-app navigation to a lesson (a client-side transition, so the now-playing audio
-// keeps playing) requests /lesson/<id>/__data.json, and it must be served statically, not by Cloud Run. Marketing pages are
-// csr = false and never request one, so theirs are skipped, as are the .br/.gz copies (Hosting compresses on its own).
+// Assembles the Firebase Hosting public folder from the adapter-static output (svelte.config.js):
+//   build/client       -> _app/** (immutable assets, version.json), static files (favicons, images, robots.txt, catalog cards)
+//   build/prerendered  -> every prerendered page as <path>.html (marketing pages, /lesson/<id>, /_shell) and the bundled lesson
+//                         data /catalog/lessons/<id>.json that in-app lesson navigation fetches, and _app/env.js
+// No route has a server `load` that the browser calls: the only __data.json files are those of csr = false marketing pages, which
+// never request them, so all are skipped, as are any .br/.gz copies (Hosting compresses on its own).
 // Usage: node scripts/merge-into-hosting.mjs [out=hosting/public]   (env FLULY_BUILD_DIR, default build)
-import { cpSync, existsSync, mkdirSync, readdirSync, rmSync, statSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
 const out = process.argv[2] ?? 'hosting/public';
@@ -28,13 +28,26 @@ function walk(dir) {
 		}
 		const rel = relative(`${buildDir}/prerendered`, src).split('\\').join('/');
 		if (/\.(br|gz)$/.test(src)) continue;
-		if (/(^|\/)__data\.json$/.test(rel) && !rel.startsWith('lesson/')) continue;
+		if (/(^|\/)__data\.json$/.test(rel)) continue;
 		const dest = join(out, rel);
 		mkdirSync(join(dest, '..'), { recursive: true });
 		cpSync(src, dest);
 		if (src.endsWith('.html')) pages++;
-		if (rel.endsWith('__data.json')) data++;
+		if (rel.startsWith('catalog/lessons/')) data++;
 	}
 }
 walk(`${buildDir}/prerendered`);
-console.log(`hosting: ${out} (${pages} prerendered pages, ${data} lesson __data.json)`);
+// `$env/dynamic/public` is read from /_app/env.js; without it the app does not start. adapter-static already writes it at build time
+// (build/prerendered/_app/env.js, copied above); it is written again here from the PUBLIC_ variables (.env, then the process environment) so the
+// folder carries the values of the environment that assembles it. Only PUBLIC_ values are ever written: they are public by definition.
+const publicEnv = {};
+if (existsSync('.env')) {
+	for (const line of readFileSync('.env', 'utf8').split('\n')) {
+		const m = /^(PUBLIC_[A-Z0-9_]+)=(.*)$/.exec(line.trim());
+		if (m) publicEnv[m[1]] = m[2].replace(/^(['"])(.*)\1$/, '$2');
+	}
+}
+for (const [k, v] of Object.entries(process.env)) if (k.startsWith('PUBLIC_') && v !== undefined) publicEnv[k] = v;
+mkdirSync(`${out}/_app`, { recursive: true });
+writeFileSync(`${out}/_app/env.js`, `export const env=${JSON.stringify(publicEnv)}\n`);
+console.log(`hosting: ${out} (${pages} prerendered pages, ${data} bundled lesson JSON files)`);

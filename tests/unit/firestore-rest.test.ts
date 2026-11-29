@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('$env/static/public', () => ({ PUBLIC_FIREBASE_API_KEY: 'KEY', PUBLIC_FIREBASE_PROJECT_ID: 'proj' }));
 
-const { decodeFields, getDocument, FirestoreUnavailableError } = await import('../../src/lib/server/firestore-rest');
+const { decodeFields, getDocument, FirestoreUnavailableError } = await import('../../src/lib/firebase/firestore-rest');
 
 const json = (status: number, body: unknown) => new Response(JSON.stringify(body), { status });
 

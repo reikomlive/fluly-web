@@ -44,10 +44,7 @@
         },
         {
           "source": "/lesson/**",
-          "run": {
-            "serviceId": "fluly-web",
-            "region": "europe-west1"
-          }
+          "destination": "/_shell.html"
         }
       ],
       "headers": [
@@ -79,15 +76,11 @@
           ]
         },
         {
-          "source": "/lesson/**/__data.json",
+          "source": "/catalog/lessons/**",
           "headers": [
             {
               "key": "Cache-Control",
               "value": "public, max-age=60, s-maxage=600"
-            },
-            {
-              "key": "Content-Type",
-              "value": "application/json; charset=utf-8"
             }
           ]
         },
@@ -110,6 +103,10 @@
             {
               "key": "Referrer-Policy",
               "value": "strict-origin-when-cross-origin"
+            },
+            {
+              "key": "X-Frame-Options",
+              "value": "SAMEORIGIN"
             }
           ]
         }

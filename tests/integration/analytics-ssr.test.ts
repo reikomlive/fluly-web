@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { Journal } from '../../src/lib/analytics/journal';
 import { sendGuestBatch } from '../../src/lib/analytics/rest';
-import { getPublicLesson } from '../../src/lib/server/lesson-source';
-import { getDocument } from '../../src/lib/server/firestore-rest';
+import { getPublicLesson } from '../../src/lib/features/reader/public-lesson';
+import { getDocument } from '../../src/lib/firebase/firestore-rest';
 import { MemoryPrefs } from '../../src/lib/storage/prefs';
 import { PATCHED, adminGet, adminList, adminSet, backend, denied, signedInUser } from './helpers';
 
@@ -59,7 +59,7 @@ describe('analytics journal', () => {
 	});
 });
 
-describe('SSR reads: unauthenticated REST of lessons and generated_lessons', () => {
+describe('browser reads of non-bundled lessons: unauthenticated REST of lessons and generated_lessons', () => {
 	it('a public lesson and a public generated lesson are served; a private generated lesson and unknown ids are null', async () => {
 		await adminSet('lessons/ssr_pub', { title: 'Public', language: 'es', type: 'text', content: 'Hola mundo.', userId: 'someone', createdAt: new Date('2026-01-01T00:00:00Z') });
 		await adminSet('generated_lessons/ssr_gen_pub', { title: 'Gen public', language: 'fr', type: 'text', content: 'Bonjour.', isPublic: true, userId: 'u' });
@@ -68,7 +68,7 @@ describe('SSR reads: unauthenticated REST of lessons and generated_lessons', () 
 		expect((await getPublicLesson('ssr_pub'))?.lesson.title).toBe('Public');
 		expect((await getPublicLesson('ssr_gen_pub'))?.source).toBe('generated_lessons');
 		// The rules let anyone read generated_lessons (the file says "public read since you filter by isPublic in the query"), so the
-		// private document IS returned by the raw REST read; the privacy of the text comes from lesson-source.ts checking isPublic.
+		// private document IS returned by the raw REST read; the privacy of the text comes from public-lesson.ts checking isPublic.
 		expect(await getDocument('generated_lessons', 'ssr_gen_priv')).toEqual(PATCHED ? null : expect.anything());
 		expect(await getPublicLesson('ssr_gen_priv')).toBeNull();
 		expect(await getPublicLesson('does_not_exist')).toBeNull();

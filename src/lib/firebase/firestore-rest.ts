@@ -1,5 +1,6 @@
-// Unauthenticated Firestore REST reads. The server holds NO credentials: the existing rules are the only
-// authority (public read on `lessons` and `generated_lessons`). The key is the public web API key.
+// Unauthenticated Firestore REST reads of public lesson documents, made from the browser (and by the integration suite).
+// No credentials and no Firebase SDK: the request is exactly what an anonymous visitor may read, so the existing rules
+// (public read on `lessons`, `isPublic` on `generated_lessons`) stay the only authority. The key is the public web API key.
 import { PUBLIC_FIREBASE_API_KEY, PUBLIC_FIREBASE_PROJECT_ID } from '$env/static/public';
 import type { TimestampLike } from '../domain/lesson';
 
@@ -44,8 +45,12 @@ export function decodeFields(fields: Record<string, RestValue>): Record<string, 
 	return out;
 }
 
-const base = () =>
-	process.env.FIRESTORE_REST_BASE ??
+/** e2e builds point at the mock server (VITE_FIRESTORE_REST_BASE at build time); the integration suite at the emulator. */
+const base = (): string =>
+	(import.meta.env.VITE_FIRESTORE_REST_BASE as string | undefined) ||
+	(import.meta.env.MODE === 'integration'
+		? (globalThis as unknown as { process: { env: Record<string, string> } }).process.env.FIRESTORE_REST_BASE
+		: '') ||
 	`https://firestore.googleapis.com/v1/projects/${PUBLIC_FIREBASE_PROJECT_ID}/databases/(default)/documents`;
 
 /**
@@ -60,7 +65,7 @@ export async function getDocument(
 	const url = `${base()}/${collection}/${encodeURIComponent(id)}?key=${PUBLIC_FIREBASE_API_KEY}`;
 	let res: Response;
 	try {
-		res = await fetchFn(url, { signal: AbortSignal.timeout(4000), headers: { accept: 'application/json' } });
+		res = await fetchFn(url, { signal: AbortSignal.timeout(8000), headers: { accept: 'application/json' } });
 	} catch (e) {
 		throw new FirestoreUnavailableError(`Firestore REST request failed: ${(e as Error).message}`);
 	}

@@ -39,38 +39,117 @@ test.describe('no JavaScript', () => {
 	});
 });
 
-// ---------- SSR from Firestore REST (mocked) ----------
-test.describe('Firestore SSR', () => {
-	test('lessons/{id}: 200, text in HTML, public cache headers', async ({ request }) => {
-		const res = await request.get('/lesson/fs_lesson');
-		expect(res.status()).toBe(200);
-		expect(await res.text()).toContain('Served by Firestore.');
-		const cc = res.headers()['cache-control'];
-		expect(cc).toContain('public');
-		expect(cc).toContain('s-maxage=300');
+/** Clicks an in-app link, which SvelteKit's router turns into a client-side transition (as every lesson link and goto() in the app). */
+async function clientNavigate(page: import('@playwright/test').Page, href: string): Promise<void> {
+	await page.evaluate((h) => {
+		const a = document.createElement('a');
+		a.href = h;
+		a.textContent = 'go';
+		document.querySelector('main')!.prepend(a);
+		a.click();
+	}, href);
+}
+
+// ---------- lessons that are not bundled: static shell, read from Firestore in the browser (REST mocked) ----------
+test.describe('non-bundled lessons (Firestore, browser-rendered)', () => {
+	test('opened directly: the shell (no lesson text in the HTML), then the lesson read from lessons/{id}', async ({ page, request }) => {
+		const raw = await request.get('/lesson/fs_lesson');
+		expect(raw.status()).toBe(200); // the /lesson/** rewrite to the shell: a static host has no 404 to give before the browser asks Firestore
+		expect(await raw.text()).not.toContain('Served by Firestore.');
+		const auth: Array<string | undefined> = [];
+		page.on('request', (r) => r.url().includes('/documents/') && auth.push(r.headers()['authorization']));
+		await page.goto('/lesson/fs_lesson');
+		await expect(page.locator('h1')).toHaveText('Firestore Lesson');
+		await expect(page.locator('p[data-i="0"]')).toHaveText('Served by Firestore.');
+		await expect(page).toHaveTitle('Firestore Lesson | Fluly');
+		await expect(page.locator('meta[name="robots"]')).toHaveCount(0); // a found lesson may be indexed
+		await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://fluly.io/lesson/fs_lesson');
+		expect(auth.length).toBeGreaterThan(0);
+		expect(auth.filter(Boolean)).toEqual([]); // anonymous reads: the rules decide, as for any visitor
+		await ready(page);
+		await expect(page.getByTestId('play')).toBeVisible(); // the same reader as a bundled lesson
 	});
-	test('generated_lessons with isPublic: 200', async ({ request }) => {
-		const res = await request.get('/lesson/gen_public');
-		expect(res.status()).toBe(200);
-		expect(await res.text()).toContain('Bonjour le monde.');
-		expect(res.headers()['cache-control']).toContain('s-maxage=300');
+
+	test('generated_lessons with isPublic is shown; without it the text is never shown', async ({ page }) => {
+		await page.goto('/lesson/gen_public');
+		await expect(page.locator('p[data-i="0"]')).toHaveText('Bonjour le monde.');
+		await expect(page.locator('article')).toHaveAttribute('lang', 'fr');
+		await page.goto('/lesson/gen_private');
+		await expect(page.getByTestId('lesson-missing')).toContainText('This lesson was not found.');
+		await expect(page.locator('body')).not.toContainText('Secret text');
+		await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
 	});
-	test('generated_lessons without isPublic: 404 + noindex, text not leaked', async ({ request }) => {
-		const res = await request.get('/lesson/gen_private');
-		expect(res.status()).toBe(404);
-		expect(res.headers()['x-robots-tag']).toContain('noindex');
-		expect(await res.text()).not.toContain('Secret text');
+
+	test('missing: "This lesson was not found." with noindex, after a loading state that is noindex too', async ({ page }) => {
+		let release!: () => void;
+		const held = new Promise<void>((r) => (release = r));
+		await page.route('**/documents/lessons/does_not_exist?*', async (route) => {
+			await held;
+			await route.continue();
+		});
+		await page.goto('/lesson/does_not_exist');
+		await expect(page.getByTestId('lesson-loading')).toHaveText('Loading lesson...');
+		await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
+		release();
+		await expect(page.getByTestId('lesson-missing')).toContainText('This lesson was not found.');
+		await expect(page.locator('h1')).toHaveText('Lesson not found');
+		await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
+		await expect(page).toHaveTitle('Lesson not found | Fluly');
 	});
-	test('unknown id: 404 + noindex', async ({ request }) => {
-		const res = await request.get('/lesson/does_not_exist');
-		expect(res.status()).toBe(404);
-		expect(res.headers()['x-robots-tag']).toContain('noindex');
-		expect(await res.text()).toContain('noindex');
+
+	test('a Firestore outage is shown as an outage (never as "not found"), noindex, and Try again reloads it', async ({ page }) => {
+		await page.goto('/lesson/fs_down');
+		await expect(page.getByTestId('lesson-down')).toContainText('Lessons are temporarily unavailable. Please try again.');
+		await expect(page.getByTestId('lesson-missing')).toHaveCount(0);
+		await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
+		let calls = 0;
+		await page.route('**/documents/*/fs_down?*', (r) => {
+			calls++;
+			return r.fulfill({ status: 404, body: '{}' });
+		});
+		await page.getByTestId('lesson-retry').click();
+		await expect(page.getByTestId('lesson-missing')).toBeVisible();
+		expect(calls).toBeGreaterThan(0);
 	});
-	test('Firestore outage is a 503 and never cached as a 404', async ({ request }) => {
-		const res = await request.get('/lesson/fs_down');
-		expect(res.status()).toBe(503);
-		expect(res.headers()['cache-control']).toBe('no-store');
+
+	test('in-app navigation to a non-bundled lesson: no __data.json, no HTML shell fetched as data, audio context kept', async ({ page }) => {
+		const asked: string[] = [];
+		page.on('request', (r) => asked.push(new URL(r.url()).pathname));
+		await page.goto('/lesson/fx_story_en');
+		await ready(page);
+		await page.evaluate(() => ((window as unknown as { __sameDocument: boolean }).__sameDocument = true));
+		// a client-side transition, as the story creator's goto() and every in-app lesson link make
+		await clientNavigate(page, '/lesson/fs_lesson');
+		await expect(page).toHaveURL(/\/lesson\/fs_lesson$/);
+		await expect(page.locator('h1')).toHaveText('Firestore Lesson');
+		await expect(page.locator('p[data-i="0"]')).toHaveText('Served by Firestore.');
+		expect(await page.evaluate(() => (window as unknown as { __sameDocument?: boolean }).__sameDocument)).toBe(true);
+		expect(asked.filter((p) => p.endsWith('__data.json'))).toEqual([]);
+		expect(asked).toContain('/catalog/lessons/fs_lesson.json'); // the 404 that says "not bundled"
+		// and back to a bundled one: its static JSON, no Firestore read
+		const before = asked.length;
+		await page.goBack();
+		await expect(page.locator('h1')).toHaveText('The Tall Man');
+		expect(asked.slice(before).some((p) => p.includes('/documents/'))).toBe(false);
+	});
+
+	test('in-app navigation to a missing lesson shows the not-found state in place', async ({ page }) => {
+		await page.goto('/lesson/fx_story_en');
+		await ready(page);
+		await clientNavigate(page, '/lesson/does_not_exist');
+		await expect(page.getByTestId('lesson-missing')).toContainText('This lesson was not found.');
+		await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
+	});
+
+	test('bundled lessons are still plain static pages: text in the raw HTML, no Firestore read', async ({ page, request }) => {
+		const res = await request.get('/lesson/fx_story_en');
+		expect(await res.text()).toContain('Hello world.');
+		expect(res.headers()['cache-control']).toContain('s-maxage=600');
+		const firestore: string[] = [];
+		page.on('request', (r) => r.url().includes('/documents/') && firestore.push(r.url()));
+		await page.goto('/lesson/fx_story_en');
+		await ready(page);
+		expect(firestore).toEqual([]);
 	});
 });
 
@@ -448,10 +527,9 @@ test.describe('signed in', () => {
 		expect(await page.evaluate(() => caches.keys())).toEqual([]);
 	});
 
-	test("an unknown id that is the user's own lesson renders client-side (server still says 404 noindex)", async ({ page }) => {
+	test("an id that is not public but is the user's own lesson renders client-side, noindex", async ({ page }) => {
 		await seedFake(page, { ...seed, ownLessons: { 'u1/own_1': { title: 'My Own Lesson', language: 'en', content: 'Mine. Yes.', sentences: ['Mine.', 'Yes.'] } } });
-		const res = await page.goto('/lesson/own_1');
-		expect(res?.status()).toBe(404);
+		await page.goto('/lesson/own_1');
 		await expect(page.locator('h1')).toHaveText('My Own Lesson', { timeout: 5000 });
 		await expect(page.locator('p[data-i="0"]')).toHaveText('Mine.');
 		await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');

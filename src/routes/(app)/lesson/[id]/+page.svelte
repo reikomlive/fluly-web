@@ -1,41 +1,69 @@
 <script lang="ts">
-	import { PUBLIC_SITE_ORIGIN } from '$env/static/public';
-	import LessonArticle from '$lib/features/reader/LessonArticle.svelte';
-	import { onMount } from 'svelte';
-	import { hasResumeFor, loadReaderOnDemand } from '$lib/features/reader/lazy-reader';
-	import { readSignedInHint } from '$lib/state/hint';
+	// Bundled lessons arrive with their data (prerendered HTML, or the static JSON on in-app navigation). Other ids are read
+	// from Firestore in the browser: loading, then the lesson, "not found" or an outage. Those three states are noindex.
+	import { invalidateAll } from '$app/navigation';
+	import LessonPage from '$lib/features/reader/LessonPage.svelte';
+	import type { RemoteLesson } from '$lib/features/reader/public-lesson';
 
 	let { data } = $props();
-	const view = $derived(data.lesson);
-	let active = $state(-1);
-	let Reader = $state<typeof import('$lib/features/reader/LessonReader.svelte').default | null>(null);
-	onMount(() =>
-		// First interaction or Play loads the reader. Signed-in returners (hint) and lessons with a saved position also load it on idle.
-		loadReaderOnDemand(
-			() => void import('$lib/features/reader/LessonReader.svelte').then((m) => (Reader = m.default)),
-			readSignedInHint() || hasResumeFor(view.id) ? 1500 : null
-		)
-	);
-	const origin = PUBLIC_SITE_ORIGIN || 'https://fluly.io';
-	const canonical = $derived(`${origin}/lesson/${encodeURIComponent(view.id)}`);
-	const title = $derived(`${view.title} | Fluly`);
+	const missing = () => import('$lib/features/reader/LessonMissing.svelte');
+
+	let remote = $state<RemoteLesson | null>(null);
+	$effect(() => {
+		const p = data.remote;
+		remote = null;
+		p?.then((r) => {
+			if (data.remote === p) remote = r;
+		});
+	});
+	// The missing state sets its own head (LessonMissing); loading and outage are set here.
+	const stateHead = $derived(!data.lesson && (remote === null || remote.status === 'down'));
 </script>
 
 <svelte:head>
-	<title>{title}</title>
-	<meta name="description" content={view.description} />
-	<link rel="canonical" href={canonical} />
-	<meta property="og:type" content="article" />
-	<meta property="og:site_name" content="Fluly" />
-	<meta property="og:title" content={title} />
-	<meta property="og:description" content={view.description} />
-	<meta property="og:url" content={canonical} />
-	<meta property="og:image" content={view.imageUrl ?? `${origin}/images/fluly_home_lessons.webp`} />
-	<meta name="twitter:card" content="summary_large_image" />
-	<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+	{#if stateHead}
+		<title>{remote?.status === 'down' ? 'Lessons unavailable | Fluly' : 'Fluly'}</title>
+		<meta name="robots" content="noindex" />
+	{/if}
 </svelte:head>
 
-{#key view.id}
-	<LessonArticle {view} activeIndex={active} />
-	{#if Reader}<Reader {view} onActive={(i: number) => (active = i)} />{/if}
-{/key}
+{#snippet loading()}
+	<section class="lesson-state" aria-busy="true" data-testid="lesson-loading">
+		<p role="status">Loading lesson...</p>
+	</section>
+{/snippet}
+
+{#if data.lesson}
+	<LessonPage view={data.lesson} />
+{:else if data.remote}
+	{#await data.remote}
+		{@render loading()}
+	{:then r}
+		{#if r.status === 'found'}
+			<LessonPage view={r.lesson} />
+		{:else if r.status === 'missing'}
+			{#await missing() then M}<M.default id={data.id} />{/await}
+		{:else}
+			<section class="lesson-state" role="alert" data-testid="lesson-down">
+				<h1>Something went wrong</h1>
+				<p>Lessons are temporarily unavailable. Please try again.</p>
+				<p><button type="button" class="retry" onclick={() => invalidateAll()} data-testid="lesson-retry">Try again</button></p>
+			</section>
+		{/if}
+	{/await}
+{:else}
+	{@render loading()}
+{/if}
+
+<style>
+	.lesson-state {
+		max-inline-size: var(--measure);
+		margin-inline: auto;
+		padding: var(--space-8) var(--space-4);
+	}
+	.retry {
+		min-block-size: 2.75rem;
+		padding-inline: var(--space-4);
+		font: inherit;
+	}
+</style>

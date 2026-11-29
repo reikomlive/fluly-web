@@ -1,0 +1,493 @@
+diff --git a/packages/shared_ui/lib/services/streak/streak_tracker.dart b/packages/shared_ui/lib/services/streak/streak_tracker.dart
+index 789fbf8..6f8f289 100644
+--- a/packages/shared_ui/lib/services/streak/streak_tracker.dart
++++ b/packages/shared_ui/lib/services/streak/streak_tracker.dart
+@@ -17,6 +17,7 @@ import 'package:shared_ui/blocs/auth/auth_event.dart';
+ import 'package:shared_ui/blocs/auth/auth_state.dart';
+ import 'package:shared_ui/screens/home/widgets/overlays/smart_fab/widgets/smart_fab_snackbar.dart';
+ import 'package:shared_ui/services/streak/streak_engine.dart';
++import 'package:shared_ui/services/wallet/wallet_service.dart';
+ import 'package:shared_ui/utils/success_snackk_bar.dart';
+ import 'package:shared_preferences/shared_preferences.dart';
+ 
+@@ -61,6 +62,10 @@ class StreakTracker {
+       const DeviceStreakTimeZoneProvider();
+   static StreakCalendar calendar = const DeviceLocalStreakCalendar();
+ 
++  /// Every coin change goes through the Supabase `wallet` function; the app
++  /// never writes users/{uid}.wallet (the Firestore rules refuse it).
++  static WalletService wallet = WalletService();
++
+   static String? _cachedUserId;
+   static StreakState? _cachedState;
+   static int _cachedStreak = 0;
+@@ -304,8 +309,11 @@ class StreakTracker {
+   }
+ 
+   /// Restores a recent break by spending the user's existing virtual coins.
+-  /// The wallet debit and repair record share one Firestore transaction, so
+-  /// concurrent taps cannot spend twice or repair twice.
++  /// The server (`wallet` function) checks the repair window, Premium and the
++  /// balance, and writes the debit together with the repair records in one
++  /// Firestore transaction, so concurrent taps cannot spend twice or repair
++  /// twice. A lost answer is retried once with the same request id, which the
++  /// server answers from its ledger without charging again.
+   static Future<bool> repairWithCoins(BuildContext context) async {
+     final authBloc = context.read<AuthBloc>();
+     final authState = authBloc.state;
+@@ -314,110 +322,25 @@ class StreakTracker {
+     final user = authState.user;
+     final zoneId = timeZoneProvider.currentTimeZoneId();
+     final now = DateTime.now();
+-    final fallback = await _loadState(
+-      user.id,
+-      user.streakDays,
+-      user.lastLoginDate,
+-      zoneId,
++    final requestId = WalletService.newRequestId();
++    var result = await wallet.repairStreak(
++      requestId: requestId,
++      timeZoneId: zoneId,
+     );
+-    final firestore = FirebaseFirestore.instance;
+-    final userRef = firestore.collection('users').doc(user.id);
+-    final stateRef = userRef.collection('streakState').doc('current');
+-    final outcome = await firestore
+-        .runTransaction<(StreakState, double)?>((transaction) async {
+-          final stateSnapshot = await transaction.get(stateRef);
+-          final userSnapshot = await transaction.get(userRef);
+-          final userData = userSnapshot.data() ?? const <String, dynamic>{};
+-          final current = stateSnapshot.exists && stateSnapshot.data() != null
+-              ? StreakState.fromMap(
+-                  Map<String, Object?>.from(stateSnapshot.data()!),
+-                )
+-              : fallback;
+-          final walletData = Map<String, dynamic>.from(
+-            (userData['wallet'] as Map?) ?? const <String, dynamic>{},
+-          );
+-          final coins = (walletData['coins'] as num?)?.toDouble() ?? 0;
+-          // Repairs are a Premium perk; everyone else pays with earned coins.
+-          final cost = userData['isPremium'] == true
+-              ? 0
+-              : config.repairCoinCost;
+-          if (coins < cost) return null;
+-
+-          final repaired = StreakEngine.repair(
+-            state: current,
+-            now: now,
+-            timeZoneId: zoneId,
+-            paymentConfirmed: true,
+-            comebackChallengeCompleted: false,
+-            config: config,
+-            calendar: calendar,
+-          );
+-          if (!repaired.events.any(
+-            (event) => event.type == StreakEventType.repairCompleted,
+-          )) {
+-            return null;
+-          }
+-
+-          final updatedWallet = {
+-            ...walletData,
+-            'coins': coins - cost,
+-          };
+-          final repairDate = repaired.events
+-              .firstWhere(
+-                (event) => event.type == StreakEventType.repairCompleted,
+-              )
+-              .localDate;
+-          final day = repaired.state.records[repairDate]!;
+-          transaction.set(
+-            userRef.collection('streakDays').doc(day.localDate),
+-            day.toMap(),
+-          );
+-          transaction.set(stateRef, {
+-            ...repaired.state.toMap(),
+-            'version': 2,
+-            'updatedAt': FieldValue.serverTimestamp(),
+-          });
+-          transaction
+-              .set(userRef.collection('streakRepairs').doc(day.localDate), {
+-                'localDate': day.localDate,
+-                'coinsSpent': cost,
+-                'createdAt': FieldValue.serverTimestamp(),
+-              });
+-          for (final event in repaired.events) {
+-            transaction.set(
+-              userRef
+-                  .collection('streakEvents')
+-                  .doc('${event.type.name}_${event.localDate}'),
+-              {
+-                'eventType': _analyticsName(event.type),
+-                'localDate': event.localDate,
+-                'coinsSpent': cost,
+-                'timeZoneId': zoneId,
+-                'createdAt': FieldValue.serverTimestamp(),
+-              },
+-            );
+-          }
+-          transaction.set(userRef, {
+-            'wallet': updatedWallet,
+-            'streakDays': repaired.state.current,
+-            'longestStreak': repaired.state.longest,
+-            'streakPrevious': 0,
+-            'lastActiveDate': repaired.state.lastActiveDate,
+-            'streakRepairDeadline': FieldValue.delete(),
+-            'streakUpdatedAt': FieldValue.serverTimestamp(),
+-          }, SetOptions(merge: true));
+-          return (repaired.state, coins - config.repairCoinCost);
+-        })
+-        .catchError((Object error) {
+-          debugPrint('StreakTracker: repair transaction failed: $error');
+-          return null;
+-        });
+-
+-    if (outcome == null) return false;
+-    final updatedState = outcome.$1;
++    if (!result.ok && result.retryable) {
++      result = await wallet.repairStreak(
++        requestId: requestId,
++        timeZoneId: zoneId,
++      );
++    }
++    if (!result.ok || result.state == null) {
++      debugPrint('StreakTracker: repair refused: ${result.code}');
++      return false;
++    }
++    final updatedState = StreakState.fromMap(result.state!);
+     await _saveLocal(user.id, updatedState, now);
+     final updatedWallet = WalletBalance(
+-      coins: outcome.$2,
++      coins: result.coins ?? user.wallet.coins,
+       realMoney: user.wallet.realMoney,
+       pendingEarnings: user.wallet.pendingEarnings,
+       currency: user.wallet.currency,
+@@ -430,8 +353,32 @@ class StreakTracker {
+     return true;
+   }
+ 
++  /// Best effort: the server pays the coins the synced streak events earned.
++  /// A failed claim is caught up by the next one (events stay claimable for
++  /// two days).
++  static Future<void> _claimCoins(AuthBloc authBloc) async {
++    final coins = await wallet.claimStreakCoins();
++    if (coins == null) return;
++    final state = authBloc.state;
++    if (state is! AuthAuthenticated) return;
++    final user = state.user;
++    authBloc.add(
++      AuthInternalUserUpdated(
++        user.copyWith(
++          wallet: WalletBalance(
++            coins: coins,
++            realMoney: user.wallet.realMoney,
++            pendingEarnings: user.wallet.pendingEarnings,
++            currency: user.wallet.currency,
++          ),
++        ),
++      ),
++    );
++  }
++
+   static Future<StreakSummary> summary(BuildContext context) async {
+-    final authState = context.read<AuthBloc>().state;
++    final authBloc = context.read<AuthBloc>();
++    final authState = authBloc.state;
+     final zoneId = timeZoneProvider.currentTimeZoneId();
+     if (authState is! AuthAuthenticated) {
+       return StreakEngine.summarize(
+@@ -460,6 +407,7 @@ class StreakTracker {
+       );
+       await _removePending(authState.user.id, pending);
+       await _saveLocal(authState.user.id, state, DateTime.now());
++      unawaited(_claimCoins(authBloc));
+     } catch (error) {
+       debugPrint(
+         'StreakTracker: using local summary while sync is unavailable: $error',
+@@ -593,6 +541,7 @@ class StreakTracker {
+       );
+       await _removePending(userId, pending);
+       await _saveLocal(userId, remote, now);
++      unawaited(_claimCoins(authBloc));
+       final latestEvent = pending.isEmpty
+           ? null
+           : (pending.toList()
+@@ -778,6 +727,11 @@ class StreakTracker {
+           'localDate': event.localDate,
+           if (event.value != null) 'value': event.value,
+           'timeZoneId': timeZoneId,
++          // The `wallet` function pays these (streak_claim); old app versions
++          // credited them in this transaction and never set the mark.
++          if (event.type == StreakEventType.extended ||
++              event.type == StreakEventType.milestone)
++            'walletClaim': true,
+           'createdAt': FieldValue.serverTimestamp(),
+         });
+       }
+@@ -793,7 +747,6 @@ class StreakTracker {
+         ).toMap(),
+         'updatedAt': FieldValue.serverTimestamp(),
+       });
+-      final coinsEarned = streakCoinsEarned(reconciled.events, config);
+       final previousLastLogin = _readDate(userData['lastLoginDate']);
+       final shouldAdvanceLastLogin =
+           latestEvent != null &&
+@@ -814,13 +767,6 @@ class StreakTracker {
+         'streakRepairDeadline': newState.repairDeadlineUtc == null
+             ? FieldValue.delete()
+             : Timestamp.fromDate(newState.repairDeadlineUtc!),
+-        if (coinsEarned > 0)
+-          'wallet': {
+-            'coins':
+-                (((userData['wallet'] as Map?)?['coins'] as num?)?.toDouble() ??
+-                    0) +
+-                coinsEarned,
+-          },
+         'streakTimeZoneId': timeZoneId,
+         'streakUpdatedAt': FieldValue.serverTimestamp(),
+         if (latestEvent != null && shouldAdvanceLastLogin)
+diff --git a/packages/shared_ui/lib/services/wallet/wallet_service.dart b/packages/shared_ui/lib/services/wallet/wallet_service.dart
+new file mode 100644
+index 0000000..4a46046
+--- /dev/null
++++ b/packages/shared_ui/lib/services/wallet/wallet_service.dart
+@@ -0,0 +1,146 @@
++import 'dart:convert';
++import 'dart:math';
++
++import 'package:firebase_auth/firebase_auth.dart';
++import 'package:http/http.dart' as http;
++import 'package:shared_ui/config/environment.dart';
++
++/// What the `wallet` function answered to a streak repair.
++class WalletRepairResult {
++  const WalletRepairResult({
++    required this.ok,
++    this.code,
++    this.state,
++    this.cost = 0,
++    this.coins,
++    this.isPremium = false,
++  });
++
++  final bool ok;
++
++  /// When [ok] is false: not_repairable, not_enough_coins, unauthorized,
++  /// temporary, network.
++  final String? code;
++
++  /// The repaired streak state (the map StreakState.fromMap reads).
++  final Map<String, Object?>? state;
++  final int cost;
++
++  /// The balance after the repair, as the server wrote it.
++  final double? coins;
++  final bool isPremium;
++
++  bool get retryable => code == 'network' || code == 'temporary';
++
++  static WalletRepairResult parse(int status, String body) {
++    Map<String, dynamic> data;
++    try {
++      data = jsonDecode(body) as Map<String, dynamic>;
++    } catch (_) {
++      data = const {};
++    }
++    if (status < 200 || status >= 300 || data['ok'] != true) {
++      return WalletRepairResult(
++        ok: false,
++        code: data['code'] as String? ??
++            (status >= 500 ? 'temporary' : 'error'),
++        coins: (data['coins'] as num?)?.toDouble(),
++      );
++    }
++    final state = data['state'];
++    if (state is! Map) {
++      return const WalletRepairResult(ok: false, code: 'bad_response');
++    }
++    return WalletRepairResult(
++      ok: true,
++      state: Map<String, Object?>.from(state),
++      cost: (data['cost'] as num?)?.toInt() ?? 0,
++      coins: (data['coins'] as num?)?.toDouble(),
++      isPremium: data['isPremium'] == true,
++    );
++  }
++}
++
++/// Talks to the Supabase `wallet` function, the only writer of
++/// users/{uid}.wallet. The app never names an amount: the server works it out
++/// from what is stored (streak state, Premium, recorded streak events).
++class WalletService {
++  WalletService({
++    http.Client? client,
++    Future<String?> Function()? tokenProvider,
++    String? baseUrl,
++  }) : _client = client ?? http.Client(),
++       _tokenProvider = tokenProvider ?? _firebaseToken,
++       _url = '${baseUrl ?? Environment.supabaseUrl}/functions/v1/wallet';
++
++  final http.Client _client;
++  final Future<String?> Function() _tokenProvider;
++  final String _url;
++
++  static const _timeout = Duration(seconds: 30);
++
++  static Future<String?> _firebaseToken() async =>
++      FirebaseAuth.instance.currentUser?.getIdToken();
++
++  /// A new id for one repair tap. A retry of the same tap reuses it, so the
++  /// server never charges twice.
++  static String newRequestId() {
++    final random = Random.secure();
++    return List.generate(
++      16,
++      (_) => random.nextInt(256).toRadixString(16).padLeft(2, '0'),
++    ).join();
++  }
++
++  Future<(int, String)?> _post(Map<String, Object?> body) async {
++    final token = await _tokenProvider();
++    if (token == null) return null;
++    final response = await _client
++        .post(
++          Uri.parse(_url),
++          headers: {
++            'Authorization': 'Bearer $token',
++            'Content-Type': 'application/json',
++          },
++          body: jsonEncode(body),
++        )
++        .timeout(_timeout);
++    return (response.statusCode, response.body);
++  }
++
++  Future<WalletRepairResult> repairStreak({
++    required String requestId,
++    required String timeZoneId,
++  }) async {
++    try {
++      final response = await _post({
++        'action': 'streak_repair',
++        'requestId': requestId,
++        'timeZoneId': timeZoneId,
++      });
++      if (response == null) {
++        return const WalletRepairResult(ok: false, code: 'unauthorized');
++      }
++      return WalletRepairResult.parse(response.$1, response.$2);
++    } catch (_) {
++      return const WalletRepairResult(ok: false, code: 'network');
++    }
++  }
++
++  /// Asks the server to pay the streak coins it has not paid yet. Returns the
++  /// new balance when something was credited, otherwise null. Safe to call
++  /// after every sync: each day and each milestone pays once.
++  Future<double?> claimStreakCoins() async {
++    try {
++      final response = await _post({'action': 'streak_claim'});
++      if (response == null || response.$1 != 200) return null;
++      final data = jsonDecode(response.$2) as Map<String, dynamic>;
++      if (data['ok'] != true || ((data['credited'] as num?) ?? 0) <= 0) {
++        return null;
++      }
++      return (data['coins'] as num?)?.toDouble();
++    } catch (_) {
++      return null;
++    }
++  }
++}
+diff --git a/packages/shared_ui/test/wallet_service_test.dart b/packages/shared_ui/test/wallet_service_test.dart
+new file mode 100644
+index 0000000..17fd739
+--- /dev/null
++++ b/packages/shared_ui/test/wallet_service_test.dart
+@@ -0,0 +1,87 @@
++import 'dart:convert';
++
++import 'package:flutter_test/flutter_test.dart';
++import 'package:http/http.dart' as http;
++import 'package:http/testing.dart';
++import 'package:shared_ui/services/wallet/wallet_service.dart';
++
++void main() {
++  WalletService service(http.Response Function(http.Request) answer,
++          {List<http.Request>? seen, String? token = 'id-token'}) =>
++      WalletService(
++        client: MockClient((request) async {
++          seen?.add(request);
++          return answer(request);
++        }),
++        tokenProvider: () async => token,
++        baseUrl: 'https://x.supabase.co',
++      );
++
++  test('repair sends the Firebase token and the request id, never an amount',
++      () async {
++    final seen = <http.Request>[];
++    final result = await service(
++      (_) => http.Response(
++        jsonEncode({
++          'ok': true,
++          'cost': 50,
++          'coins': 70,
++          'isPremium': false,
++          'state': {'current': 6, 'repaired': true},
++        }),
++        200,
++      ),
++      seen: seen,
++    ).repairStreak(requestId: 'abc12345', timeZoneId: 'UTC');
++    expect(result.ok, isTrue);
++    expect(result.coins, 70);
++    expect(result.state?['current'], 6);
++    expect(seen.single.url.toString(),
++        'https://x.supabase.co/functions/v1/wallet');
++    expect(seen.single.headers['Authorization'], 'Bearer id-token');
++    expect(jsonDecode(seen.single.body), {
++      'action': 'streak_repair',
++      'requestId': 'abc12345',
++      'timeZoneId': 'UTC',
++    });
++  });
++
++  test('refusals, server errors and lost answers', () async {
++    final refused = await service((_) => http.Response(
++            jsonEncode({'ok': false, 'code': 'not_enough_coins'}), 200))
++        .repairStreak(requestId: 'abc12345', timeZoneId: 'UTC');
++    expect([refused.ok, refused.code, refused.retryable],
++        [false, 'not_enough_coins', false]);
++    final down = await service((_) => http.Response('{}', 503))
++        .repairStreak(requestId: 'abc12345', timeZoneId: 'UTC');
++    expect([down.code, down.retryable], ['temporary', true]);
++    final lost = await service((_) => throw http.ClientException('offline'))
++        .repairStreak(requestId: 'abc12345', timeZoneId: 'UTC');
++    expect([lost.code, lost.retryable], ['network', true]);
++    final signedOut = await service((_) => http.Response('{}', 200),
++            token: null)
++        .repairStreak(requestId: 'abc12345', timeZoneId: 'UTC');
++    expect(signedOut.code, 'unauthorized');
++  });
++
++  test('claim returns the balance only when something was credited', () async {
++    expect(
++        await service((_) => http.Response(
++                jsonEncode({'ok': true, 'credited': 5, 'coins': 25}), 200))
++            .claimStreakCoins(),
++        25);
++    expect(
++        await service((_) => http.Response(
++                jsonEncode({'ok': true, 'credited': 0, 'coins': 25}), 200))
++            .claimStreakCoins(),
++        isNull);
++    expect(await service((_) => http.Response('{}', 401)).claimStreakCoins(),
++        isNull);
++  });
++
++  test('request ids are 32 hex characters and differ', () {
++    final a = WalletService.newRequestId();
++    expect(a, matches(RegExp(r'^[0-9a-f]{32}$')));
++    expect(WalletService.newRequestId(), isNot(a));
++  });
++}

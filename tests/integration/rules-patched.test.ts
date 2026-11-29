@@ -2,7 +2,7 @@
 // Each "allowed" case is a write exactly as the Flutter apps make it (UserService.followUser, CommunityLessonsService.toggleLike / addComment / incrementLessonViews),
 // so the patch cannot break mobile; each "denied" case is a way to abuse the looser rules.
 import { describe, expect, it } from 'vitest';
-import { getPublicLesson } from '../../src/lib/server/lesson-source';
+import { getPublicLesson } from '../../src/lib/features/reader/public-lesson';
 import { PATCHED, REST, adminGet, adminSet, backend, idTokenOf, restWrite, signedInUser } from './helpers';
 
 const patch = (path: string, fields: Record<string, unknown>, token: string | null, mask: string[]) =>
@@ -125,7 +125,7 @@ describe.runIf(PATCHED)('patched rules: generated lessons', () => {
     expect(q.status).toBe(200);
     const rows = (await q.json()) as Array<{ document?: { name: string } }>;
     expect(rows.filter((r) => r.document).map((r) => r.document!.name.split('/').pop())).toEqual(['gp_pub']);
-    // the web's server side render: the private lesson is not served
+    // the web's browser read of a non-bundled lesson: the private lesson is not shown
     expect(await getPublicLesson('gp_priv')).toBeNull();
     expect((await getPublicLesson('gp_pub'))?.source).toBe('generated_lessons');
   });

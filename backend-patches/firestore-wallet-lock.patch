@@ -1,0 +1,47 @@
+--- a/apps/fluly/firestore.rules
++++ b/apps/fluly/firestore.rules
+@@ -48,11 +48,36 @@
+         return ['isPremium', 'premiumType', 'premiumStatus', 'premiumProductId',
+                 'premiumCheckedAt', 'premiumAdminGrant', 'subscriptionExpiry',
+                 'subscriptionId', 'purchaseToken', 'lastPurchaseDate'];
++      }
++      // Coins, and the counters that pay them, are written only by the Supabase `wallet` and `referral` functions
++      // (service account, so not subject to these rules). Before this, the owner could write any balance.
++      function coinFields() {
++        return ['wallet', 'transactionHistory', 'earningsStats', 'giftsReceived', 'giftsSent',
++                'totalGiftsValue', 'referralCount', 'referralCode'];
++      }
++      // A new account may only start with what UserModel.toMap and the web's newUserDoc write: no coins, no money.
++      function startsWithNoCoins(d) {
++        let w = d.get('wallet', {});
++        let e = d.get('earningsStats', {});
++        return w.keys().hasOnly(['coins', 'realMoney', 'pendingEarnings', 'currency'])
++          && w.get('coins', 0) == 0 && w.get('realMoney', 0) == 0 && w.get('pendingEarnings', 0) == 0
++          && d.get('transactionHistory', []).size() == 0
++          && d.get('giftsReceived', []).size() == 0 && d.get('giftsSent', []).size() == 0
++          && d.get('totalGiftsValue', 0) == 0
++          && e.keys().hasOnly(['totalEarned', 'monthlyEarnings', 'weeklyEarnings', 'totalWithdrawn',
++                               'availableForWithdrawal', 'totalSubscribers', 'totalPurchases',
++                               'lastPayoutDate', 'lastPayoutAmount'])
++          && e.get('totalEarned', 0) == 0 && e.get('monthlyEarnings', 0) == 0 && e.get('weeklyEarnings', 0) == 0
++          && e.get('totalWithdrawn', 0) == 0 && e.get('availableForWithdrawal', 0) == 0
++          && e.get('totalSubscribers', 0) == 0 && e.get('totalPurchases', 0) == 0
++          && e.get('lastPayoutDate', null) == null && e.get('lastPayoutAmount', 0) == 0
++          && !d.keys().hasAny(['referralCount', 'referralCode']);
+       }
+       allow create: if isAdmin() || (
+         isOwner(userId)
+         && request.resource.data.get('isPremium', false) == false
+         && !request.resource.data.keys().removeAll(['isPremium']).hasAny(premiumFields())
++        && startsWithNoCoins(request.resource.data)
+       );
+       // Following someone updates THEIR document too (UserService.followUser): a signed-in user may add or remove only their own uid in `followers`.
+       function onlyMyFollowerChange() {
+@@ -68,6 +93,7 @@
+       allow update: if isAdmin() || (
+         isOwner(userId)
+         && !request.resource.data.diff(resource.data).affectedKeys().hasAny(premiumFields())
++        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(coinFields())
+       ) || onlyMyFollowerChange();
+       allow delete: if isAdmin();
+ 

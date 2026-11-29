@@ -55,7 +55,14 @@ export function planStreakSync(a: {
 	fallbackUserStreak: number;
 	fallbackLastLogin: Date | null;
 	calendar?: StreakCalendar;
+	/**
+	 * true (default, Flutter today): the transaction credits the earned coins to users/{uid}.wallet itself.
+	 * false (PUBLIC_WALLET_FUNCTION): no wallet write; the streak and milestone events are marked `walletClaim: true` and the
+	 * Supabase `wallet` function credits them (action streak_claim). Required once backend-patches/firestore-wallet-lock.patch is deployed.
+	 */
+	creditCoins?: boolean;
 }): SyncPlan {
+	const creditCoins = a.creditCoins ?? true;
 	const cal = a.calendar ?? deviceCalendar;
 	const userData = a.userDoc ?? {};
 	const wallet = userData.wallet as { coins?: unknown } | undefined;
@@ -85,7 +92,14 @@ export function planStreakSync(a: {
 		const value = e.value === undefined ? '' : `_${e.value}`;
 		events.push({
 			id: `${e.type}_${e.localDate}${value}`,
-			data: { eventType: ANALYTICS_NAME[e.type], localDate: e.localDate, ...(e.value !== undefined ? { value: e.value } : {}), timeZoneId: a.timeZoneId, createdAt: { $serverTimestamp: true } }
+			data: {
+				eventType: ANALYTICS_NAME[e.type],
+				localDate: e.localDate,
+				...(e.value !== undefined ? { value: e.value } : {}),
+				timeZoneId: a.timeZoneId,
+				...(!creditCoins && (e.type === 'extended' || e.type === 'milestone') ? { walletClaim: true } : {}),
+				createdAt: { $serverTimestamp: true }
+			}
 		});
 	}
 	const state: StreakMap = {
@@ -110,7 +124,7 @@ export function planStreakSync(a: {
 		streakPrevious: newState.previousStreak,
 		// Lets the reminder job warn before the repair window closes.
 		streakRepairDeadline: newState.repairDeadlineUtc ? { $timestamp: newState.repairDeadlineUtc.toISOString() } : { $delete: true },
-		...(coinsEarned > 0 ? { wallet: { coins: (typeof wallet?.coins === 'number' ? wallet.coins : 0) + coinsEarned } } : {}),
+		...(creditCoins && coinsEarned > 0 ? { wallet: { coins: (typeof wallet?.coins === 'number' ? wallet.coins : 0) + coinsEarned } } : {}),
 		streakTimeZoneId: a.timeZoneId,
 		streakUpdatedAt: { $serverTimestamp: true },
 		...(latestEvent && shouldAdvanceLastLogin ? { lastStreakActivity: latestEvent.activity } : {})

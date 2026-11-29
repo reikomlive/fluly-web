@@ -4,6 +4,7 @@ import { planRestDay, activityToMap, activityFromMap, deviceCalendar, emptyStrea
 import { planStreakSync } from '$lib/domain/streak-sync';
 import { planRepair, planRestDayWrite, type RepairResult } from '$lib/domain/streak-repair';
 import type { Backend } from '$lib/firebase/backend';
+import { newRequestId, type WalletApi } from '$lib/features/wallet/wallet-client';
 import type { PrefsStore } from '$lib/storage/prefs';
 
 export interface StreakUser {
@@ -27,6 +28,15 @@ export interface TrackerDeps {
 	calendar?: StreakCalendar;
 	/** Called after a recorded (non-lesson) activity, for analytics. */
 	onRecorded?: (activity: StreakActivity, firstActivityToday: boolean) => void;
+	/**
+	 * The Supabase `wallet` function (PUBLIC_WALLET_FUNCTION). When set, the client never writes users/{uid}.wallet: the repair runs on
+	 * the server, and the sync leaves the streak coins to the server (streak_claim after each sync). When null, Flutter's client writes.
+	 */
+	wallet?: WalletApi | null;
+	/** The balance the server reported after a claim (to refresh the shown coins). */
+	onCoins?: (coins: number) => void;
+	/** Request ids for repairs (tests). */
+	requestId?: () => string;
 }
 
 /** Dart sends DateTime.now().timeZoneName (an abbreviation); the web has the IANA id, which is what the field is meant to hold. */
@@ -97,6 +107,7 @@ export class StreakTracker {
 			state = await this.syncPending(user, zoneId, this.now(), pending);
 			await this.removePending(user.uid, pending);
 			this.saveLocal(user.uid, state);
+			void this.claimCoins();
 		} catch {
 			// Sync unavailable: reconcile what is stored locally (Dart: "using local summary while sync is unavailable").
 			state = reconcile({ state, activities: [], now: this.now(), timeZoneId: zoneId, calendar: cal }).state;
@@ -135,6 +146,7 @@ export class StreakTracker {
 	 * Null when the repair window ended, there are too few coins or the write failed.
 	 */
 	async repairWithCoins(user: StreakUser): Promise<RepairResult | null> {
+		if (this.d.wallet) return this.repairOnServer(user, this.d.wallet);
 		const zoneId = this.zone();
 		const now = this.now();
 		const fallback = this.loadState(user, zoneId);
@@ -148,6 +160,26 @@ export class StreakTracker {
 		if (!outcome) return null;
 		this.saveLocal(user.uid, outcome.state);
 		return outcome;
+	}
+
+	/** The same repair, decided and written by the wallet function in one transaction (cost, Premium and the window are checked there). */
+	private async repairOnServer(user: StreakUser, wallet: WalletApi): Promise<RepairResult | null> {
+		const requestId = (this.d.requestId ?? newRequestId)();
+		const input = { requestId, timeZoneId: this.zone() };
+		let r = await wallet.repairStreak(input);
+		// The answer may have been lost after the server committed: the same id returns the stored result and never charges twice.
+		if (!r.ok && (r.code === 'network' || r.code === 'temporary')) r = await wallet.repairStreak(input);
+		if (!r.ok || !r.state) return null;
+		this.saveLocal(user.uid, r.state);
+		return { state: r.state, cost: r.cost ?? 0, coinsLeft: r.coins ?? 0, isPremium: r.isPremium === true };
+	}
+
+	/** Best effort: the server pays what the synced events earned. A failure is caught up by the next claim (events stay claimable for two days). */
+	private async claimCoins(): Promise<void> {
+		const wallet = this.d.wallet;
+		if (!wallet) return;
+		const r = await wallet.claimStreakCoins();
+		if (r && r.credited > 0) this.d.onCoins?.(r.coins);
 	}
 
 	private loadState(user: StreakUser, zoneId: string): StreakState {
@@ -191,6 +223,7 @@ export class StreakTracker {
 			const remote = await this.syncPending(user, zoneId, now, pending);
 			await this.removePending(user.uid, pending);
 			this.saveLocal(user.uid, remote);
+			await this.claimCoins();
 		} catch {
 			// stays queued for the next sync (Dart: "Firestore sync queued for retry")
 		}
@@ -199,7 +232,7 @@ export class StreakTracker {
 	private async syncPending(user: StreakUser, zoneId: string, now: Date, pending: StreakActivityEvent[]): Promise<StreakState> {
 		const backend = await this.d.backend();
 		return backend.runStreakTransaction(user.uid, (stateDoc, userDoc) =>
-			planStreakSync({ stateDoc, userDoc, pending, now, timeZoneId: zoneId, fallbackUserStreak: user.streakDays, fallbackLastLogin: user.lastLoginDate, calendar: this.cal() })
+			planStreakSync({ stateDoc, userDoc, pending, now, timeZoneId: zoneId, fallbackUserStreak: user.streakDays, fallbackLastLogin: user.lastLoginDate, calendar: this.cal(), creditCoins: !this.d.wallet })
 		);
 	}
 

@@ -32,8 +32,8 @@ export function shouldHandle(req: Req, origin: string): boolean {
 
 /** `/lesson/<id>` (the prerendered page) */
 export const isLessonPage = (pathname: string) => /^\/lesson\/[^/]+$/.test(pathname);
-/** `/lesson/<id>/__data.json` (client side navigation to a lesson) */
-export const isLessonData = (pathname: string) => /^\/lesson\/[^/]+\/__data\.json$/.test(pathname);
+/** `/catalog/lessons/<id>.json`: a bundled lesson's data (client side navigation to a lesson). Checked before isCatalogData. */
+export const isLessonData = (pathname: string) => /^\/catalog\/lessons\/[^/]+\.json$/.test(pathname);
 export const isCatalogData = (pathname: string) => /^\/catalog\/.+\.json$/.test(pathname);
 export const isImmutableAsset = (pathname: string) => pathname.startsWith('/_app/immutable/');
 

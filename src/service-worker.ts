@@ -2,7 +2,7 @@
 /// <reference lib="webworker" />
 // Offline and caching (ARCHITECTURE.md 8.5), first registered on fluly.io (no earlier worker to replace).
 //  - precache: the build's immutable app files and the offline page
-//  - lesson pages the person opened (last 30) and lesson data: network first, cached copy when offline
+//  - lesson pages the person opened (last 30): network first, cached copy when offline; lesson data (/catalog/lessons/*.json): stale while revalidate
 //  - /catalog/*.json: stale while revalidate
 //  - navigations: network first, then the cached lesson, then the offline page
 //  - never handled or stored: non-GET, Range, any request with Authorization, anything cross-origin (Firestore, Auth, Supabase, LiveKit, translation, media)

@@ -30,7 +30,7 @@
 			<li><a href="/progress" data-testid="row-progress"><strong>{t('Journey')}</strong><span class="muted">{t('Your progress, goals, and learning activity')}</span></a></li>
 			<li><a href="/settings" data-testid="row-settings"><strong>{t('Account & app settings')}</strong><span class="muted">{t('Preferences, data, and account access')}</span></a></li>
 			<li><a href={`${FLUTTER_ORIGIN}/profile`} data-sveltekit-reload data-testid="row-invite"><strong>{t('Invite friends')}</strong><span class="muted">{t('Open in the Fluly app')}</span></a></li>
-			<li><a href={`${FLUTTER_ORIGIN}/profile`} data-sveltekit-reload><strong>{t('My Practice')}</strong><span class="muted">{t('Open in the Fluly app')}</span></a></li>
+			<li><a href="/practice"><strong>{t('My Practice')}</strong></a></li>
 		</ul>
 		<p class="muted legal">© 2026 FLULY LTD. &middot; <a href="/privacy" data-sveltekit-reload>{t('Privacy')}</a> &middot; <a href="/terms" data-sveltekit-reload>{t('Terms')}</a></p>
 	{:else}

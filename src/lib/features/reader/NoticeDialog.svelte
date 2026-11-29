@@ -41,7 +41,7 @@
 		<p>You have reached today's free dictionary limit. Premium removes the limit.</p>
 		<div class="actions">
 			<Button variant="quiet" onclick={() => dialog.close()}>{t('Close')}</Button>
-			<a class="go" href="https://app.fluly.io/premium">{t('Go Premium')}</a>
+			<a class="go" href="/premium">{t('Go Premium')}</a>
 		</div>
 	{/if}
 </dialog>

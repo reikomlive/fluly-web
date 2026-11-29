@@ -33,10 +33,24 @@ else if (mode === 'rooms-patch' && !roomsApplied) {
 	const p = spawnSync('patch', ['--silent', '--forward', 'tests/integration/.work/firestore.rules', 'backend-patches/firestore-rules-rooms.patch'], { stdio: 'inherit' });
 	if (p.status !== 0) throw new Error('backend-patches/firestore-rules-rooms.patch does not apply to the current rules');
 }
-console.log(`integration rules: ${mode}`);
+// backend-patches/firestore-wallet-lock.patch (NOT applied in the monorepo): `WALLET_LOCK=1 npm run test:integration` applies it to the copy
+// (any mode) and the tests assert the locked behaviour (WALLET_LOCK_PATCHED=1). Detected when the copied rules already contain it.
+let walletLocked = readFileSync('tests/integration/.work/firestore.rules', 'utf8').includes('function coinFields()');
+if (process.env.WALLET_LOCK === '1' && !walletLocked) {
+	const p = spawnSync('patch', ['--silent', '--forward', 'tests/integration/.work/firestore.rules', 'backend-patches/firestore-wallet-lock.patch'], { stdio: 'inherit' });
+	if (p.status !== 0) throw new Error('backend-patches/firestore-wallet-lock.patch does not apply to the current rules');
+	walletLocked = true;
+}
+console.log(`integration rules: ${mode}${walletLocked ? ' + wallet lock' : ''}`);
 
 const studioJava = '/Applications/Android Studio.app/Contents/jbr/Contents/Home';
 const env = { ...process.env, RULES_MODE: mode };
+// The lesson comments and game leaderboard patches were applied to the monorepo rules on 2026-11-29: when the copied rules contain them,
+// the strict halves of those tests run (the same switches can still be set by hand with FLULY_RULES).
+const copied = readFileSync('tests/integration/.work/firestore.rules', 'utf8');
+if (copied.includes('LessonComment.toMap writes')) env.LESSON_COMMENTS_PATCHED ??= '1';
+if (copied.includes('MatchmakingService.updateLeaderboard writes')) env.LEADERBOARD_PATCHED ??= '1';
+if (walletLocked) env.WALLET_LOCK_PATCHED ??= '1';
 if (!env.JAVA_HOME && existsSync(`${studioJava}/bin/java`)) env.JAVA_HOME = studioJava;
 if (env.JAVA_HOME) env.PATH = `${env.JAVA_HOME}/bin:${env.PATH}`;
 

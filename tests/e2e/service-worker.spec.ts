@@ -88,7 +88,7 @@ test.describe('service worker (fluly.io)', () => {
 		const marker = await page.evaluate(async () => {
 			// same-origin requests carrying credentials: with an Authorization header, and a catalog request the worker would normally cache
 			const a = await fetch('/catalog/cards/_languages.json', { headers: { Authorization: 'Bearer secret-token' } }).then((r) => r.status);
-			const b = await fetch('/lesson/fx_story_en/__data.json', { headers: { authorization: 'Bearer secret-token' } }).then((r) => r.status);
+			const b = await fetch('/catalog/lessons/fx_story_en.json', { headers: { authorization: 'Bearer secret-token' } }).then((r) => r.status);
 			// a cross-origin request (Firestore style) with a token
 			await fetch('http://localhost:4390/v1/projects/p/databases/(default)/documents/users/u1', { headers: { Authorization: 'Bearer secret-token' } }).catch(() => undefined);
 			return [a, b];
@@ -98,7 +98,7 @@ test.describe('service worker (fluly.io)', () => {
 		const all = Object.values(urls).flat();
 		expect(all.some((u) => u.includes('4390') || u.includes('firestore') || u.includes('googleapis') || u.includes('supabase'))).toBe(false);
 		expect(all).not.toContain('/catalog/cards/_languages.json');
-		expect(all.some((u) => u.includes('/lesson/fx_story_en/__data.json'))).toBe(false);
+		expect(all.some((u) => u.includes('/catalog/lessons/fx_story_en.json'))).toBe(false);
 		// and no stored body contains the token or a user's private data
 		const bodies = await page.evaluate(async () => {
 			let text = '';

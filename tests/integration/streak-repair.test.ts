@@ -7,6 +7,9 @@ import { stateFromMap, type StreakMap } from '../../src/lib/domain/streak';
 import { adminGet, adminList, adminSet, backend, denied, signedInUser } from './helpers';
 
 const G = golden as unknown as Record<string, any>;
+// With backend-patches/firestore-wallet-lock.patch (WALLET_LOCK=1) the client may no longer write the wallet: the client-side repair
+// below is refused and the same repair runs in the wallet function instead (tests/integration/wallet.test.ts covers both).
+const WALLET_LOCKED = process.env.WALLET_LOCK_PATCHED === '1';
 const utc = {
 	weekday: (i: Date) => (i.getUTCDay() === 0 ? 7 : i.getUTCDay()),
 	dateKey: (i: Date) => i.toISOString().slice(0, 10),
@@ -20,7 +23,7 @@ async function seedBroken(uid: string, user: Record<string, any>) {
 }
 
 describe('streak repair with coins (real rules)', () => {
-	it('spends 50 coins in one transaction: wallet, repair day, repair record, events, state and the legacy fields', async () => {
+	it.skipIf(WALLET_LOCKED)('spends 50 coins in one transaction: wallet, repair day, repair record, events, state and the legacy fields', async () => {
 		const { uid } = await signedInUser('rep');
 		await seedBroken(uid, { displayName: 'R', wallet: { coins: 120, currency: 'USD' }, streakDays: 0, streakPrevious: 5, streakRepairDeadline: new Date('2026-03-10T00:00:00Z') });
 		const r = await tracker('2026-03-08T10:00:00Z').repairWithCoins({ uid, streakDays: 0, lastLoginDate: null });
@@ -38,7 +41,7 @@ describe('streak repair with coins (real rules)', () => {
 		expect((await adminGet(`users/${uid}`))?.wallet).toMatchObject({ coins: 70 });
 	});
 
-	it('writes nothing with too few coins or after the 48 hour window', async () => {
+	it.skipIf(WALLET_LOCKED)('writes nothing with too few coins or after the 48 hour window', async () => {
 		const poor = await signedInUser('poor');
 		await seedBroken(poor.uid, { displayName: 'P', wallet: { coins: 49 } });
 		expect(await tracker('2026-03-08T10:00:00Z').repairWithCoins({ uid: poor.uid, streakDays: 0, lastLoginDate: null })).toBeNull();
@@ -49,7 +52,7 @@ describe('streak repair with coins (real rules)', () => {
 		expect((await adminGet(`users/${late.uid}`))?.wallet).toMatchObject({ coins: 500 });
 	});
 
-	it('is free for a Premium account (isPremium is read from the document, never written)', async () => {
+	it.skipIf(WALLET_LOCKED)('is free for a Premium account (isPremium is read from the document, never written)', async () => {
 		const { uid } = await signedInUser('prem');
 		await seedBroken(uid, { displayName: 'P', wallet: { coins: 3 }, isPremium: true });
 		const r = await tracker('2026-03-08T10:00:00Z').repairWithCoins({ uid, streakDays: 0, lastLoginDate: null });

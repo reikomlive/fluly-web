@@ -21,7 +21,7 @@ describe('what the worker may handle', () => {
 	});
 	it('path classes', () => {
 		expect([isLessonPage('/lesson/abc'), isLessonPage('/lesson/abc/__data.json'), isLessonPage('/lesson')]).toEqual([true, false, false]);
-		expect([isLessonData('/lesson/abc/__data.json'), isLessonData('/lesson/abc')]).toEqual([true, false]);
+		expect([isLessonData('/catalog/lessons/abc.json'), isLessonData('/catalog/lessons/a.b%C3%A8.json'), isLessonData('/lesson/abc/__data.json'), isLessonData('/catalog/cards/fr/manifest.json')]).toEqual([true, true, false, false]);
 		expect([isCatalogData('/catalog/cards/fr/manifest.json'), isCatalogData('/catalog/x.png')]).toEqual([true, false]);
 		expect(isImmutableAsset('/_app/immutable/entry/app.js')).toBe(true);
 		expect(OFFLINE_URL).toBe('/offline');
