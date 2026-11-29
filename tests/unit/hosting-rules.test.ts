@@ -51,13 +51,18 @@ describe('Hosting rules for /lesson', () => {
 		expect(headersFor(site, '/about')).toMatchObject({ 'x-content-type-options': 'nosniff', 'x-frame-options': 'SAMEORIGIN' });
 	});
 	it('headers: clean URLs and rewritten pages are revalidated by the browser, so a deploy never leaves stale HTML pointing at removed chunks', () => {
-		for (const p of ['/', '/home', '/about', '/profile/abc', '/r/room1', '/_shell.html', '/de/about.html']) {
+		for (const p of ['/', '/home', '/about', '/profile/abc', '/r/room1', '/speak/room/x', '/_shell.html', '/language/fr.html']) {
 			expect(headersFor(site, p)['cache-control'], p).toContain('max-age=0');
 		}
 		expect(headersFor(site, '/_app/immutable/x.js')['cache-control']).toContain('immutable');
 		expect(headersFor(site, '/service-worker.js')['cache-control']).toBe('no-cache');
+		expect(headersFor(site, '/_app/env.js')['cache-control']).toBe('no-cache');
+		expect(headersFor(site, '/_app/version.json')['cache-control']).toBe('no-cache');
 		expect(headersFor(site, '/lesson/x')['cache-control']).toContain('s-maxage=600');
 		expect(headersFor(site, '/logo.png')['cache-control']).toBeUndefined();
+	});
+	it('header regexes use only RE2 syntax (Firebase Hosting rejects lookarounds and backreferences at deploy time)', () => {
+		for (const h of site.headers ?? []) if (h.regex) expect(h.regex).not.toMatch(/\(\?[=!<]|\\[1-9]/);
 	});
 	it('the repo firebase.json is the proposed config, with only the fluly.io site (no app target)', () => {
 		const live = JSON.parse(readFileSync('firebase.json', 'utf8'));

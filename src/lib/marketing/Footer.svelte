@@ -60,7 +60,7 @@
         <h4 class="footer-heading">Resources</h4>
         <ul>
           <li><a href="/blog">Blog</a></li>
-          <li><a href="/help">Help Center</a></li>
+          <li><a href="mailto:reikomlive@gmail.com">Contact us</a></li>
           <li><a href="/community">Community</a></li>
      
         </ul>

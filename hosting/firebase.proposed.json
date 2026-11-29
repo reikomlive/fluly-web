@@ -67,6 +67,15 @@
           ]
         },
         {
+          "source": "/_app/@(env.js|version.json)",
+          "headers": [
+            {
+              "key": "Cache-Control",
+              "value": "no-cache"
+            }
+          ]
+        },
+        {
           "source": "/lesson/**",
           "headers": [
             {
@@ -85,7 +94,7 @@
           ]
         },
         {
-          "regex": "^/(?!_app/|lesson/|catalog/|service-worker\\.js$)(?:[^.]*|.*\\.html)$",
+          "regex": "^/(?:[^./]*|[^./]*\\.html|(?:about|admin|blog|community|complete\\-profile|cookies|edit_profile|features|game\\-hub|games|home|inbox|invite|journey|language|leaderboard|learn\\-more|library|login|offline|onboarding|people|placement\\-test|playlist|practice|premium|pricing|privacy|profile|profile\\-details|progress|quiz|r|settings|speak|terms|vocabulary|web\\-login|welcome)/[^.]*(?:\\.html)?)$",
           "headers": [
             {
               "key": "Cache-Control",

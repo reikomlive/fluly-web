@@ -9,7 +9,7 @@
   "scripts": {
     "dev": "vite dev",
     "catalog": "tsx scripts/build-catalog.ts",
-    "prebuild": "node scripts/ensure-env.mjs && npm run prune-translations && node scripts/optimize-images.mjs && npm run catalog && npm run tatoeba && npm run lemmas",
+    "prebuild": "node scripts/ensure-env.mjs && npm run prune-translations && node scripts/optimize-images.mjs && npm run storybooks && npm run catalog && npm run tatoeba && npm run lemmas",
     "build": "vite build",
     "postbuild": "node scripts/report-bundle.mjs",
     "preview": "node scripts/merge-into-hosting.mjs && node scripts/serve-hosting.mjs",
@@ -31,7 +31,8 @@
     "bundle": "node scripts/report-bundle.mjs",
     "images": "node scripts/optimize-images.mjs",
     "tatoeba": "tsx scripts/build-tatoeba.ts",
-    "lemmas": "tsx scripts/build-lemmas.ts"
+    "lemmas": "tsx scripts/build-lemmas.ts",
+    "storybooks": "node scripts/stage-storybooks.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
