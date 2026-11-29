@@ -60,6 +60,20 @@
     align-items: center;
   }
 
+  /* Desktop: logo left, menu centred (equal side columns, so the menu stays centred with nothing on the right). */
+  @media (min-width: 769px) {
+    .header-content {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+    }
+    .logo {
+      justify-self: start;
+    }
+    .main-nav {
+      grid-column: 2;
+    }
+  }
+
   /* ── Logo ── */
   .logo {
     position: relative;
