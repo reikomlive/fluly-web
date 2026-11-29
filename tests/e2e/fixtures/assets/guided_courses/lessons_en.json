@@ -1,0 +1,111 @@
+[
+ {
+  "id": "fx_story_en",
+  "title": "The Tall Man",
+  "language": "en",
+  "userId": "system",
+  "type": "text",
+  "content": "Hello world. It's a nice day. Don't panic!",
+  "sentences": [
+   "Hello world.",
+   "It's a nice day.",
+   "Don't panic!"
+  ],
+  "transcript": [],
+  "difficulty": "A1",
+  "genre": "short_story",
+  "createdAt": "2025-12-14T23:39:05.249805"
+ },
+ {
+  "id": "fx_audio_en",
+  "title": "Audio Lesson",
+  "language": "en",
+  "userId": "system",
+  "type": "audio",
+  "audioUrl": "http://localhost:4390/media/test.wav",
+  "content": "One. Two. Three.",
+  "sentences": [],
+  "transcript": [
+   {
+    "text": "One small step.",
+    "start": 0.0,
+    "end": 1.0
+   },
+   {
+    "text": "Two small steps.",
+    "start": 1.0,
+    "end": 2.0
+   },
+   {
+    "text": "Three small steps.",
+    "start": 2.0,
+    "end": 3.5
+   }
+  ],
+  "difficulty": "A2"
+ },
+ {
+  "id": "fx_ar",
+  "title": "درس عربي",
+  "language": "ar",
+  "userId": "system",
+  "type": "text",
+  "content": "مرحبا بكم. كيف حالك؟",
+  "sentences": [
+   "مرحبا بكم.",
+   "كيف حالك؟"
+  ],
+  "transcript": []
+ },
+ {
+  "id": "fx_zh",
+  "title": "中文课",
+  "language": "zh",
+  "userId": "system",
+  "type": "text",
+  "content": "我爱你。你好吗？",
+  "sentences": [
+   "我爱你。",
+   "你好吗？"
+  ],
+  "transcript": []
+ },
+ {
+  "id": "yt_AAAAAAAAAAA",
+  "title": "A YouTube Course",
+  "language": "en",
+  "userId": "system_course",
+  "type": "news",
+  "videoUrl": "https://www.youtube.com/watch?v=AAAAAAAAAAA",
+  "imageUrl": "",
+  "content": "Welcome back. Let us begin.",
+  "sentences": [],
+  "transcript": [
+   {
+    "text": "Welcome back.",
+    "start": 0.0,
+    "end": 2.0
+   },
+   {
+    "text": "Let us begin.",
+    "start": 2.0,
+    "end": 4.0
+   }
+  ]
+ },
+ {
+  "id": "fx_audio_2",
+  "title": "Second Audio",
+  "language": "en",
+  "userId": "system",
+  "type": "audio",
+  "audioUrl": "http://localhost:4390/media/test.wav",
+  "content": "Another one. Here.",
+  "sentences": [
+   "Another one.",
+   "Here."
+  ],
+  "transcript": [],
+  "difficulty": "A1"
+ }
+]

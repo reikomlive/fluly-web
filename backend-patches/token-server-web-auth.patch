@@ -1,0 +1,46 @@
+diff --git a/apps/fluly/my-token-server/package.json b/apps/fluly/my-token-server/package.json
+index 7e0bcbb..3eb5f5a 100644
+--- a/apps/fluly/my-token-server/package.json
++++ b/apps/fluly/my-token-server/package.json
+@@ -4,7 +4,7 @@
+   "description": "",
+   "main": "index.js",
+   "scripts": {
+-    "test": "node --test test/token_policy.test.js test/ban_policy.test.js",
++    "test": "node --test test/token_policy.test.js test/ban_policy.test.js test/cors_preflight.test.js",
+     "test:emulator": "firebase emulators:exec --project demo-fluly-token --only auth,firestore 'node --test --test-concurrency=1 test/getToken.emulator.test.js test/banUser.emulator.test.js'"
+   },
+   "keywords": [],
+diff --git a/apps/fluly/my-token-server/test/cors_preflight.test.js b/apps/fluly/my-token-server/test/cors_preflight.test.js
+new file mode 100644
+index 0000000..288ad00
+--- /dev/null
++++ b/apps/fluly/my-token-server/test/cors_preflight.test.js
+@@ -0,0 +1,27 @@
++// A browser sends an OPTIONS preflight before a request with an Authorization header. The web app (Fluly Web) sends that header to
++// getToken and banUser, so both must answer the preflight and allow the header from any origin.
++const test = require('node:test');
++const assert = require('node:assert');
++const token = require('../lib/token_policy');
++const ban = require('../lib/ban_policy');
++
++const never = async () => {
++  throw new Error('a preflight must not read anything');
++};
++const handlers = {
++  getToken: token.createHandler({ verifyIdToken: never, getRoom: never, getUser: never, mintToken: never }),
++  banUser: ban.createHandler({ verifyIdToken: never, getRoom: never, addBan: never, removeParticipant: never }),
++};
++
++for (const [name, handler] of Object.entries(handlers)) {
++  test(`${name} answers a preflight and allows the Authorization header`, async () => {
++    const res = await handler({
++      httpMethod: 'OPTIONS',
++      headers: { origin: 'https://fluly.io', 'access-control-request-headers': 'authorization,content-type' },
++      queryStringParameters: {},
++    });
++    assert.strictEqual(res.statusCode, 200);
++    assert.strictEqual(res.headers['Access-Control-Allow-Origin'], '*');
++    assert.match(res.headers['Access-Control-Allow-Headers'], /Authorization/);
++  });
++}

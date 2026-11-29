@@ -1,0 +1,29 @@
+// Generates the INPUT of the mastery golden test (tests/unit/fixtures/mastery-golden.input.json); mastery-golden.dart.txt runs the real
+// MasteryEngine.build on it and writes the expected output (mastery-golden.json). Run: node mastery-golden.gen.mjs > mastery-golden.input.json
+const NOW = Date.UTC(2026, 7, 9, 12);
+let seed = 4242;
+const rnd = () => ((seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
+const pick = (a) => a[Math.floor(rnd() * a.length)];
+const abilities = ['listeningComprehension', 'readingComprehension', 'recognitionVocabulary', 'recallVocabulary', 'pronunciation', 'spokenProduction', 'grammarPatterns', 'communicativeTasks'];
+const tasks = ['recognize_everyday_words', 'recall_everyday_words', 'read_short_text', 'read_connected_text', 'listen_normal_speed', 'understand_introductions_normal_speed', 'pronounce_familiar_phrases', 'participate_live_conversation', 'build_basic_sentences', 'complete_a1_communicative_task', null, null, 'other_task'];
+const sources = ['sentence_quiz', 'vocabulary_review', 'podcast_listening', 'reading_completion', 'podcast_comprehension', 'reader_pronunciation', 'content_speaking_repeat', 'content_speaking_shadow', 'live_room', 'placement'];
+const scenarios = [];
+for (let s = 0; s < 60; s++) {
+	const n = [0, 1, 3, 8, 20, 45, 90, 130][s % 8];
+	const evidence = [];
+	const used = new Set();
+	for (let i = 0; i < n; i++) {
+		let t;
+		do t = NOW - Math.floor(rnd() * 400 * 86400000); while (used.has(t));
+		used.add(t);
+		evidence.push({
+			id: `e${s}_${i}`, language: pick(['es', 'es', 'es', 'ES', 'fr']), ability: pick(abilities),
+			score: Math.round(rnd() * 1000) / 1000, reliability: Math.round(rnd() * 1000) / 1000, occurredAtMs: t,
+			source: pick(sources), taskId: pick(tasks), metadata: rnd() < 0.1 ? { countsTowardMastery: false } : {}
+		});
+	}
+	evidence.sort((a, b) => b.occurredAtMs - a.occurredAtMs);
+	const vocabulary = Array.from({ length: [0, 0, 5, 30, 80][s % 5] }, (_, i) => ({ language: pick(['es', 'es', 'fr']), status: Math.floor(rnd() * 7) - 1, lastReviewedMs: NOW - Math.floor(rnd() * 100 * 86400000) + i }));
+	scenarios.push({ language: pick(['es', 'ES']), evidence, vocabulary });
+}
+console.log(JSON.stringify({ nowMs: NOW, scenarios }));

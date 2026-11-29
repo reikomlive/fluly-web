@@ -1,0 +1,128 @@
+import { expect, test, type Page } from '@playwright/test';
+import { seedFake } from './helpers';
+
+test.use({ locale: 'en-US' });
+const me = { isPremium: false, nativeLanguage: 'en', currentLanguage: 'fr', targetLanguages: ['fr'], languageLevels: { fr: 'A1' }, displayName: 'Ana', email: 'ana@example.com', topics: ['music'], learningGoal: 'travel', doc: { bio: 'Hello', city: 'Lisbon', country: 'Portugal', photoUrl: 'https://img.example/a.png' } };
+const other = { displayName: 'Bruno', email: 'bruno@private.example', city: 'Berlin', country: 'Germany', countryCode: 'DE', location: { latitude: 52.5, longitude: 13.4 }, bio: 'Guten Tag', targetLanguages: ['es'], languageLevels: { es: 'B1' }, topics: ['cooking'], xp: 450, streakDays: 7, followers: ['a'], following: ['b', 'c'] };
+const seed = (extra: Record<string, unknown> = {}) => ({ sessionUid: 'u1', users: { u1: { email: 'ana@example.com', profile: me } }, userDocs: { u2: other }, ...extra });
+const fake = (page: Page) => page.evaluate(() => (window as any).__flulyFake);
+
+test.describe('profile routes', () => {
+	test('/profile shows the signed-in person and routes to edit, settings and progress', async ({ page }) => {
+		await seedFake(page, seed());
+		await page.goto('/profile');
+		await expect(page.getByTestId('me-name')).toHaveText('Ana');
+		await expect(page.getByTestId('edit-link')).toHaveAttribute('href', '/edit_profile');
+		await expect(page.getByTestId('row-settings')).toHaveAttribute('href', '/settings');
+		await expect(page.getByTestId('row-progress')).toHaveAttribute('href', '/progress');
+	});
+
+	test('guests see a sign-in prompt on /profile and /edit_profile; /complete-profile sends them to /home', async ({ page }) => {
+		await seedFake(page, { sessionUid: null, users: {} });
+		await page.addInitScript(() => localStorage.setItem('flutter.guest_language_code', '"fr"'));
+		await page.goto('/profile');
+		await expect(page.getByTestId('profile-guest')).toBeVisible();
+		await page.goto('/edit_profile');
+		await expect(page.getByTestId('form-guest')).toBeVisible();
+		await page.goto('/complete-profile');
+		await expect(page).toHaveURL(/\/home$/);
+	});
+
+	test("another person's profile never shows email or location, although the document has them", async ({ page }) => {
+		await seedFake(page, seed());
+		await page.goto('/profile/u2');
+		await expect(page.getByTestId('pp-name')).toHaveText('Bruno');
+		await expect(page.getByTestId('pp-xp')).toHaveText('450');
+		await expect(page.getByTestId('pp-streak')).toHaveText('7');
+		await expect(page.getByTestId('pp-langs')).toContainText('Spanish');
+		const html = await page.content();
+		for (const secret of ['bruno@private.example', 'Berlin', 'Germany', '52.5', '13.4', 'latitude']) expect(html, secret).not.toContain(secret);
+	});
+
+	test('/profile/:ownId shows the own profile; /profile-details/:id shows the public view; unknown ids say so', async ({ page }) => {
+		await seedFake(page, seed());
+		await page.goto('/profile/u1');
+		await expect(page.getByTestId('me-name')).toHaveText('Ana');
+		await page.goto('/profile-details/u2');
+		await expect(page.getByTestId('pp-name')).toHaveText('Bruno');
+		await page.goto('/profile-details/nobody');
+		await expect(page.getByText('This profile is unavailable.')).toBeVisible();
+	});
+
+	test('edit profile writes only the AuthUpdateUser fields (no Premium field), regenerates keywords and syncs the Auth name', async ({ page }) => {
+		await seedFake(page, seed());
+		await page.goto('/edit_profile');
+		await page.getByTestId('pf-name').fill('Ana Maria');
+		await page.getByTestId('pf-bio').fill('New bio');
+		await page.getByTestId('pf-native').selectOption('es');
+		await page.getByTestId('pf-target-de').check();
+		await page.getByTestId('pf-level-de').selectOption('B2');
+		await page.getByTestId('pf-topic').fill('travel');
+		await page.getByTestId('pf-topic').press('Enter');
+		await page.getByTestId('pf-save').click();
+		await expect(page).toHaveURL(/\/profile$/);
+		const f = await fake(page);
+		expect(f.profileUpdates).toHaveLength(1);
+		const u = f.profileUpdates[0];
+		expect(u.uid).toBe('u1');
+		expect(Object.keys(u.fields).sort()).toEqual(['bio', 'city', 'country', 'displayName', 'languageLevels', 'learningGoal', 'nativeLanguage', 'searchKeywords', 'targetLanguages', 'topics']);
+		expect(u.fields).toMatchObject({ displayName: 'Ana Maria', bio: 'New bio', nativeLanguage: 'es', targetLanguages: ['fr', 'de'], languageLevels: { fr: 'A1', de: 'B2' }, topics: ['music', 'travel'], city: 'Lisbon' });
+		expect(u.fields.searchKeywords).toContain('ana maria');
+		for (const k of ['isPremium', 'premiumType', 'premiumStatus', 'subscriptionExpiry', 'purchaseToken']) expect(u.fields).not.toHaveProperty(k);
+		expect(f.authNames).toEqual(['Ana Maria']);
+	});
+
+	test('complete profile: a placeholder name is rejected; Skip saves only the name, Save adds the optional fields', async ({ page }) => {
+		await seedFake(page, seed({ users: { u1: { email: 'a@b.c', profile: { ...me, displayName: 'New User' } } } }));
+		await page.goto('/complete-profile');
+		await page.getByTestId('pf-name').fill('New User');
+		await page.getByTestId('pf-save').click();
+		await expect(page.getByRole('alert')).toContainText('Please enter a name');
+		await page.getByTestId('pf-name').fill('Ana Lopez');
+		await page.getByTestId('pf-skip').click();
+		await expect(page).toHaveURL(/\/home$/);
+		const f = await fake(page);
+		expect(Object.keys(f.profileUpdates[0].fields).sort()).toEqual(['displayName', 'searchKeywords']);
+	});
+
+	test('accessibility: axe finds no WCAG A/AA violations on the profile pages', async ({ page }) => {
+		const { default: AxeBuilder } = await import('@axe-core/playwright');
+		await seedFake(page, seed());
+		for (const url of ['/profile', '/profile/u2', '/edit_profile']) {
+			await page.goto(url);
+			await page.waitForTimeout(400);
+			const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+			expect(r.violations.map((v) => `${url} ${v.id} ${v.nodes.map((n) => n.target).join(' ')}`)).toEqual([]);
+		}
+	});
+});
+
+test('the static shell resolves a parameterised URL on the client (what the Hosting rewrite relies on)', async ({ page, request }) => {
+	await seedFake(page, seed());
+	const shell = await (await request.get('/_shell')).text();
+	// Emulates Hosting: /profile/u2 is answered with the prerendered shell, not by the server's route.
+	await page.route('**/profile/u2', (r) => r.fulfill({ status: 200, contentType: 'text/html', body: shell }));
+	await page.goto('/profile/u2');
+	await expect(page.getByTestId('pp-name')).toHaveText('Bruno');
+	await page.route('**/profile-details/u2', (r) => r.fulfill({ status: 200, contentType: 'text/html', body: shell }));
+	await page.goto('/profile-details/u2');
+	await expect(page.getByTestId('pp-name')).toHaveText('Bruno');
+});
+
+test.describe('profile location (approximate only)', () => {
+	test.use({ permissions: ['geolocation'], geolocation: { latitude: 33.57311, longitude: -7.58984 } });
+
+	test('"Use my approximate location" saves the grid position, never the reading, and shows no coordinates', async ({ page }) => {
+		await seedFake(page, seed());
+		await page.goto('/edit_profile');
+		await page.getByTestId('pf-locate').click();
+		await expect(page.getByTestId('pf-loc-saved')).toHaveText('Approximate location saved.');
+		expect(await page.content()).not.toMatch(/33\.57|7\.58|33\.6|-7\.6/);
+		await page.getByTestId('pf-country').selectOption('MA');
+		await page.getByTestId('pf-save').click();
+		await page.waitForURL('**/profile');
+		const w = (await fake(page)).profileWrites.at(-1);
+		expect(w.public).toMatchObject({ country: 'Morocco', countryCode: 'MA', coarseLocation: { $geo: { lat: 33.6, lng: -7.6 } } });
+		expect(JSON.stringify(w)).not.toMatch(/33\.57|7\.58/);
+	});
+});

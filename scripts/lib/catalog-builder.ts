@@ -1,0 +1,148 @@
+// Build-time catalog: the same lesson set and "first id wins" rule as
+// apps/fluly/tool/stage_web_offline.py `stage_lesson_index`, but the output is parsed Lesson JSON
+// (one file per id) instead of pointers. Used by scripts/build-catalog.ts and the tests.
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { gunzipSync } from 'node:zlib';
+import { mapCatalogLesson, type Lesson } from '../../src/lib/domain/lesson';
+import { SECTIONS, sectionOf, toCard, toRec, withSample, type CardManifest, type LessonCard, type Section } from '../../src/lib/domain/card';
+import { lessonTier } from '../../src/lib/domain/recommendation';
+import { catalogFileName } from '../../src/lib/catalog-path';
+
+/** Mirrors the `catalogs` tuple in stage_web_offline.py (pattern, stem prefix, owner). */
+const CATALOGS: ReadonlyArray<readonly [dir: string, filePrefix: string, stemPrefix: string, owner: string]> = [
+	['course_videos', '', '', 'system_course'],
+	['guided_courses', 'lessons_', 'lessons_', 'system'],
+	['native_videos', 'trending_', 'trending_', 'system_native'],
+	['audio_library', 'podcasts_', 'podcasts_', 'system_podcast'],
+	['beginner_books', 'beginner_', 'beginner_', 'system_beginner']
+];
+
+/** [asset path relative to build/web/assets, language, owner] exactly as in web-lesson-index.json. */
+export type IndexRecord = [string, string, string];
+
+export interface BuiltCatalog {
+	ids: string[];
+	/** Same shape as web-lesson-index.json. */
+	index: Record<string, IndexRecord>;
+}
+
+function sorted(names: string[]): string[] {
+	// Python sorted() on same-directory paths: plain code point order of file names.
+	return names.sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+}
+
+function listFiles(dir: string, match: (name: string) => boolean): string[] {
+	if (!existsSync(dir)) return [];
+	return sorted(readdirSync(dir).filter(match));
+}
+
+export function buildCatalog(opts: { assetsDir: string; storybooksDir: string; outDir: string | null; cardsDir?: string | null }): BuiltCatalog {
+	const index: Record<string, IndexRecord> = {};
+	const lessons = new Map<string, Lesson>();
+	const owners = new Map<string, string>();
+
+	const record = (items: unknown, path: string, language: string, owner: string) => {
+		if (!Array.isArray(items)) return;
+		for (const item of items) {
+			const id = typeof item === 'object' && item !== null && !Array.isArray(item) ? (item as { id?: unknown }).id : undefined;
+			if (typeof id !== 'string' || id === '') continue;
+			if (id in index) continue; // setdefault: first id wins
+			index[id] = [path, language, owner];
+			const lesson = mapCatalogLesson(item, language, owner);
+			if (lesson) {
+				lessons.set(id, lesson);
+				owners.set(id, owner);
+			}
+		}
+	};
+
+	for (const [dir, filePrefix, stemPrefix, owner] of CATALOGS) {
+		const folder = join(opts.assetsDir, dir);
+		for (const name of listFiles(folder, (n) => n.startsWith(filePrefix) && n.endsWith('.json'))) {
+			const stem = name.slice(0, -'.json'.length);
+			const language = stem.startsWith(stemPrefix) ? stem.slice(stemPrefix.length) : stem;
+			record(JSON.parse(readFileSync(join(folder, name), 'utf8')), `assets/${dir}/${name}`, language, owner);
+		}
+	}
+
+	for (const name of listFiles(opts.storybooksDir, (n) => n.startsWith('storybooks_') && n.endsWith('.json.gz'))) {
+		const language = name.slice('storybooks_'.length, -'.json.gz'.length);
+		const json = JSON.parse(gunzipSync(readFileSync(join(opts.storybooksDir, name))).toString('utf8'));
+		record(json, `storybooks/${name}`, language, 'system_storybooks');
+	}
+
+	if (opts.outDir) {
+		rmSync(opts.outDir, { recursive: true, force: true });
+		mkdirSync(join(opts.outDir, 'lessons'), { recursive: true });
+		for (const [id, lesson] of lessons) {
+			writeFileSync(join(opts.outDir, 'lessons', catalogFileName(id)), JSON.stringify(lesson));
+		}
+		writeFileSync(join(opts.outDir, 'index.json'), JSON.stringify({ ids: Object.keys(index) }));
+		writeFileSync(join(opts.outDir, 'web-lesson-index.json'), JSON.stringify(index));
+	}
+	if (opts.cardsDir) emitCards(opts.cardsDir, lessons, owners);
+	return { ids: Object.keys(index), index };
+}
+
+
+export const CARD_PAGE_SIZE = 50;
+/** Cards on the first-render row of each home section. */
+export const HEAD_SIZE = 12;
+/** "For you" candidate pool per language. */
+export const POOL_SIZE = 160;
+
+const time = (c: LessonCard) => (c.createdAt ? Date.parse(c.createdAt) || 0 : 0);
+const newestFirst = (a: LessonCard, b: LessonCard) => time(b) - time(a) || (a.id < b.id ? -1 : 1);
+
+/**
+ * Cards for the browser, split so no screen downloads more than it shows:
+ *   <lang>/manifest.json                counts and page totals per section
+ *   <lang>/<section>/<n>.json           pages of 50 cards (library, "Load more"), newest first
+ *   <lang>/<section>/head.json          first 12 cards (home rows)
+ *   <lang>/pool.json                    160 candidates spread over the levels, with a text sample (recommender)
+ */
+function emitCards(dir: string, lessons: Map<string, Lesson>, owners: Map<string, string>): void {
+	const byLanguage = new Map<string, Array<{ card: LessonCard; lesson: Lesson }>>();
+	for (const [id, lesson] of lessons) {
+		const lang = lesson.language.toLowerCase();
+		if (!byLanguage.has(lang)) byLanguage.set(lang, []);
+		byLanguage.get(lang)!.push({ card: toCard(lesson, owners.get(id) ?? ''), lesson });
+	}
+	rmSync(dir, { recursive: true, force: true });
+	mkdirSync(dir, { recursive: true });
+	const languages: Array<[string, number]> = [];
+	for (const [lang, entries] of byLanguage) {
+		const base = join(dir, encodeURIComponent(lang));
+		const cards = entries.map((e) => e.card).sort(newestFirst);
+		const manifest: CardManifest = { language: lang, total: cards.length, pageSize: CARD_PAGE_SIZE, sections: {} };
+		for (const section of SECTIONS) {
+			const inSection = cards.filter((c) => sectionOf(c) === section);
+			if (inSection.length === 0) continue;
+			const pages = Math.ceil(inSection.length / CARD_PAGE_SIZE);
+			manifest.sections[section as Section] = { count: inSection.length, pages };
+			mkdirSync(join(base, section), { recursive: true });
+			writeFileSync(join(base, section, 'head.json'), JSON.stringify(inSection.slice(0, HEAD_SIZE)));
+			for (let p = 0; p < pages; p++) {
+				writeFileSync(join(base, section, `${p + 1}.json`), JSON.stringify(inSection.slice(p * CARD_PAGE_SIZE, (p + 1) * CARD_PAGE_SIZE)));
+			}
+		}
+		// Pool: round-robin over difficulty tiers (newest first within a tier) so every level has candidates.
+		const lessonOf = new Map(entries.map((e) => [e.card.id, e.lesson]));
+		const tiers = new Map<number, LessonCard[]>();
+		for (const c of cards) {
+			const t = lessonTier(toRec(c)) ?? -1;
+			if (!tiers.has(t)) tiers.set(t, []);
+			tiers.get(t)!.push(c);
+		}
+		const lists = [...tiers.entries()].sort((a, b) => a[0] - b[0]).map(([, l]) => l);
+		const pool: LessonCard[] = [];
+		for (let i = 0; pool.length < POOL_SIZE && lists.some((l) => i < l.length); i++) {
+			for (const l of lists) if (i < l.length && pool.length < POOL_SIZE) pool.push(withSample(l[i], lessonOf.get(l[i].id)!));
+		}
+		writeFileSync(join(base, 'pool.json'), JSON.stringify(pool));
+		writeFileSync(join(base, 'manifest.json'), JSON.stringify(manifest));
+		languages.push([lang, cards.length]);
+	}
+	writeFileSync(join(dir, '_languages.json'), JSON.stringify(languages.sort((a, b) => b[1] - a[1])));
+}

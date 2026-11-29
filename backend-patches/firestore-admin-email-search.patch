@@ -1,0 +1,34 @@
+diff --git a/apps/fluly/firestore.indexes.json b/apps/fluly/firestore.indexes.json
+index b674b21..737e4c5 100644
+--- a/apps/fluly/firestore.indexes.json
++++ b/apps/fluly/firestore.indexes.json
+@@ -713,6 +713,13 @@
+     }
+   ],
+   "fieldOverrides": [
++    {
++      "collectionGroup": "private",
++      "fieldPath": "email",
++      "indexes": [
++        { "order": "ASCENDING", "queryScope": "COLLECTION_GROUP" }
++      ]
++    },
+     {
+       "collectionGroup": "activeDays",
+       "fieldPath": "date",
+diff --git a/apps/fluly/firestore.rules b/apps/fluly/firestore.rules
+index b2a754e..6946b74 100644
+--- a/apps/fluly/firestore.rules
++++ b/apps/fluly/firestore.rules
+@@ -428,6 +428,11 @@ match /practice_posts/{postId} {
+     match /{path=**}/activeDays/{day} {
+       allow read: if isAdmin();
+     }
++    // Admin search by email: the email lives in users/{uid}/private/profile, so searching means a collection group query over `private`.
++    // Only documents that hold an `email` field are readable this way (the room password secrets do not), and only by the admin.
++    match /{path=**}/private/{docId} {
++      allow read: if isAdmin() && 'email' in resource.data;
++    }
+ 
+     // Event log written by ActivityLoggerService / LessonAnalyzerService.
+     // Append-only: users may only create events stamped with their own uid.

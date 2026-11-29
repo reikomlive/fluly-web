@@ -1,0 +1,26 @@
+// Browser-side access to the build-time catalog cards: static/catalog/cards/<lang>/... (see catalog-builder.ts).
+// Nothing is downloaded until a screen asks for it, and each screen asks for the smallest piece it needs.
+import type { CardManifest, LessonCard, Section } from '../../domain/card';
+
+const cache = new Map<string, Promise<unknown>>();
+
+function get<T>(path: string, fallback: T, f: typeof fetch): Promise<T> {
+	let p = cache.get(path) as Promise<T> | undefined;
+	if (!p) {
+		p = f(path).then((r) => (r.ok ? (r.json() as Promise<T>) : fallback)).catch(() => fallback);
+		cache.set(path, p);
+	}
+	return p;
+}
+const base = (lang: string) => `/catalog/cards/${encodeURIComponent(lang.toLowerCase())}`;
+
+export const loadManifest = (lang: string, f: typeof fetch = fetch) => get<CardManifest | null>(`${base(lang)}/manifest.json`, null, f);
+export const loadPool = (lang: string, f: typeof fetch = fetch) => get<LessonCard[]>(`${base(lang)}/pool.json`, [], f);
+export const loadHead = (lang: string, section: Section, f: typeof fetch = fetch) => get<LessonCard[]>(`${base(lang)}/${section}/head.json`, [], f);
+/** Page numbers start at 1. */
+export const loadPage = (lang: string, section: Section, page: number, f: typeof fetch = fetch) =>
+	get<LessonCard[]>(`${base(lang)}/${section}/${page}.json`, [], f);
+
+export function clearCardCache(): void {
+	cache.clear();
+}

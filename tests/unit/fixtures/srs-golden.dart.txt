@@ -1,0 +1,31 @@
+import 'dart:convert';
+import 'dart:io';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:learning_core/learning_core.dart';
+import 'package:shared_models/lesson.dart';
+
+void main() {
+  test('golden', () {
+    final now = DateTime.utc(2026, 8, 9, 12);
+    final inputs = [{"difficulty": 6.5, "stability": 0.2, "reviewCount": 0, "lapses": 0, "minutesSinceReview": 0, "rating": 1}, {"difficulty": 6.5, "stability": 0.2, "reviewCount": 0, "lapses": 0, "minutesSinceReview": 0, "rating": 2}, {"difficulty": 6.5, "stability": 0.2, "reviewCount": 0, "lapses": 0, "minutesSinceReview": 0, "rating": 3}, {"difficulty": 6.5, "stability": 0.2, "reviewCount": 0, "lapses": 0, "minutesSinceReview": 0, "rating": 4}, {"difficulty": 5.0, "stability": 2.0, "reviewCount": 3, "lapses": 0, "minutesSinceReview": 2880, "rating": 1}, {"difficulty": 5.0, "stability": 2.0, "reviewCount": 3, "lapses": 0, "minutesSinceReview": 2880, "rating": 2}, {"difficulty": 5.0, "stability": 2.0, "reviewCount": 3, "lapses": 0, "minutesSinceReview": 2880, "rating": 3}, {"difficulty": 5.0, "stability": 2.0, "reviewCount": 3, "lapses": 0, "minutesSinceReview": 2880, "rating": 4}, {"difficulty": 4.0, "stability": 8.0, "reviewCount": 6, "lapses": 1, "minutesSinceReview": 12960, "rating": 1}, {"difficulty": 4.0, "stability": 8.0, "reviewCount": 6, "lapses": 1, "minutesSinceReview": 12960, "rating": 2}, {"difficulty": 4.0, "stability": 8.0, "reviewCount": 6, "lapses": 1, "minutesSinceReview": 12960, "rating": 3}, {"difficulty": 4.0, "stability": 8.0, "reviewCount": 6, "lapses": 1, "minutesSinceReview": 12960, "rating": 4}, {"difficulty": 8.0, "stability": 0.5, "reviewCount": 2, "lapses": 3, "minutesSinceReview": 300, "rating": 1}, {"difficulty": 8.0, "stability": 0.5, "reviewCount": 2, "lapses": 3, "minutesSinceReview": 300, "rating": 2}, {"difficulty": 8.0, "stability": 0.5, "reviewCount": 2, "lapses": 3, "minutesSinceReview": 300, "rating": 3}, {"difficulty": 8.0, "stability": 0.5, "reviewCount": 2, "lapses": 3, "minutesSinceReview": 300, "rating": 4}, {"difficulty": 2.0, "stability": 30.0, "reviewCount": 10, "lapses": 0, "minutesSinceReview": 57600, "rating": 1}, {"difficulty": 2.0, "stability": 30.0, "reviewCount": 10, "lapses": 0, "minutesSinceReview": 57600, "rating": 2}, {"difficulty": 2.0, "stability": 30.0, "reviewCount": 10, "lapses": 0, "minutesSinceReview": 57600, "rating": 3}, {"difficulty": 2.0, "stability": 30.0, "reviewCount": 10, "lapses": 0, "minutesSinceReview": 57600, "rating": 4}, {"difficulty": 10.0, "stability": 0.1, "reviewCount": 1, "lapses": 5, "minutesSinceReview": 30, "rating": 1}, {"difficulty": 10.0, "stability": 0.1, "reviewCount": 1, "lapses": 5, "minutesSinceReview": 30, "rating": 2}, {"difficulty": 10.0, "stability": 0.1, "reviewCount": 1, "lapses": 5, "minutesSinceReview": 30, "rating": 3}, {"difficulty": 10.0, "stability": 0.1, "reviewCount": 1, "lapses": 5, "minutesSinceReview": 30, "rating": 4}];
+    final out = <Map<String, dynamic>>[];
+    for (final i in inputs) {
+      final card = VocabularyItem(
+        id: 'aprender', userId: 'user', word: 'aprender', baseForm: 'aprender', language: 'es', translation: 'to learn',
+        status: 2, timesEncountered: 2,
+        lastReviewed: now.subtract(Duration(minutes: i['minutesSinceReview'] as int)),
+        createdAt: now.subtract(const Duration(days: 30)),
+        stability: (i['stability'] as num).toDouble(), difficulty: (i['difficulty'] as num).toDouble(),
+        lapses: i['lapses'] as int, reviewCount: i['reviewCount'] as int, dueAt: now,
+      );
+      final rec = SRSAlgorithm.retrievability(card, now: now);
+      final r = SRSAlgorithm.review(card, rating: i['rating'] as int, mode: VocabularyReviewMode.recognition, now: now);
+      out.add({
+        'difficulty': r.difficulty, 'stability': r.stability,
+        'intervalMinutes': r.dueAt.difference(now).inMinutes, 'status': r.status, 'lapses': r.lapses, 'retrievability': rec,
+        'reviewCount': r.reviewCount, 'timesEncountered': r.timesEncountered,
+      });
+    }
+    File('${Directory.current.path}/golden_out.json').writeAsStringSync(jsonEncode(out));
+  });
+}

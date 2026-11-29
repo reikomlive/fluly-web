@@ -1,0 +1,45 @@
+// Run in a throwaway Flutter package that depends on learning_core and shared_models:
+//   flutter test test/mastery_test.dart   (reads mastery-golden.input.json, writes golden_out.json -> mastery-golden.json)
+import 'dart:convert';
+import 'dart:io';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:learning_core/learning_core.dart';
+import 'package:shared_models/lesson.dart';
+import 'package:shared_models/mastery.dart';
+
+void main() {
+  test('mastery golden', () {
+    final input = jsonDecode(File(Platform.environment['MASTERY_INPUT']!).readAsStringSync()) as Map<String, dynamic>;
+    final now = DateTime.fromMillisecondsSinceEpoch(input['nowMs'] as int, isUtc: true);
+    final out = <Map<String, dynamic>>[];
+    for (final s in input['scenarios'] as List) {
+      final evidence = (s['evidence'] as List).map((e) => MasteryEvidence(
+        id: e['id'], userId: 'u', language: e['language'],
+        ability: MasteryAbility.values.firstWhere((a) => a.name == e['ability']),
+        score: (e['score'] as num).toDouble(), reliability: (e['reliability'] as num).toDouble(),
+        occurredAt: DateTime.fromMillisecondsSinceEpoch(e['occurredAtMs'] as int, isUtc: true),
+        source: e['source'], sourceId: 's', description: 'd', taskId: e['taskId'],
+        metadata: Map<String, dynamic>.from(e['metadata'] as Map),
+      )).toList();
+      final vocab = (s['vocabulary'] as List).map((v) => VocabularyItem(
+        id: 'v', userId: 'u', word: 'w', baseForm: 'w', language: v['language'], translation: 't',
+        status: v['status'] as int,
+        lastReviewed: DateTime.fromMillisecondsSinceEpoch(v['lastReviewedMs'] as int, isUtc: true),
+        createdAt: now,
+      )).toList();
+      final p = MasteryEngine.build(language: s['language'], evidence: evidence, vocabulary: vocab, now: now);
+      out.add({
+        'abilities': {
+          for (final e in p.abilities.entries)
+            e.key.name: {
+              'score': e.value.score, 'confidence': e.value.confidence, 'evidenceCount': e.value.evidenceCount,
+              'cefr': e.value.cefrLevel, 'latestMs': e.value.latestEvidenceAt?.millisecondsSinceEpoch,
+            }
+        },
+        'canDo': [for (final c in p.canDoEvidence) {'taskId': c.taskId, 'achieved': c.achieved, 'progress': c.progress, 'evidenceCount': c.evidenceCount}],
+        'recent': [for (final r in p.recentEvidence) r.id],
+      });
+    }
+    File(Platform.environment['MASTERY_OUT']!).writeAsStringSync(jsonEncode(out));
+  });
+}

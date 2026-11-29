@@ -1,4 +1,0 @@
-User-agent: *
-Allow: /
-
-Sitemap: https://fluly.io/sitemap.xml

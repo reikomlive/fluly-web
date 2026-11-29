@@ -1,14 +1,15 @@
 
 All commands are run from the root of the project, from a terminal:
 
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
+| Command                    | Action                                                         |
+| :------------------------- | :------------------------------------------------------------- |
+| `npm install`              | Installs dependencies                                          |
+| `npm run dev`              | Starts the SvelteKit dev server (Vite) at `localhost:5173`     |
+| `npm run build`            | Builds the catalog, then the Node server and prerendered pages in `./build/` |
+| `npm run preview`          | Serves the production build (`node build/index.js`)            |
+| `npm run check`            | `svelte-check` (TypeScript strict)                             |
+| `npm test`                 | Unit tests (Vitest)                                            |
+| `npm run test:parity`      | URL parity of the prerendered site against the Astro sitemap baseline in `tests/parity/` |
 
 firebase deploy --only hosting:fluuuly
 

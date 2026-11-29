@@ -1,0 +1,483 @@
+// ReaderController: one per lesson view (created in LessonReader, torn down on unmount).
+// Ports the guest gates, word tap, dictionary limit, save and vocabulary listener of
+// reader_screen_web.dart. All Firebase access goes through the Backend interface.
+import { untrack } from 'svelte';
+import { type Backend, type VocabularyDocRaw, getBackend } from '../../firebase/backend';
+import { generateCleanId, getLangCode } from '../../domain/language';
+import type { LessonView } from '../../domain/lesson-view';
+import {
+	checkGuestLessonAccess,
+	consumeGuestTap,
+	recordListening,
+	recordLessonOpened,
+	recordWordSaved,
+	recordWordTapped,
+	resumeKey,
+	loadResume,
+	saveResume
+} from '../../domain/guest';
+import { localDateKey } from '../../domain/usage';
+import {
+	buildVocabularyWrite,
+	hasUsableTranslation,
+	normalizeTranslation,
+	parseVocabularyItem,
+	vocabularyMatchesLanguage,
+	type VocabularyItem
+} from '../../domain/vocabulary';
+import { calculateSmartXP, currentLevel } from '../../domain/xp';
+import { track } from '../../analytics/lite';
+import { readDate } from '../../domain/streak-sync';
+import { activityDateId, allWordsExplored, completionXp, nextLessonCounters, sessionXpTotal, unknownWords, vocabProgress } from '../../domain/lesson-completion';
+import { recordLessonCompleted, recordXp } from '../../domain/guest';
+import { session } from '../../state/session.svelte';
+import { preferences } from '../../state/preferences.svelte';
+import { browserPrefs } from '../../storage/prefs';
+import { PlaybackController, type PlaybackHooks } from '../playback/playback.svelte';
+import { translate } from '../vocab/translate';
+import type { WordHit } from './word-hit';
+
+export interface CardState {
+	text: string;
+	cleanId: string;
+	isPhrase: boolean;
+	sentenceIndex: number;
+	rect: { top: number; bottom: number; left: number; right: number };
+	translation: string | null;
+	loading: boolean;
+}
+
+export type Notice = 'guest-lessons' | 'guest-lookups' | 'free-lookups' | null;
+
+const XP_FLUSH_MS = 5 * 60 * 1000;
+
+export class ReaderController {
+	card = $state<CardState | null>(null);
+	notice = $state<Notice>(null);
+	/** cleanId -> item, replaced (not mutated) on every change so highlights refresh. */
+	vocabulary = $state.raw<ReadonlyMap<string, VocabularyItem>>(new Map());
+	signInOpen = $state(false);
+	savedMessage = $state('');
+	playback: PlaybackController;
+
+	private backend: Backend | null = null;
+	private stopVocab: (() => void) | null = null;
+	private vocabUid: string | null = null;
+	private cardToken = 0;
+	private pendingXp = 0;
+	private xpTimer: ReturnType<typeof setTimeout> | null = null;
+	private sessionXp = 0;
+	private tappedManualWords = new Set<string>();
+	private destroyed = false;
+	private listeningRecorded = false;
+
+	// ---- completion (reader_screen_web.dart: _markLessonAsComplete and the state it reads) ----
+	/** True once the lesson has been marked complete (Flutter: _hasMarkedLessonComplete). */
+	completed = $state(false);
+	/** Words saved with XP this session (_sessionWordsLearned) and manual taps (_tappedManualWords). */
+	learnedCount = $state(0);
+	tappedCount = $state(0);
+	/** Unknown words of the lesson at the last snapshot, and how many of them were tapped since (_lessonUnknownWords/_tappedUnknownWords). */
+	unknownCount = $state(0);
+	tappedUnknownCount = $state(0);
+	explored = $state(false);
+	streakNow = $state<number | null>(null);
+	/** Completion XP shown on the panel (_sessionXpTotal). */
+	xpTotal = $state(20);
+	/** Set by the reader when a video started (LessonAnalyticsAttempt.playback). */
+	videoStarted = false;
+	private sessionWordsLearned = new Set<string>();
+	private lessonUnknown = new Set<string>();
+	private tappedUnknown = new Set<string>();
+	private bonusXp = 0;
+	private readonly sessionStartedAt = new Date();
+	private readonly sessionZone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'local';
+
+	constructor(
+		readonly view: LessonView,
+		hooks: { mediaContainer: () => HTMLElement | null; isWide: () => boolean; onActive: (i: number) => void },
+		/** Audio that kept playing in the now-playing bar while the person was elsewhere. */
+		existing: PlaybackController | null = null
+	) {
+		const playbackHooks: PlaybackHooks = {
+			mediaContainer: hooks.mediaContainer,
+			isWide: hooks.isWide,
+			getResumeMs: () => this.resumeMs(),
+			onActiveSentence: hooks.onActive,
+			onYouTubeEnded: () => void this.markComplete(),
+			onListeningSecond: (total) => {
+				// +2 XP per full minute of listening (reader_screen_web.dart:_startListeningTracker).
+				if (total % 60 === 0) {
+					this.addXp(2);
+					this.bonusXp += 2;
+					this.refreshPanel();
+				}
+			}
+		};
+		if (existing) {
+			existing.setHooks(playbackHooks);
+			this.playback = existing;
+		} else {
+			this.playback = new PlaybackController(view, playbackHooks);
+		}
+		this.snapshotUnknown();
+	}
+
+	/** `_snapshotUnknownWords`: runs when the content is ready and on every vocabulary listener update; clears the tapped set. */
+	private snapshotUnknown(): void {
+		this.lessonUnknown = unknownWords(this.view.chunks, this.view.language, (id) => this.vocabulary.get(id)?.status ?? 0);
+		this.tappedUnknown.clear();
+		this.refreshPanel();
+	}
+
+	private refreshPanel(): void {
+		this.unknownCount = this.lessonUnknown.size;
+		this.tappedUnknownCount = this.tappedUnknown.size;
+		this.explored = allWordsExplored(this.lessonUnknown, this.tappedUnknown);
+		this.learnedCount = this.sessionWordsLearned.size;
+		this.tappedCount = this.tappedManualWords.size;
+		this.xpTotal = sessionXpTotal({ tappedManual: this.tappedManualWords.size, learned: this.sessionWordsLearned.size, vocabProgress: vocabProgress(this.lessonUnknown, this.tappedUnknown), bonusXp: this.bonusXp });
+	}
+
+	get lang(): string {
+		return this.view.lang;
+	}
+	get uid(): string | null {
+		return session.user?.uid ?? null;
+	}
+	get nativeLanguage(): string {
+		return session.profile?.nativeLanguage ?? preferences.nativeLanguage;
+	}
+
+	private get prefsKey(): string {
+		return resumeKey(this.uid ?? 'guest', getLangCode(this.view.language));
+	}
+
+	private resumeMs(): number | null {
+		const r = loadResume(browserPrefs(), this.prefsKey);
+		return r && r.lessonId === this.view.id && r.positionMs > 0 ? r.positionMs : null;
+	}
+
+	/** Called once the session is resolved. */
+	async onSessionResolved(): Promise<void> {
+		if (session.status === 'guest') {
+			const access = checkGuestLessonAccess(browserPrefs(), this.view.id);
+			if (access === 'blocked') this.notice = 'guest-lessons';
+			recordLessonOpened(browserPrefs(), {
+				lessonId: this.view.id,
+				languageCode: this.lang,
+				lessonType: this.view.type.trim().toLowerCase()
+			});
+		}
+	}
+
+	/** Start/stop the vocabulary listener to follow the session. Idempotent per uid. */
+	async syncVocabularyListener(): Promise<void> {
+		const uid = session.status === 'signed-in' ? session.user?.uid ?? null : null;
+		if (uid === this.vocabUid) return;
+		this.stopVocabulary();
+		if (!uid || this.destroyed) return;
+		this.backend ??= await getBackend();
+		if (this.destroyed || session.user?.uid !== uid) return;
+		this.vocabUid = uid;
+		this.stopVocab = this.backend.watchVocabulary(
+			uid,
+			(docs) => this.applyVocabulary(uid, docs),
+			() => undefined
+		);
+	}
+
+	private applyVocabulary(uid: string, docs: VocabularyDocRaw[]): void {
+		if (this.vocabUid !== uid) return;
+		const next = new Map<string, VocabularyItem>();
+		for (const d of docs) {
+			if (!vocabularyMatchesLanguage(d.data.language, this.lang)) continue;
+			next.set(d.id, parseVocabularyItem(d.data, d.id, { userIdFromPath: uid }));
+		}
+		this.vocabulary = next;
+		this.snapshotUnknown();
+	}
+
+	private stopVocabulary(): void {
+		this.stopVocab?.();
+		this.stopVocab = null;
+		this.vocabUid = null;
+		this.vocabulary = new Map();
+	}
+
+	// ---- taps ----
+
+	async handleWordTap(hit: WordHit): Promise<void> {
+		if (hit.cleanId.trim() === '') return;
+		await this.openFor(hit.word, hit.cleanId, hit.rect, hit.sentenceIndex, false);
+	}
+
+	async handlePhrase(text: string, rect: DOMRect, sentenceIndex: number): Promise<void> {
+		const phrase = text.replace(/\s+/g, ' ').trim();
+		if (phrase === '') return;
+		await this.openFor(phrase, generateCleanId(phrase), rect, sentenceIndex, true);
+	}
+
+	private async openFor(text: string, cleanId: string, rect: DOMRect, sentenceIndex: number, isPhrase: boolean): Promise<void> {
+		// Tapping needs the session; this loads Firebase Auth right away if idle has not yet.
+		// Hint present but the session is still restoring: wait. No hint (provisional guest): proceed as a guest and
+		// resolve the real session in the background.
+		if (session.status === 'unknown') await session.whenResolved();
+		else if (session.provisional) void session.start();
+		const prefs = browserPrefs();
+		if (session.status !== 'signed-in') {
+			if (!isPhrase) {
+				recordWordTapped(prefs, {
+					cleanId, word: text, languageCode: this.lang, lessonId: this.view.id, sentenceIndex
+				});
+			}
+			if (!consumeGuestTap(prefs)) {
+				this.notice = 'guest-lookups';
+				return;
+			}
+		} else if (!session.profile?.isPremium) {
+			this.backend ??= await getBackend();
+			const ok = await this.backend.consumeDictionaryLookup(session.user!.uid, localDateKey());
+			if (!ok) {
+				this.notice = 'free-lookups';
+				return;
+			}
+		}
+		this.activateCard(text, cleanId, rect, sentenceIndex, isPhrase);
+	}
+
+	private activateCard(text: string, cleanId: string, rect: DOMRect, sentenceIndex: number, isPhrase: boolean): void {
+		const token = ++this.cardToken;
+		this.card = {
+			text, cleanId, isPhrase, sentenceIndex,
+			rect: { top: rect.top, bottom: rect.bottom, left: rect.left, right: rect.right },
+			translation: null, loading: true
+		};
+		this.savedMessage = '';
+		void translate(text, this.lang, this.nativeLanguage).then((t) => {
+			if (token !== this.cardToken || !this.card) return;
+			this.card = { ...this.card, translation: t, loading: false };
+		});
+	}
+
+	closeCard(): void {
+		this.cardToken++;
+		this.card = null;
+	}
+
+	// ---- save ----
+
+	existingStatus(cleanId: string): number {
+		return this.vocabulary.get(cleanId)?.status ?? 0;
+	}
+
+	async saveWord(status: number): Promise<boolean> {
+		const card = this.card;
+		if (!card) return false;
+		const translation = normalizeTranslation(card.translation);
+		if (!hasUsableTranslation(translation)) return false; // "vocabulary save deferred" in Flutter
+		const starts = this.view.starts;
+		const idx = this.playback.activeIndex >= 0 ? this.playback.activeIndex : card.sentenceIndex;
+		const prefs = browserPrefs();
+
+		if (session.status !== 'signed-in') {
+			recordWordSaved(prefs, {
+				cleanId: card.cleanId,
+				word: card.text,
+				baseForm: card.text, // lemma TSV is not ported in slice 1 (Flutter falls back to the word too)
+				translation,
+				status,
+				languageCode: this.lang,
+				lessonId: this.view.id,
+				timestamp: starts && this.playback.activeIndex >= 0 ? starts[this.playback.activeIndex] : null
+			});
+			this.savedMessage = 'Saved';
+			return true;
+		}
+
+		const user = session.user!;
+		const existing = this.vocabulary.get(card.cleanId);
+		const oldStatus = existing?.status ?? 0;
+		const isMedia = this.view.mediaKind !== 'none';
+		let timestamp: number | null = null;
+		let sentenceContext: string | null = null;
+		if (isMedia && starts && this.playback.activeIndex >= 0 && this.playback.activeIndex < starts.length) {
+			timestamp = starts[this.playback.activeIndex];
+			sentenceContext = this.view.chunks[this.playback.activeIndex] ?? null;
+		}
+		const xpGained = calculateSmartXP({
+			word: card.text,
+			langCode: this.view.language,
+			oldStatus,
+			newStatus: status,
+			userLevel: currentLevel(session.profile ?? {})
+		});
+		this.tappedManualWords.add(card.cleanId);
+		if (xpGained > 0) {
+			this.addXp(xpGained);
+			this.sessionWordsLearned.add(card.cleanId); // the 10 XP "saved" summary
+		}
+		let learnedAt = existing?.learnedAt ?? null;
+		if (learnedAt === null && oldStatus === 0 && status > 0) learnedAt = new Date();
+
+		const write = buildVocabularyWrite({
+			word: card.text,
+			baseForm: card.text,
+			language: this.view.language,
+			translation,
+			status,
+			xpGained,
+			isAutoMark: false,
+			learnedAt,
+			sourceVideoUrl: isMedia ? this.view.mediaUrl : null,
+			timestamp,
+			sentenceContext
+		});
+		// Optimistic recolour; the live listener then confirms it.
+		const optimistic = new Map(this.vocabulary);
+		optimistic.set(
+			card.cleanId,
+			parseVocabularyItem(
+				{
+					word: card.text, baseForm: card.text, language: this.view.language, translation, status,
+					timesEncountered: (existing?.timesEncountered ?? 0) + 1, lastReviewed: new Date().toISOString(),
+					createdAt: existing?.createdAt.toISOString(), learnedAt: learnedAt?.toISOString()
+				},
+				card.cleanId,
+				{ userIdFromPath: user.uid }
+			)
+		);
+		this.vocabulary = optimistic;
+		// Progress tracking, then the completion check, before the Firestore write (_updateWordStatus steps 5 and 6).
+		if (status > 0) this.tappedUnknown.add(card.cleanId);
+		this.refreshPanel();
+		if (allWordsExplored(this.lessonUnknown, this.tappedUnknown) && !this.completed) void this.markComplete();
+		this.backend ??= await getBackend();
+		try {
+			await this.backend.saveWord(user.uid, card.cleanId, write);
+		} catch {
+			// Flutter logs and moves on; the listener restores the true state.
+		}
+		void idx;
+		this.savedMessage = 'Saved';
+		return true;
+	}
+
+	// ---- completion ----
+
+	/**
+	 * `_markLessonAsComplete`. Triggers (same as Flutter Web): every unknown word of the lesson saved, the YouTube player ending, and the
+	 * "Finish" button. Audio and video files do not complete a lesson on web (Flutter skips its position check there).
+	 */
+	async markComplete(): Promise<void> {
+		if (this.completed) return;
+		this.completed = true;
+		// LessonAnalyticsAttempt.complete()
+		track('lessonCompleted');
+		if (this.view.type.toLowerCase() === 'video') {
+			if (!this.videoStarted) track('videoStarted');
+			track('videoCompleted');
+		}
+		this.playback.pause();
+		const xp = completionXp(this.sessionWordsLearned.size);
+		const prefs = browserPrefs();
+		if (session.status === 'signed-in' && session.user) {
+			const uid = session.user.uid;
+			this.addXp(xp); // AuthUpdateXP
+			const doc = session.profile?.doc ?? {};
+			const now = new Date();
+			const counters = nextLessonCounters(
+				{
+					lessonsCompleted: typeof doc.lessonsCompleted === 'number' ? Math.trunc(doc.lessonsCompleted) : 0,
+					todayLessonsCompleted: typeof doc.todayLessonsCompleted === 'number' ? Math.trunc(doc.todayLessonsCompleted) : 0,
+					lastLessonDate: readDate(doc.lastLessonDate)
+				},
+				now
+			);
+			this.backend ??= await getBackend();
+			const backend = this.backend;
+			try {
+				await backend.setLessonCounters(uid, counters); // AuthIncrementLessonsCompleted
+				session.mergeProfileDoc({ lessonsCompleted: counters.lessonsCompleted, todayLessonsCompleted: counters.todayLessonsCompleted, lastLessonDate: { seconds: Math.floor(now.getTime() / 1000), nanoseconds: 0 } });
+			} catch {
+				// Flutter's bloc has no handler for this either
+			}
+			void this.recordStreak();
+			void import('../mastery/evidence').then(async (m) => {
+				const { readingCompletionEvidence } = await import('../../domain/mastery');
+				return m.recordEvidence(readingCompletionEvidence({ userId: uid, language: this.lang, lessonId: this.view.id, title: this.view.title, difficulty: this.view.difficulty, content: this.view.chunks.join(' ') }));
+			});
+			void backend.logActivitySession(uid, activityDateId(now), { minutes: 0, xp, lessonId: this.view.id }).catch(() => undefined);
+		} else {
+			recordXp(prefs, { xp, languageCode: this.lang });
+			recordLessonCompleted(prefs, { lessonId: this.view.id, languageCode: this.lang });
+		}
+		this.refreshPanel();
+	}
+
+	private async recordStreak(): Promise<void> {
+		try {
+			const m = await import('../streak');
+			const user = m.currentStreakUser();
+			if (!user) return;
+			const r = await m.getStreakTracker().record(user, 'lessonRead', { sessionStartedAt: this.sessionStartedAt, sessionTimeZoneId: this.sessionZone, completedLesson: true });
+			this.streakNow = r.newStreak;
+		} catch {
+			// streaks must not break the lesson
+		}
+	}
+
+	// ---- XP (flushed at most every 5 minutes, like AuthBloc._onAuthUpdateXP) ----
+
+	addXp(n: number): void {
+		if (n <= 0 || session.status !== 'signed-in') return;
+		this.sessionXp += n;
+		this.pendingXp += n;
+		if (this.xpTimer) clearTimeout(this.xpTimer);
+		this.xpTimer = setTimeout(() => void this.flushXp(), XP_FLUSH_MS);
+	}
+
+	async flushXp(): Promise<void> {
+		const uid = this.uid;
+		if (this.xpTimer) clearTimeout(this.xpTimer);
+		this.xpTimer = null;
+		if (!uid || this.pendingXp <= 0) return;
+		const n = this.pendingXp;
+		this.pendingXp = 0;
+		try {
+			this.backend ??= await getBackend();
+			await this.backend.addXp(uid, n);
+		} catch {
+			// best effort: Flutter queues a retry; the web keeps the next flush's total instead
+			this.pendingXp += n;
+		}
+	}
+
+	// ---- lifecycle ----
+
+	/** Save resume + listening time. Called on unmount and pagehide. */
+	persistProgress(): void {
+		const prefs = browserPrefs();
+		saveResume(prefs, this.prefsKey, {
+			lessonId: this.view.id,
+			page: 0,
+			positionMs: this.playback.positionMs,
+			completed: false
+		});
+		const seconds = this.playback.listenedSeconds;
+		if (seconds > 10 && session.status !== 'signed-in' && !this.listeningRecorded) {
+			this.listeningRecorded = true;
+			recordListening(prefs, { seconds, languageCode: this.lang, lessonId: this.view.id });
+		}
+		void this.flushXp();
+	}
+
+	/** `handOver`: the audio keeps playing in the now-playing bar, so the controller must not be torn down. */
+	destroy(handOver = false): void {
+		this.destroyed = true;
+		untrack(() => this.persistProgress());
+		if (!handOver) this.playback.destroy();
+		this.stopVocabulary();
+		if (this.xpTimer) clearTimeout(this.xpTimer);
+	}
+}

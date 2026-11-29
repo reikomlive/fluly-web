@@ -1,0 +1,327 @@
+<script lang="ts">
+	// The app home: today's lesson, continue, for you and the content rows, ranked with the ported
+	// recommendation engine. Browser-rendered, personalised for guests (shared preference keys) and signed-in people.
+	import { onMount } from 'svelte';
+	import { SECTIONS, toRec, type LessonCard, type Section } from '$lib/domain/card';
+	import { loadResume, resumeKey } from '$lib/domain/guest';
+	import { getLangCode, getLangCode as code } from '$lib/domain/language';
+	import { AVAILABLE_LANGUAGES } from '$lib/domain/language-data';
+	import { rankLessons } from '$lib/domain/recommendation';
+	import { getBackend } from '$lib/firebase/backend';
+	import { i18n } from '$lib/state/i18n.svelte';
+	import { session } from '$lib/state/session.svelte';
+	import { browserPrefs } from '$lib/storage/prefs';
+	import { CONTENT_TYPES, DEFAULT_FILTERS, DIFFICULTY_OPTIONS, GENRE_CATEGORIES, LEVEL_OPTIONS, SORT_OPTIONS, capitalize, filterLessons, isFiltering, type HomeFilters } from '$lib/domain/home-filters';
+	import { parseLesson } from '$lib/domain/lesson';
+	import { toCard } from '$lib/domain/card';
+	import Button from '$lib/ui/Button.svelte';
+	import Modal from '$lib/ui/Modal.svelte';
+	import { loadHead, loadManifest, loadPool } from './catalog-client';
+	import { currentLearner, loadVocabularyOnce, seenLessonIds } from './learner.svelte';
+	import LessonCardTile from './LessonCardTile.svelte';
+	import SignInDialog from '../auth/SignInDialog.svelte';
+
+	const t = i18n.t;
+	let analytics = $state<{ enabled: boolean } | null>(null);
+	onMount(() => {
+		void import('$lib/analytics/analytics.svelte').then((m) => {
+			m.startAnalytics();
+			analytics = m.analyticsState;
+		});
+	});
+	async function toggleAnalytics(on: boolean) {
+		const m = await import('$lib/analytics/analytics.svelte');
+		await m.setAnalyticsEnabled(on);
+	}
+	// null while loading; [] when the language has no bundled content.
+	let loaded = $state(false);
+	let empty = $state(false);
+	let pool = $state<LessonCard[]>([]);
+	let ranked = $state<LessonCard[]>([]);
+	let heads = $state<Partial<Record<Section, LessonCard[]>>>({});
+	let signInOpen = $state(false);
+	let filters = $state<HomeFilters>({ ...DEFAULT_FILTERS });
+	let filterOpen = $state(false);
+	// HomeScreen._updateFilters runs over the lessons loaded on the home: the recommendation pool and the first page of every section
+	const loadedCards = $derived([...new Map([...pool, ...Object.values(heads).flat()].map((c) => [c.id, c])).values()]);
+	const filtered = $derived(isFiltering(filters) ? filterLessons(loadedCards, filters) : []);
+	const choose = (patch: Partial<HomeFilters>) => {
+		filters = { ...filters, ...patch };
+		filterOpen = false;
+	};
+	// CommunityLessonsPreviewSection: shared lessons of the language ranked for this person (signed in only), the best ten
+	let community = $state<LessonCard[]>([]);
+	let communityDone = $state(false);
+	let stopCommunity = () => {};
+	const learner = $derived(session.status === 'unknown' ? null : currentLearner());
+	const languageName = $derived(learner ? (AVAILABLE_LANGUAGES.find(([c]) => c === learner.language)?.[1] ?? learner.language) : '');
+
+	let loadedFor = '';
+	$effect(() => {
+		const l = learner;
+		if (!l) return;
+		const key = `${l.language}:${l.uid ?? 'guest'}`;
+		if (key === loadedFor) return;
+		loadedFor = key;
+		void (async () => {
+			// First render fetches the small manifest, the 160-entry recommendation pool and one short row per section.
+			const manifest = await loadManifest(l.language);
+			if (!manifest) {
+				empty = true;
+				loaded = true;
+				return;
+			}
+			const present = SECTIONS.filter((s) => manifest.sections[s]);
+			const [poolCards, ...rowCards] = await Promise.all([loadPool(l.language), ...present.map((s) => loadHead(l.language, s))]);
+			const vocab = l.uid ? await loadVocabularyOnce(await getBackend(), l.uid) : new Map();
+			const byId = new Map(poolCards.map((c) => [c.id, c]));
+			ranked = rankLessons({ lessons: poolCards.map(toRec), vocab, user: l.rec, seen: l.signedIn ? new Set() : seenLessonIds() }).map((r) => byId.get(r.id) as LessonCard);
+			pool = poolCards;
+			heads = Object.fromEntries(present.map((s, i) => [s, rowCards[i]]));
+			empty = false;
+			loaded = true;
+		})();
+	});
+
+	$effect(() => {
+		const l = learner;
+		if (!l || !l.signedIn || !loaded) return;
+		const language = l.language;
+		let off = false;
+		void (async () => {
+			const backend = await getBackend();
+			const vocab = l.uid ? await loadVocabularyOnce(backend, l.uid) : new Map();
+			if (off) return;
+			stopCommunity = backend.watchCommunityLessons(
+				language,
+				(docs) => {
+					const cards = docs.map((d) => toCard(parseLesson(d.data, d.id), String(d.data.userId ?? '')));
+					const byId = new Map(cards.map((c) => [c.id, c]));
+					community = rankLessons({ lessons: cards.map(toRec), vocab, user: l.rec }).slice(0, 10).map((r) => byId.get(r.id) as LessonCard);
+					communityDone = true;
+				},
+				() => ((community = []), (communityDone = true))
+			);
+		})();
+		return () => {
+			off = true;
+			stopCommunity();
+			community = [];
+			communityDone = false;
+		};
+	});
+
+	const today = $derived(ranked[0] ?? null);
+	const resumeId = $derived.by(() => {
+		if (!learner || !loaded) return null;
+		const r = loadResume(browserPrefs(), resumeKey(learner.uid ?? 'guest', code(learner.language)));
+		return r?.lessonId ?? null;
+	});
+	// A card when the lesson is in the data already loaded, otherwise a plain link (no extra download just to show a title).
+	const resumeCard = $derived(
+		resumeId ? ([...pool, ...Object.values(heads).flat()].find((c) => c.id === resumeId) ?? null) : null
+	);
+	const forYou = $derived(ranked.slice(1, 9));
+	const ROW_TITLES: Record<Section, string> = { guided: 'Guided courses', audio: 'Podcasts and audio', stories: 'Stories', native: 'Native videos', other: 'More lessons' };
+	const rows = $derived(
+		SECTIONS.filter((s) => (heads[s]?.length ?? 0) > 0).map((s) => ({ id: s, title: t(ROW_TITLES[s]), items: (heads[s] ?? []).slice(0, 10) }))
+	);
+	void getLangCode;
+</script>
+
+<section class="home" aria-labelledby="home-h">
+	<header class="intro">
+		<h1 id="home-h">{t('Home')}</h1>
+		{#if learner}
+			<p class="lang" data-testid="learning-language">
+				{t('Learning')} <strong>{languageName}</strong>{#if learner.level} &middot; {learner.level}{/if}
+				<a href="/onboarding" data-testid="change-language">{t('Change language')}</a>
+			</p>
+		{/if}
+	</header>
+
+	{#if learner && !learner.signedIn}
+		<aside class="banner" data-testid="guest-banner">
+			<p>{t('Sign in to keep your words and progress on every device.')}</p>
+			<Button variant="primary" onclick={() => (signInOpen = true)}>{t('Sign in')}</Button>
+		</aside>
+	{/if}
+
+	{#if !loaded}
+		<p class="status" role="status">{t('Loading...')}</p>
+	{:else if empty}
+		<p class="status" role="status" data-testid="no-content">{t('No lessons yet for this language. Try another language.')}</p>
+	{:else}
+		<div class="filterbar">
+			<Button onclick={() => (filterOpen = true)} data-testid="hf-open">{t('Filters')}{#if isFiltering(filters)} &middot; {t('{count} lessons', { count: filtered.length })}{/if}</Button>
+			{#if isFiltering(filters) || filters.sort !== 'Newest'}<Button variant="quiet" onclick={() => (filters = { ...DEFAULT_FILTERS })} data-testid="hf-reset">{t('Reset')}</Button>{/if}
+		</div>
+		{#if isFiltering(filters)}
+			<section aria-label={t('Filters')} data-testid="hf-results">
+				{#if filtered.length === 0}<p class="status" data-testid="hf-none">{t('No lessons here yet.')}</p>{/if}
+				<div class="grid">{#each filtered.slice(0, 60) as c (c.id)}<LessonCardTile card={c} />{/each}</div>
+				<p><a href="/library">{t('Browse the whole library')}</a></p>
+			</section>
+		{:else}
+		{#if today}
+			<section aria-labelledby="today-h" class="today">
+				<h2 id="today-h">{t("Today's lesson")}</h2>
+				<div class="one"><LessonCardTile card={today} /></div>
+			</section>
+		{/if}
+		{#if resumeCard}
+			<section aria-labelledby="cont-h">
+				<h2 id="cont-h">{t('Continue')}</h2>
+				<div class="one" data-testid="continue"><LessonCardTile card={resumeCard} /></div>
+			</section>
+		{:else if resumeId}
+			<section aria-labelledby="cont-h">
+				<h2 id="cont-h">{t('Continue')}</h2>
+				<p data-testid="continue"><a href={`/lesson/${encodeURIComponent(resumeId)}`}>{t('Continue your last lesson')}</a></p>
+			</section>
+		{/if}
+		{#if forYou.length}
+			<section aria-labelledby="fy-h">
+				<h2 id="fy-h">{t('For you')}</h2>
+				<div class="grid" data-testid="for-you">{#each forYou as c (c.id)}<LessonCardTile card={c} />{/each}</div>
+			</section>
+		{/if}
+		{#each rows as r (r.id)}
+			<section aria-label={r.title}>
+				<h2>{r.title}</h2>
+				<div class="grid" data-testid={`row-${r.id}`}>{#each r.items as c (c.id)}<LessonCardTile card={c} />{/each}</div>
+			</section>
+		{/each}
+		{#if learner?.signedIn && communityDone && community.length > 0}
+			<section aria-labelledby="cl-h" data-testid="community-preview">
+				<h2 id="cl-h"><a href="/community/feed">{t('Community lessons')}</a></h2>
+				<p class="sub">{t('Picked for your level & interests')}</p>
+				<div class="grid" data-testid="row-community">{#each community as c (c.id)}<LessonCardTile card={c} />{/each}</div>
+			</section>
+		{/if}
+		<p><a href="/library" data-testid="see-library">{t('Browse the whole library')}</a></p>
+		{/if}
+	{/if}
+</section>
+
+<footer class="privacy">
+	<label>
+		<input type="checkbox" checked={analytics?.enabled ?? true} onchange={(e) => toggleAnalytics(e.currentTarget.checked)} data-testid="analytics-toggle" />
+		{t('Share anonymous usage analytics')}
+	</label>
+</footer>
+
+{#snippet group(title: string, current: string, options: ReadonlyArray<readonly [value: string, label: string]>, key: keyof HomeFilters)}
+			<fieldset class="opts"><legend>{t(title)}</legend>
+				{#each options as [value, label] (value)}<button type="button" class="opt" aria-pressed={key === 'level' ? current.toUpperCase().includes(value.toUpperCase()) : current === value} onclick={() => choose({ [key]: value })} data-testid={`hf-${key}-${value}`}>{label}</button>{/each}
+			</fieldset>
+		{/snippet}
+{#if filterOpen}
+	<Modal title={t('Filters')} onclose={() => (filterOpen = false)} testid="hf-dialog">
+		{@render group('Content type', filters.global, CONTENT_TYPES.map((v) => [v, t(v)] as const), 'global')}
+		{@render group('Level', filters.level, LEVEL_OPTIONS.map((v) => [v, t(v)] as const), 'level')}
+		{@render group('Difficulty', filters.difficulty, DIFFICULTY_OPTIONS.map((v) => [v, t(v === 'All' ? v : capitalize(v))] as const), 'difficulty')}
+		{@render group('Genre', filters.genre, [['All', t('All')] as const, ...GENRE_CATEGORIES.map(([n, k]) => [k, t(n)] as const)], 'genre')}
+		{@render group('Sort', filters.sort, SORT_OPTIONS.map((v) => [v, t(v)] as const), 'sort')}
+		<div class="end"><Button variant="quiet" onclick={() => (choose({ ...DEFAULT_FILTERS }))} data-testid="hf-dialog-reset">{t('Reset')}</Button></div>
+	</Modal>
+{/if}
+{#if signInOpen}<SignInDialog onclose={() => (signInOpen = false)} />{/if}
+
+<style>
+	.filterbar,
+	.end {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-2);
+		align-items: center;
+	}
+	.end {
+		justify-content: flex-end;
+		margin-block-start: var(--space-3);
+	}
+	.opts {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-2);
+		margin: 0 0 var(--space-3);
+		padding: 0;
+		border: 0;
+	}
+	.opts legend {
+		margin-block-end: var(--space-2);
+		color: var(--c-muted);
+		font-weight: 700;
+		font-size: 0.875rem;
+	}
+	.opt {
+		padding: var(--space-1) var(--space-3);
+		font: inherit;
+		color: inherit;
+		background: var(--c-surface);
+		border: 1px solid var(--c-border);
+		border-radius: 999px;
+		cursor: pointer;
+	}
+	.opt[aria-pressed='true'] {
+		border-color: var(--c-accent, #6d28d9);
+		font-weight: 800;
+	}
+	.sub {
+		margin: 0;
+		color: var(--c-muted);
+		font-size: 0.875rem;
+	}
+	.home {
+		display: grid;
+		gap: var(--space-6);
+		max-inline-size: 72rem;
+		margin-inline: auto;
+		padding: var(--space-4);
+	}
+	h1,
+	h2 {
+		margin: 0;
+	}
+	.lang {
+		margin: var(--space-1) 0 0;
+		color: var(--c-muted);
+	}
+	.banner {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-3);
+		align-items: center;
+		justify-content: space-between;
+		padding: var(--space-3) var(--space-4);
+		background: var(--c-surface);
+		border: 1px solid var(--c-border);
+		border-radius: var(--radius);
+	}
+	.banner p {
+		margin: 0;
+	}
+	.grid {
+		display: grid;
+		gap: var(--space-3);
+		grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+		margin-block-start: var(--space-3);
+	}
+	.one {
+		max-inline-size: 22rem;
+		margin-block-start: var(--space-3);
+	}
+	.status {
+		color: var(--c-muted);
+	}
+	.privacy {
+		color: var(--c-muted);
+		font-size: 0.875rem;
+	}
+	.privacy label {
+		display: inline-flex;
+		gap: var(--space-2);
+		align-items: center;
+		min-block-size: 2.75rem;
+	}
+</style>

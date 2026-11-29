@@ -1,0 +1,125 @@
+// Mock Firestore REST (SSR reads) and a media server (valid 4 s silent WAV with Range support).
+// Nothing here talks to Firebase or any network.
+import { createServer } from 'node:http';
+
+const PORT = 4390;
+const NUM = (n) => ({ integerValue: String(n) });
+const STR = (s) => ({ stringValue: s });
+const arr = (values) => ({ arrayValue: { values } });
+
+const docs = {
+	'lessons/fs_lesson': {
+		title: STR('Firestore Lesson'), language: STR('en'), type: STR('text'), userId: STR('someone'),
+		content: STR('Served by Firestore. Second sentence here.'),
+		sentences: arr([STR('Served by Firestore.'), STR('Second sentence here.')]),
+		createdAt: { timestampValue: '2026-01-02T03:04:05.123456Z' }, likes: NUM(3)
+	},
+	'generated_lessons/gen_public': {
+		title: STR('Public AI Lesson'), language: STR('fr'), type: STR('text'), isPublic: { booleanValue: true },
+		content: STR('Bonjour le monde. Ceci est un test.'), createdAt: STR('2026-01-01T00:00:00Z')
+	},
+	'generated_lessons/gen_private': {
+		title: STR('Private AI Lesson'), language: STR('en'), type: STR('text'), isPublic: { booleanValue: false },
+		content: STR('Secret text.')
+	}
+};
+
+function wav(seconds = 4, rate = 8000) {
+	const n = seconds * rate;
+	const b = Buffer.alloc(44 + n * 2);
+	b.write('RIFF', 0); b.writeUInt32LE(36 + n * 2, 4); b.write('WAVEfmt ', 8);
+	b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22); b.writeUInt32LE(rate, 24);
+	b.writeUInt32LE(rate * 2, 28); b.writeUInt16LE(2, 32); b.writeUInt16LE(16, 34); b.write('data', 36); b.writeUInt32LE(n * 2, 40);
+	return b;
+}
+const WAV = wav();
+
+createServer((req, res) => {
+	const url = new URL(req.url, 'http://x');
+	res.setHeader('access-control-allow-origin', '*');
+	const m = /^\/v1\/projects\/[^/]+\/databases\/\(default\)\/documents\/(lessons|generated_lessons)\/(.+)$/.exec(url.pathname);
+	if (m) {
+		const id = decodeURIComponent(m[2]);
+		if (id === 'fs_down') {
+			res.writeHead(500).end('{}');
+			return;
+		}
+		const doc = docs[`${m[1]}/${id}`];
+		if (!doc) {
+			res.writeHead(404, { 'content-type': 'application/json' }).end('{"error":{"code":404}}');
+			return;
+		}
+		res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify({ name: id, fields: doc }));
+		return;
+	}
+	if (url.pathname === '/media/test.wav') {
+		const range = /bytes=(\d+)-(\d*)/.exec(req.headers.range ?? '');
+		if (range) {
+			const start = Number(range[1]);
+			const end = range[2] ? Number(range[2]) : WAV.length - 1;
+			res.writeHead(206, {
+				'content-type': 'audio/wav', 'accept-ranges': 'bytes',
+				'content-range': `bytes ${start}-${end}/${WAV.length}`, 'content-length': end - start + 1
+			});
+			res.end(WAV.subarray(start, end + 1));
+		} else {
+			res.writeHead(200, { 'content-type': 'audio/wav', 'accept-ranges': 'bytes', 'content-length': WAV.length });
+			res.end(WAV);
+		}
+		return;
+	}
+	res.writeHead(404).end();
+}).listen(PORT, () => console.log(`mock servers on ${PORT}`));
+
+// ---- a release simulator for the service worker tests ----
+// Port 4391 forwards everything to the app (4176). After POST /__release/next it rewrites the version string inside
+// /service-worker.js and /_app/version.json, so the browser sees a byte-different worker, as it would after a deploy.
+import { request as httpRequest } from 'node:http';
+// Release state is kept per Host header, so tests that use their own name (a1.localhost:4391) cannot disturb each other.
+const releases = new Map();
+createServer((req, res) => {
+	const control = /^\/__release\/(next|reset)\?host=([\w.:-]+)$/.exec(req.url ?? '');
+	if (control && req.method === 'POST') {
+		releases.set(control[2], control[1] === 'next' ? '-next' : '');
+		res.writeHead(204).end();
+		return;
+	}
+	const releaseSuffix = releases.get(req.headers.host ?? '') ?? '';
+	// no conditional requests for the two rewritten files: a 304 has no body to rewrite
+	const fwd = { ...req.headers, host: 'localhost:4176', 'accept-encoding': 'identity' };
+	if (/^\/(?:service-worker\.js|_app\/version\.json)(?:\?|$)/.test(req.url ?? '')) {
+		delete fwd['if-none-match'];
+		delete fwd['if-modified-since'];
+	}
+	const upstream = httpRequest({ host: 'localhost', port: 4176, path: req.url, method: req.method, headers: fwd }, (up) => {
+		const path = (req.url ?? '').split('?')[0];
+		if (releaseSuffix && (path === '/service-worker.js' || path === '/_app/version.json')) {
+			const chunks = [];
+			up.on('data', (c) => chunks.push(c));
+			up.on('end', async () => {
+				let body = Buffer.concat(chunks).toString('utf8');
+				const v = await versionOf();
+				body = body.split(v).join(v + releaseSuffix) + (path === '/service-worker.js' ? `\n// release${releaseSuffix}\n` : '');
+				const headers = { ...up.headers };
+				delete headers['content-length'];
+				delete headers['content-encoding'];
+				res.writeHead(up.statusCode ?? 200, headers).end(body);
+			});
+			return;
+		}
+		res.writeHead(up.statusCode ?? 502, up.headers);
+		up.pipe(res);
+	});
+	upstream.on('error', () => res.writeHead(502).end());
+	req.pipe(upstream);
+}).listen(4391);
+
+function versionOf() {
+	return new Promise((resolve) => {
+		httpRequest({ host: 'localhost', port: 4176, path: '/_app/version.json', headers: { 'accept-encoding': 'identity' } }, (r) => {
+			let s = '';
+			r.on('data', (c) => (s += c));
+			r.on('end', () => resolve(JSON.parse(s).version));
+		}).end();
+	});
+}

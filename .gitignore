@@ -22,3 +22,56 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+# SvelteKit
+/build
+/build-e2e
+/.catalog-e2e
+/.svelte-kit
+/.catalog
+/.reference
+/test-results
+/playwright-report
+.env.local
+/hosting/public
+/static/img/blog
+/.generated
+/.svelte-kit-e2e
+/.svelte-kit-build
+/static/catalog
+
+# integration suite: the rules copy made at run time
+tests/integration/.work/
+firestore-debug.log
+ui-debug.log
+firebase-debug.log
+
+/static/tatoeba
+/.cache
+
+# parallel e2e builds and stray generated output
+/build-e2e-*
+/.svelte-kit-e2e-*
+/src/.svelte-kit
+/.firebase
+
+# Secrets (same set as the Flutter monorepo). Never commit these.
+.env.*
+!.env.example
+**/serviceAccountKey.json
+**/service-account*.json
+**/*-firebase-adminsdk-*.json
+**/api_keys.json
+**/dart_defines/env.json
+google-services.json
+GoogleService-Info.plist
+key.properties
+**/*.p8
+**/*.p12
+**/*.pem
+**/*.key
+**/*.keystore
+**/*.jks
+**/*cookies*.txt
+.firebaserc.local
+*.log

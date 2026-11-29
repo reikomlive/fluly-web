@@ -1,0 +1,26 @@
+--- a/apps/fluly/firestore.rules	2026-11-29 08:44:31
++++ b/apps/fluly/firestore.rules	2026-11-29 08:44:32
+@@ -172,9 +172,22 @@
+         allow write: if isAuthenticated() && docId == request.auth.uid;
+       }
+ 
++      // A shared lesson comment (CommunityLessonsService.addLessonComment): created by the person it names, in the shape LessonComment.toMap writes,
++      // never edited; its author, the lesson's owner or an admin may delete it. (Before, any signed-in person could write, edit or delete any comment.)
+       match /comments/{docId} {
+         allow read: if true;
+-        allow write: if isAuthenticated();
++        allow create: if isAuthenticated()
++          && request.resource.data.authorId == request.auth.uid
++          && request.resource.data.keys().hasOnly(['authorId', 'authorName', 'authorPhoto', 'text', 'createdAt'])
++          && request.resource.data.keys().hasAll(['authorId', 'text', 'createdAt'])
++          && request.resource.data.authorName is string && request.resource.data.authorName.size() <= 200
++          && request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 2000
++          && request.resource.data.createdAt is timestamp;
++        allow update: if false;
++        allow delete: if isAuthenticated()
++          && (resource.data.authorId == request.auth.uid
++            || get(/databases/$(database)/documents/lessons/$(lessonId)).data.get('userId', '') == request.auth.uid
++            || isAdmin());
+       }
+     }
+     // =================================================================

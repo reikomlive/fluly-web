@@ -1,0 +1,61 @@
+// Deterministic scenarios: chains of steps {now, tz, activities[]} applied in order from an empty state (or a legacy state).
+let seed = 12345;
+const rnd = () => ((seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
+const H = 3600e3, D = 24 * H;
+const key = (t) => new Date(t).toISOString().slice(0, 10);
+const base = Date.UTC(2026, 0, 5, 9, 30); // a Monday
+const act = (t, activity, xp, completed, off = 0) => ({ id: `${(t + off) * 1000}_${activity}`, localDate: key(t + off), startedAtUtc: new Date(t + off).toISOString(), timeZoneId: 'UTC', activity, xpEarned: xp, completedLesson: completed });
+const acts = ['lessonRead', 'flashcardReview', 'pronunciationPractice', 'quizAnswer'];
+const chains = [];
+// pattern chains: array of day offsets practiced
+const patterns = {
+	dailyForYear: Array.from({ length: 120 }, (_, i) => i),
+	gaps: [0, 1, 2, 4, 5, 8, 9, 10, 11, 14, 15, 16, 20],
+	longThenBreak: [...Array.from({ length: 40 }, (_, i) => i), 44, 45, 46],
+	graceUse: [...Array.from({ length: 35 }, (_, i) => i), 37, 38, 39],
+	recover: [0, 1, 2, 3, 4, 7, 8, 9, 10, 11, 12, 13, 14],
+	bigGap: [0, 1, 2, 60, 61]
+};
+for (const [name, days] of Object.entries(patterns)) {
+	const steps = days.map((d, i) => {
+		const t = base + d * D + Math.floor(rnd() * 10) * H;
+		const a = [act(t, acts[i % 4], i % 5 === 0 ? 5 : 20, i % 7 === 0)];
+		if (i % 3 === 0) a.push(act(t, 'quizAnswer', 15, false, 60e3)); // a second activity the same day
+		return { now: new Date(t + 5 * 60e3).toISOString(), tz: 'UTC', activities: a };
+	});
+	// reads in between (no activity) to exercise lazy gap evaluation
+	const withReads = [];
+	steps.forEach((s, i) => { withReads.push(s); if (i % 4 === 1) withReads.push({ now: new Date(Date.parse(s.now) + 30 * H).toISOString(), tz: 'UTC', activities: [] }); });
+	chains.push({ name, steps: withReads });
+}
+// rejection cases and late sync
+chains.push({ name: 'rejections', steps: [
+	{ now: new Date(base + 5 * 60e3).toISOString(), tz: 'UTC', activities: [act(base, 'lessonRead', 5, false), act(base - 3 * D, 'lessonRead', 50, true), act(base + 3 * H, 'lessonRead', 50, true)] },
+	{ now: new Date(base + D + 3600e3).toISOString(), tz: 'UTC', activities: [act(base + D, 'flashcardReview', 30, false), act(base + 24 * H + 60e3, 'quizAnswer', 12, false)] },
+	{ now: new Date(base + 2 * D + 3600e3).toISOString(), tz: 'UTC', activities: [act(base + D - 3 * H, 'lessonRead', 40, true)] }
+] });
+chains.push({ name: 'timezone change', steps: [
+	{ now: new Date(base).toISOString(), tz: 'CET', activities: [{ ...act(base, 'lessonRead', 20, false), timeZoneId: 'CET' }] },
+	{ now: new Date(base + D).toISOString(), tz: 'Europe/Berlin', activities: [{ ...act(base + D, 'lessonRead', 20, false), timeZoneId: 'Europe/Berlin' }] },
+	{ now: new Date(base + 2 * D).toISOString(), tz: 'Europe/Berlin', activities: [{ ...act(base + 2 * D, 'lessonRead', 20, false), timeZoneId: 'Europe/Berlin' }] }
+] });
+// random walks
+for (let c = 0; c < 8; c++) {
+	let day = 0; const steps = [];
+	for (let i = 0; i < 60; i++) {
+		day += rnd() < 0.7 ? 1 : 1 + Math.floor(rnd() * 5);
+		const t = base + day * D + Math.floor(rnd() * 20) * H;
+		const n = 1 + Math.floor(rnd() * 3);
+		const a = Array.from({ length: n }, (_, k) => act(t, acts[Math.floor(rnd() * 4)], Math.floor(rnd() * 25), rnd() < 0.2, k * 1000));
+		steps.push({ now: new Date(t + 2 * 60e3).toISOString(), tz: 'UTC', activities: a });
+		if (rnd() < 0.2) steps.push({ now: new Date(t + 2 * 60e3 + Math.floor(rnd() * 90) * H).toISOString(), tz: 'UTC', activities: [] });
+	}
+	chains.push({ name: `random ${c}`, steps });
+}
+chains.push({ name: 'legacy floor', legacy: { storedStreak: 12, lastActive: new Date(base - D).toISOString(), longest: 20, tz: 'UTC' }, steps: [
+	{ now: new Date(base).toISOString(), tz: 'UTC', activities: [act(base, 'lessonRead', 20, false)] },
+	{ now: new Date(base + 3 * D).toISOString(), tz: 'UTC', activities: [] }
+] });
+import fs from 'node:fs';
+fs.writeFileSync(new URL('./scenarios.json', import.meta.url), JSON.stringify(chains));
+console.log(chains.length, 'chains', chains.reduce((n, c) => n + c.steps.length, 0), 'steps');

@@ -1,0 +1,69 @@
+diff --git a/apps/fluly/firestore.rules b/apps/fluly/firestore.rules
+--- a/apps/fluly/firestore.rules
++++ b/apps/fluly/firestore.rules
+@@ -201,37 +201,53 @@ service cloud.firestore {
+         return request.resource.data.diff(resource.data).affectedKeys();
+       }
+ 
++      // A field that is missing OR null counts as an empty list. Rooms made by the
++      // app store null in boardRequests and youtubeRequests, and get(field, [])
++      // returns that null, which made every guest's first request fail.
+       function oldList(field) {
+-        return resource.data.get(field, []);
++        return resource.data.get(field, null) == null ? [] : resource.data.get(field, []);
+       }
+ 
+       function newList(field) {
+-        return request.resource.data.get(field, []);
++        return request.resource.data.get(field, null) == null ? [] : request.resource.data.get(field, []);
+       }
+ 
+-      function changedByAtMostOne(field) {
+-        return newList(field).size() <= oldList(field).size() + 1 &&
+-               newList(field).size() >= oldList(field).size() - 1;
++      // Exactly one entry of the list was added or removed, the others are
++      // unchanged, and that entry belongs to the caller (entry[key] == uid).
++      // The apps write the other entries back as they read them, so they match.
++      function changesOnlyOwnEntry(field, key) {
++        let added = newList(field).removeAll(oldList(field));
++        let removed = oldList(field).removeAll(newList(field));
++        return (added.size() == 0 && removed.size() == 1 &&
++                removed[0].get(key, '') == request.auth.uid) ||
++               (removed.size() == 0 && added.size() == 1 &&
++                added[0].get(key, '') == request.auth.uid);
+       }
+ 
+-      // Rules can't compare list entries one by one here, because the app
+-      // rewrites them, so this can't prove the person changed only themselves.
++      // Joining adds my own entry (not as a host, and not when I'm banned);
++      // leaving removes my own entry. Nobody else's entry may change, so a
++      // member can't remove (kick) or rewrite somebody else.
+       function isJoiningOrLeaving() {
++        let joining = newList('members').size() > oldList('members').size();
+         return changedFields().hasOnly(['members', 'memberCount', 'lastUpdatedAt']) &&
+-               changedByAtMostOne('members') &&
++               changesOnlyOwnEntry('members', 'uid') &&
+                request.resource.data.memberCount == newList('members').size() &&
+-               (newList('members').size() < oldList('members').size() ||
+-                !(request.auth.uid in oldList('bannedUserIds')));
++               (!joining || (
++                 !(request.auth.uid in oldList('bannedUserIds')) &&
++                 newList('members').removeAll(oldList('members'))[0].get('isHost', false) == false));
+       }
+ 
++      // One new request, my own; the others stay as they are.
+       function isAskingToRejoin() {
+         return changedFields().hasOnly(['joinRequests']) &&
+-               newList('joinRequests').size() == oldList('joinRequests').size() + 1;
++               newList('joinRequests').size() == oldList('joinRequests').size() + 1 &&
++               changesOnlyOwnEntry('joinRequests', 'uid');
+       }
+ 
++      // Adding or cancelling my own video request ({userId, url, timestamp}).
+       function isChangingYouTubeRequest() {
+         return changedFields().hasOnly(['youtubeRequests']) &&
+-               changedByAtMostOne('youtubeRequests');
++               changesOnlyOwnEntry('youtubeRequests', 'userId');
+       }
+ 
+       function isChangingOwnBoardRequest() {

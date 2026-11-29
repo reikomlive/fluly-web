@@ -1,0 +1,45 @@
+import 'dart:convert';
+import 'dart:io';
+import 'file://<monorepo>/packages/shared_ui/lib/services/streak/streak_engine.dart';
+
+StreakActivityEvent act(String id, String date, String at) => StreakActivityEvent(
+    id: id, localDate: date, startedAtUtc: DateTime.parse(at), timeZoneId: 'UTC', activity: StreakActivity.lessonRead, xpEarned: 0, completedLesson: true);
+
+Map<String, Object?> res(StreakReconcileResult r) => {
+  'state': r.state.toMap(),
+  'events': r.events.map((e) => {'type': e.type.name, 'localDate': e.localDate}).toList(),
+};
+
+void main() {
+  final out = <String, Object?>{};
+  // 5-day streak ending 03-05, then nothing until 03-08 10:00 (broken, deadline 03-09T00:00Z)
+  var s = StreakState();
+  for (var d = 1; d <= 5; d++) {
+    final ds = '2026-03-0$d';
+    s = StreakEngine.reconcile(state: s, activities: [act('a$d', ds, '2026-03-0${d}T10:00:00Z')], now: DateTime.parse('2026-03-0${d}T10:00:00Z'), timeZoneId: 'UTC').state;
+  }
+  final broken = StreakEngine.reconcile(state: s, activities: [], now: DateTime.parse('2026-03-08T10:00:00Z'), timeZoneId: 'UTC').state;
+  out['broken'] = broken.toMap();
+  out['repairOk'] = res(StreakEngine.repair(state: broken, now: DateTime.parse('2026-03-08T10:00:00Z'), timeZoneId: 'UTC', paymentConfirmed: true, comebackChallengeCompleted: false));
+  out['repairLate'] = res(StreakEngine.repair(state: broken, now: DateTime.parse('2026-03-10T00:00:01Z'), timeZoneId: 'UTC', paymentConfirmed: true, comebackChallengeCompleted: false));
+  out['repairUnpaid'] = res(StreakEngine.repair(state: broken, now: DateTime.parse('2026-03-08T10:00:00Z'), timeZoneId: 'UTC', paymentConfirmed: false, comebackChallengeCompleted: false));
+  // started again on 03-08, then repair
+  final again = StreakEngine.reconcile(state: broken, activities: [act('b1', '2026-03-08', '2026-03-08T10:00:00Z')], now: DateTime.parse('2026-03-08T10:00:00Z'), timeZoneId: 'UTC').state;
+  out['again'] = again.toMap();
+  final rep2 = StreakEngine.repair(state: again, now: DateTime.parse('2026-03-08T11:00:00Z'), timeZoneId: 'UTC', paymentConfirmed: true, comebackChallengeCompleted: false);
+  out['repairAfterRestart'] = res(rep2);
+  out['repairTwice'] = res(StreakEngine.repair(state: rep2.state, now: DateTime.parse('2026-03-08T12:00:00Z'), timeZoneId: 'UTC', paymentConfirmed: true, comebackChallengeCompleted: false));
+  // rest days: today 2026-03-10 (Tuesday)
+  var r = StreakState();
+  r = StreakEngine.reconcile(state: r, activities: [act('c1', '2026-03-10', '2026-03-10T10:00:00Z')], now: DateTime.parse('2026-03-10T10:00:00Z'), timeZoneId: 'UTC').state;
+  final steps = <Map<String, Object?>>[];
+  for (final d in ['2026-03-10', '2026-03-09', '2026-03-12', '2026-03-12', '2026-03-13', '2026-03-14', '2026-03-16', '2026-03-17', '2026-03-18']) {
+    final p = StreakEngine.planRestDay(state: r, localDate: d, today: '2026-03-10', timeZoneId: 'UTC');
+    final accepted = !identical(p.state, r);
+    r = p.state;
+    steps.add({'date': d, 'accepted': accepted, 'state': r.toMap()});
+  }
+  out['rest'] = steps;
+  out['restStart'] = StreakEngine.reconcile(state: StreakState(), activities: [act('c1', '2026-03-10', '2026-03-10T10:00:00Z')], now: DateTime.parse('2026-03-10T10:00:00Z'), timeZoneId: 'UTC').state.toMap();
+  File('golden.json').writeAsStringSync(jsonEncode(out, toEncodable: (o) => o.toString()));
+}

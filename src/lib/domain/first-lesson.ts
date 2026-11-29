@@ -1,0 +1,34 @@
+// Port of services/lesson/first_lesson_picker.dart and the level mapping of StepFirstActivity._loadLesson.
+// Cards have no transcript flag, so "lessons with no text are skipped" cannot be applied here (the catalog cards
+// only list lessons that have text or media; see ARCHITECTURE.md, onboarding notes).
+import type { LessonCard } from './card';
+
+/** 0 beginner, 1 intermediate, 2 advanced, or null when the label is unknown. */
+export function difficultyRank(difficulty: string): number | null {
+	const label = difficulty.toLowerCase().trim();
+	const has = (terms: string[]) => terms.some((t) => label.includes(t));
+	if (has(['advanced', 'c1', 'c2', 'mastery'])) return 2;
+	if (has(['intermediate', 'b1', 'b2'])) return 1;
+	if (has(['beginner', 'newcomer', 'elementary', 'a1', 'a2'])) return 0;
+	return null;
+}
+
+export type TargetDifficulty = 'beginner' | 'intermediate' | 'advanced';
+
+/** The level label of the learner mapped the way `_loadLesson` does. */
+export function targetDifficultyFor(level: string): TargetDifficulty {
+	const l = level.toLowerCase();
+	if (l.includes('beginner') || l === 'a1' || l === 'a2') return 'beginner';
+	if (l.includes('intermediate') || l === 'b1' || l === 'b2') return 'intermediate';
+	return 'advanced';
+}
+
+/** An exact match, then the nearest easier lesson, then one with no level label; never above the learner's level. */
+export function pickFirstLesson(all: LessonCard[], target: string): LessonCard | null {
+	const t = difficultyRank(target) ?? 0;
+	for (let rank = t; rank >= 0; rank--) {
+		for (const lesson of all) if (difficultyRank(lesson.difficulty) === rank) return lesson;
+	}
+	for (const lesson of all) if (difficultyRank(lesson.difficulty) === null) return lesson;
+	return null;
+}

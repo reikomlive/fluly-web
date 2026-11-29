@@ -1,0 +1,44 @@
+// Runs tests/integration against the Firebase emulators (Auth and Firestore) with the REAL firestore.rules of the Flutter app.
+//   npm run test:integration
+// - the demo project id (demo-fluly) means no real project can ever be reached
+// - the rules are copied at run time into tests/integration/.work/ (the original is only read)
+// - the repo's own firebase.json is not used or touched; tests/integration/firebase.json configures the emulators
+// - Java: JAVA_HOME if set, else the JDK bundled with Android Studio
+import { spawnSync } from 'node:child_process';
+import { resolve } from 'node:path';
+import { copyFileSync, existsSync, mkdirSync, rmSync } from 'node:fs';
+
+const rules = process.env.FLULY_RULES ?? '/Users/mac/projects/fluly_codebase/apps/fluly/firestore.rules';
+if (!existsSync(rules)) throw new Error(`firestore.rules not found at ${rules} (set FLULY_RULES)`);
+mkdirSync('tests/integration/.work', { recursive: true });
+copyFileSync(rules, 'tests/integration/.work/firestore.rules');
+
+// Default: the monorepo's firestore.rules as it is (it contains backend-patches/firestore-rules-social.patch since it was applied).
+// `--rules=pre-patch` uses the saved copy of the file from before that patch (PRE_PATCH_RULES, or backend-patches/firestore.rules.pre-social-patch)
+// and keeps the assertions that document the old holes. `--rules=rooms-patch` applies backend-patches/firestore-rules-rooms.patch (not applied in the
+// monorepo yet) to the copy. No mode touches the original file.
+const flag = process.argv.slice(2).find((a) => a.startsWith('--rules='));
+const mode = flag ? flag.slice('--rules='.length) : 'current';
+if (!['current', 'pre-patch', 'rooms-patch'].includes(mode)) throw new Error(`--rules must be current, pre-patch or rooms-patch, got ${mode}`);
+if (mode === 'pre-patch') {
+	const backup = process.env.PRE_PATCH_RULES ?? resolve('backend-patches/firestore.rules.pre-social-patch');
+	if (!existsSync(backup)) throw new Error(`pre-patch rules not found: ${backup} (set PRE_PATCH_RULES)`);
+	copyFileSync(backup, 'tests/integration/.work/firestore.rules');
+}
+if (mode === 'rooms-patch') {
+	const p = spawnSync('patch', ['--silent', '--forward', 'tests/integration/.work/firestore.rules', 'backend-patches/firestore-rules-rooms.patch'], { stdio: 'inherit' });
+	if (p.status !== 0) throw new Error('backend-patches/firestore-rules-rooms.patch does not apply to the current rules');
+}
+console.log(`integration rules: ${mode}`);
+
+const studioJava = '/Applications/Android Studio.app/Contents/jbr/Contents/Home';
+const env = { ...process.env, RULES_MODE: mode };
+if (!env.JAVA_HOME && existsSync(`${studioJava}/bin/java`)) env.JAVA_HOME = studioJava;
+if (env.JAVA_HOME) env.PATH = `${env.JAVA_HOME}/bin:${env.PATH}`;
+
+const args = [
+	'emulators:exec', '--config', 'tests/integration/firebase.json', '--only', 'auth,firestore', '--project', 'demo-fluly',
+	`npx vitest run --config vitest.integration.config.ts --mode integration ${process.argv.slice(2).filter((a) => !a.startsWith('--rules=')).join(' ')}`
+];
+const r = spawnSync('firebase', args, { stdio: 'inherit', env });
+process.exit(r.status ?? 1);

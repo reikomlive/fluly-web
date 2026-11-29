@@ -1,0 +1,43 @@
+import 'dart:convert';
+import 'dart:io';
+import 'package:flutter_test/flutter_test.dart';
+import 'file://<monorepo>/packages/shared_ui/lib/services/streak/streak_engine.dart';
+
+void main() {
+  test('streak golden', () {
+    final dir = '<scratch>/streak_golden';
+    final chains = jsonDecode(File('$dir/scenarios.json').readAsStringSync()) as List;
+    final out = <Map<String, Object?>>[];
+    for (final chain in chains) {
+      var state = StreakState();
+      final legacy = chain['legacy'];
+      if (legacy != null) {
+        state = StreakState.fromLegacy(
+          storedStreak: legacy['storedStreak'] as int,
+          lastActive: DateTime.parse(legacy['lastActive'] as String),
+          longest: legacy['longest'] as int,
+          timeZoneId: legacy['tz'] as String,
+        );
+      }
+      final results = <Map<String, Object?>>[];
+      for (final step in chain['steps'] as List) {
+        final now = DateTime.parse(step['now'] as String);
+        final activities = (step['activities'] as List)
+            .map((a) => StreakActivityEvent.fromMap(Map<String, Object?>.from(a as Map)))
+            .toList();
+        final r = StreakEngine.reconcile(state: state, activities: activities, now: now, timeZoneId: step['tz'] as String);
+        state = r.state;
+        final summary = StreakEngine.summarize(state: state, now: now, timeZoneId: step['tz'] as String);
+        results.add({
+          'state': state.toMap(),
+          'events': r.events.map((e) => {'type': e.type.name, 'localDate': e.localDate, 'value': e.value}).toList(),
+          'summary': summary.toMap(),
+          'calendarWeekPracticed': summary.calendarWeekPracticed,
+          'calendarWeek': summary.calendarWeek.map((d) => {'date': d.localDate, 'status': d.status?.name}).toList(),
+        });
+      }
+      out.add({'name': chain['name'], 'results': results});
+    }
+    File('$dir/golden.json').writeAsStringSync(jsonEncode(out));
+  });
+}

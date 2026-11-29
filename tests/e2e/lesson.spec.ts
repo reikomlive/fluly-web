@@ -1,0 +1,482 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test } from '@playwright/test';
+import { TRANSLATION, USER, lsJson, mockTranslation, ready, seedFake, tapWord, todayInBrowser, wordPoint } from './helpers';
+
+// English UI, Spanish as the learner's native language (so English lessons get a translation).
+test.use({ locale: 'en-US' });
+test.beforeEach(async ({ page }) => {
+	await page.addInitScript(() => localStorage.setItem('fluly_web.native_language', 'es'));
+});
+
+// ---------- server-rendered text, no JavaScript ----------
+test.describe('no JavaScript', () => {
+	test.use({ javaScriptEnabled: false });
+
+	test('lesson text, title, lang and dir are in the raw HTML', async ({ page }) => {
+		const res = await page.goto('/lesson/fx_story_en');
+		expect(res?.status()).toBe(200);
+		await expect(page.locator('h1')).toHaveText('The Tall Man');
+		await expect(page.locator('p[data-i="0"]')).toHaveText('Hello world.');
+		await expect(page.locator('article')).toHaveAttribute('lang', 'en');
+		await expect(page.locator('article')).toHaveAttribute('dir', 'ltr');
+	});
+
+	test('Arabic lesson renders RTL', async ({ page }) => {
+		await page.goto('/lesson/fx_ar');
+		await expect(page.locator('article')).toHaveAttribute('dir', 'rtl');
+		await expect(page.locator('article')).toHaveAttribute('lang', 'ar');
+		await expect(page.locator('p[data-i="0"]')).toHaveText('مرحبا بكم.');
+		await expect(page.locator('h1')).toHaveText('درس عربي');
+	});
+
+	test('head: title, description, canonical on fluly.io, Open Graph', async ({ page }) => {
+		await page.goto('/lesson/fx_story_en');
+		await expect(page).toHaveTitle('The Tall Man | Fluly');
+		await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /Hello world/);
+		await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://fluly.io/lesson/fx_story_en');
+		for (const p of ['og:title', 'og:description', 'og:image', 'og:url'])
+			await expect(page.locator(`meta[property="${p}"]`)).toHaveCount(1);
+	});
+});
+
+// ---------- SSR from Firestore REST (mocked) ----------
+test.describe('Firestore SSR', () => {
+	test('lessons/{id}: 200, text in HTML, public cache headers', async ({ request }) => {
+		const res = await request.get('/lesson/fs_lesson');
+		expect(res.status()).toBe(200);
+		expect(await res.text()).toContain('Served by Firestore.');
+		const cc = res.headers()['cache-control'];
+		expect(cc).toContain('public');
+		expect(cc).toContain('s-maxage=300');
+	});
+	test('generated_lessons with isPublic: 200', async ({ request }) => {
+		const res = await request.get('/lesson/gen_public');
+		expect(res.status()).toBe(200);
+		expect(await res.text()).toContain('Bonjour le monde.');
+		expect(res.headers()['cache-control']).toContain('s-maxage=300');
+	});
+	test('generated_lessons without isPublic: 404 + noindex, text not leaked', async ({ request }) => {
+		const res = await request.get('/lesson/gen_private');
+		expect(res.status()).toBe(404);
+		expect(res.headers()['x-robots-tag']).toContain('noindex');
+		expect(await res.text()).not.toContain('Secret text');
+	});
+	test('unknown id: 404 + noindex', async ({ request }) => {
+		const res = await request.get('/lesson/does_not_exist');
+		expect(res.status()).toBe(404);
+		expect(res.headers()['x-robots-tag']).toContain('noindex');
+		expect(await res.text()).toContain('noindex');
+	});
+	test('Firestore outage is a 503 and never cached as a 404', async ({ request }) => {
+		const res = await request.get('/lesson/fs_down');
+		expect(res.status()).toBe(503);
+		expect(res.headers()['cache-control']).toBe('no-store');
+	});
+});
+
+test.describe('URL forms', () => {
+	test('trailing slash and .html redirect, /lesson goes home', async ({ request }) => {
+		const a = await request.get('/lesson/fx_story_en/', { maxRedirects: 0 });
+		expect([301, 308]).toContain(a.status());
+		expect(a.headers()['location']).toBe('/lesson/fx_story_en');
+		const b = await request.get('/lesson/fx_story_en.html', { maxRedirects: 0 });
+		expect(b.status()).toBe(301);
+		expect(b.headers()['location']).toBe('/lesson/fx_story_en');
+		const c = await request.get('/lesson', { maxRedirects: 0 });
+		expect(c.status()).toBe(301);
+		expect(c.headers()['location']).toBe('/');
+	});
+});
+
+// ---------- guest ----------
+test.describe('guest', () => {
+	test('tap a word: card with translation, in under 100 ms at 4x CPU slowdown', async ({ page, context }) => {
+		await mockTranslation(page);
+		await page.goto('/lesson/fx_story_en');
+		await ready(page);
+		const cdp = await context.newCDPSession(page);
+		await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+		// warm the lazy chunk once so the measurement is the tap path, as the plan's budget describes
+		await tapWord(page, 0, 'Hello');
+		await expect(page.getByTestId('word-card')).toBeVisible();
+		await page.keyboard.press('Escape');
+		await expect(page.getByTestId('word-card')).toHaveCount(0);
+
+		await page.waitForTimeout(500); // let the throttle settle
+		// Median of 5 taps: other processes can starve this machine (load average above 50 was observed while
+		// single samples took 0.5 to 2.7 s), so one sample is not a latency measurement.
+		const samples: number[] = [];
+		for (let n = 0; n < 5; n++) {
+			const { x, y } = await wordPoint(page, 1, 'nice');
+			// Arm the observers and WAIT for that to finish before clicking: input events travel a different path
+			// than CDP evaluate calls, so under CPU throttle a click can overtake an un-awaited evaluate.
+			await page.evaluate(() => {
+				(window as unknown as { __tap: Promise<number> }).__tap = new Promise<number>((resolve) => {
+					let start = 0;
+					document.addEventListener('pointerup', () => (start = performance.now()), { capture: true, once: true });
+					const mo = new MutationObserver(() => {
+						const d = document.querySelector('[data-testid="word-card"]');
+						if (d && d.hasAttribute('open')) {
+							mo.disconnect();
+							resolve(performance.now() - start);
+						}
+					});
+					mo.observe(document.body, { childList: true, subtree: true, attributes: true });
+					setTimeout(() => resolve(Infinity), 6000);
+				});
+			});
+			await page.mouse.click(x, y);
+			const v = await page.evaluate(() => (window as unknown as { __tap: Promise<number> }).__tap);
+			samples.push(v);
+			await page.keyboard.press('Escape');
+			await expect(page.getByTestId('word-card')).toHaveCount(0);
+		}
+		samples.sort((p, q) => p - q);
+		const median = samples[2];
+		console.log(`tap to card visible at 4x CPU: median ${median.toFixed(1)} ms (samples ${samples.map((v) => v.toFixed(0)).join(', ')})`);
+		expect(median).toBeLessThan(100);
+		await tapWord(page, 1, 'nice');
+		await expect(page.getByTestId('translation')).toHaveText(TRANSLATION);
+	});
+
+	test('guest tap limit (50/day, shared keys) blocks the 51st lookup', async ({ page }) => {
+		await mockTranslation(page);
+		await page.goto('/lesson/fx_story_en');
+		const today = await todayInBrowser(page);
+		await page.evaluate((d) => {
+			localStorage.setItem('flutter.guest_tap_date', JSON.stringify(d));
+			localStorage.setItem('flutter.guest_tap_count', '50');
+		}, today);
+		await page.reload();
+		await ready(page);
+		await tapWord(page, 0, 'Hello');
+		await expect(page.getByTestId('notice')).toHaveAttribute('data-kind', 'guest-lookups');
+		await expect(page.getByTestId('word-card')).toHaveCount(0);
+	});
+
+	test('guest tap counter increments under the Flutter key and resets on a new day', async ({ page }) => {
+		await mockTranslation(page);
+		await page.goto('/lesson/fx_story_en');
+		await page.evaluate(() => {
+			localStorage.setItem('flutter.guest_tap_date', JSON.stringify('2000-01-01'));
+			localStorage.setItem('flutter.guest_tap_count', '50');
+		});
+		await page.reload();
+		await ready(page);
+		await tapWord(page, 0, 'Hello');
+		await expect(page.getByTestId('word-card')).toBeVisible();
+		expect(await lsJson(page, 'guest_tap_count')).toBe(1);
+		expect(await lsJson(page, 'guest_tap_date')).toBe(await todayInBrowser(page));
+	});
+
+	test('saving a word writes the Flutter guest journal shape and shared keys', async ({ page }) => {
+		await mockTranslation(page);
+		await page.goto('/lesson/fx_story_en');
+		await ready(page);
+		await tapWord(page, 0, 'world');
+		await expect(page.getByTestId('translation')).toHaveText(TRANSLATION);
+		await page.getByTestId('save-3').click();
+		const raw = (await lsJson(page, 'guest_learning_journal_v2')) as string; // a JSON string inside JSON
+		const j = JSON.parse(raw);
+		expect(j.schemaVersion).toBe(2);
+		expect(Object.keys(j).sort()).toEqual(
+			['createdAt', 'events', 'lastActive', 'lastLanguage', 'lessons', 'listeningSeconds', 'schemaVersion', 'words', 'xp'].sort()
+		);
+		const w = j.words['en:world'];
+		expect(w).toMatchObject({ id: 'world', word: 'world', baseForm: 'world', translation: TRANSLATION, language: 'en', status: 3, lessonId: 'fx_story_en' });
+		for (const k of ['savedAt', 'lastReviewed', 'createdAt', 'firstTappedAt', 'lastTappedAt', 'tapCount']) expect(w).toHaveProperty(k);
+		// openCount is 2 on a first visit: the gate writes guest_viewed_ids first, and with no journal yet
+		// Flutter's _readJournal upgrades that legacy key (openCount 1) before recordLessonOpened adds 1.
+		expect(j.lessons['fx_story_en']).toMatchObject({ lessonId: 'fx_story_en', openCount: 2, completed: false, type: 'text' });
+		expect(j.events.map((e: { type: string }) => e.type)).toEqual(['lesson_opened', 'word_tapped', 'word_saved']);
+		// legacy summary keys kept in sync, as Flutter does
+		expect(await lsJson(page, 'guest_progress_language')).toBe('en');
+		expect(await lsJson(page, 'guest_progress_xp')).toBe(0);
+		expect(await lsJson(page, 'guest_viewed_ids')).toEqual(['fx_story_en']);
+	});
+
+	test('50 distinct lessons gate: a new lesson after 50 is blocked, a known one is not', async ({ page }) => {
+		await page.goto('/lesson/fx_story_en');
+		const ids = Array.from({ length: 50 }, (_, i) => `seen_${i}`);
+		await page.evaluate((v) => localStorage.setItem('flutter.guest_viewed_ids', JSON.stringify(v)), ids);
+		await page.reload();
+		await ready(page);
+		await expect(page.getByTestId('notice')).toHaveAttribute('data-kind', 'guest-lessons');
+		await page.keyboard.press('Escape'); // blocking dialog: cannot be dismissed
+		await expect(page.getByTestId('notice')).toBeVisible();
+		expect(await lsJson(page, 'guest_viewed_ids')).toEqual(ids);
+		await page.evaluate((v) => localStorage.setItem('flutter.guest_viewed_ids', JSON.stringify([...v, 'fx_story_en'].slice(1))), ids);
+		await page.reload();
+		await ready(page);
+		await expect(page.getByTestId('notice')).toHaveCount(0);
+	});
+
+	test('keyboard: arrows move by word, Enter opens the card, Escape closes it and returns focus', async ({ page }) => {
+		await mockTranslation(page);
+		await page.goto('/lesson/fx_story_en');
+		await ready(page);
+		await page.locator('#lesson-text').focus();
+		await page.keyboard.press('ArrowRight');
+		await page.keyboard.press('ArrowRight');
+		await expect(page.locator('[role="status"][aria-live="polite"]').first()).toHaveText('world');
+		await page.keyboard.press('Enter');
+		await expect(page.getByTestId('word-card')).toBeVisible();
+		await expect(page.locator('#card-title')).toHaveText('world');
+		await page.keyboard.press('Escape');
+		await expect(page.getByTestId('word-card')).toHaveCount(0);
+		await expect(page.locator('#lesson-text')).toBeFocused();
+	});
+
+	test('accessibility: axe finds no WCAG A/AA violations (light and dark)', async ({ page }) => {
+		for (const scheme of ['light', 'dark'] as const) {
+			await page.emulateMedia({ colorScheme: scheme });
+			await page.goto('/lesson/fx_story_en');
+			await ready(page);
+			const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+			expect(results.violations.map((v) => `${scheme}: ${v.id} ${v.nodes.map((n) => n.target).join(' ')}`)).toEqual([]);
+		}
+	});
+});
+
+// ---------- playback ----------
+test.describe('playback', () => {
+	test('audio plays through a media element, active sentence follows, resume key is written', async ({ page }) => {
+		await mockTranslation(page);
+		const audioRequests: string[] = [];
+		page.on('request', (r) => r.url().includes('/media/test.wav') && audioRequests.push(r.url()));
+		await page.goto('/lesson/fx_audio_en');
+		await ready(page);
+		expect(audioRequests).toHaveLength(0); // nothing is fetched before Play
+		await page.getByTestId('play').click();
+		await expect(page.locator('p[aria-current="true"]')).toHaveAttribute('data-i', '0');
+		await expect(page.locator('p[aria-current="true"]')).toHaveAttribute('data-i', '1', { timeout: 10_000 });
+		expect(audioRequests.length).toBeGreaterThan(0);
+		await expect(page.getByTestId('play')).toHaveAccessibleName('Pause');
+		await page.goto('/lesson/fx_story_en'); // leaving fires pagehide -> resume saved
+		const resume = (await lsJson(page, 'lesson_resume_v1:guest:en')) as string[];
+		expect(resume[0]).toBe('fx_audio_en');
+		expect(resume[1]).toBe('0');
+		expect(Number(resume[2])).toBeGreaterThan(900);
+	});
+
+	test('sentence mode pauses at the end of the active sentence', async ({ page }) => {
+		await page.goto('/lesson/fx_audio_en');
+		await ready(page);
+		await page.getByLabel('Sentence mode').check();
+		await page.getByTestId('play').click();
+		await expect(page.locator('p[aria-current="true"]')).toHaveAttribute('data-i', '1', { timeout: 10_000 });
+		await page.getByTestId('play').click(); // pause inside sentence 1
+		await expect(page.getByTestId('play')).toHaveAccessibleName('Play');
+		await page.getByTestId('play').click(); // plays only sentence 1 (1.0 to 2.0 s)
+		await expect(page.getByTestId('play')).toHaveAccessibleName('Play', { timeout: 3000 });
+		await expect(page.locator('p[aria-current="true"]')).toHaveAttribute('data-i', '1');
+	});
+
+	test('YouTube lessons load the IFrame API only after Play (thumbnail facade before)', async ({ page }) => {
+		const hits: string[] = [];
+		await page.route('https://www.youtube.com/iframe_api', (r) => {
+			hits.push(r.request().url());
+			return r.fulfill({
+				contentType: 'text/javascript',
+				body: `window.YT={Player:class{constructor(el,o){this.s=2;this.o=o;el.setAttribute('data-yt',o.videoId);setTimeout(()=>o.events.onReady(),0)}
+				playVideo(){this.s=1}pauseVideo(){this.s=2}seekTo(){}getCurrentTime(){return 0.5}getDuration(){return 4}getPlayerState(){return this.s}setPlaybackRate(){}destroy(){}}};
+				window.onYouTubeIframeAPIReady&&window.onYouTubeIframeAPIReady();`
+			});
+		});
+		await page.route('https://i.ytimg.com/**', (r) => r.fulfill({ status: 204 }));
+		await page.goto('/lesson/yt_AAAAAAAAAAA');
+		await ready(page);
+		await page.waitForTimeout(500);
+		expect(hits).toHaveLength(0);
+		await expect(page.locator('[data-media] img')).toHaveAttribute('src', /i\.ytimg\.com\/vi\/AAAAAAAAAAA/);
+		await page.getByTestId('play').click();
+		await expect(page.locator('[data-yt="AAAAAAAAAAA"]')).toHaveCount(1);
+		expect(hits).toHaveLength(1);
+	});
+
+	test('text-only lessons use speechSynthesis, one sentence at a time', async ({ page }) => {
+		await page.addInitScript(() => {
+			const spoken: Array<{ text: string; lang: string }> = [];
+			(window as unknown as { __spoken: typeof spoken }).__spoken = spoken;
+			class U {
+				text: string; lang = ''; rate = 1; onend: (() => void) | null = null; onerror: (() => void) | null = null;
+				constructor(t: string) { this.text = t; }
+			}
+			(window as unknown as { SpeechSynthesisUtterance: unknown }).SpeechSynthesisUtterance = U;
+			Object.defineProperty(window, 'speechSynthesis', {
+				value: { speak(u: U) { spoken.push({ text: u.text, lang: u.lang }); setTimeout(() => u.onend?.(), 30); }, cancel() {} }
+			});
+		});
+		await page.goto('/lesson/fx_story_en');
+		await ready(page);
+		await page.getByTestId('play').click();
+		await expect.poll(() => page.evaluate(() => (window as unknown as { __spoken: unknown[] }).__spoken.length)).toBe(3);
+		const spoken = await page.evaluate(() => (window as unknown as { __spoken: Array<{ text: string; lang: string }> }).__spoken);
+		expect(spoken.map((s) => s.text)).toEqual(['Hello world.', "It's a nice day.", "Don't panic!"]);
+		expect(spoken[0].lang).toBe('en');
+	});
+});
+
+// ---------- signed in (fake Firebase backend, e2e build only) ----------
+test.describe('signed in', () => {
+	const seed = { sessionUid: 'u1', users: { u1: USER } };
+
+	test('saving a word writes exactly the Flutter field set, and recolours within 1 s', async ({ page }) => {
+		await mockTranslation(page);
+		await seedFake(page, seed);
+		await page.goto('/lesson/fx_story_en');
+		await ready(page);
+		await expect(page.getByRole('button', { name: 'Sign out' })).toBeVisible();
+		await tapWord(page, 0, 'world');
+		await expect(page.getByTestId('translation')).toHaveText(TRANSLATION);
+		await page.getByTestId('save-2').click();
+		await expect.poll(() => page.evaluate(() => (window as any).__flulyFake.vocabWrites.length)).toBe(1);
+		const w = await page.evaluate(() => (window as any).__flulyFake.vocabWrites[0]);
+		expect(w.uid).toBe('u1');
+		expect(w.id).toBe('world');
+		expect(Object.keys(w.write).sort()).toEqual(
+			['baseForm', 'language', 'lastReviewed', 'learnedAt', 'sentenceContext', 'sourceVideoUrl', 'status', 'timesEncountered', 'timestamp', 'translation', 'word', 'xpGained'].sort()
+		);
+		expect(w.write).toMatchObject({
+			word: 'world', language: 'en', translation: TRANSLATION, status: 2, sourceVideoUrl: null, timestamp: null, sentenceContext: null,
+			xpGained: { $increment: 6 }, timesEncountered: { $increment: 1 }, lastReviewed: { $serverTimestamp: true }
+		});
+		expect(w.write.learnedAt).toHaveProperty('$timestamp');
+		await expect
+			.poll(() => page.evaluate(() => (CSS as any).highlights.has('fluly-w2')), { timeout: 1000 })
+			.toBe(true);
+	});
+
+	test('vocabulary listener: opened once for the signed-in user, removed on sign-out', async ({ page }) => {
+		await seedFake(page, seed);
+		await page.goto('/lesson/fx_story_en');
+		await ready(page);
+		await expect.poll(() => page.evaluate(() => (window as any).__flulyFake.listeners)).toBe(1);
+		await page.getByRole('button', { name: 'Sign out' }).click();
+		await expect.poll(() => page.evaluate(() => (window as any).__flulyFake.listeners)).toBe(0);
+		await expect(page.getByTestId('sign-in')).toBeVisible();
+	});
+
+	test('saved words from another session are coloured on load', async ({ page }) => {
+		await seedFake(page, { ...seed, vocab: { u1: { hello: { word: 'Hello', language: 'en', status: 4, translation: 'hola' } } } });
+		await page.goto('/lesson/fx_story_en');
+		await ready(page);
+		await expect.poll(() => page.evaluate(() => (CSS as any).highlights.has('fluly-w4')), { timeout: 2000 }).toBe(true);
+	});
+
+	test('free-tier dictionary limit: 500 per local day blocks the lookup; transaction increments below it', async ({ page }) => {
+		await mockTranslation(page);
+		await page.goto('/lesson/fx_story_en'); // to read the browser's local date
+		const today = await todayInBrowser(page);
+		await seedFake(page, { ...seed, usage: { u1: { date: today, count: 499 } } });
+		await page.goto('/lesson/fx_story_en');
+		await ready(page);
+		await tapWord(page, 0, 'Hello');
+		await expect(page.getByTestId('word-card')).toBeVisible();
+		expect(await page.evaluate(() => (window as any).__flulyFake.usage.u1)).toEqual({ date: today, count: 500 });
+		await page.keyboard.press('Escape');
+		await tapWord(page, 1, 'nice');
+		await expect(page.getByTestId('notice')).toHaveAttribute('data-kind', 'free-lookups');
+	});
+
+	test('premium users skip the dictionary limit', async ({ page }) => {
+		await mockTranslation(page);
+		await seedFake(page, { sessionUid: 'u1', users: { u1: { ...USER, profile: { ...USER.profile, isPremium: true } } }, usage: {} });
+		await page.goto('/lesson/fx_story_en');
+		await ready(page);
+		await tapWord(page, 0, 'Hello');
+		await expect(page.getByTestId('word-card')).toBeVisible();
+		expect(await page.evaluate(() => (window as any).__flulyFake.usage.u1 ?? null)).toBeNull();
+	});
+
+	test('Google popup sign-in from the lesson page keeps the page, playback and scroll in place', async ({ page }) => {
+		await seedFake(page, { sessionUid: null, googleUid: 'u1', users: { u1: USER } });
+		await page.goto('/lesson/fx_story_en');
+		await ready(page);
+		await page.evaluate(() => window.scrollTo(0, 5));
+		const url = page.url();
+		await page.getByTestId('sign-in').click();
+		await expect(page.getByTestId('signin-dialog')).toBeVisible();
+		await page.getByTestId('google').click();
+		await expect(page.getByTestId('signin-dialog')).toHaveCount(0);
+		await expect(page.getByRole('button', { name: 'Sign out' })).toBeVisible();
+		expect(page.url()).toBe(url);
+	});
+
+	test('email sign-in requires a verified email', async ({ page }) => {
+		await seedFake(page, { sessionUid: null, users: { u2: { email: 'new@example.com', password: 'secret', verified: false, profile: USER.profile } } });
+		await page.goto('/lesson/fx_story_en');
+		await ready(page);
+		await page.getByTestId('sign-in').click();
+		await page.getByLabel('Email').fill('new@example.com');
+		await page.getByLabel('Password').fill('secret');
+		await page.getByTestId('email-submit').click();
+		await expect(page.getByTestId('signin-error')).toContainText('Email not verified');
+		await expect(page.getByTestId('sign-in')).toBeVisible();
+	});
+
+	test('guest journal migrates exactly once and the guest keys are cleared', async ({ page }) => {
+		await mockTranslation(page);
+		await seedFake(page, { sessionUid: null, googleUid: 'u1', users: { u1: USER } });
+		await page.goto('/lesson/fx_story_en');
+		await ready(page);
+		await tapWord(page, 0, 'world');
+		await expect(page.getByTestId('translation')).toHaveText(TRANSLATION);
+		await page.getByTestId('save-1').click();
+		await page.keyboard.press('Escape');
+		await page.getByTestId('sign-in').click();
+		await page.getByTestId('google').click();
+		await expect.poll(() => page.evaluate(() => (window as any).__flulyFake.migrations.length)).toBe(1);
+		const m = await page.evaluate(() => (window as any).__flulyFake.migrations[0]);
+		expect(m.uid).toBe('u1');
+		expect(Object.keys(m.journal.words)).toEqual(['en:world']);
+		expect(await lsJson(page, 'guest_learning_journal_v2')).toBeNull();
+		expect(await lsJson(page, 'guest_learning_id_v2')).toBeNull();
+		// sign out and in again: nothing left to migrate, nothing duplicated
+		await page.getByRole('button', { name: 'Sign out' }).click();
+		await page.getByTestId('sign-in').click();
+		await page.getByTestId('google').click();
+		await expect(page.getByRole('button', { name: 'Sign out' })).toBeVisible();
+		await page.waitForTimeout(300);
+		expect(await page.evaluate(() => (window as any).__flulyFake.migrations.length)).toBe(1);
+	});
+
+	test('signed-in session leaves no user data in Cache Storage', async ({ page }) => {
+		await seedFake(page, seed);
+		await page.goto('/lesson/fx_story_en');
+		await ready(page);
+		expect(await page.evaluate(() => caches.keys())).toEqual([]);
+	});
+
+	test("an unknown id that is the user's own lesson renders client-side (server still says 404 noindex)", async ({ page }) => {
+		await seedFake(page, { ...seed, ownLessons: { 'u1/own_1': { title: 'My Own Lesson', language: 'en', content: 'Mine. Yes.', sentences: ['Mine.', 'Yes.'] } } });
+		const res = await page.goto('/lesson/own_1');
+		expect(res?.status()).toBe(404);
+		await expect(page.locator('h1')).toHaveText('My Own Lesson', { timeout: 5000 });
+		await expect(page.locator('p[data-i="0"]')).toHaveText('Mine.');
+		await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
+	});
+});
+
+// ---------- UI localisation ----------
+test.describe('UI language', () => {
+	test.describe('Spanish browser', () => {
+		test.use({ locale: 'es-ES' });
+		test('chrome is translated from the pruned Flutter translations; lesson text keeps its own lang', async ({ page }) => {
+			await page.goto('/lesson/fx_audio_en');
+			await ready(page);
+			await expect(page.getByTestId('play')).toHaveAccessibleName('Reproducir');
+			await expect(page.locator('html')).toHaveAttribute('lang', 'es');
+			await expect(page.locator('article')).toHaveAttribute('lang', 'en');
+		});
+	});
+	test.describe('Arabic browser', () => {
+		test.use({ locale: 'ar-EG' });
+		test('UI direction becomes rtl while an English lesson stays ltr', async ({ page }) => {
+			await page.goto('/lesson/fx_story_en');
+			await ready(page);
+			await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+			await expect(page.locator('article')).toHaveAttribute('dir', 'ltr');
+		});
+	});
+});

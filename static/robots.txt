@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://fluly.io/sitemap.xml
+Sitemap: https://fluly.io/sitemap-lessons.xml

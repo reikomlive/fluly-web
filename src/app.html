@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="%lang%" dir="%dir%">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+		<meta name="color-scheme" content="light dark" />
+		<script>
+			// Applies the stored appearance choices (the shared Flutter keys, see src/lib/domain/settings.ts) before first paint.
+			// Same logic as src/lib/state/appearance.ts, kept as a few bytes of inline script so it costs no JS file.
+			(function () {
+				try {
+					var g = function (k) { var v = localStorage.getItem('flutter.' + k); return v === null ? null : JSON.parse(v); };
+					var r = document.documentElement, st = g('appThemeStyle'), rd = g('readerTheme');
+					if (typeof st === 'number' && st >= 0 && st < 4) r.dataset.theme = st === 1 || st === 3 ? 'dark' : 'light';
+					if (typeof rd === 'number' && rd >= 0 && rd < 3) r.dataset.readerTheme = ['light', 'dark', 'sepia'][rd];
+					var fs = g('fontScale'), lh = g('lineHeight'), ff = g('fontFamily');
+					if (typeof fs === 'number') r.style.setProperty('--reader-scale', String(fs));
+					if (typeof lh === 'number') r.style.setProperty('--reader-line-height', String(lh));
+					if (ff === 'Roboto') r.style.setProperty('--reader-font', 'var(--font-ui)');
+					else if (ff === 'Serif') r.style.setProperty('--reader-font', "Georgia, 'Noto Serif', 'Times New Roman', serif");
+					else if (ff === 'OpenDyslexic') r.style.setProperty('--reader-font', "'OpenDyslexic', 'Comic Sans MS', 'Trebuchet MS', sans-serif");
+					if (g('reduceMotion') === true) r.dataset.reduceMotion = 'true';
+				} catch (e) {}
+			})();
+		</script>
+		%sveltekit.head%
+	</head>
+	<body data-sveltekit-preload-data="off">
+		<div style="display: contents">%sveltekit.body%</div>
+	</body>
+</html>

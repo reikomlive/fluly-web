@@ -1,0 +1,116 @@
+--- a/apps/fluly/firestore.rules
++++ b/apps/fluly/firestore.rules
+@@ -29,7 +29,10 @@
+       ];
+     }
+      match /generated_lessons/{lessonId} {
+-      allow read: if true; // public read since you filter by isPublic in the query
++      // Private generated lessons were readable by anyone who knew the id. Queries must keep filtering on isPublic == true (the app does).
++      allow read: if resource.data.get('isPublic', false) == true
++        || (isAuthenticated() && resource.data.get('userId', '') == request.auth.uid)
++        || isAdmin();
+       allow write: if false; // or restrict to admin/functions
+     }
+  match /progress/{progressId} {
+@@ -50,10 +53,21 @@
+         && request.resource.data.get('isPremium', false) == false
+         && !request.resource.data.keys().removeAll(['isPremium']).hasAny(premiumFields())
+       );
++      // Following someone updates THEIR document too (UserService.followUser): a signed-in user may add or remove only their own uid in `followers`.
++      function onlyMyFollowerChange() {
++        let changed = request.resource.data.diff(resource.data).affectedKeys();
++        let before = resource.data.get('followers', []).toSet();
++        let after = request.resource.data.get('followers', []).toSet();
++        return isAuthenticated()
++          && changed.hasOnly(['followers'])
++          && (changed.size() == 0
++            || (after.difference(before) == [request.auth.uid].toSet() && before.difference(after).size() == 0)
++            || (before.difference(after) == [request.auth.uid].toSet() && after.difference(before).size() == 0));
++      }
+       allow update: if isAdmin() || (
+         isOwner(userId)
+         && !request.resource.data.diff(resource.data).affectedKeys().hasAny(premiumFields())
+-      );
++      ) || onlyMyFollowerChange();
+       allow delete: if isAdmin();
+ 
+       // FIX: Explicitly handle Progress. 
+@@ -122,15 +136,39 @@
+       allow read: if true;
+       
+       // FIX: Improved write logic to prevent crashes if userId is missing in the request
+-      allow write: if isAdmin() || (
++      allow create: if isAdmin() || (
+         isAuthenticated() && 
+         request.resource.data.userId == request.auth.uid
+       );
++      // The old rule only looked at the NEW userId, so anyone could take over any lesson by writing their own uid into it; now it must be theirs already.
++      allow update: if isAdmin() || (
++        isAuthenticated() && 
++        resource.data.userId == request.auth.uid &&
++        request.resource.data.userId == request.auth.uid
++      ) || counterOnlyChange();
++      // As before, delete is effectively admin only (the old combined rule could not evaluate request.resource on a delete).
++      allow delete: if isAdmin();
+ 
++      // Anyone signed in may bump the counters of a public lesson, and nothing else on it:
++      //  - likes by exactly +1 when their own like document appears in the same batch, by exactly -1 when it disappears
++      //  - commentCount by exactly +1, views by exactly +1
++      function counterOnlyChange() {
++        let changed = request.resource.data.diff(resource.data).affectedKeys();
++        let like = /databases/$(database)/documents/lessons/$(lessonId)/likes/$(request.auth.uid);
++        return isAuthenticated()
++          && changed.hasOnly(['likes', 'commentCount', 'views'])
++          && (!changed.hasAny(['likes'])
++            || (request.resource.data.likes - resource.data.get('likes', 0) == 1 && !exists(like) && existsAfter(like))
++            || (request.resource.data.likes - resource.data.get('likes', 0) == -1 && exists(like) && !existsAfter(like)))
++          && (!changed.hasAny(['commentCount']) || request.resource.data.commentCount - resource.data.get('commentCount', 0) == 1)
++          && (!changed.hasAny(['views']) || request.resource.data.views - resource.data.get('views', 0) == 1);
++      }
++
+       // Metadata like likes and comments
+       match /likes/{docId} {
+         allow read: if true;
+-        allow write: if isAuthenticated();
++        // a like document belongs to the person it is named after
++        allow write: if isAuthenticated() && docId == request.auth.uid;
+       }
+ 
+       match /comments/{docId} {
+@@ -295,12 +333,33 @@
+     match /forum_posts/{postId} {
+       allow read: if true;
+       allow create: if isAuthenticated();
+-      allow update, delete: if (isAuthenticated() && resource.data.authorId == request.auth.uid) || isAdmin();
++      allow update: if (isAuthenticated() && resource.data.authorId == request.auth.uid) || isAdmin() || counterOnlyChange();
++      allow delete: if (isAuthenticated() && resource.data.authorId == request.auth.uid) || isAdmin();
+ 
+-      match /{subcol}/{docId} {
++      // Anyone signed in may like and comment (toggleLike and addComment of CommunityLessonsService), and change nothing else on the post:
++      //  - likes by exactly +1 when their own like document appears in the same batch, by exactly -1 when it disappears
++      //  - commentCount by exactly +1
++      function counterOnlyChange() {
++        let changed = request.resource.data.diff(resource.data).affectedKeys();
++        let like = /databases/$(database)/documents/forum_posts/$(postId)/likes/$(request.auth.uid);
++        return isAuthenticated()
++          && changed.hasOnly(['likes', 'commentCount'])
++          && (!changed.hasAny(['likes'])
++            || (request.resource.data.likes - resource.data.get('likes', 0) == 1 && !exists(like) && existsAfter(like))
++            || (request.resource.data.likes - resource.data.get('likes', 0) == -1 && exists(like) && !existsAfter(like)))
++          && (!changed.hasAny(['commentCount']) || request.resource.data.commentCount - resource.data.get('commentCount', 0) == 1);
++      }
++
++      match /likes/{docId} {
+         allow read: if true;
+-        allow write: if isAuthenticated();
++        allow write: if isAuthenticated() && docId == request.auth.uid;
+       }
++
++      match /comments/{docId} {
++        allow read: if true;
++        allow create: if isAuthenticated() && request.resource.data.authorId == request.auth.uid;
++        allow update, delete: if isAuthenticated() && resource.data.authorId == request.auth.uid || isAdmin();
++      }
+     }
+ 
+     // =================================================================

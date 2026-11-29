@@ -1,0 +1,9 @@
+node_modules
+.svelte-kit
+build-e2e
+.catalog-e2e
+test-results
+tests
+hosting
+.env
+.git

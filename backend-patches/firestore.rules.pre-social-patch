@@ -1,0 +1,485 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // School directory: selectable before account sign-in; maintained by admins.
+    // Public read — the query already filters by active == true, and Firestore
+    // cannot evaluate resource.data in a list/query rule for unauthenticated callers.
+    match /schools/{schoolId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+
+    // =================================================================
+    // HELPER FUNCTIONS
+    // =================================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() && request.auth.token.email in [
+        "reikomuk@gmail.com",
+      
+      ];
+    }
+     match /generated_lessons/{lessonId} {
+      allow read: if true; // public read since you filter by isPublic in the query
+      allow write: if false; // or restrict to admin/functions
+    }
+ match /progress/{progressId} {
+  allow read, write: if isAuthenticated() || isAdmin();
+}
+    match /users/{userId} {
+      // Anyone can see a user profile (for leaderboard/social)
+      allow read: if true;
+      // Premium fields are written only by the Supabase `premium` functions,
+      // which use a service account and so aren't subject to these rules.
+      function premiumFields() {
+        return ['isPremium', 'premiumType', 'premiumStatus', 'premiumProductId',
+                'premiumCheckedAt', 'premiumAdminGrant', 'subscriptionExpiry',
+                'subscriptionId', 'purchaseToken', 'lastPurchaseDate'];
+      }
+      allow create: if isAdmin() || (
+        isOwner(userId)
+        && request.resource.data.get('isPremium', false) == false
+        && !request.resource.data.keys().removeAll(['isPremium']).hasAny(premiumFields())
+      );
+      allow update: if isAdmin() || (
+        isOwner(userId)
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(premiumFields())
+      );
+      allow delete: if isAdmin();
+
+      // FIX: Explicitly handle Progress. 
+      // If you are using a 'progress' subcollection, it needs its own rule.
+   
+
+      // Lessons subcollection (Used for user-created lessons)
+      match /lessons/{lessonId} {
+        allow read: if true; // Allow public access to user-created lessons
+        allow write: if isOwner(userId) || isAdmin();
+      }
+ 
+      // Notifications
+      match /notifications/{notificationId} {
+        allow read, update, delete: if isOwner(userId) || isAdmin();
+        allow create: if isAuthenticated();
+      }
+
+      // Catch-all for other subcollections (settings, stats, etc.)
+      // {subcollection} is required: on its own, {document=**} also matches
+      // users/{userId} itself, which would bypass the Premium checks above.
+      match /{subcollection}/{document=**} {
+        allow read, write: if isOwner(userId) || isAdmin();
+      }
+    }
+
+    // Write-only telemetry. The backend validates individual event payloads
+    // before using them and owns every ledger, receipt and aggregate.
+    match /analyticsJournal/{batchId} {
+      function signedForBatch(data) {
+        return data.uid == '' || (isAuthenticated() && data.uid == request.auth.uid);
+      }
+      function validBatch(data) {
+        return batchId.matches('[0-9a-f-]{36}')
+          && data.keys().hasAll(['install', 'uid', 'preAuth', 'version', 'platform', 'rows'])
+          && data.keys().hasOnly(['install', 'uid', 'preAuth', 'version', 'platform', 'rows'])
+          && data.install is string && data.install.matches('[0-9a-f-]{36}')
+          && data.uid is string && data.uid.size() <= 128 && signedForBatch(data)
+          && data.preAuth is bool && (!data.preAuth || data.uid == '')
+          && data.version is string && data.version.size() <= 40
+          && data.platform in ['android', 'iOS', 'macOS', 'windows', 'linux', 'web', 'fuchsia']
+          && data.rows is string && data.rows.size() > 2 && data.rows.size() <= 4096;
+      }
+      allow create: if validBatch(request.resource.data);
+      allow update: if signedForBatch(resource.data) && request.resource.data == resource.data;
+    }
+
+    match /analyticsPreferences/{userId} {
+      allow get: if isOwner(userId);
+      allow create, update: if isOwner(userId)
+        && request.resource.data.keys().hasOnly(['enabled'])
+        && request.resource.data.enabled is bool;
+    }
+
+    match /analyticsDashboard/{document=**} {
+      allow get: if isAdmin() && request.auth.token.email_verified == true;
+    }
+
+    // =================================================================
+    // LESSONS COLLECTION (Global / System)
+    // =================================================================
+
+    match /lessons/{lessonId} {
+      // OPTIMIZATION: System lessons must be readable by EVERYONE (including guests)
+      // This is already 'true', which is good.
+      allow read: if true;
+      
+      // FIX: Improved write logic to prevent crashes if userId is missing in the request
+      allow write: if isAdmin() || (
+        isAuthenticated() && 
+        request.resource.data.userId == request.auth.uid
+      );
+
+      // Metadata like likes and comments
+      match /likes/{docId} {
+        allow read: if true;
+        allow write: if isAuthenticated();
+      }
+
+      match /comments/{docId} {
+        allow read: if true;
+        allow write: if isAuthenticated();
+      }
+    }
+    // =================================================================
+    // QUIZ LEVELS
+    // =================================================================
+
+    match /quiz_levels/{levelId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /placementItemBanks/{language}/items/{itemId} {
+      allow read: if isAdmin() ||
+        (isAuthenticated() && resource.data.reviewStatus == 'approvedHuman');
+      allow write: if isAdmin();
+    }
+
+    // =================================================================
+    // ROOMS COLLECTION
+    // =================================================================
+
+    match /rooms/{roomId} {
+      function changedFields() {
+        return request.resource.data.diff(resource.data).affectedKeys();
+      }
+
+      function oldList(field) {
+        return resource.data.get(field, []);
+      }
+
+      function newList(field) {
+        return request.resource.data.get(field, []);
+      }
+
+      function changedByAtMostOne(field) {
+        return newList(field).size() <= oldList(field).size() + 1 &&
+               newList(field).size() >= oldList(field).size() - 1;
+      }
+
+      // Rules can't compare list entries one by one here, because the app
+      // rewrites them, so this can't prove the person changed only themselves.
+      function isJoiningOrLeaving() {
+        return changedFields().hasOnly(['members', 'memberCount', 'lastUpdatedAt']) &&
+               changedByAtMostOne('members') &&
+               request.resource.data.memberCount == newList('members').size() &&
+               (newList('members').size() < oldList('members').size() ||
+                !(request.auth.uid in oldList('bannedUserIds')));
+      }
+
+      function isAskingToRejoin() {
+        return changedFields().hasOnly(['joinRequests']) &&
+               newList('joinRequests').size() == oldList('joinRequests').size() + 1;
+      }
+
+      function isChangingYouTubeRequest() {
+        return changedFields().hasOnly(['youtubeRequests']) &&
+               changedByAtMostOne('youtubeRequests');
+      }
+
+      function isChangingOwnBoardRequest() {
+        let before = oldList('boardRequests').toSet();
+        let after = newList('boardRequests').toSet();
+        return changedFields().hasOnly(['boardRequests']) &&
+               after.difference(before).union(before.difference(after))
+                 .hasOnly([request.auth.uid]);
+      }
+
+      function isStoppingOwnWhiteboard() {
+        return changedFields().hasOnly(['activeFeature', 'activeFeatureData']) &&
+               resource.data.get('activeFeature', '') == 'whiteboard' &&
+               resource.data.get('activeFeatureData', '') == request.auth.uid &&
+               request.resource.data.activeFeature == 'none';
+      }
+
+      allow read: if true;
+      allow create: if isAdmin() ||
+        (isAuthenticated() && request.resource.data.hostId == request.auth.uid);
+      allow update: if isAdmin() || (isAuthenticated() && (
+        (resource.data.hostId == request.auth.uid && !changedFields().hasAny(['hostId', 'id'])) ||
+        isJoiningOrLeaving() ||
+        isAskingToRejoin() ||
+        isChangingYouTubeRequest() ||
+        isChangingOwnBoardRequest() ||
+        isStoppingOwnWhiteboard()
+      ));
+      allow delete: if (isAuthenticated() && resource.data.hostId == request.auth.uid) || isAdmin();
+
+      match /whiteboards/{boardOwnerId}/objects/{objectId} {
+        allow read: if isAuthenticated();
+        allow write: if isAuthenticated() && request.auth.uid == boardOwnerId;
+      }
+    }
+
+    // =================================================================
+    // TUTORS COLLECTION
+    // =================================================================
+
+    match /tutors/{tutorId} {
+      allow read: if true;
+      allow write: if (isAuthenticated() && request.auth.uid == tutorId) || isAdmin();
+    }
+
+    // =================================================================
+    // PRIVATE CHATS
+    // =================================================================
+
+    match /private_chats/{chatId} {
+      function isParticipant() {
+        return chatId.matches('^' + request.auth.uid + '_.*') ||
+               chatId.matches('.*_' + request.auth.uid + '$');
+      }
+
+      allow read: if isAuthenticated() && (
+        (resource != null && request.auth.uid in resource.data.participants) || isParticipant()
+      );
+      allow write: if isAuthenticated() && isParticipant();
+
+      match /messages/{messageId} {
+        function isBlockedByOther() {
+          let ids = chatId.split('_');
+          let otherId = ids[0] == request.auth.uid ? ids[1] : ids[0];
+          let other = /databases/$(database)/documents/users/$(otherId);
+          return exists(other) &&
+                 request.auth.uid in get(other).data.get('blockedUsers', []);
+        }
+
+        allow read, update, delete: if isAuthenticated() && isParticipant();
+        allow create: if isAuthenticated() && isParticipant() && !isBlockedByOther();
+      }
+    }
+match /practice_posts/{postId} {
+  allow read: if isAuthenticated();
+  allow create: if isAuthenticated() && request.resource.data.userId == request.auth.uid;
+
+  // Owner can update anything; anyone authenticated can only increment correctionCount
+  allow update: if isAuthenticated() && (
+    resource.data.userId == request.auth.uid
+    ||
+    (
+      request.resource.data.diff(resource.data).affectedKeys().hasOnly(['correctionCount'])
+      && request.resource.data.correctionCount == resource.data.correctionCount + 1
+    )
+  );
+
+  allow delete: if isAuthenticated() && resource.data.userId == request.auth.uid;
+
+  match /corrections/{correctionId} {
+    allow read: if isAuthenticated();
+    allow create: if isAuthenticated() && request.resource.data.userId == request.auth.uid;
+    allow update, delete: if isAuthenticated() && resource.data.userId == request.auth.uid;
+  }
+}
+    // =================================================================
+    // FORUM POSTS
+    // =================================================================
+
+    match /forum_posts/{postId} {
+      allow read: if true;
+      allow create: if isAuthenticated();
+      allow update, delete: if (isAuthenticated() && resource.data.authorId == request.auth.uid) || isAdmin();
+
+      match /{subcol}/{docId} {
+        allow read: if true;
+        allow write: if isAuthenticated();
+      }
+    }
+
+    // =================================================================
+    // PRACTICE POSTS
+    // =================================================================
+
+    match /practice_posts/{postId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() && request.resource.data.userId == request.auth.uid;
+      allow update, delete: if isAuthenticated() && resource.data.userId == request.auth.uid;
+
+      match /corrections/{correctionId} {
+        allow read: if isAuthenticated();
+        allow create: if isAuthenticated() && request.resource.data.userId == request.auth.uid;
+        allow update, delete: if isAuthenticated() && resource.data.userId == request.auth.uid;
+      }
+    }
+
+    // =================================================================
+    // PROMO CODES
+    // =================================================================
+
+    match /promo_codes/{code} {
+      // No browsing: users can only see codes they've already claimed.
+      // Claiming goes through the Supabase `premium` function.
+      allow read: if isAdmin()
+        || (isAuthenticated() && resource.data.claimedBy == request.auth.uid);
+      allow create, delete: if isAdmin();
+      allow update: if false;
+    }
+
+    // Written only by the Supabase premium functions.
+    match /subscriptions/{id} {
+      allow read: if isAdmin()
+        || (isAuthenticated() && resource.data.userId == request.auth.uid);
+      allow write: if false;
+    }
+
+    match /premium_events/{id} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
+    // =================================================================
+    // MISC COLLECTIONS
+    // =================================================================
+		match /user_lesson_progress/{userId} {
+  allow read, write: if isOwner(userId) || isAdmin();
+}
+    // Collection-group read used by the admin retention dashboard
+    // (users/{uid}/activeDays/{yyyy-MM-dd}, written by ActivityHeartbeat).
+    match /{path=**}/activeDays/{day} {
+      allow read: if isAdmin();
+    }
+
+    // Event log written by ActivityLoggerService / LessonAnalyzerService.
+    // Append-only: users may only create events stamped with their own uid.
+    match /analytics/{eventId} {
+      allow create: if isAuthenticated()
+        && request.resource.data.userId == request.auth.uid;
+      allow read: if isAdmin();
+      allow update, delete: if false;
+    }
+
+    // Per-user recommendation behaviour snapshot (LessonAnalyzerService).
+    match /user_behaviour/{userId} {
+      allow read, write: if isOwner(userId) || isAdmin();
+    }
+
+    match /bug_reports/{reportId} {
+      allow create: if isAuthenticated();
+      allow read, update, delete: if isAdmin();
+    }
+
+    match /reports/{reportId} {
+      allow create: if isAuthenticated();
+      allow read, update, delete: if isAdmin();
+    }
+
+    match /admin_notifications_queue/{notifId} {
+      allow read, write: if isAdmin();
+    }
+    
+    
+  ////game
+  
+  
+  
+    match /games/{gameType} {
+      allow read:  if isAuthenticated();
+      allow write: if false;
+
+      match /matchmaking_queue/{userId} {
+        allow read:   if isAuthenticated();
+        allow create: if isAuthenticated()
+          && request.auth.uid == userId
+          && request.resource.data.status == 'waiting'
+          && request.resource.data.expiresAt > request.time;
+        allow update: if isAuthenticated()
+          && (
+            request.auth.uid == userId
+            || (
+              resource.data.status == 'waiting'
+              && resource.data.expiresAt > request.time
+              && request.resource.data.status == 'matched'
+            )
+          );
+        allow delete: if isAuthenticated()
+          && request.auth.uid == userId;
+      }
+
+      match /challenges/{challengeId} {
+        allow read: if isAuthenticated()
+          && (request.auth.uid == resource.data.fromUserId
+              || request.auth.uid == resource.data.toUserId);
+        allow create: if isAuthenticated()
+          && request.resource.data.fromUserId == request.auth.uid
+          && request.resource.data.status == 'pending'
+          && request.resource.data.expiresAt > request.time;
+        allow update: if isAuthenticated()
+          && (request.auth.uid == resource.data.fromUserId
+              || request.auth.uid == resource.data.toUserId)
+          && resource.data.expiresAt > request.time
+          && (
+            (request.auth.uid == resource.data.toUserId
+              && request.resource.data.status in ['accepted', 'declined']
+              && request.resource.data.diff(resource.data).affectedKeys()
+                  .hasOnly(['status', 'sessionId']))
+            ||
+            (request.auth.uid == resource.data.fromUserId
+              && request.resource.data.status == 'cancelled'
+              && request.resource.data.diff(resource.data).affectedKeys()
+                  .hasOnly(['status']))
+          );
+        allow delete: if false;
+      }
+
+      match /leaderboards/{userId} {
+        allow read:  if isAuthenticated();
+        allow write: if isAuthenticated() && request.auth.uid == userId;
+      }
+
+      match /sessions/{sessionId} {
+        allow read, write: if isAuthenticated();
+      }
+
+      // ❌ REMOVED the four misplaced absolute-path blocks from here
+    }
+
+    // ── ✅ FIXED: Top-level rules for paths that were previously broken ──
+
+    // Word Duel Sessions  (games/word_duel_sessions/active/{sessionId})
+    match /games/word_duel_sessions/active/{sessionId} {
+      allow read:   if isAuthenticated();
+      allow create: if isAuthenticated();
+      allow update: if isAuthenticated();
+      allow delete: if false;
+    }
+
+    // Game Results  (games/results/{userId}/{resultId})
+    match /games/results/{userId}/{resultId} {
+      allow read:   if isAuthenticated() && request.auth.uid == userId;
+      allow create: if isAuthenticated() && request.auth.uid == userId;
+      allow update, delete: if false;
+    }
+
+    // Word Bank  (games/word_bank/{languageCode}/{docId})
+    match /games/word_bank/{languageCode}/{docId} {
+      allow read:  if isAuthenticated();
+      allow write: if isAdmin();
+    }
+
+    // Vocabulary  (/vocabulary/{docId})  — was wrongly nested under /games
+    match /vocabulary/{docId} {
+      allow read:  if isAuthenticated();
+      allow write: if isAuthenticated()
+        && resource.data.userId == request.auth.uid;
+    }
+
+
+  }
+}

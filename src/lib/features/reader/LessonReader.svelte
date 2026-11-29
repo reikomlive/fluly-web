@@ -1,0 +1,432 @@
+<script lang="ts">
+	// Client-side enhancement of the server-rendered lesson text: playback, word taps, highlights,
+	// keyboard navigation, sign-in. Everything heavy is a dynamic import.
+	import { onMount } from 'svelte';
+	import type { LessonView } from '$lib/domain/lesson-view';
+	import { generateCleanId } from '$lib/domain/language';
+	import { i18n } from '$lib/state/i18n.svelte';
+	import { track } from '$lib/analytics/lite';
+	import { nowPlaying } from '$lib/state/now-playing.svelte';
+	import { readSignedInHint } from '$lib/state/hint';
+	import { session } from '$lib/state/session.svelte';
+	import { persistSentenceMode, preferences } from '$lib/state/preferences.svelte';
+	import Button from '$lib/ui/Button.svelte';
+	import Icon from '$lib/ui/Icon.svelte';
+	import { ReaderController } from './reader.svelte';
+	import { WordHighlighter } from './highlights';
+	import { hitWord, rangeFor, wordTokens } from './word-hit';
+
+	let { view, onActive }: { view: LessonView; onActive: (i: number) => void } = $props();
+	const t = i18n.t;
+
+	// Same lesson reopened while its audio plays in the now-playing bar: take it back, still playing.
+	const reclaimed = nowPlaying.reclaim(view.id);
+	if (!reclaimed && view.mediaKind !== 'none') nowPlaying.stopForOtherLesson(view.id);
+	const reader = new ReaderController(view, {
+		mediaContainer: () => document.querySelector<HTMLElement>('[data-media]'),
+		isWide: () => window.innerWidth > 900,
+		onActive: (i) => {
+			onActive(i);
+			scrollActive(i);
+		}
+	}, reclaimed);
+	const pb = reader.playback;
+
+	let textEl: HTMLElement | null = null;
+	let highlighter: WordHighlighter | null = null;
+	let WordCard = $state<typeof import('../vocab/WordCard.svelte').default | null>(null);
+	let SignInDialog = $state<typeof import('../auth/SignInDialog.svelte').default | null>(null);
+	let NoticeDialog = $state<typeof import('./NoticeDialog.svelte').default | null>(null);
+	let HelpDialog = $state<typeof import('./HelpDialog.svelte').default | null>(null);
+	let helpOpen = $state(false);
+	let announce = $state('');
+	// roving word cursor (keyboard)
+	let cursor = { sentence: -1, word: -1 };
+
+	function scrollActive(i: number): void {
+		if (!textEl) return;
+		const p = textEl.querySelector<HTMLElement>(`p[data-i="${i}"]`);
+		const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.reduceMotion === 'true';
+		p?.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' });
+	}
+
+	async function loadCard() {
+		WordCard ??= (await import('../vocab/WordCard.svelte')).default;
+	}
+	async function openSignIn() {
+		void session.start(); // a signed-in person without a hint is found now, and the dialog closes itself
+		SignInDialog ??= (await import('../auth/SignInDialog.svelte')).default;
+		reader.signInOpen = true;
+	}
+
+	// notices need their dialog component
+	$effect(() => {
+		if (reader.notice && !NoticeDialog) void import('./NoticeDialog.svelte').then((m) => (NoticeDialog = m.default));
+	});
+	$effect(() => {
+		if (helpOpen && !HelpDialog) void import('./HelpDialog.svelte').then((m) => (HelpDialog = m.default));
+	});
+
+	// follow the session: start/stop the vocabulary listener, gates
+	$effect(() => {
+		void session.status;
+		void session.user?.uid;
+		void reader.syncVocabularyListener();
+	});
+
+	// recolour saved words whenever the vocabulary map changes
+	$effect(() => {
+		void reader.vocabulary;
+		highlighter?.refresh();
+	});
+
+	// keep the active sentence mirrored in the DOM when playback moves it
+	$effect(() => {
+		pb.sentenceMode = preferences.sentenceMode;
+	});
+
+	function selectionPhrase(): { text: string; rect: DOMRect; sentence: number } | null {
+		const sel = getSelection();
+		if (!sel || sel.isCollapsed || sel.rangeCount === 0 || !textEl) return null;
+		const range = sel.getRangeAt(0);
+		if (!textEl.contains(range.commonAncestorContainer)) return null;
+		const text = sel.toString().trim();
+		if (text === '' || text.length > 200) return null;
+		const p = (range.startContainer.parentElement ?? null)?.closest<HTMLElement>('p[data-i]');
+		return { text, rect: range.getBoundingClientRect(), sentence: Number(p?.dataset.i ?? 0) };
+	}
+
+	function onPointerUp(e: PointerEvent): void {
+		if (!textEl || e.button > 0) return;
+		const phrase = selectionPhrase();
+		if (phrase) {
+			void loadCard();
+			void reader.handlePhrase(phrase.text, phrase.rect, phrase.sentence);
+			return;
+		}
+		const hit = hitWord(e.clientX, e.clientY, textEl, view.lang);
+		if (!hit) return;
+		void loadCard();
+		void reader.handleWordTap(hit);
+	}
+
+	// ---- keyboard: roving word cursor + shortcuts ----
+	function paragraph(i: number): HTMLElement | null {
+		return textEl?.querySelector<HTMLElement>(`p[data-i="${i}"]`) ?? null;
+	}
+	function drawCursor(): void {
+		const registry = (CSS as unknown as { highlights?: Map<string, unknown> }).highlights;
+		const p = paragraph(cursor.sentence);
+		if (!registry || !p) return;
+		const tok = wordTokens(p.textContent ?? '', view.lang)[cursor.word];
+		if (!tok) {
+			registry.delete('fluly-cursor');
+			return;
+		}
+		const r = rangeFor(p, tok.start, tok.end);
+		const H = (globalThis as unknown as { Highlight?: new (...r: Range[]) => unknown }).Highlight;
+		if (r && H) registry.set('fluly-cursor', new H(r));
+		announce = tok.text;
+		p.scrollIntoView({ block: 'nearest' });
+	}
+	function moveWord(delta: number): void {
+		if (cursor.sentence < 0) cursor = { sentence: Math.max(0, pb.activeIndex), word: delta > 0 ? -1 : 1 };
+		const wordsIn = (i: number) => wordTokens(paragraph(i)?.textContent ?? '', view.lang).length;
+		let { sentence, word } = cursor;
+		word += delta;
+		while (word >= wordsIn(sentence) && sentence < view.chunks.length - 1) {
+			sentence += 1;
+			word = 0;
+		}
+		while (word < 0 && sentence > 0) {
+			sentence -= 1;
+			word = wordsIn(sentence) - 1;
+		}
+		word = Math.max(0, Math.min(word, Math.max(0, wordsIn(sentence) - 1)));
+		cursor = { sentence, word };
+		drawCursor();
+	}
+	function openCursorCard(): void {
+		const p = paragraph(cursor.sentence);
+		if (!p) return;
+		const tok = wordTokens(p.textContent ?? '', view.lang)[cursor.word];
+		const range = tok && rangeFor(p, tok.start, tok.end);
+		if (!tok || !range) return;
+		void loadCard();
+		void reader.handleWordTap({
+			sentenceIndex: cursor.sentence,
+			word: tok.text,
+			cleanId: generateCleanId(tok.text),
+			rect: range.getBoundingClientRect()
+		});
+	}
+	function onTextKey(e: KeyboardEvent): void {
+		switch (e.key) {
+			case 'ArrowRight':
+				moveWord(document.dir === 'rtl' || view.dir === 'rtl' ? -1 : 1);
+				break;
+			case 'ArrowLeft':
+				moveWord(document.dir === 'rtl' || view.dir === 'rtl' ? 1 : -1);
+				break;
+			case 'ArrowDown':
+				cursor = { sentence: Math.min(view.chunks.length - 1, Math.max(0, cursor.sentence) + 1), word: 0 };
+				drawCursor();
+				break;
+			case 'ArrowUp':
+				cursor = { sentence: Math.max(0, cursor.sentence - 1), word: 0 };
+				drawCursor();
+				break;
+			case 'Enter':
+				if (cursor.sentence < 0) return;
+				openCursorCard();
+				break;
+			default:
+				return;
+		}
+		e.preventDefault();
+	}
+	function onDocKey(e: KeyboardEvent): void {
+		const el = e.target as HTMLElement | null;
+		if (el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))) return;
+		if (e.ctrlKey || e.metaKey || e.altKey) return;
+		if (e.key === 'Escape') {
+			if (reader.card) {
+				reader.closeCard();
+				textEl?.focus();
+			}
+			return;
+		}
+		if (el?.closest('dialog[open]')) return;
+		if ((e.key === ' ' || e.key.toLowerCase() === 'k') && el?.tagName !== 'BUTTON') {
+			e.preventDefault();
+			void pb.toggle();
+		} else if (e.key.toLowerCase() === 'j') pb.step(-1);
+		else if (e.key.toLowerCase() === 'l') pb.step(1);
+		else if (e.key === '?') helpOpen = true;
+	}
+
+	onMount(() => {
+		preferences.init();
+		void i18n.setLocale(preferences.uiLocale);
+		textEl = document.getElementById('lesson-text');
+		if (reclaimed) onActive(pb.activeIndex);
+		if (readSignedInHint()) {
+			// Returning signed-in person: restore the session at idle.
+			session.startOnIdle();
+			void session.whenResolved().then(() => reader.onSessionResolved());
+		} else {
+			// No hint: a guest. Firebase Auth is not downloaded until something needs it.
+			session.assumeGuest();
+			void reader.onSessionResolved();
+		}
+		track('lessonStarted');
+		track('language', { detail: view.lang });
+
+		highlighter = new WordHighlighter(textEl as HTMLElement, view.lang, () => {
+			const m = new Map<string, number>();
+			for (const [id, item] of reader.vocabulary) m.set(id, item.status);
+			return m;
+		});
+		highlighter.start();
+
+		textEl?.addEventListener('pointerup', onPointerUp);
+		textEl?.addEventListener('keydown', onTextKey);
+		document.addEventListener('keydown', onDocKey);
+		const onHide = () => reader.persistProgress();
+		addEventListener('pagehide', onHide);
+
+		// Pre-warm playback code on hover/focus so the first Play is instant.
+		return () => {
+			textEl?.removeEventListener('pointerup', onPointerUp);
+			textEl?.removeEventListener('keydown', onTextKey);
+			document.removeEventListener('keydown', onDocKey);
+			removeEventListener('pagehide', onHide);
+			highlighter?.destroy();
+			// Direct audio that is still playing moves to the now-playing bar instead of stopping.
+			reader.destroy(nowPlaying.adopt(pb, () => reader.persistProgress()));
+		};
+	});
+
+	let videoTracked = false;
+	$effect(() => {
+		if (pb.playing && !videoTracked && (view.mediaKind === 'video' || view.mediaKind === 'youtube-audio')) {
+			videoTracked = true;
+			reader.videoStarted = true;
+			track('videoStarted');
+		}
+	});
+
+	/** CompletionInfoView: with every word explored the lesson is already complete and the button leaves; otherwise it completes it. */
+	function finish() {
+		if (reader.explored) {
+			if (history.length > 1) history.back();
+			else void import('$app/navigation').then((m) => m.goto('/'));
+		} else void reader.markComplete();
+	}
+
+	const canPlay = $derived(pb.hasMedia || pb.canSpeak);
+	const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+	const RATES = [0.75, 1, 1.25, 1.5];
+
+	// exposed to e2e tests (read only)
+	$effect(() => {
+		(window as unknown as { __flulyReader?: unknown }).__flulyReader = {
+			get vocabularySize() {
+				return reader.vocabulary.size;
+			}
+		};
+	});
+</script>
+
+<nav class="bar" aria-label={t('Lesson controls')} data-testid="lesson-bar">
+	<div class="group">
+		{#if canPlay}
+			<Button variant="primary" onclick={() => pb.toggle()} aria-label={pb.playing ? t('Pause') : t('Play')} data-testid="play">
+				<Icon name={pb.playing ? 'pause' : 'play'} />
+				<span class="label">{pb.loading ? t('Loading...') : pb.playing ? t('Pause') : t('Play')}</span>
+			</Button>
+			<Button variant="quiet" onclick={() => pb.step(-1)} aria-label={t('Previous sentence')}><Icon name="prev" flip /></Button>
+			<Button variant="quiet" onclick={() => pb.step(1)} aria-label={t('Next sentence')}><Icon name="next" flip /></Button>
+			{#if pb.hasMedia}
+				<select
+					class="rate"
+					aria-label={t('Speed')}
+					value={String(pb.rate)}
+					onchange={(e) => pb.setRate(Number(e.currentTarget.value))}
+				>
+					{#each RATES as r (r)}<option value={String(r)}>{r}x</option>{/each}
+				</select>
+				{#if pb.hasTimedText}
+					<label class="mode">
+						<input
+							type="checkbox"
+							checked={preferences.sentenceMode}
+							onchange={(e) => persistSentenceMode(e.currentTarget.checked)}
+						/>
+						{t('Sentence mode')}
+					</label>
+				{/if}
+				{#if pb.duration > 0}<span class="time" aria-hidden="true">{fmt(pb.time)} / {fmt(pb.duration)}</span>{/if}
+			{/if}
+			{#if pb.youtubeFallback && pb.youtubeId}
+				<a href={`https://www.youtube.com/watch?v=${pb.youtubeId}`} target="_blank" rel="noopener noreferrer">{t('Open on YouTube')}</a>
+			{/if}
+			{#if pb.failed}<span role="status">{t('Playback is not available for this lesson.')}</span>{/if}
+		{/if}
+	</div>
+	<div class="group">
+		<Button variant="quiet" onclick={() => (helpOpen = true)} aria-label={t('Keyboard shortcuts')}><Icon name="keyboard" /></Button>
+		{#if session.status === 'signed-in'}
+			<Button variant="quiet" onclick={() => session.signOut()}>{t('Sign out')}</Button>
+		{:else if session.status === 'guest'}
+			<Button onclick={openSignIn} data-testid="sign-in">{t('Sign in')}</Button>
+		{/if}
+	</div>
+</nav>
+
+<section class="finish" aria-labelledby="finish-h" data-testid="finish" data-complete={reader.completed}>
+	<h2 id="finish-h">{reader.completed ? t('Lesson complete') : t('Finish this lesson')}</h2>
+	<dl>
+		<div><dt>{t('Words learned')}</dt><dd data-testid="finish-words">{reader.learnedCount}</dd></div>
+		<div><dt>{t('XP earned')}</dt><dd data-testid="finish-xp">{reader.xpTotal}</dd></div>
+		{#if session.status === 'signed-in' && reader.streakNow !== null}<div><dt>{t('Streak')}</dt><dd data-testid="finish-streak">{reader.streakNow}</dd></div>{/if}
+	</dl>
+	<Button variant="primary" onclick={finish} data-testid="finish-btn">{reader.explored ? t('Finish Lesson') : t('Finish Anyway')}</Button>
+</section>
+
+<div class="visually-hidden" role="status" aria-live="polite">{announce}</div>
+
+{#if WordCard && reader.card}
+	<WordCard {reader} />
+{/if}
+{#if SignInDialog && reader.signInOpen}
+	<SignInDialog onclose={() => (reader.signInOpen = false)} />
+{/if}
+{#if NoticeDialog && reader.notice}
+	<NoticeDialog
+		kind={reader.notice}
+		onclose={() => (reader.notice = null)}
+		onsignin={() => {
+			reader.notice = null;
+			void openSignIn();
+		}}
+	/>
+{/if}
+{#if HelpDialog && helpOpen}
+	<HelpDialog onclose={() => (helpOpen = false)} />
+{/if}
+
+<style>
+	.finish {
+		display: grid;
+		gap: var(--space-3);
+		max-inline-size: 40rem;
+		margin: var(--space-6) auto calc(5rem + env(safe-area-inset-bottom, 0px));
+		padding: var(--space-4);
+		background: var(--c-surface);
+		border: 1px solid var(--c-border);
+		border-radius: var(--radius);
+	}
+	.finish h2,
+	.finish dl {
+		margin: 0;
+	}
+	.finish dl {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-4);
+	}
+	.finish dt {
+		color: var(--c-muted);
+		font-size: 0.8125rem;
+	}
+	.finish dd {
+		margin: 0;
+		font-size: 1.25rem;
+		font-weight: 800;
+	}
+	.bar {
+		position: fixed;
+		inset-inline: 0;
+		inset-block-end: 0;
+		z-index: 20;
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-2);
+		align-items: center;
+		justify-content: space-between;
+		padding: var(--space-2) var(--space-4);
+		padding-block-end: calc(var(--space-2) + env(safe-area-inset-bottom, 0px));
+		background: var(--c-surface);
+		border-block-start: 1px solid var(--c-border);
+	}
+	.group {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-2);
+		align-items: center;
+	}
+	.rate {
+		min-block-size: 2.75rem;
+		font: inherit;
+		color: inherit;
+		background: var(--c-surface);
+		border: 1px solid var(--c-border);
+		border-radius: var(--radius);
+	}
+	.mode {
+		display: inline-flex;
+		gap: var(--space-1);
+		align-items: center;
+		min-block-size: 2.75rem;
+	}
+	.time {
+		color: var(--c-muted);
+		font-variant-numeric: tabular-nums;
+	}
+	@media (max-width: 480px) {
+		.label {
+			display: none;
+		}
+	}
+</style>

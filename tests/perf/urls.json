@@ -1,0 +1,10 @@
+{
+  "note": "Same five URLs on both stacks (plan 8.2). Flutter URLs use the live app origin; fill FLUTTER_BASE when the live site may be measured.",
+  "pages": [
+    { "name": "short storybook (en)", "path": "/lesson/story_en_0001_a-very-tall-man" },
+    { "name": "Arabic lesson (RTL)", "path": "/lesson/yt_OgJDt2MDNi4" },
+    { "name": "Chinese lesson (CJK)", "path": "/lesson/yt_JZg90ozHzN4" },
+    { "name": "longest German podcast transcript", "path": "/lesson/pod_7f28bab40269018c464f63d2" },
+    { "name": "YouTube course video", "path": "/lesson/yt_qKQK-QZX4AY" }
+  ]
+}

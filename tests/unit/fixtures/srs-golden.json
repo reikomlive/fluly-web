@@ -1,0 +1,482 @@
+[
+ {
+  "input": {
+   "difficulty": 6.5,
+   "stability": 0.2,
+   "reviewCount": 0,
+   "lapses": 0,
+   "minutesSinceReview": 0,
+   "rating": 1
+  },
+  "expected": {
+   "difficulty": 7.68,
+   "stability": 0.15,
+   "intervalMinutes": 10,
+   "status": 1,
+   "lapses": 1,
+   "retrievability": 0.0,
+   "reviewCount": 1,
+   "timesEncountered": 3
+  }
+ },
+ {
+  "input": {
+   "difficulty": 6.5,
+   "stability": 0.2,
+   "reviewCount": 0,
+   "lapses": 0,
+   "minutesSinceReview": 0,
+   "rating": 2
+  },
+  "expected": {
+   "difficulty": 7.03,
+   "stability": 0.7889552442607971,
+   "intervalMinutes": 720,
+   "status": 1,
+   "lapses": 0,
+   "retrievability": 0.0,
+   "reviewCount": 1,
+   "timesEncountered": 3
+  }
+ },
+ {
+  "input": {
+   "difficulty": 6.5,
+   "stability": 0.2,
+   "reviewCount": 0,
+   "lapses": 0,
+   "minutesSinceReview": 0,
+   "rating": 3
+  },
+  "expected": {
+   "difficulty": 6.38,
+   "stability": 1.15149403082048,
+   "intervalMinutes": 1680,
+   "status": 2,
+   "lapses": 0,
+   "retrievability": 0.0,
+   "reviewCount": 1,
+   "timesEncountered": 3
+  }
+ },
+ {
+  "input": {
+   "difficulty": 6.5,
+   "stability": 0.2,
+   "reviewCount": 0,
+   "lapses": 0,
+   "minutesSinceReview": 0,
+   "rating": 4
+  },
+  "expected": {
+   "difficulty": 5.7299999999999995,
+   "stability": 1.645509452182229,
+   "intervalMinutes": 3180,
+   "status": 2,
+   "lapses": 0,
+   "retrievability": 0.0,
+   "reviewCount": 1,
+   "timesEncountered": 3
+  }
+ },
+ {
+  "input": {
+   "difficulty": 5.0,
+   "stability": 2.0,
+   "reviewCount": 3,
+   "lapses": 0,
+   "minutesSinceReview": 2880,
+   "rating": 1
+  },
+  "expected": {
+   "difficulty": 6.3,
+   "stability": 0.7450000000000001,
+   "intervalMinutes": 10,
+   "status": 1,
+   "lapses": 1,
+   "retrievability": 0.8999999999999999,
+   "reviewCount": 4,
+   "timesEncountered": 3
+  }
+ },
+ {
+  "input": {
+   "difficulty": 5.0,
+   "stability": 2.0,
+   "reviewCount": 3,
+   "lapses": 0,
+   "minutesSinceReview": 2880,
+   "rating": 2
+  },
+  "expected": {
+   "difficulty": 5.65,
+   "stability": 3.9535130456848755,
+   "intervalMinutes": 3720,
+   "status": 3,
+   "lapses": 0,
+   "retrievability": 0.8999999999999999,
+   "reviewCount": 4,
+   "timesEncountered": 3
+  }
+ },
+ {
+  "input": {
+   "difficulty": 5.0,
+   "stability": 2.0,
+   "reviewCount": 3,
+   "lapses": 0,
+   "minutesSinceReview": 2880,
+   "rating": 3
+  },
+  "expected": {
+   "difficulty": 5.0,
+   "stability": 5.141537998957183,
+   "intervalMinutes": 7380,
+   "status": 3,
+   "lapses": 0,
+   "retrievability": 0.8999999999999999,
+   "reviewCount": 4,
+   "timesEncountered": 3
+  }
+ },
+ {
+  "input": {
+   "difficulty": 5.0,
+   "stability": 2.0,
+   "reviewCount": 3,
+   "lapses": 0,
+   "minutesSinceReview": 2880,
+   "rating": 4
+  },
+  "expected": {
+   "difficulty": 4.35,
+   "stability": 6.7526234027557255,
+   "intervalMinutes": 13140,
+   "status": 3,
+   "lapses": 0,
+   "retrievability": 0.8999999999999999,
+   "reviewCount": 4,
+   "timesEncountered": 3
+  }
+ },
+ {
+  "input": {
+   "difficulty": 4.0,
+   "stability": 8.0,
+   "reviewCount": 6,
+   "lapses": 1,
+   "minutesSinceReview": 12960,
+   "rating": 1
+  },
+  "expected": {
+   "difficulty": 5.38,
+   "stability": 3.164,
+   "intervalMinutes": 10,
+   "status": 1,
+   "lapses": 2,
+   "retrievability": 0.8888888888888888,
+   "reviewCount": 7,
+   "timesEncountered": 3
+  }
+ },
+ {
+  "input": {
+   "difficulty": 4.0,
+   "stability": 8.0,
+   "reviewCount": 6,
+   "lapses": 1,
+   "minutesSinceReview": 12960,
+   "rating": 2
+  },
+  "expected": {
+   "difficulty": 4.73,
+   "stability": 14.76845040496612,
+   "intervalMinutes": 13800,
+   "status": 4,
+   "lapses": 1,
+   "retrievability": 0.8888888888888888,
+   "reviewCount": 7,
+   "timesEncountered": 3
+  }
+ },
+ {
+  "input": {
+   "difficulty": 4.0,
+   "stability": 8.0,
+   "reviewCount": 6,
+   "lapses": 1,
+   "minutesSinceReview": 12960,
+   "rating": 3
+  },
+  "expected": {
+   "difficulty": 4.08,
+   "stability": 18.856252123022585,
+   "intervalMinutes": 27180,
+   "status": 4,
+   "lapses": 1,
+   "retrievability": 0.8888888888888888,
+   "reviewCount": 7,
+   "timesEncountered": 3
+  }
+ },
+ {
+  "input": {
+   "difficulty": 4.0,
+   "stability": 8.0,
+   "reviewCount": 6,
+   "lapses": 1,
+   "minutesSinceReview": 12960,
+   "rating": 4
+  },
+  "expected": {
+   "difficulty": 3.43,
+   "stability": 24.384280253379526,
+   "intervalMinutes": 47400,
+   "status": 5,
+   "lapses": 1,
+   "retrievability": 0.8888888888888888,
+   "reviewCount": 7,
+   "timesEncountered": 3
+  }
+ },
+ {
+  "input": {
+   "difficulty": 8.0,
+   "stability": 0.5,
+   "reviewCount": 2,
+   "lapses": 3,
+   "minutesSinceReview": 300,
+   "rating": 1
+  },
+  "expected": {
+   "difficulty": 9.06,
+   "stability": 0.15175,
+   "intervalMinutes": 10,
+   "status": 1,
+   "lapses": 4,
+   "retrievability": 0.9557522123893806,
+   "reviewCount": 3,
+   "timesEncountered": 3
+  }
+ },
+ {
+  "input": {
+   "difficulty": 8.0,
+   "stability": 0.5,
+   "reviewCount": 2,
+   "lapses": 3,
+   "minutesSinceReview": 300,
+   "rating": 2
+  },
+  "expected": {
+   "difficulty": 8.41,
+   "stability": 0.9525113020097562,
+   "intervalMinutes": 900,
+   "status": 1,
+   "lapses": 3,
+   "retrievability": 0.9557522123893806,
+   "reviewCount": 3,
+   "timesEncountered": 3
+  }
+ },
+ {
+  "input": {
+   "difficulty": 8.0,
+   "stability": 0.5,
+   "reviewCount": 2,
+   "lapses": 3,
+   "minutesSinceReview": 300,
+   "rating": 3
+  },
+  "expected": {
+   "difficulty": 7.76,
+   "stability": 1.2352144868387092,
+   "intervalMinutes": 1800,
+   "status": 2,
+   "lapses": 3,
+   "retrievability": 0.9557522123893806,
+   "reviewCount": 3,
+   "timesEncountered": 3
+  }
+ },
+ {
+  "input": {
+   "difficulty": 8.0,
+   "stability": 0.5,
+   "reviewCount": 2,
+   "lapses": 3,
+   "minutesSinceReview": 300,
+   "rating": 4
+  },
+  "expected": {
+   "difficulty": 7.109999999999999,
+   "stability": 1.62267372273357,
+   "intervalMinutes": 3180,
+   "status": 2,
+   "lapses": 3,
+   "retrievability": 0.9557522123893806,
+   "reviewCount": 3,
+   "timesEncountered": 3
+  }
+ },
+ {
+  "input": {
+   "difficulty": 2.0,
+   "stability": 30.0,
+   "reviewCount": 10,
+   "lapses": 0,
+   "minutesSinceReview": 57600,
+   "rating": 1
+  },
+  "expected": {
+   "difficulty": 3.54,
+   "stability": 13.245000000000001,
+   "intervalMinutes": 10,
+   "status": 1,
+   "lapses": 1,
+   "retrievability": 0.8709677419354839,
+   "reviewCount": 11,
+   "timesEncountered": 3
+  }
+ },
+ {
+  "input": {
+   "difficulty": 2.0,
+   "stability": 30.0,
+   "reviewCount": 10,
+   "lapses": 0,
+   "minutesSinceReview": 57600,
+   "rating": 2
+  },
+  "expected": {
+   "difficulty": 2.8899999999999997,
+   "stability": 53.60887681536189,
+   "intervalMinutes": 50160,
+   "status": 5,
+   "lapses": 0,
+   "retrievability": 0.8709677419354839,
+   "reviewCount": 11,
+   "timesEncountered": 3
+  }
+ },
+ {
+  "input": {
+   "difficulty": 2.0,
+   "stability": 30.0,
+   "reviewCount": 10,
+   "lapses": 0,
+   "minutesSinceReview": 57600,
+   "rating": 3
+  },
+  "expected": {
+   "difficulty": 2.24,
+   "stability": 67.7011781001508,
+   "intervalMinutes": 97500,
+   "status": 5,
+   "lapses": 0,
+   "retrievability": 0.8709677419354839,
+   "reviewCount": 11,
+   "timesEncountered": 3
+  }
+ },
+ {
+  "input": {
+   "difficulty": 2.0,
+   "stability": 30.0,
+   "reviewCount": 10,
+   "lapses": 0,
+   "minutesSinceReview": 57600,
+   "rating": 4
+  },
+  "expected": {
+   "difficulty": 1.59,
+   "stability": 86.66746051770694,
+   "intervalMinutes": 168480,
+   "status": 5,
+   "lapses": 0,
+   "retrievability": 0.8709677419354839,
+   "reviewCount": 11,
+   "timesEncountered": 3
+  }
+ },
+ {
+  "input": {
+   "difficulty": 10.0,
+   "stability": 0.1,
+   "reviewCount": 1,
+   "lapses": 5,
+   "minutesSinceReview": 30,
+   "rating": 1
+  },
+  "expected": {
+   "difficulty": 10.0,
+   "stability": 0.15,
+   "intervalMinutes": 10,
+   "status": 1,
+   "lapses": 6,
+   "retrievability": 0.9773755656108597,
+   "reviewCount": 2,
+   "timesEncountered": 3
+  }
+ },
+ {
+  "input": {
+   "difficulty": 10.0,
+   "stability": 0.1,
+   "reviewCount": 1,
+   "lapses": 5,
+   "minutesSinceReview": 30,
+   "rating": 2
+  },
+  "expected": {
+   "difficulty": 10.0,
+   "stability": 0.19756718452535013,
+   "intervalMinutes": 360,
+   "status": 1,
+   "lapses": 5,
+   "retrievability": 0.9773755656108597,
+   "reviewCount": 2,
+   "timesEncountered": 3
+  }
+ },
+ {
+  "input": {
+   "difficulty": 10.0,
+   "stability": 0.1,
+   "reviewCount": 1,
+   "lapses": 5,
+   "minutesSinceReview": 30,
+   "rating": 3
+  },
+  "expected": {
+   "difficulty": 9.6,
+   "stability": 0.2561074952405602,
+   "intervalMinutes": 1440,
+   "status": 1,
+   "lapses": 5,
+   "retrievability": 0.9773755656108597,
+   "reviewCount": 2,
+   "timesEncountered": 3
+  }
+ },
+ {
+  "input": {
+   "difficulty": 10.0,
+   "stability": 0.1,
+   "reviewCount": 1,
+   "lapses": 5,
+   "minutesSinceReview": 30,
+   "rating": 4
+  },
+  "expected": {
+   "difficulty": 8.95,
+   "stability": 0.340503109854988,
+   "intervalMinutes": 1440,
+   "status": 1,
+   "lapses": 5,
+   "retrievability": 0.9773755656108597,
+   "reviewCount": 2,
+   "timesEncountered": 3
+  }
+ }
+]

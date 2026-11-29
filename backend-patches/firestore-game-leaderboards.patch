@@ -1,0 +1,39 @@
+--- a/apps/fluly/firestore.rules	2026-11-29 08:53:07
++++ b/apps/fluly/firestore.rules	2026-11-29 08:53:07
+@@ -516,9 +516,35 @@
+         allow delete: if false;
+       }
+ 
++      // The leaderboard row of a player (MatchmakingService.updateLeaderboard writes it after each finished game). The numbers are computed by the client, so
++      // the rule limits what one write can change: exactly one more game, exactly one of win, loss or draw, and at most 100 XP (the Word Duel win).
++      // Before, a player could write any numbers into their own row and top the leaderboard, or delete the row.
+       match /leaderboards/{userId} {
++        function newRow() {
++          let d = request.resource.data;
++          return d.userId == userId
++            && d.get('gamesPlayed', 0) == 1
++            && d.get('wins', 0) + d.get('losses', 0) + d.get('draws', 0) == 1
++            && d.get('wins', 0) >= 0 && d.get('losses', 0) >= 0 && d.get('draws', 0) >= 0
++            && d.get('xpFromGames', 0) >= 0 && d.get('xpFromGames', 0) <= 100
++            && d.get('winStreak', 0) >= 0 && d.get('winStreak', 0) <= 1;
++        }
++        function nextRow() {
++          let d = request.resource.data;
++          let o = resource.data;
++          return d.userId == userId
++            && d.get('gamesPlayed', 0) - o.get('gamesPlayed', 0) == 1
++            && (d.get('wins', 0) - o.get('wins', 0)) + (d.get('losses', 0) - o.get('losses', 0)) + (d.get('draws', 0) - o.get('draws', 0)) == 1
++            && d.get('wins', 0) - o.get('wins', 0) >= 0 && d.get('losses', 0) - o.get('losses', 0) >= 0 && d.get('draws', 0) - o.get('draws', 0) >= 0
++            && d.get('xpFromGames', 0) - o.get('xpFromGames', 0) >= 0
++            && d.get('xpFromGames', 0) - o.get('xpFromGames', 0) <= 100
++            && d.get('winStreak', 0) >= 0
++            && d.get('winStreak', 0) <= o.get('winStreak', 0) + 1;
++        }
+         allow read:  if isAuthenticated();
+-        allow write: if isAuthenticated() && request.auth.uid == userId;
++        allow create: if isAuthenticated() && request.auth.uid == userId && newRow();
++        allow update: if isAuthenticated() && request.auth.uid == userId && nextRow();
++        allow delete: if false;
+       }
+ 
+       match /sessions/{sessionId} {

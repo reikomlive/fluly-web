@@ -1,0 +1,1069 @@
+// In-memory Backend for end-to-end tests (build mode "e2e" only). It records everything the app asks of
+// Firebase so tests can assert on exact writes, listener counts and transaction results.
+import { toPersonCard } from '../domain/people';
+import { NEARBY_BOX_LIMIT, NEARBY_COUNTRY_LIMIT, geoOf, nearbyPeople } from '../domain/nearby';
+import { toPublicCard } from '../domain/social';
+import type { Backend, Profile, SessionUser, VocabularyDocRaw } from './backend';
+import { validAnalyticsBatch, validAnalyticsPreference } from '../domain/analytics-rules';
+import { splitProfileFields } from '../domain/profile-privacy';
+import { passesUserCreateRule, registrationDoc, newUserDoc } from '../domain/user-profile';
+import { type Journal, clearMigrated } from '../domain/guest';
+import { browserPrefs } from '../storage/prefs';
+import { nextDictionaryUsage } from '../domain/usage';
+import type { VocabularyWrite } from '../domain/vocabulary';
+
+export interface FakeSeed {
+	/** Session restored at start (uid key into `users`). */
+	sessionUid?: string | null;
+	users?: Record<string, { email: string; password?: string; verified?: boolean; provider?: string; profile?: Partial<Profile> | null }>;
+	/** Which user the Google popup signs in as. */
+	googleUid?: string;
+	vocab?: Record<string, Record<string, Record<string, unknown>>>;
+	usage?: Record<string, Record<string, unknown>>;
+	/** users/{uid}/lessons/{id} documents keyed `${uid}/${id}`. */
+	ownLessons?: Record<string, Record<string, unknown>>;
+	/** Make every analytics upload fail with a retryable error until state.analyticsFail is set to false. */
+	analyticsFail?: boolean;
+	/** Page size for getVocabularyPage (the real one is 1,000); tests use a small value to exercise pagination. */
+	vocabPageSize?: number;
+	/** What deleteAccount answers ('ok' by default). */
+	deleteResult?: 'ok' | 'requires-recent-login' | 'error';
+	/** users/{uid}/streakState/current documents to start from. */
+	streakDocs?: Record<string, Record<string, unknown>>;
+	/** placementItemBanks/{code}/items documents (each with an `id`), keyed by language code. */
+	placementBanks?: Record<string, Array<Record<string, unknown>>>;
+	/** quiz_levels documents. */
+	quizLevels?: Record<string, { topic?: string; questions: unknown[] }>;
+	/** Every user document of the app (full, with private fields on purpose): cards, suggestions and the leaderboard are built from these through the public whitelist. */
+	allUsers?: Record<string, Record<string, unknown>>;
+	/** follow writes fail (the rules do not let a user update someone else's document). */
+	followFail?: boolean;
+	/** getQuizContext result. */
+	quizContext?: { vocabulary: string[]; history: string[] };
+	/** Community: public lessons and forum posts (each {id, data}), by language code; comments by post id; liked ids by `${uid}:${collection}`. */
+	/** getGameLeaderboard rejects (an unreadable leaderboard). */
+	gameLeaderboardFail?: boolean;
+	/** lessons/{id} documents for lesson previews ('fail' makes the read reject). */
+	lessonDocs?: Record<string, Record<string, unknown> | 'fail'>;
+	/** adminTopUsers rejects. */
+	adminTopFail?: boolean;
+	/** adminSetXp is refused. */
+	adminWritesFail?: boolean;
+	/** lessons/{id}/comments by lesson id (oldest first). */
+	lessonComments?: Record<string, Array<{ id: string; data: Record<string, unknown> }>>;
+	communityLessons?: Record<string, Array<{ id: string; data: Record<string, unknown> }>>;
+	forumPosts?: Record<string, Array<{ id: string; data: Record<string, unknown> }>>;
+	forumComments?: Record<string, Array<{ id: string; data: Record<string, unknown> }>>;
+	likedIds?: Record<string, string[]>;
+	/** The community writes of someone else's content fail, as the rules make them (likes, comment counters). */
+	communityWritesFail?: boolean;
+	/** private_chats parent documents and their messages (oldest first in the seed). */
+	chats?: Array<{ id: string; data: Record<string, unknown> }>;
+	chatMessages?: Record<string, Array<{ id: string; data: Record<string, unknown> }>>;
+	/** Sending fails with a permission error. */
+	chatWriteFail?: boolean;
+	/** practice_posts (each {id, data}) and their corrections by post id. */
+	practicePosts?: Array<{ id: string; data: Record<string, unknown> }>;
+	practiceCorrections?: Record<string, Array<{ id: string; data: Record<string, unknown> }>>;
+	practiceWritesFail?: boolean;
+	/** Mastery evidence documents by uid, placement attempts by `uid:code`, activity_log documents by `uid:yyyy-mm-dd`. */
+	masteryDocs?: Record<string, Array<{ id: string; data: Record<string, unknown> }>>;
+	placementAttempts?: Record<string, Array<Record<string, unknown>>>;
+	activityLogs?: Record<string, Record<string, unknown>>;
+	/** admin data: reports and bug_reports (each {id, data}), users by id via allUsers, promoClaims by uid. */
+	reports?: Array<{ id: string; data: Record<string, unknown> }>;
+	bugs?: Array<{ id: string; data: Record<string, unknown> }>;
+	promoClaims?: Record<string, string[]>;
+	promoCodes?: Array<{ id: string; data: Record<string, unknown> }>;
+	/** users/{uid}/private/profile documents by uid. */
+	privateProfiles?: Record<string, Record<string, unknown>>;
+	/** games documents by full path (games/...). */
+	gameDocs?: Record<string, Record<string, unknown>>;
+	gameWritesFail?: boolean;
+	/** rooms (each {id, data}); roomWritesFail makes room writes reject with permission-denied. */
+	rooms?: Array<{ id: string; data: Record<string, unknown> }>;
+	roomWritesFail?: boolean;
+	/** whiteboard objects by "roomId/ownerUid" */
+	boards?: Record<string, Array<{ id: string; data: Record<string, unknown> }>>;
+	/** failBank: loading the bank rejects. */
+	placementBankFail?: boolean;
+	/** users/{uid}/playlists/{id} documents keyed by `uid/id`. */
+	playlistDocs?: Record<string, { name: string; kind?: string; lessonIds: string[] }>;
+	/** Make streak transactions fail (offline) until state.streakFail is set to false. */
+	streakFail?: boolean;
+	/** Public users/{uid} documents by uid (for other people's profiles). */
+	userDocs?: Record<string, Record<string, unknown>>;
+	/** analyticsPreferences/{uid}.enabled */
+	analyticsEnabled?: Record<string, boolean>;
+	/** Public `lessons` documents, already in query order (newest first). */
+	lessons?: Array<{ id: string; language: string; data: Record<string, unknown> }>;
+	playlists?: Record<string, Array<{ id: string; language: string; name: string; kind?: string }>>;
+}
+
+export interface FakeState {
+	listeners: number;
+	vocabWrites: Array<{ uid: string; id: string; write: VocabularyWrite }>;
+	xp: Record<string, number>;
+	usage: Record<string, Record<string, unknown> | null>;
+	migrations: Array<{ uid: string; guestId: string; journal: Journal }>;
+	migrated: Set<string>;
+	signOuts: number;
+	/** Documents the app asked to create at users/{uid} (already checked against the create rule). */
+	createdProfiles: Array<{ uid: string; doc: Record<string, unknown>; privateDoc: Record<string, unknown>; ruleOk: boolean }>;
+	profileUpdates: Array<{ uid: string; fields: Record<string, unknown> }>;
+	registrations: Array<{ email: string; displayName: string }>;
+	lessonQueries: Array<{ language: string; cursor: number }>;
+	/** Every analyticsJournal write the app attempted, with the rule verdict and the auth state it was sent under. */
+	analytics: Array<{ id: string; payload: Record<string, unknown>; authUid: string | null; ruleOk: boolean }>;
+	analyticsPreferenceWrites: Array<{ uid: string; data: Record<string, unknown>; ruleOk: boolean }>;
+	analyticsFail: boolean;
+	vocabPages: Array<{ uid: string; cursor: unknown; size: number }>;
+	vocabSets: Array<{ uid: string; id: string; data: Record<string, unknown> }>;
+	vocabDeletes: Array<{ uid: string; id: string }>;
+	authNames: string[];
+	deletedAccounts: string[];
+	streakFail: boolean;
+	masteryEvidence: Array<{ uid: string; id: string; data: Record<string, unknown>; firstAttemptOnly: boolean }>;
+	placementProfiles: Record<string, Record<string, unknown>>;
+	quizHistoryWrites: Array<{ uid: string; language: string; sentences: string[] }>;
+	practiceLog: Array<{ op: string; args: unknown }>;
+	roomLog: Array<{ op: string; args: unknown }>;
+	gameLog: Array<{ op: string; args: unknown }>;
+	adminLog: Array<{ op: string; args: unknown }>;
+	/** What updateProfile would write: the public document fields and the private profile fields (merge). */
+	profileWrites: Array<{ uid: string; public: Record<string, unknown>; private: Record<string, unknown> }>;
+	/** Test hooks: another player's write (merged, placeholders resolved) and a raw read of a games document. */
+	gamePatch: (path: string, patch: Record<string, unknown>) => void;
+	gameRaw: (path: string) => Record<string, unknown> | null;
+	chatLog: Array<{ op: string; args: unknown }>;
+	chatSubscriptions: Array<{ chatId: string; limit: number }>;
+	communityLog: Array<{ op: string; args: unknown }>;
+	followWrites: Array<{ me: string; target: string; follow: boolean }>;
+	leaderboardQueries: Array<{ q: unknown; cursor: unknown }>;
+	placementSaves: Array<{ uid: string; code: string; profile: Record<string, unknown>; attempt: Record<string, unknown> }>;
+	placementPriors: Array<{ uid: string; code: string; doc: Record<string, unknown> }>;
+	lessonCounterWrites: Array<{ uid: string; lessonsCompleted: number; todayLessonsCompleted: number; lastLessonDate: string }>;
+	activityLog: Array<{ uid: string; dateId: string; minutes: number; xp: number; lessonId: string }>;
+	/** What the streak transactions stored (Firestore paths relative to users/{uid}). */
+	streak: Record<string, { state: Record<string, unknown> | null; days: Record<string, Record<string, unknown>>; events: Record<string, Record<string, unknown>>; repairs?: Record<string, Record<string, unknown>>; /** users/{uid} fields merged by repairWithCoins. */ userWrites?: Record<string, unknown>; transactions: number; skipped: number }>;
+}
+
+declare global {
+	interface Window {
+		__flulyFakeSeed?: FakeSeed;
+		__flulyFake?: FakeState & { setSession(uid: string | null): void; setProfile(uid: string, patch: Partial<Profile>): void };
+	}
+}
+
+export function createFakeBackend(): Backend {
+	const seed: FakeSeed = window.__flulyFakeSeed ?? {};
+	const users = seed.users ?? {};
+	const forum: Record<string, Array<{ id: string; data: Record<string, unknown> }>> = structuredClone(seed.forumPosts ?? {});
+	const comments: Record<string, Array<{ id: string; data: Record<string, unknown> }>> = structuredClone(seed.forumComments ?? {});
+	const forumCbs: Record<string, Set<(d: VocabularyDocRaw[]) => void>> = {};
+	const commentCbs: Record<string, Set<(d: VocabularyDocRaw[]) => void>> = {};
+	const lessonComments: Record<string, Array<{ id: string; data: Record<string, unknown> }>> = structuredClone(seed.lessonComments ?? {});
+	const lessonCommentCbs: Record<string, Set<(d: VocabularyDocRaw[]) => void>> = {};
+	/** The counters the rules allow others to bump (+1 each) on the seeded shared lessons. */
+	const bumpLesson = (id: string, field: 'views' | 'commentCount') => {
+		for (const [key, list] of Object.entries(seed.communityLessons ?? {})) {
+			const l = list.find((x) => x.id === id);
+			if (l) {
+				l.data[field] = Number(l.data[field] ?? 0) + 1;
+				lessonFeedCbs[key]?.forEach((cb) => cb(structuredClone(list)));
+			}
+		}
+	};
+	const lessonFeedCbs: Record<string, Set<(d: VocabularyDocRaw[]) => void>> = {};
+	const liked: Record<string, string[]> = structuredClone(seed.likedIds ?? {});
+	const savedLessons = new Set<string>();
+	const chats: Array<{ id: string; data: Record<string, unknown> }> = structuredClone(seed.chats ?? []);
+	const chatMsgs: Record<string, Array<{ id: string; data: Record<string, unknown> }>> = structuredClone(seed.chatMessages ?? {});
+	const practice: Array<{ id: string; data: Record<string, unknown> }> = structuredClone(seed.practicePosts ?? []);
+	const corrections: Record<string, Array<{ id: string; data: Record<string, unknown> }>> = structuredClone(seed.practiceCorrections ?? {});
+	const correctionCbs: Record<string, Set<(d: VocabularyDocRaw[]) => void>> = {};
+	const adminReports: Array<{ id: string; data: Record<string, unknown> }> = structuredClone(seed.reports ?? []);
+	const adminPromos: Array<{ id: string; data: Record<string, unknown> }> = structuredClone(seed.promoCodes ?? []);
+	const adminBugs: Array<{ id: string; data: Record<string, unknown> }> = structuredClone(seed.bugs ?? []);
+	const gameStore = new Map<string, Record<string, unknown>>(Object.entries(structuredClone(seed.gameDocs ?? {})));
+	const gameCbs = new Set<() => void>();
+	const gameEmit = () => gameCbs.forEach((cb) => cb());
+	const gameMat = (v: unknown): unknown => {
+		if (Array.isArray(v)) return v.map(gameMat);
+		if (v && typeof v === 'object') {
+			const o = v as Record<string, unknown>;
+			if ('$timestamp' in o) return { seconds: Math.floor(Date.parse(String(o.$timestamp)) / 1000), nanoseconds: 0 };
+			if ('$serverTimestamp' in o) return { seconds: Math.floor(Date.now() / 1000), nanoseconds: 0 };
+			return Object.fromEntries(Object.entries(o).map(([k, x]) => [k, gameMat(x)]));
+		}
+		return v;
+	};
+	const gameWrite = (op: string, args: unknown) => {
+		state.gameLog.push({ op, args: structuredClone(args) });
+		if (seed.gameWritesFail) throw Object.assign(new Error('Missing or insufficient permissions.'), { code: 'permission-denied' });
+	};
+	const gameChildren = (collection: string) => [...gameStore.entries()].filter(([p]) => p.startsWith(`${collection}/`) && !p.slice(collection.length + 1).includes('/')).map(([p, data]) => ({ id: p.split('/').pop() as string, data }));
+	const gameMatch = (data: Record<string, unknown>, where: Array<[string, string, unknown]>) =>
+		where.every(([k, op, v]) => {
+			const x = data[k];
+			const tv = gameMat(v);
+			const n = (y: unknown) => (y && typeof y === 'object' && 'seconds' in (y as object) ? (y as { seconds: number }).seconds : y);
+			return op === '==' ? n(x) === n(tv) : Number(n(x)) > Number(n(tv));
+		});
+	const rooms: Array<{ id: string; data: Record<string, unknown> }> = structuredClone(seed.rooms ?? []);
+	const roomCbs = new Set<() => void>();
+	const emitRooms = () => roomCbs.forEach((cb) => cb());
+	// whiteboards: "roomId/owner" -> objects
+	const boards: Record<string, Array<{ id: string; data: Record<string, unknown> }>> = structuredClone(seed.boards ?? {});
+	const boardCbs = new Set<() => void>();
+	const emitBoards = () => boardCbs.forEach((cb) => cb());
+	const roomWrite = (op: string, args: unknown) => {
+		state.roomLog.push({ op, args: structuredClone(args) });
+		if (seed.roomWritesFail) throw Object.assign(new Error('Missing or insufficient permissions.'), { code: 'permission-denied' });
+	};
+	const inboxCbs = new Set<(d: VocabularyDocRaw[]) => void>();
+	const unreadCbs = new Set<(d: VocabularyDocRaw[]) => void>();
+	const msgCbs = new Map<(d: VocabularyDocRaw[]) => void, { chatId: string; limit: number }>();
+	const sec = (v: unknown) => (v && typeof v === 'object' && typeof (v as { seconds?: number }).seconds === 'number' ? (v as { seconds: number }).seconds : 0);
+	const chatsFor = (uid: string) => chats.filter((c) => ((c.data.participants as string[]) ?? []).includes(uid)).sort((a, b) => sec(b.data.lastMessageTime) - sec(a.data.lastMessageTime));
+	const emitChats = () => {
+		for (const cb of inboxCbs) cb(structuredClone(chatsFor(currentUid())));
+		for (const cb of unreadCbs) cb(structuredClone(chatsFor(currentUid()).filter((c) => c.data.isRead === false && c.data.lastSenderId !== currentUid())));
+		for (const [cb, w] of msgCbs) cb(structuredClone((chatMsgs[w.chatId] ?? []).slice().sort((a, b) => sec(b.data.createdAt) - sec(a.data.createdAt)).slice(0, w.limit)));
+	};
+	const currentUid = () => current ?? '';
+	const vocab: Record<string, Record<string, Record<string, unknown>>> = structuredClone(seed.vocab ?? {});
+	const state: FakeState = {
+		listeners: 0,
+		vocabWrites: [],
+		xp: {},
+		usage: structuredClone((seed.usage ?? {}) as FakeState['usage']),
+		migrations: [],
+		migrated: new Set(),
+		signOuts: 0,
+		createdProfiles: [],
+		profileUpdates: [],
+		registrations: [],
+		lessonQueries: [],
+		analytics: [],
+		analyticsPreferenceWrites: [],
+		analyticsFail: seed.analyticsFail ?? false,
+		streakFail: seed.streakFail ?? false,
+		followWrites: [],
+		communityLog: [],
+		chatLog: [],
+		practiceLog: [],
+		roomLog: [],
+		gameLog: [],
+		adminLog: [],
+		profileWrites: [],
+		gamePatch: () => {},
+		gameRaw: () => null,
+		chatSubscriptions: [],
+		quizHistoryWrites: [],
+		masteryEvidence: [],
+		placementProfiles: {},
+		leaderboardQueries: [],
+		placementSaves: [],
+		placementPriors: [],
+		lessonCounterWrites: [],
+		activityLog: [],
+		streak: Object.fromEntries(Object.entries(seed.streakDocs ?? {}).map(([uid, d]) => [uid, { state: structuredClone(d), days: {}, events: {}, transactions: 0, skipped: 0 }])),
+		vocabPages: [],
+		vocabSets: [],
+		vocabDeletes: [],
+		authNames: [],
+		deletedAccounts: []
+	};
+	state.gamePatch = (path, patch) => {
+		gameStore.set(path, { ...(gameStore.get(path) ?? {}), ...(gameMat(patch) as object) });
+		gameEmit();
+	};
+	state.gameRaw = (path) => structuredClone(gameStore.get(path) ?? null);
+	const DEFAULT_PROFILE: Profile = { isPremium: false, nativeLanguage: 'en', currentLanguage: '', targetLanguages: [], languageLevels: {}, displayName: '', email: '', topics: [], learningGoal: null, birthDate: null, doc: {} };
+	const sessionCbs = new Set<(u: SessionUser | null) => void>();
+	const vocabCbs = new Map<string, Set<(d: VocabularyDocRaw[]) => void>>();
+	let current: string | null = seed.sessionUid ?? null;
+
+	const sessionUser = (uid: string | null): SessionUser | null => {
+		if (!uid || !users[uid]) return null;
+		return { uid, email: users[uid].email, displayName: users[uid].email, provider: users[uid].provider ?? 'google.com', emailVerified: users[uid].verified !== false };
+	};
+	const emitSession = () => sessionCbs.forEach((cb) => cb(sessionUser(current)));
+	const emitVocab = (uid: string) => {
+		const docs = Object.entries(vocab[uid] ?? {}).map(([id, data]) => ({ id, data: structuredClone(data) }));
+		vocabCbs.get(uid)?.forEach((cb) => cb(docs));
+	};
+
+	window.__flulyFake = Object.assign(state, {
+		setSession(uid: string | null) {
+			current = uid;
+			emitSession();
+		},
+		/** Test hook: change a user's profile as the server would (for example Premium fields written by the Supabase function). */
+		setProfile(uid: string, patch: Partial<Profile>) {
+			const u = users[uid];
+			if (u) u.profile = { ...DEFAULT_PROFILE, ...(u.profile ?? {}), ...patch, doc: { ...((u.profile?.doc as Record<string, unknown>) ?? {}), ...(patch.doc ?? {}) } };
+		}
+	});
+
+	return {
+		onSession(cb) {
+			sessionCbs.add(cb);
+			setTimeout(() => cb(sessionUser(current)), 0);
+			return () => sessionCbs.delete(cb);
+		},
+		async signInWithGoogle() {
+			current = seed.googleUid ?? Object.keys(users)[0] ?? null;
+			emitSession();
+			return 'ok';
+		},
+		async signInWithEmail(email, password) {
+			const entry = Object.entries(users).find(([, u]) => u.email === email);
+			if (!entry || (entry[1].password ?? 'secret') !== password) return 'invalid';
+			if (entry[1].verified === false) return 'unverified';
+			current = entry[0];
+			emitSession();
+			return 'ok';
+		},
+		async signOut() {
+			state.signOuts += 1;
+			current = null;
+			emitSession();
+		},
+		async getProfile(uid) {
+			const p = users[uid]?.profile;
+			if (p === null) return null;
+			return { ...DEFAULT_PROFILE, email: users[uid]?.email ?? '', ...(p ?? {}) };
+		},
+		async registerWithEmail(email, _password, displayName) {
+			if (Object.values(users).some((u) => u.email === email)) return 'email-in-use';
+			const uid = `new_${Object.keys(users).length + 1}`;
+			users[uid] = { email, password: _password, verified: false, profile: { ...DEFAULT_PROFILE, nativeLanguage: 'en', currentLanguage: 'en', targetLanguages: ['es'], displayName, email } };
+			const full = registrationDoc({ email, displayName, createdAt: new Date() });
+			const sp = splitProfileFields(full, true);
+			const doc = sp.public;
+			state.createdProfiles.push({ uid, doc, privateDoc: sp.private, ruleOk: passesUserCreateRule(doc) });
+			state.registrations.push({ email, displayName });
+			return 'ok';
+		},
+		async resendVerification() {
+			return 'sent';
+		},
+		async resetPassword() {
+			return true;
+		},
+		async createProfile(user, kind) {
+			const base = { email: user.email ?? '', displayName: user.displayName?.trim() || 'New User', createdAt: new Date() };
+			const sp = splitProfileFields(kind === 'google' ? registrationDoc(base) : newUserDoc(base), true);
+			const doc = sp.public;
+			state.createdProfiles.push({ uid: user.uid, doc, privateDoc: sp.private, ruleOk: passesUserCreateRule(doc) });
+			const p = users[user.uid];
+			if (p) p.profile = { ...DEFAULT_PROFILE, email: base.email, displayName: base.displayName, nativeLanguage: kind === 'google' ? 'en' : 'en', currentLanguage: kind === 'google' ? 'en' : '', targetLanguages: kind === 'google' ? ['es'] : [] };
+		},
+		async runStreakTransaction(uid, plan) {
+			if (state.streakFail) throw new Error('offline');
+			const s = (state.streak[uid] ??= { state: null, days: {}, events: {}, transactions: 0, skipped: 0 });
+			const userDoc = (users[uid]?.profile?.doc ?? null) as Record<string, unknown> | null;
+			const p = plan(structuredClone(s.state), userDoc ? structuredClone(userDoc) : null);
+			const w = p.writes;
+			if (!w) {
+				s.skipped++;
+				return p.state;
+			}
+			s.transactions++;
+			const stamp = (v: unknown): unknown => {
+				if (Array.isArray(v)) return v.map(stamp);
+				if (v && typeof v === 'object') {
+					const o = v as Record<string, unknown>;
+					if ('$serverTimestamp' in o) return new Date().toISOString();
+					if ('$timestamp' in o) {
+						const t = Date.parse(String(o.$timestamp));
+						return { seconds: Math.floor(t / 1000), nanoseconds: (t % 1000) * 1e6 };
+					}
+					return Object.fromEntries(Object.entries(o).map(([k, x]) => [k, stamp(x)]));
+				}
+				return v;
+			};
+			for (const d of w.days) s.days[d.id] = structuredClone(d.data);
+			for (const e of w.events) s.events[e.id] = stamp(e.data) as Record<string, unknown>;
+			s.state = stamp(w.state) as Record<string, unknown>;
+			const u = users[uid];
+			if (u) {
+				const doc: Record<string, unknown> = { ...(u.profile?.doc as Record<string, unknown> | undefined) };
+				for (const [k, v] of Object.entries(w.user)) {
+					if (v && typeof v === 'object' && '$delete' in (v as object)) delete doc[k];
+					else if (k === 'wallet') doc.wallet = { ...(doc.wallet as object | undefined), ...(v as object) };
+					else doc[k] = stamp(v);
+				}
+				u.profile = { ...DEFAULT_PROFILE, ...(u.profile ?? {}), doc };
+			}
+			return p.state;
+		},
+		async runStreakAction(uid, plan) {
+			if (state.streakFail) throw new Error('offline');
+			const s = (state.streak[uid] ??= { state: null, days: {}, events: {}, transactions: 0, skipped: 0 });
+			const userDoc = (users[uid]?.profile?.doc ?? null) as Record<string, unknown> | null;
+			const p = plan(structuredClone(s.state), userDoc ? structuredClone(userDoc) : null);
+			if (!p) return null;
+			const w = p.writes;
+			s.transactions++;
+			const stamp = (v: unknown): unknown => {
+				if (Array.isArray(v)) return v.map(stamp);
+				if (v && typeof v === 'object') {
+					const o = v as Record<string, unknown>;
+					if ('$serverTimestamp' in o) return new Date().toISOString();
+					if ('$timestamp' in o) {
+						const t = Date.parse(String(o.$timestamp));
+						return { seconds: Math.floor(t / 1000), nanoseconds: (t % 1000) * 1e6 };
+					}
+					return Object.fromEntries(Object.entries(o).map(([k, x]) => [k, stamp(x)]));
+				}
+				return v;
+			};
+			for (const d of w.days) s.days[d.id] = structuredClone(d.data);
+			for (const e of w.events) s.events[e.id] = stamp(e.data) as Record<string, unknown>;
+			for (const r of w.repairs) (s.repairs ??= {})[r.id] = stamp(r.data) as Record<string, unknown>;
+			s.state = stamp(w.state) as Record<string, unknown>;
+			const u = users[uid];
+			if (u && w.user) {
+				const doc: Record<string, unknown> = { ...(u.profile?.doc as Record<string, unknown> | undefined) };
+				for (const [k, v] of Object.entries(w.user)) {
+					if (v && typeof v === 'object' && '$delete' in (v as object)) delete doc[k];
+					else if (k === 'wallet') doc.wallet = { ...(doc.wallet as object | undefined), ...(v as object) };
+					else doc[k] = stamp(v);
+				}
+				u.profile = { ...DEFAULT_PROFILE, ...(u.profile ?? {}), doc };
+				s.userWrites = { ...s.userWrites, ...(stamp(w.user) as Record<string, unknown>) };
+			}
+			return p.result;
+		},
+		async setLessonCounters(uid, c) {
+			state.lessonCounterWrites.push({ uid, lessonsCompleted: c.lessonsCompleted, todayLessonsCompleted: c.todayLessonsCompleted, lastLessonDate: c.lastLessonDate.toISOString() });
+			const u = users[uid];
+			if (u) {
+				const doc = { ...(u.profile?.doc as Record<string, unknown> | undefined), lessonsCompleted: c.lessonsCompleted, todayLessonsCompleted: c.todayLessonsCompleted, lastLessonDate: { seconds: Math.floor(c.lastLessonDate.getTime() / 1000), nanoseconds: 0 } };
+				u.profile = { ...DEFAULT_PROFILE, ...(u.profile ?? {}), doc };
+			}
+		},
+		async logActivitySession(uid, dateId, a) {
+			state.activityLog.push({ uid, dateId, minutes: a.minutes, xp: a.xp, lessonId: a.lessonId });
+		},
+		async loadPlacementBank(code) {
+			if (seed.placementBankFail) throw new Error('bank unavailable');
+			return (seed.placementBanks?.[code] ?? []).map((m) => ({ id: String(m.id), data: structuredClone(m) }));
+		},
+		async savePlacementAssessment(uid, code, docs) {
+			state.placementSaves.push({ uid, code, profile: structuredClone(docs.profile), attempt: structuredClone(docs.attempt) });
+		},
+		async savePlacementPrior(uid, code, doc) {
+			state.placementPriors.push({ uid, code, doc: structuredClone(doc) });
+		},
+		async getPlaylist(uid, id) {
+			const p = seed.playlistDocs?.[`${uid}/${id}`];
+			return p ? { id, name: p.name, kind: p.kind ?? null, lessonIds: [...p.lessonIds] } : null;
+		},
+		async getQuizLevel(id) {
+			const l = seed.quizLevels?.[id];
+			return l ? { id, topic: l.topic ?? '', questions: structuredClone(l.questions) } : null;
+		},
+		async getPublicUsers(ids) {
+			return ids.filter((id) => seed.allUsers?.[id]).map((id) => toPublicCard(id, seed.allUsers![id]));
+		},
+		async suggestUsers(excludeUid, limit) {
+			return Object.entries(seed.allUsers ?? {}).filter(([id]) => id !== excludeUid).slice(0, limit).map(([id, d]) => toPublicCard(id, d));
+		},
+		async queryLeaderboard(q, cursor) {
+			state.leaderboardQueries.push({ q, cursor });
+			const size = q.kind === 'league' ? 30 : 50;
+			const all = Object.entries(seed.allUsers ?? {})
+				.map(([id, d]) => toPublicCard(id, d))
+				.filter((c) => (q.kind === 'league' ? c.xp >= q.minXp && c.xp <= q.maxXp : c.currentLanguage === q.language))
+				.sort((a, b) => b.xp - a.xp || (a.id < b.id ? -1 : 1));
+			const from = typeof cursor === 'number' ? cursor : 0;
+			const items = all.slice(from, from + size);
+			return { items, next: from + size < all.length ? from + size : null };
+		},
+		async setFollow(me, target, follow) {
+			state.followWrites.push({ me, target, follow });
+			if (seed.followFail) throw Object.assign(new Error('Missing or insufficient permissions.'), { code: 'permission-denied' });
+			const u = users[me];
+			if (u) {
+				const cur = new Set(((u.profile?.doc as { following?: string[] } | undefined)?.following ?? []) as string[]);
+				if (follow) cur.add(target);
+				else cur.delete(target);
+				u.profile = { ...DEFAULT_PROFILE, ...(u.profile ?? {}), doc: { ...(u.profile?.doc as object | undefined), following: [...cur] } };
+			}
+		},
+		async recordMasteryEvidence(uid, ev, firstAttemptOnly) {
+			if (firstAttemptOnly && state.masteryEvidence.some((e) => e.uid === uid && e.id === ev.id)) return false;
+			state.masteryEvidence.push({ uid, id: ev.id, data: structuredClone(ev.data), firstAttemptOnly });
+			return true;
+		},
+		async updatePlacementProfile(uid, code, update) {
+			const key = `${uid}/${code}`;
+			const next = update(state.placementProfiles[key] ? structuredClone(state.placementProfiles[key]) : null);
+			if (next) state.placementProfiles[key] = { ...(state.placementProfiles[key] ?? {}), ...structuredClone(next) };
+		},
+		async getQuizContext() {
+			return structuredClone(seed.quizContext ?? { vocabulary: [], history: [] });
+		},
+		async saveQuizHistory(uid, language, sentences) {
+			state.quizHistoryWrites.push({ uid, language, sentences: [...sentences] });
+		},
+		async adminListReports(type) {
+			return structuredClone(adminReports.filter((r) => r.data.type === type && r.data.status === 'pending'));
+		},
+		async adminResolveReport(reportId, target) {
+			state.adminLog.push({ op: 'adminResolveReport', args: { reportId, target } });
+			const r = adminReports.find((x) => x.id === reportId);
+			if (r) Object.assign(r.data, { status: 'resolved', actionTaken: target ? 'banned' : 'dismissed' });
+			if (target && seed.allUsers?.[target.id]) (seed.allUsers[target.id] as Record<string, unknown>).isBanned = true;
+		},
+		async adminListBugs(open) {
+			return structuredClone(adminBugs.filter((b) => (open ? ['open', 'in_progress'] : ['resolved']).includes(String(b.data.status))));
+		},
+		async adminSetBugStatus(id, status) {
+			state.adminLog.push({ op: 'adminSetBugStatus', args: { id, status } });
+			const b = adminBugs.find((x) => x.id === id);
+			if (b) b.data.status = status;
+		},
+		async adminSearchUsers(q) {
+			const priv = seed.privateProfiles ?? {};
+			const emailOf = (id: string, u: unknown) => String(priv[id]?.email ?? (u as { email?: string }).email ?? '');
+			return Object.entries(seed.allUsers ?? {})
+				.filter(([id, u]) => id === q || emailOf(id, u).startsWith(q) || String((u as { displayName?: string }).displayName ?? '').startsWith(q))
+				.map(([id, u]) => ({ id, data: { ...structuredClone(u as Record<string, unknown>), email: emailOf(id, u) } }));
+		},
+		async adminTopUsers(limit) {
+			if (seed.adminTopFail) throw new Error('unavailable');
+			state.adminLog.push({ op: 'adminTopUsers', args: { limit } });
+			return Object.entries(seed.allUsers ?? {})
+				.map(([id, u]) => ({ id, data: structuredClone(u as Record<string, unknown>) }))
+				.sort((a, b) => Number(b.data.xp ?? 0) - Number(a.data.xp ?? 0))
+				.slice(0, limit);
+		},
+		async adminSetXp(uid, xp) {
+			state.adminLog.push({ op: 'adminSetXp', args: { uid, xp } });
+			if (seed.adminWritesFail) throw Object.assign(new Error('Missing or insufficient permissions.'), { code: 'permission-denied' });
+			const u = seed.allUsers?.[uid] as Record<string, unknown> | undefined;
+			if (u) u.xp = xp;
+		},
+		async adminPrivateEmail(uid) {
+			const e = seed.privateProfiles?.[uid]?.email;
+			return typeof e === 'string' ? e : null;
+		},
+		async adminListPromoCodes() {
+			return structuredClone(adminPromos);
+		},
+		async adminCreatePromoCodes(codes) {
+			state.adminLog.push({ op: 'adminCreatePromoCodes', args: structuredClone(codes) });
+			for (const c of codes) adminPromos.unshift({ id: c.id, data: structuredClone(c.data) });
+		},
+		async adminDeletePromoCode(id) {
+			state.adminLog.push({ op: 'adminDeletePromoCode', args: { id } });
+			const i = adminPromos.findIndex((x) => x.id === id);
+			if (i >= 0) adminPromos.splice(i, 1);
+		},
+		async adminClaimedCodes(uid) {
+			return seed.promoClaims?.[uid] ?? [];
+		},
+		async gameGet(path) {
+			return structuredClone(gameStore.get(path) ?? null);
+		},
+		gameWatch(path, cb) {
+			const run = () => cb(structuredClone(gameStore.get(path) ?? null));
+			gameCbs.add(run);
+			setTimeout(run, 0);
+			return () => gameCbs.delete(run);
+		},
+		gameWatchQuery(collection, where, cb) {
+			const run = () => cb(structuredClone(gameChildren(collection).filter((d) => gameMatch(d.data, where))));
+			gameCbs.add(run);
+			setTimeout(run, 0);
+			return () => gameCbs.delete(run);
+		},
+		async gameQuery(collection, where, limit) {
+			return structuredClone(gameChildren(collection).filter((d) => gameMatch(d.data, where)).slice(0, limit));
+		},
+		async getGameLeaderboard(gameKey, limit) {
+			if (seed.gameLeaderboardFail) throw new Error('unavailable');
+			state.gameLog.push({ op: 'getGameLeaderboard', args: { gameKey, limit } });
+			return structuredClone(gameChildren(`games/${gameKey}/leaderboards`).sort((a, b) => Number(b.data.xpFromGames ?? 0) - Number(a.data.xpFromGames ?? 0)).slice(0, limit));
+		},
+		async gameNewId(collection) {
+			return `g${gameStore.size}-${Math.random().toString(36).slice(2, 7)}`;
+		},
+		async gameSet(path, data, merge) {
+			gameWrite('gameSet', { path, data, merge });
+			gameStore.set(path, merge ? { ...(gameStore.get(path) ?? {}), ...(gameMat(data) as object) } : (gameMat(data) as Record<string, unknown>));
+			gameEmit();
+		},
+		async gameDelete(path) {
+			gameWrite('gameDelete', { path });
+			gameStore.delete(path);
+			gameEmit();
+		},
+		async gameUpdate(path, data) {
+			gameWrite('gameUpdate', { path, data });
+			const cur = gameStore.get(path);
+			if (!cur) throw Object.assign(new Error('not found'), { code: 'not-found' });
+			gameStore.set(path, { ...cur, ...(gameMat(data) as object) });
+			gameEmit();
+		},
+		async gameTransact(path, fn, how = 'update') {
+			const cur = gameStore.get(path) ?? null;
+			if (!cur && how === 'update') return;
+			const upd = fn(structuredClone(cur));
+			if (!upd) return;
+			gameWrite('gameTransact', { path, upd });
+			gameStore.set(path, { ...(cur ?? {}), ...(gameMat(upd) as object) });
+			gameEmit();
+		},
+		watchMasteryEvidence(uid, language, cb) {
+			setTimeout(() => cb(structuredClone((seed.masteryDocs?.[uid] ?? []).filter((d) => String(d.data.language ?? '').toLowerCase() === language.toLowerCase()))), 0);
+			return () => {};
+		},
+		async getPlacementAttempts(uid, code) {
+			return structuredClone(seed.placementAttempts?.[`${uid}:${code.toLowerCase()}`] ?? []);
+		},
+		async getActivityLogs(uid, ids) {
+			return Object.fromEntries(ids.map((id) => [id, structuredClone(seed.activityLogs?.[`${uid}:${id}`] ?? null)]));
+		},
+		watchRooms(cb) {
+			const run = () => cb(structuredClone(rooms.slice().sort((a, b) => Number(b.data.createdAt ?? 0) - Number(a.data.createdAt ?? 0))));
+			roomCbs.add(run);
+			setTimeout(run, 0);
+			return () => roomCbs.delete(run);
+		},
+		watchRoom(roomId, cb) {
+			const run = () => cb(structuredClone(rooms.find((r) => r.id === roomId) ?? null));
+			roomCbs.add(run);
+			setTimeout(run, 0);
+			return () => roomCbs.delete(run);
+		},
+		async roomExists(roomId) {
+			return rooms.some((r) => r.id === roomId);
+		},
+		async createRoom(roomId, data, secret) {
+			roomWrite('createRoom', { roomId, data, secret });
+			rooms.unshift({ id: roomId, data: structuredClone(data) });
+			emitRooms();
+		},
+		async joinRoom(roomId, member) {
+			roomWrite('joinRoom', { roomId, member });
+			const { joinUpdate } = await import('../domain/rooms');
+			const r = rooms.find((x) => x.id === roomId);
+			if (!r) throw new Error('ROOM_MISSING');
+			const upd = joinUpdate(r.data, member as never);
+			if (upd) Object.assign(r.data, upd);
+			emitRooms();
+		},
+		async leaveRoom(roomId, uid) {
+			roomWrite('leaveRoom', { roomId, uid });
+			const { leaveUpdate } = await import('../domain/rooms');
+			const r = rooms.find((x) => x.id === roomId);
+			const upd = r && leaveUpdate(r.data, uid);
+			if (r && upd) Object.assign(r.data, upd);
+			emitRooms();
+		},
+		async kickFromRoom(roomId, uid) {
+			roomWrite('kickFromRoom', { roomId, uid });
+			const { kickUpdate } = await import('../domain/rooms');
+			const r = rooms.find((x) => x.id === roomId);
+			if (r) Object.assign(r.data, kickUpdate(r.data, uid));
+			emitRooms();
+		},
+		async requestRejoin(roomId, request) {
+			roomWrite('requestRejoin', { roomId, request });
+			const r = rooms.find((x) => x.id === roomId);
+			if (r) r.data.joinRequests = [...((r.data.joinRequests as unknown[]) ?? []), request];
+			emitRooms();
+		},
+		async resolveRejoin(roomId, uid, approve) {
+			roomWrite('resolveRejoin', { roomId, uid, approve });
+			const { resolveRejoinUpdate } = await import('../domain/rooms');
+			const r = rooms.find((x) => x.id === roomId);
+			if (r) Object.assign(r.data, resolveRejoinUpdate(r.data, uid, approve));
+			emitRooms();
+		},
+		async deleteRoom(roomId) {
+			roomWrite('deleteRoom', { roomId, secretToo: true });
+			const i = rooms.findIndex((x) => x.id === roomId);
+			if (i >= 0) rooms.splice(i, 1);
+			emitRooms();
+		},
+		async updateRoom(roomId, fields, arrays) {
+			roomWrite('updateRoom', { roomId, fields, arrays });
+			const r = rooms.find((x) => x.id === roomId);
+			if (!r) throw Object.assign(new Error('No document to update'), { code: 'not-found' });
+			Object.assign(r.data, structuredClone(fields));
+			const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+			for (const [k, v] of Object.entries(arrays?.union ?? {})) {
+				const list = Array.isArray(r.data[k]) ? (r.data[k] as unknown[]) : [];
+				r.data[k] = [...list, ...v.filter((x) => !list.some((y) => same(x, y)))];
+			}
+			for (const [k, v] of Object.entries(arrays?.remove ?? {})) r.data[k] = (Array.isArray(r.data[k]) ? (r.data[k] as unknown[]) : []).filter((y) => !v.some((x) => same(x, y)));
+			emitRooms();
+		},
+		leaveRoomOnUnload(roomId, member, idToken) {
+			state.roomLog.push({ op: 'leaveRoomOnUnload', args: structuredClone({ roomId, member, idToken }) });
+		},
+		watchBoard(roomId, owner, cb) {
+			const run = () => cb(structuredClone((boards[`${roomId}/${owner}`] ?? []).slice().sort((a, b) => Number(a.data.createdAt) - Number(b.data.createdAt))));
+			boardCbs.add(run);
+			setTimeout(run, 0);
+			return () => boardCbs.delete(run);
+		},
+		async setBoardObject(roomId, owner, id, data) {
+			roomWrite('setBoardObject', { roomId, owner, id, data });
+			const list = (boards[`${roomId}/${owner}`] ??= []);
+			const i = list.findIndex((o) => o.id === id);
+			if (i >= 0) list.splice(i, 1);
+			list.push({ id, data: structuredClone(data) });
+			emitBoards();
+		},
+		async moveBoardObject(roomId, owner, id, x, y) {
+			roomWrite('moveBoardObject', { roomId, owner, id, x, y });
+			const o = boards[`${roomId}/${owner}`]?.find((v) => v.id === id);
+			if (o) Object.assign(o.data, { posX: x, posY: y });
+			emitBoards();
+		},
+		async deleteBoardObject(roomId, owner, id) {
+			roomWrite('deleteBoardObject', { roomId, owner, id });
+			boards[`${roomId}/${owner}`] = (boards[`${roomId}/${owner}`] ?? []).filter((o) => o.id !== id);
+			emitBoards();
+		},
+		async clearBoard(roomId, owner) {
+			roomWrite('clearBoard', { roomId, owner });
+			boards[`${roomId}/${owner}`] = [];
+			emitBoards();
+		},
+		async getBlockedUsers(uid) {
+			const u = (seed.allUsers?.[uid] as { blockedUsers?: string[] } | undefined) ?? (seed.users?.[uid]?.profile as { blockedUsers?: string[] } | undefined);
+			return u?.blockedUsers ?? [];
+		},
+		async getPracticePosts(q, cursor) {
+			state.practiceLog.push({ op: 'getPracticePosts', args: { q, cursor } });
+			const all = practice
+				.filter((p) => (q.kind === 'mine' ? p.data.userId === q.uid : p.data.language === q.language))
+				.filter((p) => q.kind !== 'community' || q.words.length === 0 || ((p.data.relatedWords as string[]) ?? []).some((w) => q.words.slice(0, 10).includes(w)))
+				.sort((a, b) => sec(b.data.createdAt) - sec(a.data.createdAt));
+			const from = typeof cursor === 'number' ? cursor : 0;
+			return { items: structuredClone(all.slice(from, from + 10)), next: from + 10 < all.length ? from + 10 : null };
+		},
+		async createPracticePost(data) {
+			state.practiceLog.push({ op: 'createPracticePost', args: structuredClone(data) });
+			if (seed.practiceWritesFail) throw Object.assign(new Error('Missing or insufficient permissions.'), { code: 'permission-denied' });
+			const id = `pp-${practice.length}-${Date.now()}`;
+			practice.unshift({ id, data: { ...structuredClone(data), createdAt: { seconds: Math.floor(Date.now() / 1000), nanoseconds: 0 } } });
+			return id;
+		},
+		async deletePracticePost(postId) {
+			state.practiceLog.push({ op: 'deletePracticePost', args: { postId } });
+			const others = (corrections[postId] ?? []).some((c) => c.data.userId !== current);
+			if (seed.practiceWritesFail || others) throw Object.assign(new Error('Missing or insufficient permissions.'), { code: 'permission-denied' });
+			const i = practice.findIndex((p) => p.id === postId);
+			if (i >= 0) practice.splice(i, 1);
+			delete corrections[postId];
+		},
+		watchCorrections(postId, cb) {
+			(correctionCbs[postId] ??= new Set()).add(cb);
+			setTimeout(() => cb(structuredClone((corrections[postId] ?? []).slice().sort((a, b) => sec(b.data.createdAt) - sec(a.data.createdAt)))), 0);
+			return () => correctionCbs[postId]?.delete(cb);
+		},
+		async createCorrection(postId, data) {
+			state.practiceLog.push({ op: 'createCorrection', args: { postId, data: structuredClone(data) } });
+			if (seed.practiceWritesFail) throw Object.assign(new Error('Missing or insufficient permissions.'), { code: 'permission-denied' });
+			(corrections[postId] ??= []).push({ id: `co-${Date.now()}`, data: { ...structuredClone(data), createdAt: { seconds: Math.floor(Date.now() / 1000), nanoseconds: 0 } } });
+			const post = practice.find((p) => p.id === postId);
+			if (post) post.data.correctionCount = Number(post.data.correctionCount ?? 0) + 1;
+			correctionCbs[postId]?.forEach((cb) => cb(structuredClone(corrections[postId])));
+		},
+		watchInbox(uid, cb) {
+			inboxCbs.add(cb);
+			setTimeout(() => cb(structuredClone(chatsFor(uid))), 0);
+			return () => inboxCbs.delete(cb);
+		},
+		watchUnreadChats(uid, cb) {
+			unreadCbs.add(cb);
+			setTimeout(() => cb(structuredClone(chatsFor(uid).filter((c) => c.data.isRead === false && c.data.lastSenderId !== uid))), 0);
+			return () => unreadCbs.delete(cb);
+		},
+		watchMessages(chatId, limit, cb) {
+			state.chatSubscriptions.push({ chatId, limit });
+			msgCbs.set(cb, { chatId, limit });
+			setTimeout(() => cb(structuredClone((chatMsgs[chatId] ?? []).slice().sort((a, b) => sec(b.data.createdAt) - sec(a.data.createdAt)).slice(0, limit))), 0);
+			return () => msgCbs.delete(cb);
+		},
+		async startChat(a) {
+			const id = [a.me, a.other].sort().join('_');
+			state.chatLog.push({ op: 'startChat', args: { id, ...a } });
+			if (!chats.some((c) => c.id === id)) {
+				chats.push({ id, data: { participants: [a.me, a.other], lastMessage: 'Started conversation', lastMessageTime: { seconds: Math.floor(Date.now() / 1000), nanoseconds: 0 }, lastSenderId: a.me, isRead: true, unreadCount: 0, participantData: { [a.me]: { name: a.myName, photo: a.myPhoto }, [a.other]: { name: a.otherName, photo: a.otherPhoto } } } });
+				emitChats();
+			}
+			return id;
+		},
+		async sendChatMessage(a) {
+			const otherId = a.chatId.split('_').find((p) => p !== a.senderId) ?? '';
+			const blockedBy = ((seed.allUsers?.[otherId]?.blockedUsers as string[] | undefined) ?? []).includes(a.senderId);
+			if (blockedBy) return 'blocked';
+			if (seed.chatWriteFail) throw Object.assign(new Error('Missing or insufficient permissions.'), { code: 'permission-denied' });
+			state.chatLog.push({ op: 'sendChatMessage', args: structuredClone(a) });
+			const now = { seconds: Math.floor(Date.now() / 1000), nanoseconds: 0 };
+			(chatMsgs[a.chatId] ??= []).push({ id: `m-${Date.now()}-${chatMsgs[a.chatId]?.length ?? 0}`, data: { senderId: a.senderId, text: a.text.trim(), createdAt: now, isRead: false } });
+			let c = chats.find((x) => x.id === a.chatId);
+			if (!c) chats.push((c = { id: a.chatId, data: {} }));
+			c.data = { ...c.data, participants: a.chatId.split('_'), lastMessage: a.text.trim(), lastMessageTime: now, lastSenderId: a.senderId, isRead: false, unreadCount: Number(c.data.unreadCount ?? 0) + 1 };
+			emitChats();
+			return 'sent';
+		},
+		async markChatAsRead(chatId, me) {
+			state.chatLog.push({ op: 'markChatAsRead', args: { chatId, me } });
+			const c = chats.find((x) => x.id === chatId);
+			if (c) c.data = { ...c.data, isRead: true, unreadCount: 0 };
+			for (const m of chatMsgs[chatId] ?? []) if (m.data.senderId !== me) m.data.isRead = true;
+			emitChats();
+		},
+		async getCommunityUsers(me, blocked, limit) {
+			return Object.entries(seed.allUsers ?? {}).filter(([id]) => id !== me && !blocked.includes(id)).slice(0, limit).map(([id, d]) => toPersonCard(id, d));
+		},
+		async getNearbyPeople(q) {
+			state.communityLog.push({ op: 'getNearbyPeople', args: structuredClone(q) });
+			const all = Object.entries(seed.allUsers ?? {}).map(([id, data]) => ({ id, data: structuredClone(data) as Record<string, unknown> }));
+			return nearbyPeople(q, {
+				box: async (field, b) => all.filter((d) => d.data[field] !== undefined && d.data[field] !== null && (geoOf(d.data[field])?.lat ?? 999) >= b.minLat && (geoOf(d.data[field])?.lat ?? -999) <= b.maxLat).slice(0, NEARBY_BOX_LIMIT),
+				country: async (code) => all.filter((d) => d.data.countryCode === code).slice(0, NEARBY_COUNTRY_LIMIT)
+			});
+		},
+		watchCommunityLessons(language, cb) {
+			const key = language.split('-')[0].toLowerCase();
+			const set = (lessonFeedCbs[key] ??= new Set());
+			set.add(cb);
+			setTimeout(() => cb(structuredClone(seed.communityLessons?.[key] ?? [])), 0);
+			return () => set.delete(cb);
+		},
+		watchForumPosts(language, cb) {
+			const key = language.split('-')[0].toLowerCase();
+			const set = (forumCbs[key] ??= new Set());
+			set.add(cb);
+			setTimeout(() => cb(structuredClone(forum[key] ?? [])), 0);
+			return () => set.delete(cb);
+		},
+		watchForumComments(postId, cb) {
+			const set = (commentCbs[postId] ??= new Set());
+			set.add(cb);
+			setTimeout(() => cb(structuredClone(comments[postId] ?? [])), 0);
+			return () => set.delete(cb);
+		},
+		async getForumPost(postId) {
+			for (const list of Object.values(forum)) {
+				const hit = list.find((p) => p.id === postId);
+				if (hit) return structuredClone(hit);
+			}
+			return null;
+		},
+		async createForumPost(id, data) {
+			state.communityLog.push({ op: 'createForumPost', args: { id, data: structuredClone(data) } });
+			const key = String(data.language ?? 'en').split('-')[0].toLowerCase();
+			(forum[key] ??= []).unshift({ id, data: { ...structuredClone(data), createdAt: { seconds: Math.floor(Date.now() / 1000), nanoseconds: 0 }, likes: 0, commentCount: 0 } });
+			forumCbs[key]?.forEach((cb) => cb(structuredClone(forum[key])));
+		},
+		async deleteForumPost(id) {
+			state.communityLog.push({ op: 'deleteForumPost', args: { id } });
+			for (const [key, list] of Object.entries(forum)) {
+				forum[key] = list.filter((p) => p.id !== id);
+				forumCbs[key]?.forEach((cb) => cb(structuredClone(forum[key])));
+			}
+		},
+		async addForumComment(postId, c) {
+			state.communityLog.push({ op: 'addForumComment', args: { postId, c } });
+			if (seed.communityWritesFail) throw Object.assign(new Error('Missing or insufficient permissions.'), { code: 'permission-denied' });
+			(comments[postId] ??= []).push({ id: `c-${Date.now()}-${comments[postId]?.length ?? 0}`, data: { ...c, createdAt: { seconds: Math.floor(Date.now() / 1000), nanoseconds: 0 } } });
+			commentCbs[postId]?.forEach((cb) => cb(structuredClone(comments[postId])));
+			for (const list of Object.values(forum)) {
+				const p = list.find((x) => x.id === postId);
+				if (p) p.data.commentCount = Number(p.data.commentCount ?? 0) + 1;
+			}
+		},
+		async getSharedLesson(id) {
+			state.communityLog.push({ op: 'getSharedLesson', args: { id } });
+			const d = seed.lessonDocs?.[id];
+			if (typeof d === 'string') throw new Error('Failed to load');
+			return d ? { id, data: structuredClone(d) } : null;
+		},
+		watchLessonComments(lessonId, cb) {
+			const set = (lessonCommentCbs[lessonId] ??= new Set());
+			set.add(cb);
+			setTimeout(() => cb(structuredClone([...(lessonComments[lessonId] ?? [])].reverse())), 0);
+			return () => set.delete(cb);
+		},
+		async addLessonComment(lessonId, c) {
+			state.communityLog.push({ op: 'addLessonComment', args: { lessonId, c } });
+			if (seed.communityWritesFail) throw Object.assign(new Error('Missing or insufficient permissions.'), { code: 'permission-denied' });
+			(lessonComments[lessonId] ??= []).push({ id: `lc-${Date.now()}-${lessonComments[lessonId]?.length ?? 0}`, data: { ...c, createdAt: { seconds: Math.floor(Date.now() / 1000), nanoseconds: 0 } } });
+			lessonCommentCbs[lessonId]?.forEach((cb) => cb(structuredClone([...lessonComments[lessonId]].reverse())));
+			bumpLesson(lessonId, 'commentCount');
+		},
+		async incrementLessonViews(lessonId) {
+			state.communityLog.push({ op: 'incrementLessonViews', args: { lessonId } });
+			if (seed.communityWritesFail) return;
+			bumpLesson(lessonId, 'views');
+		},
+		async toggleLike(collection, docId, uid) {
+			state.communityLog.push({ op: 'toggleLike', args: { collection, docId, uid } });
+			if (seed.communityWritesFail) throw Object.assign(new Error('Missing or insufficient permissions.'), { code: 'permission-denied' });
+			const key = `${uid}:${collection}`;
+			const cur = new Set(liked[key] ?? []);
+			const on = !cur.has(docId);
+			if (on) cur.add(docId);
+			else cur.delete(docId);
+			liked[key] = [...cur];
+			return on;
+		},
+		async getLikedIds(collection, uid) {
+			return [...(liked[`${uid}:${collection}`] ?? [])];
+		},
+		async reportRoom(r) {
+			state.roomLog.push({ op: 'reportRoom', args: structuredClone(r) });
+		},
+		async reportContent(r) {
+			state.communityLog.push({ op: 'reportContent', args: structuredClone(r) });
+		},
+		async saveLessonToLibrary(lesson, uid) {
+			state.communityLog.push({ op: 'saveLessonToLibrary', args: { id: lesson.id, uid } });
+			const key = `${uid}:${String(lesson.originalAuthorId ?? lesson.userId)}:${String(lesson.title)}`;
+			if (savedLessons.has(key)) return false;
+			savedLessons.add(key);
+			return true;
+		},
+		async searchCommunity(kind, query, language) {
+			const key = language.split('-')[0].toLowerCase();
+			const list = kind === 'lessons' ? (seed.communityLessons?.[key] ?? []) : (forum[key] ?? []);
+			const field = kind === 'lessons' ? 'title' : 'content';
+			return structuredClone(list.filter((d) => String(d.data[field] ?? '') >= query && String(d.data[field] ?? '') <= `${query}\uf8ff`).slice(0, 20));
+		},
+		async getIdToken() {
+			return current ? `fake-id-token-${current}` : null;
+		},
+		async deleteAccount() {
+			const r = seed.deleteResult ?? 'ok';
+			if (r === 'ok' && current) {
+				state.deletedAccounts.push(current);
+				delete users[current];
+				current = null;
+				emitSession();
+			}
+			return r;
+		},
+		async getUserDoc(uid) {
+			return seed.userDocs?.[uid] ?? (users[uid]?.profile ? ((users[uid].profile as Profile).doc ?? null) : null);
+		},
+		async setAuthDisplayName(name) {
+			state.authNames.push(name);
+		},
+		async updateProfile(uid, fields) {
+			state.profileUpdates.push({ uid, fields: structuredClone(fields) });
+			const sp = splitProfileFields(fields);
+			state.profileWrites.push({ uid, public: structuredClone(sp.public), private: structuredClone(sp.private) });
+			const p = users[uid];
+			if (p) p.profile = { ...DEFAULT_PROFILE, ...(p.profile ?? {}), ...(fields as Partial<Profile>), doc: { ...((p.profile?.doc as Record<string, unknown>) ?? {}), ...fields } };
+		},
+		watchVocabulary(uid, cb) {
+			state.listeners += 1;
+			let set = vocabCbs.get(uid);
+			if (!set) vocabCbs.set(uid, (set = new Set()));
+			set.add(cb);
+			setTimeout(() => emitVocab(uid), 0);
+			let active = true;
+			return () => {
+				if (!active) return;
+				active = false;
+				state.listeners -= 1;
+				set.delete(cb);
+			};
+		},
+		async saveWord(uid, id, write) {
+			state.vocabWrites.push({ uid, id, write: structuredClone(write) });
+			const prev = vocab[uid]?.[id] ?? {};
+			const next: Record<string, unknown> = { ...prev };
+			for (const [k, v] of Object.entries(write)) {
+				if (typeof v === 'object' && v !== null && '$increment' in v) {
+					next[k] = Number(prev[k] ?? 0) + (v as { $increment: number }).$increment;
+				} else if (typeof v === 'object' && v !== null && '$serverTimestamp' in v) next[k] = new Date().toISOString();
+				else if (typeof v === 'object' && v !== null && '$timestamp' in v) next[k] = (v as { $timestamp: string }).$timestamp;
+				else next[k] = v;
+			}
+			(vocab[uid] ??= {})[id] = next;
+			emitVocab(uid);
+		},
+		async consumeDictionaryLookup(uid, today) {
+			const d = nextDictionaryUsage(state.usage[uid] ?? null, today);
+			if (!d.allowed) return false;
+			state.usage[uid] = d.op === 'set' ? { ...d.data } : { ...(state.usage[uid] ?? {}), ...d.data };
+			return true;
+		},
+		async getOwnLesson(uid, id) {
+			return seed.ownLessons?.[`${uid}/${id}`] ?? null;
+		},
+		async queryLessons(language, cursor) {
+			const all = (seed.lessons ?? []).filter((l) => l.language === language);
+			const from = typeof cursor === 'number' ? cursor : 0;
+			state.lessonQueries.push({ language, cursor: from });
+			const items = all.slice(from, from + 50).map((l) => ({ id: l.id, data: l.data }));
+			return { items, next: from + 50 < all.length ? from + 50 : null };
+		},
+		async listPlaylists(uid, language) {
+			return (seed.playlists?.[uid] ?? []).filter((p) => p.language === language).map((p) => ({ id: p.id, name: p.name, kind: p.kind ?? null }));
+		},
+		async sendAnalyticsBatch(id, payload) {
+			if (state.analyticsFail) return 'retry';
+			const ruleOk = validAnalyticsBatch(id, payload, current);
+			state.analytics.push({ id, payload: structuredClone(payload), authUid: current, ruleOk });
+			return ruleOk ? 'ok' : 'denied';
+		},
+		async getAnalyticsEnabled(uid) {
+			return seed.analyticsEnabled?.[uid] ?? null;
+		},
+		async setAnalyticsEnabled(uid, enabled) {
+			const data = { enabled };
+			state.analyticsPreferenceWrites.push({ uid, data, ruleOk: validAnalyticsPreference(uid, current, data) });
+		},
+		async getVocabularyPage(uid, cursor, pageSize) {
+			const size = pageSize ?? seed.vocabPageSize ?? 1000;
+			const ids = Object.keys(vocab[uid] ?? {}).sort(); // documentId order
+			const from = typeof cursor === 'number' ? cursor : 0;
+			state.vocabPages.push({ uid, cursor: cursor ?? null, size });
+			const slice = ids.slice(from, from + size);
+			return {
+				items: slice.map((id) => ({ id, data: structuredClone(vocab[uid][id]) })),
+				next: slice.length < size ? null : from + size
+			};
+		},
+		async writeVocabulary(uid, entries) {
+			for (const e of entries) {
+				state.vocabSets.push({ uid, id: e.id, data: structuredClone(e.data) });
+				(vocab[uid] ??= {})[e.id] = { ...(vocab[uid]?.[e.id] ?? {}), ...structuredClone(e.data) };
+			}
+			emitVocab(uid);
+		},
+		async deleteVocabulary(uid, id) {
+			state.vocabDeletes.push({ uid, id });
+			delete vocab[uid]?.[id];
+			emitVocab(uid);
+		},
+		async addXp(uid, xp) {
+			state.xp[uid] = (state.xp[uid] ?? 0) + xp;
+		},
+		async migrateGuest(uid, journal, guestId) {
+			const key = `${uid}:${guestId}`;
+			if (!state.migrated.has(key)) {
+				state.migrated.add(key);
+				state.migrations.push({ uid, guestId, journal: structuredClone(journal) });
+			}
+			clearMigrated(browserPrefs());
+			return true;
+		}
+	};
+}

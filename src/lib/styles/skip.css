@@ -1,0 +1,14 @@
+.skip-link {
+	position: absolute;
+	inset-inline-start: 0.5rem;
+	inset-block-start: -4rem;
+	z-index: 100;
+	padding: 0.5rem 1rem;
+	background: #fff;
+	color: #111;
+	border: 2px solid #1f5fd1;
+	border-radius: 0.5rem;
+}
+.skip-link:focus {
+	inset-block-start: 0.5rem;
+}

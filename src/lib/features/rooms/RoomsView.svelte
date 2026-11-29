@@ -1,0 +1,196 @@
+<script lang="ts">
+	// /speak: the live rooms list (SpeakScreen) with search, level and free/paid filters, and "Create room".
+	import { goto } from '$app/navigation';
+	import { buildRoomSecret } from '$lib/domain/room-secret';
+	import { LEVELS, newRoomDoc, parseRoom, shortRoomId, visibleRooms, type ChatRoom } from '$lib/domain/rooms';
+	import { getBackend } from '$lib/firebase/backend';
+	import { i18n } from '$lib/state/i18n.svelte';
+	import { session } from '$lib/state/session.svelte';
+	import Button from '$lib/ui/Button.svelte';
+	import Modal from '$lib/ui/Modal.svelte';
+	import SignInDialog from '../auth/SignInDialog.svelte';
+
+	const t = i18n.t;
+	let rooms = $state.raw<ChatRoom[]>([]);
+	let loaded = $state(false);
+	let failed = $state(false);
+	let query = $state('');
+	let level = $state('Any');
+	let paid = $state<'' | 'Free' | 'Paid'>('');
+	let create = $state(false);
+	let signIn = $state(false);
+	let busy = $state(false);
+	let error = $state('');
+	let form = $state({ title: '', description: '', language: '', level: 'Any', maxMembers: 5, password: '' });
+
+	const shown = $derived(visibleRooms(rooms, { query, level, paid }));
+
+	$effect(() => {
+		let stop = () => {};
+		let off = false;
+		void getBackend().then((b) => {
+			if (off) return;
+			stop = b.watchRooms(
+				(docs) => {
+					rooms = docs.map((d) => parseRoom(d.id, d.data));
+					loaded = true;
+				},
+				() => {
+					failed = true;
+					loaded = true;
+				}
+			);
+		});
+		return () => {
+			off = true;
+			stop();
+		};
+	});
+
+	function openCreate() {
+		if (session.status !== 'signed-in') return void (signIn = true);
+		form = { title: '', description: '', language: session.profile?.currentLanguage ?? '', level: 'Any', maxMembers: 5, password: '' };
+		error = '';
+		create = true;
+	}
+
+	async function submit(e: SubmitEvent) {
+		e.preventDefault();
+		if (busy) return;
+		if (form.title.trim() === '') {
+			error = t('Please enter a topic.');
+			return;
+		}
+		busy = true;
+		try {
+			const b = await getBackend();
+			let id = shortRoomId(5);
+			for (let i = 0; i < 5 && (await b.roomExists(id)); i++) id = shortRoomId(5);
+			const code = form.password.trim();
+			const secret = code ? await buildRoomSecret(code) : undefined;
+			await b.createRoom(id, newRoomDoc({ id, hostId: session.user!.uid, hostName: session.profile?.displayName || null, hostAvatarUrl: session.user?.photoUrl ?? null, xp: Number(session.profile?.doc?.xp ?? 0) || 0, ...form, language: form.language || 'English' }), secret);
+			create = false;
+			await goto(`/speak/room/${id}`);
+		} catch {
+			error = t('Could not create the room. Please try again.');
+		}
+		busy = false;
+	}
+</script>
+
+<section class="rooms" aria-labelledby="rm-h">
+	<header class="head">
+		<h1 id="rm-h">{t('Speak')}</h1>
+		<Button variant="primary" onclick={openCreate} data-testid="rm-create">{t('Create room')}</Button>
+	</header>
+	<div class="filters">
+		<input type="search" bind:value={query} placeholder={t('Search rooms or hosts...')} aria-label={t('Search rooms or hosts...')} data-testid="rm-search" />
+		<select bind:value={level} aria-label={t('Language Level')} data-testid="rm-level">{#each LEVELS as l (l)}<option value={l}>{l === 'Any' ? t('Any level') : l}</option>{/each}</select>
+		<select bind:value={paid} aria-label={t('Access')} data-testid="rm-paid"><option value="">{t('Free and password rooms')}</option><option value="Free">{t('Free')}</option><option value="Paid">{t('Password')}</option></select>
+	</div>
+	{#if !loaded}
+		<p class="muted" role="status">{t('Loading...')}</p>
+	{:else if failed}
+		<p role="alert">{t('Could not load rooms. Please try again.')}</p>
+	{:else if shown.length === 0}
+		<p class="muted" data-testid="rm-empty">{t('No live rooms right now. Create one!')}</p>
+	{:else}
+		<ul class="list" data-testid="rm-list">
+			{#each shown as r (r.id)}
+				<li>
+					<a class="card" href={`/speak/room/${encodeURIComponent(r.id)}`} data-testid="rm-room">
+						<b>{r.title}</b>
+						<span class="muted">{r.language} · {r.level} · {r.hostName ?? ''}</span>
+						<span class:full={Math.max(r.memberCount, r.members.length) >= r.maxMembers}>{Math.max(r.memberCount, r.members.length)} / {r.maxMembers}{#if r.isPaid} · {t('Password')}{/if}</span>
+					</a>
+				</li>
+			{/each}
+		</ul>
+	{/if}
+</section>
+
+{#if create}
+	<Modal title={t('Create room')} onclose={() => (create = false)} testid="rm-dialog">
+		<form onsubmit={submit}>
+			<label>{t('Topic')}<input bind:value={form.title} maxlength="80" data-testid="rm-title" /></label>
+			<label>{t('Description')}<textarea bind:value={form.description} rows="2" maxlength="300"></textarea></label>
+			<label>{t('Language')}<input bind:value={form.language} maxlength="40" /></label>
+			<label>{t('Language Level')}<select bind:value={form.level}>{#each LEVELS as l (l)}<option value={l}>{l === 'Any' ? t('Any level') : l}</option>{/each}</select></label>
+			<label>{t('Maximum people')}<input type="number" min="2" max="20" bind:value={form.maxMembers} /></label>
+			<label>{t('Password (optional)')}<input bind:value={form.password} maxlength="40" autocomplete="off" /></label>
+			{#if error}<p role="alert" data-testid="rm-error">{error}</p>{/if}
+			<div class="row"><Button variant="quiet" onclick={() => (create = false)}>{t('Cancel')}</Button><Button type="submit" variant="primary" disabled={busy} data-testid="rm-submit">{t('Create room')}</Button></div>
+		</form>
+	</Modal>
+{/if}
+{#if signIn}<SignInDialog onclose={() => (signIn = false)} />{/if}
+
+<style>
+	.rooms {
+		display: grid;
+		gap: var(--space-3);
+		max-inline-size: 44rem;
+		margin-inline: auto;
+		padding: var(--space-4);
+	}
+	h1,
+	p {
+		margin: 0;
+	}
+	.head,
+	.filters,
+	.row {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-2);
+		align-items: center;
+	}
+	.head {
+		justify-content: space-between;
+	}
+	.row {
+		justify-content: flex-end;
+		margin-block-start: var(--space-3);
+	}
+	.filters input {
+		flex: 1 1 12rem;
+	}
+	input,
+	select,
+	textarea {
+		padding: var(--space-2) var(--space-3);
+		font: inherit;
+		color: inherit;
+		background: var(--c-surface);
+		border: 1px solid var(--c-border);
+		border-radius: var(--radius);
+	}
+	label {
+		display: grid;
+		gap: var(--space-1);
+		margin-block-end: var(--space-2);
+	}
+	.muted {
+		color: var(--c-muted);
+	}
+	.list {
+		display: grid;
+		gap: var(--space-2);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	.card {
+		display: grid;
+		gap: var(--space-1);
+		padding: var(--space-3);
+		color: inherit;
+		text-decoration: none;
+		background: var(--c-surface);
+		border: 1px solid var(--c-border);
+		border-radius: var(--radius);
+	}
+	.full {
+		color: var(--c-danger, #b3261e);
+	}
+</style>

@@ -1,0 +1,83 @@
+diff --git a/apps/fluly/supabase/config.toml b/apps/fluly/supabase/config.toml
+index 6c08e33..8beeb98 100644
+--- a/apps/fluly/supabase/config.toml
++++ b/apps/fluly/supabase/config.toml
+@@ -420,3 +420,7 @@ verify_jwt = false
+ 
+ [functions.web-tools]
+ verify_jwt = true
++
++# Signed upload URLs for practice voice notes: the gateway JWT is checked by Supabase, the Firebase ID token by the function.
++[functions.practice-upload]
++verify_jwt = true
+diff --git a/b/apps/fluly/supabase/functions/practice-upload/index.ts b/apps/fluly/supabase/functions/practice-upload/index.ts
+new file mode 100644
+index 0000000..3f1b1ed
+--- /dev/null
++++ b/apps/fluly/supabase/functions/practice-upload/index.ts
+@@ -0,0 +1,40 @@
++// Signed upload URL for a practice voice note. The caller proves who they are with a Firebase ID token (X-Fluly-Firebase-Authorization, as web-tools
++// expects); the function returns a one-time signed URL for `<uid>/<micros>.<ext>` in the `practice_audio` bucket. Nobody else can write there once
++// the migration next to it removes the anonymous insert and upsert, and a name is never reused, so nobody can overwrite another person's note.
++import { createClient } from "npm:@supabase/supabase-js@2.50.0";
++import { authenticate, CORS, json } from "../_shared/http.ts";
++
++const project = "lingua-flowy";
++const BUCKET = "practice_audio";
++const EXTENSIONS = new Set(["wav", "m4a", "webm", "mp4"]);
++// One note per person per few seconds is plenty; the bucket's own file size limit caps the size.
++const lastIssued = new Map<string, number>();
++
++export function objectPath(uid: string, micros: number, extension: string): string {
++  return `${uid}/${micros}.${extension}`;
++}
++
++Deno.serve(async (req) => {
++  if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
++  if (req.method !== "POST") return json({ error: "Use POST." }, 405);
++  const caller = await authenticate(req, project, "X-Fluly-Firebase-Authorization");
++  if (!caller) return json({ error: "Sign in to upload a voice note." }, 401);
++  let body: { extension?: unknown } = {};
++  try {
++    body = await req.json();
++  } catch (_) {
++    // an empty body means wav
++  }
++  const extension = typeof body.extension === "string" ? body.extension : "wav";
++  if (!EXTENSIONS.has(extension)) return json({ error: "Unsupported audio type." }, 400);
++  const now = Date.now();
++  if (now - (lastIssued.get(caller.uid) ?? 0) < 2_000) return json({ error: "Please wait a moment." }, 429);
++  lastIssued.set(caller.uid, now);
++
++  const supabase = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
++  const path = objectPath(caller.uid, now * 1000 + Math.floor(Math.random() * 1000), extension);
++  const { data, error } = await supabase.storage.from(BUCKET).createSignedUploadUrl(path);
++  if (error || !data) return json({ error: "The upload is temporarily unavailable." }, 503);
++  const publicUrl = supabase.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
++  return json({ path, token: data.token, signedUrl: data.signedUrl, publicUrl });
++});
+diff --git a/b/apps/fluly/supabase/migrations/20261201000000_practice_audio_signed_uploads.sql b/apps/fluly/supabase/migrations/20261201000000_practice_audio_signed_uploads.sql
+new file mode 100644
+index 0000000..c014346
+--- /dev/null
++++ b/apps/fluly/supabase/migrations/20261201000000_practice_audio_signed_uploads.sql
+@@ -0,0 +1,19 @@
++-- Practice voice notes: uploads go through the `practice-upload` function (signed URLs for <uid>/...), so the bucket no longer accepts anonymous writes.
++-- Run it only AFTER the app versions that upload with the public key directly are gone (old Flutter builds keep uploading anonymously and with upsert).
++-- Reading stays public: notes are played from their public URL.
++
++drop policy if exists "practice_audio anonymous insert" on storage.objects;
++drop policy if exists "practice_audio anonymous update" on storage.objects;
++drop policy if exists "Allow anon uploads to practice_audio" on storage.objects;
++drop policy if exists "Allow anon updates to practice_audio" on storage.objects;
++
++-- A bucket-wide limit, so a signed URL cannot be used for something huge.
++update storage.buckets
++   set file_size_limit = 10485760,
++       allowed_mime_types = array['audio/wav', 'audio/x-wav', 'audio/mp4', 'audio/m4a', 'audio/webm']
++ where id = 'practice_audio';
++
++-- Public read of the notes, unchanged in effect.
++drop policy if exists "practice_audio public read" on storage.objects;
++create policy "practice_audio public read" on storage.objects
++  for select to public using (bucket_id = 'practice_audio');

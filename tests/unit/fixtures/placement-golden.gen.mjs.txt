@@ -1,0 +1,35 @@
+let seed = 777;
+const rnd = () => ((seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
+const domains = ['vocabulary', 'grammar', 'reading', 'listening'];
+const banks = [];
+for (let b = 0; b < 4; b++) {
+	const items = [];
+	for (const d of domains) {
+		const n = b === 3 ? 4 : 9 + b * 2;
+		for (let i = 0; i < n; i++) {
+			items.push({
+				id: `${d[0]}${String(i).padStart(2, '0')}${b === 2 ? 'x' : ''}`,
+				language: 'es', domain: d,
+				format: d === 'listening' ? 'listeningMultipleChoice' : 'multipleChoice',
+				difficulty: Math.round((-2.8 + (5.6 * i) / Math.max(1, n - 1) + (rnd() - 0.5) * 0.2) * 100) / 100,
+				discrimination: Math.round((0.6 + rnd() * 1.6) * 100) / 100,
+				prompt: `q ${d} ${i}`, options: ['a', 'b', 'c', 'd'], correctIndex: Math.floor(rnd() * 4),
+				reviewStatus: 'approvedHuman', bankVersion: `v${1 + (i % 2)}`, reviewerId: 'rev', reviewedAt: '2026-01-01T00:00:00.000Z',
+				audioText: d === 'listening' ? 'hola' : null
+			});
+		}
+	}
+	// a couple of invalid / unapproved / wrong-language items that the engine must drop
+	items.push({ id: 'bad1', language: 'es', domain: 'grammar', format: 'multipleChoice', difficulty: 0, discrimination: 1, prompt: 'x', options: ['a', 'a'], correctIndex: 0, reviewStatus: 'approvedHuman', bankVersion: 'v1', reviewerId: 'r', reviewedAt: '2026-01-01T00:00:00.000Z' });
+	items.push({ id: 'bad2', language: 'fr', domain: 'grammar', format: 'multipleChoice', difficulty: 0, discrimination: 1, prompt: 'x', options: ['a', 'b'], correctIndex: 0, reviewStatus: 'approvedHuman', bankVersion: 'v1', reviewerId: 'r', reviewedAt: '2026-01-01T00:00:00.000Z' });
+	items.push({ id: 'bad3', language: 'es', domain: 'reading', format: 'multipleChoice', difficulty: 0, discrimination: 1, prompt: 'x', options: ['a', 'b'], correctIndex: 0, reviewStatus: 'aiCandidate', bankVersion: 'v1', reviewerId: 'r', reviewedAt: '2026-01-01T00:00:00.000Z' });
+	banks.push(items);
+}
+const scenarios = [];
+const policies = ['correct', 'wrong', 'alternate', 'random', 'mostly-correct'];
+for (let b = 0; b < banks.length; b++) for (const level of ['A1', 'a2', 'B1', 'b2', 'C1', 'C2', 'Pre-A1', 'zz']) for (const p of policies) {
+	scenarios.push({ bank: b, level, policy: p, seed: Math.floor(rnd() * 1e6) });
+}
+import fs from 'node:fs';
+fs.writeFileSync(new URL('./scenarios.json', import.meta.url), JSON.stringify({ banks, scenarios }));
+console.log(scenarios.length, 'scenarios');
