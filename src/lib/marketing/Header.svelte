@@ -3,7 +3,7 @@
     <a href="/" class="logo">Fluly</a>
     <nav class="main-nav" id="mobileMenu">
       <ul>
-        <li><a href="/">Home</a></li>
+        <li><a href="/home">Learn</a></li>
         <li><a href="/features">Features</a></li>
         <li><a href="/blog">Blog</a></li>
 
@@ -31,9 +31,6 @@
         <li><a href="/about">About</a></li>
       </ul>
     </nav>
-    <div class="header-actions">
-      <a href="/home" class="btn btn-primary header-cta">Use on Web</a>
-    </div>
     <button class="mobile-menu-toggle" id="menuToggle" aria-label="Menu" aria-expanded="false">
       <span class="hamburger-line"></span>
       <span class="hamburger-line"></span>
@@ -203,17 +200,6 @@
     color: #ffffff;
   }
 
-  /* ── Header CTA (smaller than page buttons) ── */
-  .header-actions {
-    display: flex;
-    align-items: center;
-  }
-
-  .header-cta {
-    font-size: 0.85rem;
-    padding: 0.6rem 1.4rem;
-  }
-
   /* ── Mobile hamburger ── */
   .mobile-menu-toggle {
     display: none;
@@ -273,10 +259,6 @@
     }
 
     .main-nav {
-      display: none;
-    }
-
-    .header-actions {
       display: none;
     }
 

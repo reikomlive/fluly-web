@@ -16,7 +16,6 @@
         <a href="/features" class="btn btn-outline">View Features</a>
       </div>
       <p class="cta-note">Free on iOS • No credit card required</p>
-      <a href="/home" class="btn btn-outline cta-web-link">Use on Web</a>
     </div>
   </div>
 </section>
@@ -183,11 +182,6 @@
     letter-spacing: 0.01em;
   }
 
-  /* ── Mobile Web Link (hidden on desktop) ── */
-  .cta-web-link {
-    display: none;
-  }
-
   /* ── Responsive ── */
   @media (max-width: 640px) {
     .cta-box {
@@ -209,14 +203,6 @@
     }
 
     .btn {
-      width: 100%;
-      max-width: 280px;
-    }
-
-    /* ── Show View on Web at bottom on mobile ── */
-    .cta-web-link {
-      display: block;
-      margin: 2rem auto 0;
       width: 100%;
       max-width: 280px;
     }
