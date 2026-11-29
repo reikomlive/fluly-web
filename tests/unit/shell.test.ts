@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-type Site = { rewrites: Array<{ source: string; destination?: string; run?: unknown; function?: unknown }>; headers: Array<{ source: string; headers: Array<{ key: string; value: string }> }> };
+type Site = { rewrites: Array<{ source: string; destination?: string; run?: unknown; function?: unknown }>; headers: Array<{ source?: string; regex?: string; headers: Array<{ key: string; value: string }> }> };
 const proposed = JSON.parse(readFileSync('hosting/firebase.proposed.json', 'utf8')).hosting[0] as Site;
 const preview = JSON.parse(readFileSync('firebase.preview.json', 'utf8')).hosting as Site;
 
@@ -41,7 +41,7 @@ describe('static SPA shell for browser-rendered paths', () => {
 
 	it('the bundled lesson JSON is not under /lesson/** (the shell rewrite would answer a missing one with HTML)', () => {
 		expect(proposed.headers.some((h) => h.source === '/catalog/lessons/**')).toBe(true);
-		expect(proposed.headers.some((h) => h.source.includes('__data.json'))).toBe(false);
+		expect(proposed.headers.some((h) => (h.source ?? h.regex ?? '').includes('__data.json'))).toBe(false);
 	});
 
 	it.skipIf(!existsSync('build/prerendered/_shell.html'))('the built shell is a client-resolved page and is copied into the merged hosting output', () => {

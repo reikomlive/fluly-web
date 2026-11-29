@@ -83,17 +83,23 @@ let libreOff = false;
 /**
  * LibreTranslateService.translate. libretranslate.com now refuses every request without an API key (HTTP 400), so Flutter's keyless call
  * never returns anything. The key can only live on the server: the call goes through the `web-tools` function (action `libretranslate`,
- * backend-patches/web-tools-card-sources.patch) for signed-in people, and is skipped for the rest of the session once the server says it has no key.
+ * backend-patches/web-tools-card-sources.patch) for signed-in people, and is skipped for the rest of the session once the server says it has no key or answers with a 4xx.
  */
 export const libreTranslate: LibreFn = async (text, from, to) => {
 	if (libreOff || text.trim() === '') return null;
+	const tools = await import('../web-tools/web-tools').catch(() => null);
+	if (!tools) return null;
 	try {
-		const { webTools } = await import('../web-tools/web-tools');
+		const { webTools } = tools;
 		const r = await webTools<{ translation: string | null; configured?: boolean }>('libretranslate', { text, source: from, target: to });
 		if (r.configured === false) libreOff = true;
 		return typeof r.translation === 'string' && r.translation !== '' ? r.translation : null;
-	} catch {
-		return null; // guests (no token), quota, offline
+	} catch (e) {
+		// A 4xx answer from the server (for example 400 "Unknown action" before the backend patch is applied, or 403) will not change
+		// during this visit: stop asking, so a word tap does not make a failing call each time. A guest (no token, nothing was sent), a 5xx and
+		// an offline failure may recover and are only skipped this time.
+		if (e instanceof tools.WebToolsError && e.reached && e.status >= 400 && e.status < 500) libreOff = true;
+		return null;
 	}
 };
 export function resetLibreForTests(): void {

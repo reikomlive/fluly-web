@@ -1,8 +1,21 @@
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
+import { test } from './helpers';
 import { seedFake } from './helpers';
 
 test.use({ locale: 'en-US' });
 const done = { isPremium: false, nativeLanguage: 'en', currentLanguage: 'fr', targetLanguages: ['fr'], languageLevels: { fr: 'A1' }, displayName: 'Ana', email: 'ana@example.com' };
+
+test.describe('unknown URLs', () => {
+	test('answer with the prerendered 404 page, status 404, noindex, nothing from Firestore', async ({ request }) => {
+		for (const path of ['/definitely-missing', '/lesson-x/nope', '/catalog/lessons/nope.json']) {
+			const res = await request.get(path);
+			expect(res.status(), path).toBe(404);
+			const html = await res.text();
+			expect(html, path).toContain('Page not found');
+			expect(html, path).toContain('<meta name="robots" content="noindex"');
+		}
+	});
+});
 
 test.describe('landing page at /', () => {
 	test('guests see the landing page; the page ships no framework script', async ({ page, request }) => {

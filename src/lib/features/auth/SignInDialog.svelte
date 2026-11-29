@@ -14,7 +14,11 @@
 	let busy = $state(false);
 	let message = $state('');
 
-	onMount(() => dialog.showModal());
+	onMount(() => {
+		dialog.showModal();
+		// Load the Auth SDK now, so the popup can open in the task of the tap (a slow download there gets the popup blocked).
+		void getBackend().then((b) => b.warmUp?.());
+	});
 
 	// Closing happens in place: the lesson page, scroll position and playback are never navigated away from.
 	$effect(() => {
@@ -26,7 +30,8 @@
 		message = '';
 		const r = await (await getBackend()).signInWithGoogle();
 		busy = false;
-		if (r === 'error') message = t('Sign in failed. Please try again.');
+		if (r === 'blocked') message = t('The sign-in window was blocked. Allow pop-ups for this site, then tap the button again.');
+		else if (r === 'error') message = t('Sign in failed. Please try again.');
 	}
 
 	async function apple() {
@@ -34,7 +39,8 @@
 		message = '';
 		const r = await (await getBackend()).signInWithApple();
 		busy = false;
-		if (r === 'error') message = t('Apple Sign In Failed');
+		if (r === 'blocked') message = t('The sign-in window was blocked. Allow pop-ups for this site, then tap the button again.');
+		else if (r === 'error') message = t('Apple Sign In Failed');
 	}
 
 	async function withEmail(e: SubmitEvent) {

@@ -1,4 +1,5 @@
-import { expect, test, type BrowserContext, type Page } from '@playwright/test';
+import { expect, type BrowserContext, type Page } from '@playwright/test';
+import { test } from './helpers';
 import { seedFake, USER } from './helpers';
 
 test.use({ locale: 'en-US', serviceWorkers: 'allow' });

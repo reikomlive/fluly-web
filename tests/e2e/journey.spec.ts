@@ -1,4 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
+import { test } from './helpers';
 import { seedFake } from './helpers';
 
 test.use({ locale: 'en-US' });
@@ -14,6 +15,19 @@ test.describe('/journey', () => {
 		await page.goto('/journey');
 		await expect(page.getByTestId('jr-guest-warning')).toBeVisible();
 		await expect(page.getByTestId('jr-guest-empty')).toBeVisible();
+	});
+
+	test("a guest after sign-out does not see the previous account's streak", async ({ page }) => {
+		await seedFake(page, { sessionUid: null, users: {} });
+		await page.addInitScript(() => {
+			localStorage.setItem('flutter.guest_language_code', '"fr"');
+			localStorage.setItem('flutter.streak_days', '8');
+			localStorage.setItem('flutter.streak_days_owner', '"u1"');
+			localStorage.setItem('flutter.guest_learning_journal_v2', JSON.stringify(JSON.stringify({ schemaVersion: 2, createdAt: '2026-01-01T00:00:00Z', lastActive: null, lastLanguage: 'fr', xp: 5, listeningSeconds: 0, lessons: { a: { completed: true } }, words: {}, events: [] })));
+		});
+		await page.goto('/journey');
+		await expect(page.getByTestId('jr-g-xp')).toHaveText('5');
+		await expect(page.getByTestId('jr-g-streak')).toHaveText('0');
 	});
 
 	test('a guest with progress sees its numbers', async ({ page }) => {

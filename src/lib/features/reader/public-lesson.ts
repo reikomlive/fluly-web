@@ -7,6 +7,19 @@ import { FirestoreUnavailableError, getDocument } from '../../firebase/firestore
 export interface PublicLesson {
 	lesson: Lesson;
 	source: 'lessons' | 'generated_lessons';
+	/** May search engines index it? See isIndexableLesson. */
+	indexable: boolean;
+}
+
+/**
+ * Anyone with the id can read a `lessons/{id}` doc (the rules say so), but only some are meant to be found. Flutter decides it with
+ * `isPublic` (users publish and unpublish their own lessons; saved copies and AI stories start private), except for the system
+ * lessons the app ships (`userId` system, system_course, system_native, system_podcast), whose `isPublic` is false or absent
+ * because they are not user content. A `generated_lessons` doc is only ever served when `isPublic` is true.
+ */
+export function isIndexableLesson(lesson: Pick<Lesson, 'isPublic' | 'userId'>, source: PublicLesson['source']): boolean {
+	if (source === 'generated_lessons') return true;
+	return lesson.isPublic === true || /^system(_|$)/.test(lesson.userId);
 }
 
 /**
@@ -15,13 +28,16 @@ export interface PublicLesson {
  */
 export async function getPublicLesson(id: string, fetchFn: typeof fetch = fetch): Promise<PublicLesson | null> {
 	const [lessonDoc, generatedDoc] = await Promise.all([getDocument('lessons', id, fetchFn), getDocument('generated_lessons', id, fetchFn)]);
-	if (lessonDoc) return { lesson: parseLesson(lessonDoc, id), source: 'lessons' };
-	if (generatedDoc && generatedDoc.isPublic === true) return { lesson: parseLesson(generatedDoc, id), source: 'generated_lessons' };
+	if (lessonDoc) {
+		const lesson = parseLesson(lessonDoc, id);
+		return { lesson, source: 'lessons', indexable: isIndexableLesson(lesson, 'lessons') };
+	}
+	if (generatedDoc && generatedDoc.isPublic === true) return { lesson: parseLesson(generatedDoc, id), source: 'generated_lessons', indexable: true };
 	return null;
 }
 
 export type RemoteLesson =
-	| { status: 'found'; lesson: LessonView; source: PublicLesson['source'] }
+	| { status: 'found'; lesson: LessonView; source: PublicLesson['source']; indexable: boolean }
 	| { status: 'missing' }
 	| { status: 'down' };
 
@@ -29,7 +45,7 @@ export type RemoteLesson =
 export async function loadRemoteLesson(id: string, fetchFn: typeof fetch = fetch): Promise<RemoteLesson> {
 	try {
 		const found = await getPublicLesson(id, fetchFn);
-		return found ? { status: 'found', lesson: toLessonView(found.lesson), source: found.source } : { status: 'missing' };
+		return found ? { status: 'found', lesson: toLessonView(found.lesson), source: found.source, indexable: found.indexable } : { status: 'missing' };
 	} catch (e) {
 		// An outage is never shown as "not found", which would look final. A document the parser cannot read is.
 		return e instanceof FirestoreUnavailableError ? { status: 'down' } : { status: 'missing' };

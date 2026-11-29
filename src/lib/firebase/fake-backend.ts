@@ -22,7 +22,9 @@ export interface FakeSeed {
 	googleUid?: string;
 	/** Which account Apple sign-in resolves to, and what it answers when it does not succeed. */
 	appleUid?: string;
-	appleResult?: 'ok' | 'cancelled' | 'error';
+	appleResult?: 'ok' | 'cancelled' | 'blocked' | 'error';
+	/** What Google sign-in answers (default 'ok'); 'blocked' is a refused popup. */
+	googleResult?: 'ok' | 'cancelled' | 'blocked' | 'error';
 	vocab?: Record<string, Record<string, Record<string, unknown>>>;
 	usage?: Record<string, Record<string, unknown>>;
 	/** users/{uid}/lessons/{id} documents keyed `${uid}/${id}`. */
@@ -120,6 +122,8 @@ export interface FakeState {
 	listeners: number;
 	vocabWrites: Array<{ uid: string; id: string; write: VocabularyWrite }>;
 	xp: Record<string, number>;
+	/** XP sent by the keepalive path (page hidden or closing), with the token it carried. */
+	xpUnloads: Array<{ uid: string; xp: number; idToken: string }>;
 	/** Reminder events written to users/{uid}/streakEvents (StreakTracker._logReminderEvent). */
 	reminderEvents: Array<{ uid: string; id: string; data: Record<string, unknown> }>;
 	usage: Record<string, Record<string, unknown> | null>;
@@ -302,6 +306,7 @@ export function createFakeBackend(): Backend {
 		listeners: 0,
 		vocabWrites: [],
 		xp: {},
+		xpUnloads: [],
 		reminderEvents: [],
 		usage: structuredClone((seed.usage ?? {}) as FakeState['usage']),
 		migrations: [],
@@ -363,6 +368,7 @@ export function createFakeBackend(): Backend {
 	const sessionCbs = new Set<(u: SessionUser | null) => void>();
 	const vocabCbs = new Map<string, Set<(d: VocabularyDocRaw[]) => void>>();
 	let current: string | null = seed.sessionUid ?? null;
+	let warmUps = 0;
 
 	const sessionUser = (uid: string | null): SessionUser | null => {
 		if (!uid || !users[uid]) return null;
@@ -392,7 +398,12 @@ export function createFakeBackend(): Backend {
 			setTimeout(() => cb(sessionUser(current)), 0);
 			return () => sessionCbs.delete(cb);
 		},
+		warmUp() {
+			warmUps++;
+			(globalThis as { __flulyWarmUps?: number }).__flulyWarmUps = warmUps;
+		},
 		async signInWithGoogle() {
+			if (seed.googleResult && seed.googleResult !== 'ok') return seed.googleResult;
 			current = seed.googleUid ?? Object.keys(users)[0] ?? null;
 			emitSession();
 			return 'ok';
@@ -1184,6 +1195,11 @@ export function createFakeBackend(): Backend {
 		},
 		async addXp(uid, xp) {
 			state.xp[uid] = (state.xp[uid] ?? 0) + xp;
+		},
+		addXpOnUnload(uid, xp, idToken) {
+			state.xp[uid] = (state.xp[uid] ?? 0) + xp;
+			state.xpUnloads.push({ uid, xp, idToken });
+			return Promise.resolve(true);
 		},
 		async logStreakReminderEvent(uid, id, data) {
 			state.reminderEvents.push({ uid, id, data: structuredClone(data) });

@@ -84,7 +84,7 @@
         ]
       },
       {
-        "source": "**/*.@(html)",
+        "regex": "^/(?!_app/|lesson/|catalog/|service-worker\\.js$)(?:[^.]*|.*\\.html)$",
         "headers": [
           {
             "key": "Cache-Control",

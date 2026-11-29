@@ -52,6 +52,18 @@ export function toLessonView(lesson: Lesson): LessonView {
 		starts: timed ? lesson.transcript.map((t) => t.start) : null,
 		ends: timed ? lesson.transcript.map((t) => t.end) : null,
 		durationSeconds: typeof duration === 'number' ? duration : null,
-		description: plain.length > 160 ? plain.slice(0, 157).trimEnd() + '...' : plain
+		description: plain === '' ? fallbackDescription(lesson) : plain.length > 160 ? plain.slice(0, 157).trimEnd() + '...' : plain
 	};
+}
+
+/** A lesson with no transcript, sentences or content (some podcasts) still needs a description for previews: title, then series. */
+export function fallbackDescription(lesson: Pick<Lesson, 'title' | 'seriesTitle' | 'type'>): string {
+	const what = lesson.type === 'video' ? 'Watch' : 'Listen to';
+	const series = lesson.seriesTitle && lesson.seriesTitle.trim() !== '' ? `, from the series ${lesson.seriesTitle.trim()}` : '';
+	return `${what} "${lesson.title}"${series}, a language lesson on Fluly.`;
+}
+
+/** Search engines should only index a lesson that has text on the page: a lesson without any is a thin page. */
+export function hasLessonText(lesson: Pick<Lesson, 'transcript' | 'sentences' | 'content' | 'language'>): boolean {
+	return smartChunks(lesson).length > 0;
 }

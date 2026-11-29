@@ -1,4 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
+import { test } from './helpers';
 import { seedFake } from './helpers';
 
 // The admin tabs ported in the second admin round: Learning, Analytics, Retention, CMS and Import/Publish (fake backend).

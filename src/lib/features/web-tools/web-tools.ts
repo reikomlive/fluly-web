@@ -4,14 +4,15 @@ import { PUBLIC_SUPABASE_GATEWAY_JWT, PUBLIC_SUPABASE_PUBLISHABLE_KEY, PUBLIC_SU
 import { getBackend } from '../../firebase/backend';
 
 export class WebToolsError extends Error {
-	constructor(message: string, readonly status: number) {
+	/** `reached`: the request went to the server and this is its answer (false for "not signed in" and for network failures). */
+	constructor(message: string, readonly status: number, readonly reached = status !== 0) {
 		super(message);
 	}
 }
 
 export async function webTools<T = Record<string, unknown>>(action: string, fields: Record<string, unknown>, fetchFn: typeof fetch = fetch): Promise<T> {
 	const token = await (await getBackend()).getIdToken();
-	if (!token) throw new WebToolsError('Sign in to use this feature.', 401);
+	if (!token) throw new WebToolsError('Sign in to use this feature.', 401, false);
 	let res: Response;
 	try {
 		res = await fetchFn(`${PUBLIC_SUPABASE_URL}/functions/v1/web-tools`, {

@@ -1,4 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
+import { mockWallet, test } from './helpers';
 import { seedFake } from './helpers';
 
 test.use({ locale: 'en-US' });
@@ -107,10 +108,15 @@ test.describe('streak repair and rest days', () => {
 	};
 	/** A broken streak that can still be restored: last active two days ago, the first missed day was yesterday, the window closes tomorrow. */
 	const brokenState = () => ({ current: 0, longest: 5, lastActiveDate: key(-2), freezeInventory: 0, graceLastUsedDate: null, previousStreak: 5, firstMissedDate: key(-1), repairDeadlineUtc: new Date(Date.now() + 24 * 3600e3).toISOString(), repaired: false, timeZoneId: 'local', lastTimeZoneChangeDate: null, records: {}, restDayDates: [], claimedMilestones: [], version: 2 });
-	const withBroken = (coins: number, extra: Record<string, unknown> = {}) => seed({ streakDocs: { u1: brokenState() } }, { doc: { wallet: { coins, currency: 'USD' }, streakDays: 0, ...extra } });
+	const withBroken = (state: Record<string, unknown>, coins: number, extra: Record<string, unknown> = {}) => seed({ streakDocs: { u1: state } }, { doc: { wallet: { coins, currency: 'USD' }, streakDays: 0, ...extra } });
+	const repairCalls = (w: Awaited<ReturnType<typeof mockWallet>>) => w.calls.filter((c) => c.action === 'streak_repair');
 
-	test('with enough coins the restore dialog shows the balance, spends 50 coins and restores the run', async ({ page }) => {
-		await seedFake(page, withBroken(120));
+	// The coin debit and the repair are decided by the Supabase `wallet` function (PUBLIC_WALLET_FUNCTION is on in the e2e build). It is mocked
+	// here with the same planRepair the server runs; the client never writes users/{uid}.wallet or the repair records itself.
+	test('with enough coins the restore dialog shows the balance, the wallet function spends 50 coins and the run is restored', async ({ page }) => {
+		const broken = brokenState();
+		await seedFake(page, withBroken(broken, 120));
+		const wallet = await mockWallet(page, { coins: 120, state: broken });
 		await page.goto('/progress');
 		await expect(page.getByTestId('pg-streak-status')).toHaveAttribute('data-status', 'brokenRepairable');
 		await expect(page.getByTestId('pg-previous')).toHaveText('Previous streak: 5 days');
@@ -119,20 +125,26 @@ test.describe('streak repair and rest days', () => {
 		await page.getByTestId('pg-repair-yes').click();
 		await expect(page.getByTestId('pg-streak-current')).toHaveText('6');
 		await expect(page.getByTestId('pg-repair')).toHaveCount(0);
+		expect(repairCalls(wallet)).toHaveLength(1);
+		expect(repairCalls(wallet)[0].body).toMatchObject({ action: 'streak_repair', requestId: expect.any(String), timeZoneId: expect.any(String) });
+		expect(repairCalls(wallet)[0].authorization).toBe('Bearer fake-id-token-u1'); // the Firebase ID token, nothing else
+		expect(wallet.coins()).toBe(70);
+		expect(JSON.parse((await lsStr(page, 'streak_state_v2_u1'))!)).toMatchObject({ current: 6, repaired: true, previousStreak: 0 });
 		const s = (await fake(page)).streak.u1;
-		expect(s.state).toMatchObject({ current: 6, repaired: true, previousStreak: 0 });
-		expect(Object.keys(s.repairs)).toEqual([key(-1)]);
-		expect(s.repairs[key(-1)].coinsSpent).toBe(50);
-		expect(s.userWrites.wallet.coins).toBe(70);
-		expect(s.userWrites.streakDays).toBe(6);
+		expect(s.repairs ?? {}).toEqual({}); // written by the server, not by the browser
+		expect(s.userWrites?.wallet).toBeUndefined();
 	});
 
 	test('with too few coins nothing is spent and the app says so', async ({ page }) => {
-		await seedFake(page, withBroken(49));
+		const broken = brokenState();
+		await seedFake(page, withBroken(broken, 49));
+		const wallet = await mockWallet(page, { coins: 49, state: broken });
 		await page.goto('/progress');
 		await page.getByTestId('pg-repair').click();
 		await page.getByTestId('pg-repair-yes').click();
 		await expect(page.getByTestId('pg-streak-message')).toHaveText('The repair window ended or you need more coins.');
+		expect(repairCalls(wallet)).toHaveLength(1); // a refusal is final: no retry
+		expect(wallet.coins()).toBe(49);
 		const f = await fake(page);
 		expect(f.streak.u1.repairs ?? {}).toEqual({});
 		expect(f.streak.u1.state).toMatchObject({ current: 0, previousStreak: 5, repaired: false });
@@ -140,13 +152,16 @@ test.describe('streak repair and rest days', () => {
 	});
 
 	test('Premium sees the free wording and pays nothing', async ({ page }) => {
-		await seedFake(page, seed({ streakDocs: { u1: brokenState() } }, { isPremium: true, doc: { isPremium: true, wallet: { coins: 0 }, streakDays: 0 } }));
+		const broken = brokenState();
+		await seedFake(page, seed({ streakDocs: { u1: broken } }, { isPremium: true, doc: { isPremium: true, wallet: { coins: 0 }, streakDays: 0 } }));
+		const wallet = await mockWallet(page, { coins: 0, isPremium: true, state: broken });
 		await page.goto('/progress');
 		await page.getByTestId('pg-repair').click();
 		await expect(page.getByTestId('pg-repair-dialog')).toContainText('Included with Premium. Restore your previous 5-day run.');
 		await page.getByTestId('pg-repair-yes').click();
 		await expect(page.getByTestId('pg-streak-current')).toHaveText('6');
-		expect((await fake(page)).streak.u1.repairs[key(-1)].coinsSpent).toBe(0);
+		expect(repairCalls(wallet)).toHaveLength(1);
+		expect(wallet.coins()).toBe(0);
 	});
 
 	test('rest days: two in a week are planned, the third is refused, and the message says so', async ({ page }) => {

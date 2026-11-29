@@ -94,7 +94,8 @@ export function headersFor(site, rawPath) {
 	/** @type {Record<string, string>} */
 	const out = {};
 	for (const rule of site.headers ?? []) {
-		if (!globToRegExp(rule.source).test(path)) continue;
+		const re = rule.regex ? new RegExp(rule.regex) : globToRegExp(rule.source);
+		if (!re.test(path)) continue;
 		for (const { key, value } of rule.headers) out[key.toLowerCase()] = value;
 	}
 	return out;

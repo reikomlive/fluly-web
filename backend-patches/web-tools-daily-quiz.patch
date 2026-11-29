@@ -1,6 +1,8 @@
+diff --git a/apps/fluly/supabase/functions/web-tools/index.ts b/apps/fluly/supabase/functions/web-tools/index.ts
+index 5c9a343..2bd58e4 100644
 --- a/apps/fluly/supabase/functions/web-tools/index.ts
 +++ b/apps/fluly/supabase/functions/web-tools/index.ts
-@@ -64,6 +64,139 @@
+@@ -76,6 +76,139 @@ async function createStory(topic: string, language: string, level: string) {
    return json(JSON.parse(output));
  }
  
@@ -137,10 +139,10 @@
 +  return json({ questions });
 +}
 +
- Deno.serve(async (req) => {
-   if (req.method === "OPTIONS") return new Response(null, {
-     headers: {
-@@ -76,8 +209,9 @@
+ /** LibreTranslateService.translate, with the API key kept on the server (libretranslate.com answers 400 to a keyless request). */
+ async function libreTranslate(text: string, source: string, target: string) {
+   const key = Deno.env.get("FLULY_WEB_LIBRETRANSLATE_API_KEY");
+@@ -107,8 +240,9 @@ Deno.serve(async (req) => {
    if (!caller) return json({ error: "Sign in to use this feature." }, 401);
    try {
      const raw = await req.text();
@@ -151,7 +153,7 @@
      switch (body.action) {
        case "article": {
          if (typeof body.url !== "string" || body.url.length > 2_048) {
-@@ -104,6 +238,12 @@
+@@ -135,6 +269,12 @@ Deno.serve(async (req) => {
          }
          return await createStory(topic, language, level);
        }
@@ -161,6 +163,6 @@
 +        }
 +        return await createDailyQuiz(body);
 +      }
-       case "captions": {
-         if (typeof body.videoId !== "string" || !/^[\w-]{11}$/.test(body.videoId) ||
-             typeof body.language !== "string" || !/^[a-z]{2,8}(?:-[a-z0-9]{2,8})?$/i.test(body.language)) {
+       case "libretranslate": {
+         const lang = /^[a-z]{2,8}(?:-[a-z0-9]{2,8})?$/i;
+         if (typeof body.text !== "string" || !body.text.trim() || body.text.length > 500 ||

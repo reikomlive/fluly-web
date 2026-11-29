@@ -2,7 +2,7 @@
 	// /journey: JourneyScreen. Signed in: greeting and streak, weekly quests, activity of the people you follow and recommended learners
 	// (public cards only). Guest: the progress kept on this device.
 	import { AVAILABLE_LANGUAGES } from '$lib/domain/language-data';
-	import { readJournal } from '$lib/domain/guest';
+	import { guestStreakDays, readJournal } from '$lib/domain/guest';
 	import { greeting, rankCandidates, recommendationReason, streakStatusLabel, weeklyQuests, type Learner, type PublicUserCard } from '$lib/domain/social';
 	import type { VocabularyItem } from '$lib/domain/vocabulary';
 	import { getBackend } from '$lib/firebase/backend';
@@ -47,7 +47,7 @@
 			wordsSaved: Object.keys(j.words).length,
 			xp: typeof j.xp === 'number' ? j.xp : 0,
 			taps: tapDate === localDateKey() ? (prefs.getInt('guest_tap_count') ?? 0) : 0,
-			streak: prefs.getInt('streak_days') ?? 0
+			streak: guestStreakDays(prefs)
 		};
 	});
 
@@ -95,7 +95,7 @@
 				<div><dt>{t('Words saved')}</dt><dd data-testid="jr-g-words">{guest.wordsSaved}</dd></div>
 				<div><dt>{t('Word taps today')}</dt><dd data-testid="jr-g-taps">{guest.taps}</dd></div>
 				<div><dt>{t('XP')}</dt><dd data-testid="jr-g-xp">{guest.xp}</dd></div>
-				<div><dt>{t('Streak')}</dt><dd>{guest.streak}</dd></div>
+				<div><dt>{t('Streak')}</dt><dd data-testid="jr-g-streak">{guest.streak}</dd></div>
 			</dl>
 		{/if}
 		<Button variant="primary" onclick={() => (signIn = true)}>{t('Log in')}</Button>

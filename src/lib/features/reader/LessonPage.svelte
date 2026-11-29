@@ -8,7 +8,8 @@
 	import { hasResumeFor, loadReaderOnDemand } from './lazy-reader';
 	import { readSignedInHint } from '$lib/state/hint';
 
-	let { view }: { view: LessonView } = $props();
+	// `indexable` is false for a private lesson that someone shared by link: no canonical, and noindex.
+	let { view, indexable = true }: { view: LessonView; indexable?: boolean } = $props();
 	let active = $state(-1);
 	let Reader = $state<typeof import('./LessonReader.svelte').default | null>(null);
 	onMount(() =>
@@ -19,6 +20,8 @@
 		)
 	);
 	const origin = PUBLIC_SITE_ORIGIN || 'https://fluly.io';
+	// A lesson with no text at all is a thin page: noindex too.
+	const index = $derived(indexable && view.chunks.length > 0);
 	const canonical = $derived(`${origin}/lesson/${encodeURIComponent(view.id)}`);
 	const title = $derived(`${view.title} | Fluly`);
 </script>
@@ -26,7 +29,7 @@
 <svelte:head>
 	<title>{title}</title>
 	<meta name="description" content={view.description} />
-	<link rel="canonical" href={canonical} />
+	{#if index}<link rel="canonical" href={canonical} />{:else}<meta name="robots" content="noindex" />{/if}
 	<meta property="og:type" content="article" />
 	<meta property="og:site_name" content="Fluly" />
 	<meta property="og:title" content={title} />

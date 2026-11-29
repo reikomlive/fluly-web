@@ -2,7 +2,7 @@
 // Nothing here talks to Firebase or any network.
 import { createServer } from 'node:http';
 
-const PORT = 4390;
+const PORT = Number(process.env.MOCK_PORT ?? 4390);
 const NUM = (n) => ({ integerValue: String(n) });
 const STR = (s) => ({ stringValue: s });
 const arr = (values) => ({ arrayValue: { values } });
@@ -12,7 +12,17 @@ const docs = {
 		title: STR('Firestore Lesson'), language: STR('en'), type: STR('text'), userId: STR('someone'),
 		content: STR('Served by Firestore. Second sentence here.'),
 		sentences: arr([STR('Served by Firestore.'), STR('Second sentence here.')]),
-		createdAt: { timestampValue: '2026-01-02T03:04:05.123456Z' }, likes: NUM(3)
+		createdAt: { timestampValue: '2026-01-02T03:04:05.123456Z' }, likes: NUM(3), isPublic: { booleanValue: true }
+	},
+	// A saved copy or AI story that its owner never published: readable by id (the rules allow it), but never indexable.
+	'lessons/fs_private': {
+		title: STR('Private Copy'), language: STR('en'), type: STR('text'), userId: STR('someone'), isPublic: { booleanValue: false },
+		content: STR('Only for people with the link.'), sentences: arr([STR('Only for people with the link.')])
+	},
+	// A system lesson stored in Firestore: isPublic is false or absent, userId says it is ours.
+	'lessons/fs_system': {
+		title: STR('System Lesson'), language: STR('en'), type: STR('text'), userId: STR('system_course'),
+		content: STR('Shipped by Fluly.'), sentences: arr([STR('Shipped by Fluly.')])
 	},
 	'generated_lessons/gen_public': {
 		title: STR('Public AI Lesson'), language: STR('fr'), type: STR('text'), isPublic: { booleanValue: true },

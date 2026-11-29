@@ -1,4 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
+import { test } from './helpers';
 import { TRANSLATION, CARD_TRANSLATION, USER, lsJson, mockTranslation, ready, seedFake, tapWord } from './helpers';
 
 test.use({ locale: 'en-US' });

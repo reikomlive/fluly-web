@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { utcCalendar } from './streak-golden-helpers';
 import { StreakTracker, pendingKey, stateKey, type StreakUser } from '../../src/lib/features/streak/streak-tracker';
 import { MemoryPrefs } from '../../src/lib/storage/prefs';
+import { guestStreakDays } from '../../src/lib/domain/guest';
 import { planStreakSync } from '../../src/lib/domain/streak-sync';
 import { emptyStreakState, stateToMap } from '../../src/lib/domain/streak';
 import type { Backend } from '../../src/lib/firebase/backend';
@@ -45,6 +46,8 @@ describe('StreakTracker', () => {
 		expect(prefs.getStringList(pendingKey('u1'))).toEqual([]);
 		expect(JSON.parse(prefs.getString(stateKey('u1'))!).current).toBe(1);
 		expect(prefs.getInt('streak_days')).toBe(1);
+		expect(prefs.getString('streak_days_owner')).toBe('u1');
+		expect(guestStreakDays(prefs)).toBe(0); // after sign-out the guest Journey does not show this account's streak
 		expect(prefs.getString('streak_last_login')).toBe('2026-03-10');
 		expect(mem.txs).toBe(1);
 		expect(mem.userDoc).toMatchObject({ streakDays: 1, longestStreak: 1, lastActiveDate: '2026-03-10', lastStreakActivity: 'flashcardReview', wallet: { coins: 5 } });
@@ -164,5 +167,16 @@ describe('StreakTracker daily reminder (showDailyReminder)', () => {
 		prefs.setString(stateKey('u1'), JSON.stringify(stateToMap(st as never)));
 		const tr = new StreakTracker({ prefs, backend: async () => ({ async logStreakReminderEvent() {} }) as unknown as Backend, now: () => new Date('2026-03-10T10:00:00Z'), timeZoneId: () => 'UTC', calendar: utcCalendar });
 		expect(tr.dailyReminder(user)?.streakDays).toBe(5);
+	});
+});
+
+describe('guestStreakDays', () => {
+	it('is 0 when the cached streak belongs to an account, and the stored value when nothing says whose it is (Flutter Web)', () => {
+		const prefs = new MemoryPrefs();
+		expect(guestStreakDays(prefs)).toBe(0);
+		prefs.setInt('streak_days', 6);
+		expect(guestStreakDays(prefs)).toBe(6);
+		prefs.setString('streak_days_owner', 'u1');
+		expect(guestStreakDays(prefs)).toBe(0);
 	});
 });

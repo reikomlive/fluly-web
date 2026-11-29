@@ -1,4 +1,5 @@
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
+import { test } from './helpers';
 import { lsJson, seedFake } from './helpers';
 
 test.use({ locale: 'en-US' });
@@ -30,6 +31,18 @@ test.describe('auth routes', () => {
 		await page.goto('/web-login');
 		await expect(page.getByRole('heading', { name: /Absorb it/ })).toBeVisible();
 		await expect(page.getByTestId('google')).toBeVisible();
+	});
+
+	test('the Auth SDK is loaded ahead when /login or the sign-in dialog opens; a blocked popup says so clearly and a second tap works', async ({ page }) => {
+		await seedFake(page, { sessionUid: null, googleUid: 'g1', googleResult: 'blocked', users: { g1: { email: 'ana@example.com', profile: done } } });
+		await page.goto('/login');
+		await expect.poll(() => page.evaluate(() => (globalThis as { __flulyWarmUps?: number }).__flulyWarmUps ?? 0)).toBeGreaterThan(0);
+		await page.getByTestId('google').click();
+		await expect(page.getByRole('alert')).toHaveText('The sign-in window was blocked. Allow pop-ups for this site, then tap the button again.');
+		await expect(page.getByTestId('google')).toBeEnabled(); // the retry is the same button
+		await page.evaluate(() => ((window as unknown as { __flulyFakeSeed: { googleResult: string } }).__flulyFakeSeed.googleResult = 'ok'));
+		await page.getByTestId('google').click();
+		await expect(page).not.toHaveURL(/\/login$/);
 	});
 
 	test('a Google user with no users/{uid} document gets Flutter\'s default profile (rule-compliant) and onboarding, not a sign-out', async ({ page }) => {

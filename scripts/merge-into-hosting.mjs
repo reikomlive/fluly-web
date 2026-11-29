@@ -37,6 +37,18 @@ function walk(dir) {
 	}
 }
 walk(`${buildDir}/prerendered`);
+// The shell is rendered in the browser (ssr = false), so its own <svelte:head> robots tag is never in the raw HTML. Hosting answers every
+// rewritten URL (/lesson/**, /profile/**, ...) with this file and status 200, so a crawler that does not run scripts, or that reads the
+// raw HTML first, would index a blank page. The tag goes in here, with an id: the app layout removes it once the browser has resolved the
+// real route, which then sets its own head (src/routes/(app)/+layout.svelte). Crawlers see noindex in the raw HTML and nothing else.
+const shell = join(out, '_shell.html');
+if (existsSync(shell)) {
+	const html = readFileSync(shell, 'utf8');
+	if (!html.includes('id="shell-robots"')) {
+		if (/<head[^>]*>/.test(html)) writeFileSync(shell, html.replace(/<head[^>]*>/, (h) => `${h}<meta name="robots" content="noindex" id="shell-robots">`));
+		else console.warn('WARN _shell.html has no <head>: the noindex tag was not added (tests/e2e/lesson.spec.ts checks the raw HTML)');
+	}
+}
 // `$env/dynamic/public` is read from /_app/env.js; without it the app does not start. adapter-static already writes it at build time
 // (build/prerendered/_app/env.js, copied above); it is written again here from the PUBLIC_ variables (.env, then the process environment) so the
 // folder carries the values of the environment that assembles it. Only PUBLIC_ values are ever written: they are public by definition.

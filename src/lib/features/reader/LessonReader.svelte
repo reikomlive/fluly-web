@@ -240,8 +240,11 @@
 		textEl?.addEventListener('pointerup', onPointerUp);
 		textEl?.addEventListener('keydown', onTextKey);
 		document.addEventListener('keydown', onDocKey);
-		const onHide = () => reader.persistProgress();
+		const onHide = () => reader.persistProgress(true);
+		// A hidden tab may never get a pagehide (a mobile browser can discard it): pending XP is sent as soon as the tab is hidden too.
+		const onVisibility = () => document.visibilityState === 'hidden' && reader.flushXpOnHide();
 		addEventListener('pagehide', onHide);
+		document.addEventListener('visibilitychange', onVisibility);
 
 		// Pre-warm playback code on hover/focus so the first Play is instant.
 		return () => {
@@ -249,6 +252,7 @@
 			textEl?.removeEventListener('keydown', onTextKey);
 			document.removeEventListener('keydown', onDocKey);
 			removeEventListener('pagehide', onHide);
+			document.removeEventListener('visibilitychange', onVisibility);
 			highlighter?.destroy();
 			// Direct audio that is still playing moves to the now-playing bar instead of stopping.
 			reader.destroy(nowPlaying.adopt(pb, () => reader.persistProgress()));

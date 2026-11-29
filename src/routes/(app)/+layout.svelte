@@ -40,6 +40,12 @@
 	});
 
 	onMount(() => {
+		// merge-into-hosting puts <meta name="robots" content="noindex" id="shell-robots"> in the raw HTML of /_shell.html (the page every
+		// rewritten URL is answered with). The real route has now been resolved and sets its own head, so the placeholder goes.
+		document.getElementById('shell-robots')?.remove();
+	});
+
+	onMount(() => {
 		// App screens boot language preferences here; the lesson page does it with its lazily loaded reader.
 		if (!location.pathname.startsWith('/lesson/')) void import('$lib/state/boot').then((m) => m.bootPreferences());
 		const stop = loadReaderOnDemand(() => void import('$lib/analytics/analytics.svelte').then((m) => m.startAnalytics()), null);

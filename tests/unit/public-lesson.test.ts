@@ -30,6 +30,26 @@ describe('non-bundled lessons, read anonymously from Firestore', () => {
 		for (const [, init] of f.mock.calls as unknown as Array<[string, RequestInit]>) expect(JSON.stringify(init.headers)).not.toMatch(/authorization/i);
 	});
 
+	it('only public or system lessons are indexable: a private lessons/{id} (a saved copy or AI story) is not', async () => {
+		const bool = (b: boolean) => ({ booleanValue: b });
+		const f = firestore({
+			'lessons/priv': () => doc({ title: STR('P'), content: STR('Hi.'), userId: STR('u1'), isPublic: bool(false) }),
+			'lessons/nofield': () => doc({ title: STR('N'), content: STR('Hi.'), userId: STR('u1') }),
+			'lessons/pub': () => doc({ title: STR('Q'), content: STR('Hi.'), userId: STR('u1'), isPublic: bool(true) }),
+			'lessons/sys': () => doc({ title: STR('S'), content: STR('Hi.'), userId: STR('system_podcast'), isPublic: bool(false) }),
+			'lessons/lookalike': () => doc({ title: STR('L'), content: STR('Hi.'), userId: STR('systemic') }),
+			'generated_lessons/gen': () => doc({ title: STR('G'), content: STR('Hi.'), isPublic: bool(true) })
+		});
+		const idx = async (id: string) => (await getPublicLesson(id, f as never))?.indexable;
+		expect(await idx('priv')).toBe(false);
+		expect(await idx('nofield')).toBe(false);
+		expect(await idx('lookalike')).toBe(false);
+		expect(await idx('pub')).toBe(true);
+		expect(await idx('sys')).toBe(true);
+		expect(await idx('gen')).toBe(true);
+		expect(await loadRemoteLesson('priv', f as never)).toMatchObject({ status: 'found', indexable: false });
+	});
+
 	it('loadRemoteLesson: found (as a LessonView), missing, down', async () => {
 		const f = firestore({ 'lessons/a': () => doc({ title: STR('Story'), language: STR('fr'), type: STR('text'), content: STR('Bonjour. Salut.') }) });
 		const found = await loadRemoteLesson('a', f as never);

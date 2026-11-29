@@ -1,6 +1,7 @@
 <script lang="ts">
 	// Port of SignInOptionsScreen (web): Google, email, and the way into onboarding.
 	// Apple sign-in needs an Apple Services ID: the button only exists when PUBLIC_APPLE_SIGN_IN=true (plan decision D4).
+	import { onMount } from 'svelte';
 	import { page } from '$app/state';
 	import { session } from '$lib/state/session.svelte';
 	import { i18n } from '$lib/state/i18n.svelte';
@@ -11,6 +12,9 @@
 	let busy = $state(false);
 	let message = $state('');
 
+	// Load the Auth SDK now, so the popup can open in the task of the tap (a slow download there gets the popup blocked).
+	onMount(() => void session.start().then((b) => b.warmUp?.()));
+
 	// ?room= and ?next= survive the hop to the email form.
 	const carry = $derived(page.url.search);
 
@@ -20,7 +24,8 @@
 		const backend = await session.start();
 		const r = await backend.signInWithGoogle();
 		busy = false;
-		if (r === 'error') message = t('Sign in failed. Please try again.');
+		if (r === 'blocked') message = t('The sign-in window was blocked. Allow pop-ups for this site, then tap the button again.');
+		else if (r === 'error') message = t('Sign in failed. Please try again.');
 	}
 
 	async function apple() {
@@ -29,7 +34,8 @@
 		const backend = await session.start();
 		const r = await backend.signInWithApple();
 		busy = false;
-		if (r === 'error') message = t('Apple Sign In Failed');
+		if (r === 'blocked') message = t('The sign-in window was blocked. Allow pop-ups for this site, then tap the button again.');
+		else if (r === 'error') message = t('Apple Sign In Failed');
 	}
 </script>
 

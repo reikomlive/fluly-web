@@ -1,6 +1,6 @@
-# Proposed Hosting changes (not applied)
+# Hosting config (applied to `firebase.json`, not deployed)
 
-`hosting/firebase.proposed.json` is a proposal. The repo's `firebase.json`, `.firebaserc` and `.firebase/` are untouched.
+`hosting/firebase.proposed.json` is now copied verbatim into the repo's `firebase.json` (a unit test keeps them equal). `.firebaserc` and `.firebase/` are untouched. Deploy with `firebase deploy --only hosting:fluuuly` after `npm run build && npm run merge-into-hosting`, preview channel first.
 `firebase.preview.json` is the same site config for the preview channel of site `fluuuly` (a unit test keeps their rewrites and
 headers identical). Nothing here has been deployed to production.
 
@@ -16,7 +16,8 @@ for it: the build uses `@sveltejs/adapter-static`, and the only server code Flul
 | `rewrites` | none | browser-rendered paths to the static `/_shell.html`: `/profile/**`, `/profile-details/**`, `/playlist/**`, `/quiz/**`, `/speak/room/**`, `/r/**` and `/lesson/**` (files only, no `run` or `function`) |
 | `redirects` | none | `/lesson` to `/` (301) |
 | `headers` | none | immutable cache for `/_app/immutable/**`, short cache for `/lesson/**` and `/catalog/lessons/**`, security headers (`nosniff`, `Referrer-Policy`, `X-Frame-Options: SAMEORIGIN`) |
-| `app` target (`build/web`) | unchanged | unchanged |
+| `app` target (`build/web`) | present | removed: `build/web` is the Flutter Web build, which is not in this repo, so a plain `firebase deploy --only hosting` would have failed or targeted `fluly-app` |
+| HTML cache | Hosting default | `regex` header: every clean URL and `.html` outside `/_app/`, `/lesson/`, `/catalog/` gets `max-age=0, s-maxage=3600`, so browsers revalidate after a deploy (a `**/*.@(html)` source never matches clean URLs) |
 
 ## How it works
 

@@ -1,4 +1,5 @@
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
+import { test } from './helpers';
 import { ready, seedFake } from './helpers';
 
 // The server of this run is started with or without PUBLIC_APPLE_SIGN_IN=true; run the file both ways:

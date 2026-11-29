@@ -50,4 +50,19 @@ describe('Hosting rules for /lesson', () => {
 		expect(headersFor(site, '/catalog/lessons/x.json')['cache-control']).toContain('s-maxage=600');
 		expect(headersFor(site, '/about')).toMatchObject({ 'x-content-type-options': 'nosniff', 'x-frame-options': 'SAMEORIGIN' });
 	});
+	it('headers: clean URLs and rewritten pages are revalidated by the browser, so a deploy never leaves stale HTML pointing at removed chunks', () => {
+		for (const p of ['/', '/home', '/about', '/profile/abc', '/r/room1', '/_shell.html', '/de/about.html']) {
+			expect(headersFor(site, p)['cache-control'], p).toContain('max-age=0');
+		}
+		expect(headersFor(site, '/_app/immutable/x.js')['cache-control']).toContain('immutable');
+		expect(headersFor(site, '/service-worker.js')['cache-control']).toBe('no-cache');
+		expect(headersFor(site, '/lesson/x')['cache-control']).toContain('s-maxage=600');
+		expect(headersFor(site, '/logo.png')['cache-control']).toBeUndefined();
+	});
+	it('the repo firebase.json is the proposed config, with only the fluly.io site (no app target)', () => {
+		const live = JSON.parse(readFileSync('firebase.json', 'utf8'));
+		expect(live).toEqual(JSON.parse(readFileSync('hosting/firebase.proposed.json', 'utf8')));
+		expect(live.hosting).toHaveLength(1);
+		expect(live.hosting[0].site).toBe('fluuuly');
+	});
 });

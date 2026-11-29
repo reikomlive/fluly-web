@@ -6,6 +6,7 @@ import { planRepair, planRestDayWrite, type RepairResult } from '$lib/domain/str
 import type { Backend } from '$lib/firebase/backend';
 import { newRequestId, type WalletApi } from '$lib/features/wallet/wallet-client';
 import type { PrefsStore } from '$lib/storage/prefs';
+import { STREAK_OWNER_KEY } from '$lib/domain/guest';
 
 export interface StreakUser {
 	uid: string;
@@ -259,6 +260,7 @@ export class StreakTracker {
 			this.d.prefs.setString(stateKey(uid), encoded);
 			this.d.prefs.setString('streak_state_cache', encoded);
 			this.d.prefs.setInt('streak_days', state.current);
+			this.d.prefs.setString(STREAK_OWNER_KEY, uid); // so a guest after sign-out does not read it (guestStreakDays)
 			if (state.lastActiveDate !== null) this.d.prefs.setString('streak_last_login', state.lastActiveDate);
 		} catch {
 			// keep the in-memory state when local storage is unavailable

@@ -40,7 +40,7 @@
 		{@render loading()}
 	{:then r}
 		{#if r.status === 'found'}
-			<LessonPage view={r.lesson} />
+			<LessonPage view={r.lesson} indexable={r.indexable} />
 		{:else if r.status === 'missing'}
 			{#await missing() then M}<M.default id={data.id} />{/await}
 		{:else}

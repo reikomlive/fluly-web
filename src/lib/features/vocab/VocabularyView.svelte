@@ -71,14 +71,17 @@
 		const onResize = () => (wide = innerWidth >= 900);
 		onResize();
 		addEventListener('resize', onResize);
-		addEventListener('pagehide', flushXp);
+		const onVisibility = () => document.visibilityState === 'hidden' && xp?.flushOnUnload();
+		addEventListener('pagehide', flushXpOnUnload);
+		document.addEventListener('visibilitychange', onVisibility);
 		return () => {
 			removeEventListener('resize', onResize);
-			removeEventListener('pagehide', flushXp);
-			flushXp();
+			removeEventListener('pagehide', flushXpOnUnload);
+			document.removeEventListener('visibilitychange', onVisibility);
+			void xp?.flush();
 		};
 	});
-	const flushXp = () => void xp?.flush();
+	const flushXpOnUnload = () => xp?.flushOnUnload();
 
 	let loadedFor = '';
 	$effect(() => {

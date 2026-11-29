@@ -85,7 +85,7 @@
           ]
         },
         {
-          "source": "**/*.@(html)",
+          "regex": "^/(?!_app/|lesson/|catalog/|service-worker\\.js$)(?:[^.]*|.*\\.html)$",
           "headers": [
             {
               "key": "Cache-Control",
@@ -110,16 +110,6 @@
             }
           ]
         }
-      ]
-    },
-    {
-      "target": "app",
-      "public": "build/web",
-      "trailingSlash": false,
-      "ignore": [
-        "firebase.json",
-        "**/.*",
-        "**/node_modules/**"
       ]
     }
   ]

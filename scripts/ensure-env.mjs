@@ -7,3 +7,8 @@ const missing = ['PUBLIC_FIREBASE_API_KEY', 'PUBLIC_FIREBASE_APP_ID', 'PUBLIC_FI
 	(k) => !new RegExp(`^${k}=\\S+`, 'm').test(env) && !process.env[k]
 );
 if (missing.length) console.warn(`[ensure-env] Missing in .env: ${missing.join(', ')}. Copy them from the Firebase console.`);
+
+const gateway = ['PUBLIC_SUPABASE_PUBLISHABLE_KEY', 'PUBLIC_SUPABASE_GATEWAY_JWT'].filter(
+	(k) => !new RegExp(`^${k}=\\S+`, 'm').test(env) && !process.env[k]
+);
+if (gateway.length) console.warn(`[ensure-env] Missing in .env: ${gateway.join(', ')}. web-tools (story creator, quizzes, voice notes) will answer 401. Get them with \`supabase projects api-keys\`.`);

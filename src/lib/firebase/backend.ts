@@ -64,12 +64,20 @@ export interface AdminDoc {
 	data: Record<string, unknown>;
 }
 
+/** 'blocked': the browser refused the popup (auth/popup-blocked); the person can allow pop-ups and tap again. */
+export type PopupSignInResult = 'ok' | 'cancelled' | 'blocked' | 'error';
+
 export interface Backend {
 	/** Fires once with the restored session (or null), then on every change. */
 	onSession(cb: (user: SessionUser | null) => void): () => void;
-	signInWithGoogle(): Promise<'ok' | 'cancelled' | 'error'>;
+	/**
+	 * Loads what the sign-in popups need ahead of the tap (the Auth SDK), so signInWith* can open its popup in the same task as the click.
+	 * Call it when a sign-in dialog or page opens. A popup that opens after a slow download is blocked by the browser.
+	 */
+	warmUp?(): void;
+	signInWithGoogle(): Promise<PopupSignInResult>;
 	/** Firebase OAuthProvider('apple.com') in a popup. Only called when the Apple flag is on (it needs an Apple Services ID). */
-	signInWithApple(): Promise<'ok' | 'cancelled' | 'error'>;
+	signInWithApple(): Promise<PopupSignInResult>;
 	signInWithEmail(email: string, password: string): Promise<EmailSignInResult>;
 	signOut(): Promise<void>;
 	/** AuthService.signUp: create the account and users/{uid} (Flutter's registration doc), send the verification email, sign out. */
@@ -340,6 +348,11 @@ export interface Backend {
 	searchCommunity(kind: 'lessons' | 'forum_posts', query: string, language: string): Promise<VocabularyDocRaw[]>;
 	/** `users/{uid}.xp += n` */
 	addXp(uid: string, xp: number): Promise<void>;
+	/**
+	 * The page is being hidden or closed: the same `xp` increment as addXp, as one Firestore REST commit sent with `keepalive` (so it can finish after
+	 * the page is gone). The request is made before this returns; needs an ID token fetched earlier. Resolves true when the server accepted it.
+	 */
+	addXpOnUnload(uid: string, xp: number, idToken: string): Promise<boolean>;
 	/** `StreakTracker._logReminderEvent`: `users/{uid}/streakEvents/{id}` set {...data, createdAt: server time}. Never rejects (reminders must not affect learning). */
 	logStreakReminderEvent(uid: string, id: string, data: Record<string, unknown>): Promise<void>;
 	/** GuestProgressStore.migrateToFirebase; true when finished (or nothing to do). */

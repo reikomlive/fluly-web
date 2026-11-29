@@ -1,4 +1,5 @@
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
+import { test } from './helpers';
 import { seedFake } from './helpers';
 
 test.use({ locale: 'en-US', viewport: { width: 390, height: 800 } });

@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
+import { test } from './helpers';
 import { TRANSLATION, CARD_TRANSLATION, USER, lsJson, mockTranslation, ready, seedFake, tapWord, todayInBrowser, wordPoint } from './helpers';
 
 // English UI, Spanish as the learner's native language (so English lessons get a translation).
@@ -55,7 +56,9 @@ test.describe('non-bundled lessons (Firestore, browser-rendered)', () => {
 	test('opened directly: the shell (no lesson text in the HTML), then the lesson read from lessons/{id}', async ({ page, request }) => {
 		const raw = await request.get('/lesson/fs_lesson');
 		expect(raw.status()).toBe(200); // the /lesson/** rewrite to the shell: a static host has no 404 to give before the browser asks Firestore
-		expect(await raw.text()).not.toContain('Served by Firestore.');
+		const rawHtml = await raw.text();
+		expect(rawHtml).not.toContain('Served by Firestore.');
+		expect(rawHtml).toContain('<meta name="robots" content="noindex"'); // crawlers that read the raw HTML never index a rewritten URL
 		const auth: Array<string | undefined> = [];
 		page.on('request', (r) => r.url().includes('/documents/') && auth.push(r.headers()['authorization']));
 		await page.goto('/lesson/fs_lesson');
@@ -68,6 +71,17 @@ test.describe('non-bundled lessons (Firestore, browser-rendered)', () => {
 		expect(auth.filter(Boolean)).toEqual([]); // anonymous reads: the rules decide, as for any visitor
 		await ready(page);
 		await expect(page.getByTestId('play')).toBeVisible(); // the same reader as a bundled lesson
+	});
+
+	test('a private lesson (isPublic false) opened by link renders but is noindex with no canonical; system lessons stay indexable', async ({ page }) => {
+		await page.goto('/lesson/fs_private');
+		await expect(page.locator('p[data-i="0"]')).toHaveText('Only for people with the link.');
+		await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
+		await expect(page.locator('link[rel="canonical"]')).toHaveCount(0);
+		await page.goto('/lesson/fs_system');
+		await expect(page.locator('p[data-i="0"]')).toHaveText('Shipped by Fluly.');
+		await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
+		await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://fluly.io/lesson/fs_system');
 	});
 
 	test('generated_lessons with isPublic is shown; without it the text is never shown', async ({ page }) => {

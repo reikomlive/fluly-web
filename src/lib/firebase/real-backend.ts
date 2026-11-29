@@ -28,6 +28,7 @@ import { appleFullName, appleUserDoc } from '../domain/apple-sign-in';
 import { resetOnboarding } from '../domain/onboarding';
 import { checkAdminWrites } from '../domain/admin-writes';
 import type { AdminQuery } from './backend';
+import { createPopupSignIn } from './popup-signin';
 
 /** `_cleanLang`: the language part of a code such as pt-BR or pt_BR, lower case. */
 const cleanLang = (language: string) => language.split('-')[0].split('_')[0].toLowerCase();
@@ -86,6 +87,12 @@ function getAuthInstance(): Promise<Auth> {
 	})();
 	return authPromise;
 }
+
+type AuthModule = typeof import('firebase/auth');
+/** Sign-in popups (see popup-signin.ts): the Auth SDK is loaded ahead by warmUp so a tap can open the popup in its own task. */
+const popups = createPopupSignIn<Auth, AuthModule>(() =>
+	Promise.all([getAuthInstance(), import('firebase/auth')]).then(([auth, a]) => ({ auth, a }))
+);
 
 function getDb(): Promise<Firestore> {
 	dbPromise ??= Promise.all([getApp(), import('firebase/firestore')]).then(([app, f]) => {
@@ -195,32 +202,30 @@ export function createRealBackend(): Backend {
 			};
 		},
 
+		warmUp() {
+			popups.warm();
+		},
+
 		async signInWithGoogle() {
-			try {
-				const [auth, a] = await Promise.all([getAuthInstance(), import('firebase/auth')]);
-				await a.signInWithPopup(auth, new a.GoogleAuthProvider());
-				return 'ok';
-			} catch (e) {
-				const code = (e as { code?: string }).code ?? '';
-				return code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request' ? 'cancelled' : 'error';
-			}
+			return (await popups.run((a) => new a.GoogleAuthProvider())).result;
 		},
 
 		async signInWithApple() {
-			try {
-				const [auth, a] = await Promise.all([getAuthInstance(), import('firebase/auth')]);
+			const r = await popups.run((a) => {
 				const provider = new a.OAuthProvider('apple.com');
 				provider.addScope('email');
 				provider.addScope('name');
-				const cred = await a.signInWithPopup(auth, provider);
+				return provider;
+			});
+			if (r.result !== 'ok') return r.result;
+			try {
 				// Apple sends the name once, on the first consent: keep it on the Auth user like Flutter does.
-				const name = appleFullName(a.getAdditionalUserInfo(cred)?.profile as Record<string, unknown> | null | undefined);
-				if (name !== '') await a.updateProfile(cred.user, { displayName: name }).catch(() => undefined);
-				return 'ok';
-			} catch (e) {
-				const code = (e as { code?: string }).code ?? '';
-				return code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request' ? 'cancelled' : 'error';
+				const name = appleFullName(r.a.getAdditionalUserInfo(r.cred)?.profile as Record<string, unknown> | null | undefined);
+				if (name !== '') await r.a.updateProfile(r.cred.user, { displayName: name }).catch(() => undefined);
+			} catch {
+				// the sign-in itself worked
 			}
+			return 'ok';
 		},
 
 		async signInWithEmail(email, password): Promise<EmailSignInResult> {
@@ -1463,6 +1468,19 @@ export function createRealBackend(): Backend {
 		async addXp(uid, xp) {
 			const [db, f] = await Promise.all([getDb(), import('firebase/firestore')]);
 			await f.updateDoc(f.doc(db, 'users', uid), { xp: f.increment(xp) });
+		},
+
+		addXpOnUnload(uid, xp, idToken) {
+			const project = import.meta.env.MODE === 'integration' ? 'demo-fluly' : firebaseConfig.projectId;
+			const origin = import.meta.env.MODE === 'integration' ? `http://${emulator().fsHost}:${emulator().fsPort}` : 'https://firestore.googleapis.com';
+			const root = `projects/${project}/databases/(default)/documents`;
+			// What updateDoc(users/{uid}, { xp: increment(xp) }) writes: an update that must find the document, with a numeric increment.
+			const body = { writes: [{ transform: { document: `${root}/users/${uid}`, fieldTransforms: [{ fieldPath: 'xp', increment: { integerValue: String(Math.trunc(xp)) } }] }, currentDocument: { exists: true } }] };
+			try {
+				return fetch(`${origin}/v1/${root}:commit`, { method: 'POST', keepalive: true, headers: { Authorization: `Bearer ${idToken}`, 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then((r) => r.ok, () => false);
+			} catch {
+				return Promise.resolve(false);
+			}
 		},
 
 		async logStreakReminderEvent(uid, id, data) {

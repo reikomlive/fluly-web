@@ -5,6 +5,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { catalogFileName } from '../catalog-path';
 import type { Lesson } from '../domain/lesson';
+import { hasLessonText } from '../domain/lesson-view';
 
 const dir = () => process.env.CATALOG_DIR ?? join(process.cwd(), '.catalog');
 
@@ -34,4 +35,14 @@ export function hasCatalogLesson(id: string): boolean {
 export function getCatalogLesson(id: string): Lesson | null {
 	if (!hasCatalogLesson(id)) return null;
 	return JSON.parse(readFileSync(join(dir(), 'lessons', catalogFileName(id)), 'utf8')) as Lesson;
+}
+
+let indexable: string[] | null = null;
+/** Bundled lessons with text on the page: what the sitemap lists. Lessons without any (some podcasts) are noindex and left out. */
+export function getIndexableCatalogIds(): readonly string[] {
+	indexable ??= getCatalogIds().filter((id) => {
+		const l = getCatalogLesson(id);
+		return l !== null && hasLessonText(l);
+	});
+	return indexable;
 }

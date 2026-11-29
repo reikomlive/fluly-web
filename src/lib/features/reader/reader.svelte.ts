@@ -36,6 +36,7 @@ import { browserPrefs } from '../../storage/prefs';
 import { PlaybackController, type PlaybackHooks } from '../playback/playback.svelte';
 import { cardSources, combinedTranslations, rootTranslation, translate } from '../vocab/translate';
 import { lemmaFor } from '../vocab/lemmatizer';
+import { XpBuffer } from '../vocab/xp-buffer';
 import { SessionTracker, recordVideoOpened, recordVideoSession } from '../recommendation/signals';
 import type { WordHit } from './word-hit';
 
@@ -71,8 +72,8 @@ export class ReaderController {
 	private stopVocab: (() => void) | null = null;
 	private vocabUid: string | null = null;
 	private cardToken = 0;
-	private pendingXp = 0;
-	private xpTimer: ReturnType<typeof setTimeout> | null = null;
+	/** Pending XP, flushed every 5 minutes, when the page is hidden, and on pagehide (keepalive request). */
+	private readonly xp = new XpBuffer(() => (this.backend ? Promise.resolve(this.backend) : getBackend().then((b) => (this.backend = b))), () => this.uid, XP_FLUSH_MS);
 	private sessionXp = 0;
 	private tappedManualWords = new Set<string>();
 	private destroyed = false;
@@ -504,31 +505,22 @@ export class ReaderController {
 	addXp(n: number): void {
 		if (n <= 0 || session.status !== 'signed-in') return;
 		this.sessionXp += n;
-		this.pendingXp += n;
-		if (this.xpTimer) clearTimeout(this.xpTimer);
-		this.xpTimer = setTimeout(() => void this.flushXp(), XP_FLUSH_MS);
+		this.xp.add(n);
 	}
 
 	async flushXp(): Promise<void> {
-		const uid = this.uid;
-		if (this.xpTimer) clearTimeout(this.xpTimer);
-		this.xpTimer = null;
-		if (!uid || this.pendingXp <= 0) return;
-		const n = this.pendingXp;
-		this.pendingXp = 0;
-		try {
-			this.backend ??= await getBackend();
-			await this.backend.addXp(uid, n);
-		} catch {
-			// best effort: Flutter queues a retry; the web keeps the next flush's total instead
-			this.pendingXp += n;
-		}
+		await this.xp.flush();
+	}
+
+	/** The page is hidden or closing: pending XP goes out now with a keepalive request. Calling it twice never sends anything twice. */
+	flushXpOnHide(): void {
+		this.xp.flushOnUnload();
 	}
 
 	// ---- lifecycle ----
 
-	/** Save resume + listening time. Called on unmount and pagehide. */
-	persistProgress(): void {
+	/** Save resume + listening time. Called on unmount and pagehide (`unloading`: the page is going away, so XP goes out as a keepalive request). */
+	persistProgress(unloading = false): void {
 		const prefs = browserPrefs();
 		saveResume(prefs, this.prefsKey, {
 			lessonId: this.view.id,
@@ -541,7 +533,8 @@ export class ReaderController {
 			this.listeningRecorded = true;
 			recordListening(prefs, { seconds, languageCode: this.lang, lessonId: this.view.id });
 		}
-		void this.flushXp();
+		if (unloading) this.flushXpOnHide();
+		else void this.flushXp();
 	}
 
 	/** `handOver`: the audio keeps playing in the now-playing bar, so the controller must not be torn down. */
@@ -552,6 +545,5 @@ export class ReaderController {
 		untrack(() => this.persistProgress());
 		if (!handOver) this.playback.destroy();
 		this.stopVocabulary();
-		if (this.xpTimer) clearTimeout(this.xpTimer);
 	}
 }

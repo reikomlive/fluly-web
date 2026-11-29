@@ -18,6 +18,18 @@ export const LANGUAGE_KEY = 'guest_progress_language';
 export const WORD_TAP_DATE_KEY = 'guest_tap_date';
 export const WORD_TAP_COUNT_KEY = 'guest_tap_count';
 export const STREAK_DAYS_KEY = 'streak_days';
+/** The uid whose streak `streak_days` holds. Written with it by the web streak tracker; Flutter has no such key. */
+export const STREAK_OWNER_KEY = 'streak_days_owner';
+
+/**
+ * The streak a guest sees. `streak_days` is a cache of the signed-in account's streak (the tracker writes it, and it stays after sign-out;
+ * Flutter's guest summary reads the same key and has the same leak). The web marks it with its owner, so a guest never sees an account's
+ * streak. A value with no owner (written by Flutter Web in this browser) is shown, as Flutter does.
+ */
+export function guestStreakDays(prefs: PrefsStore): number {
+	if (prefs.getString(STREAK_OWNER_KEY)) return 0;
+	return prefs.getInt(STREAK_DAYS_KEY) ?? 0;
+}
 
 export const GUEST_LESSON_LIMIT = 50;
 export const GUEST_WORD_LIMIT = 50;

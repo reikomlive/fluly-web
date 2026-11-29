@@ -24,7 +24,8 @@ export default defineConfig({
 			command:
 				'npx tsx tests/e2e/make-catalog.ts && CATALOG_DIR=.catalog-e2e BUILD_DIR=build-e2e KIT_OUT_DIR=.svelte-kit-e2e ' +
 				'VITE_FIRESTORE_REST_BASE=http://localhost:4390/v1/projects/lingua-flowy/databases/\\(default\\)/documents npx vite build --mode e2e > /dev/null 2>&1 && ' +
-				'FLULY_BUILD_DIR=build-e2e node scripts/merge-into-hosting.mjs build-e2e/hosting && ' +
+				// The wallet function is on (as in .env.example) whatever .env says: tests/e2e/helpers.ts mocks it, and no test reaches Supabase.
+				'PUBLIC_WALLET_FUNCTION=true FLULY_BUILD_DIR=build-e2e node scripts/merge-into-hosting.mjs build-e2e/hosting && ' +
 				`node scripts/serve-hosting.mjs --config hosting/firebase.proposed.json --public build-e2e/hosting --port ${PORT}`,
 			port: PORT,
 			timeout: 240_000,
