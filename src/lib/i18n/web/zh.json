@@ -606,5 +606,6 @@
  "{name} challenged you to a Word Duel": "{name} 向你发起了单词对决挑战",
  "{name}'s Board": "{name} 的白板",
  "{percent}% confidence": "可信度 {percent}%",
- "{percent}% to the next vocabulary milestone ({goal})": "距离下一个词汇里程碑（{goal}）已完成 {percent}%"
+ "{percent}% to the next vocabulary milestone ({goal})": "距离下一个词汇里程碑（{goal}）已完成 {percent}%",
+ "Fluly home": "Fluly 首页"
 }

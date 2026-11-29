@@ -24,17 +24,7 @@
 	import SignInDialog from '../auth/SignInDialog.svelte';
 
 	const t = i18n.t;
-	let analytics = $state<{ enabled: boolean } | null>(null);
-	onMount(() => {
-		void import('$lib/analytics/analytics.svelte').then((m) => {
-			m.startAnalytics();
-			analytics = m.analyticsState;
-		});
-	});
-	async function toggleAnalytics(on: boolean) {
-		const m = await import('$lib/analytics/analytics.svelte');
-		await m.setAnalyticsEnabled(on);
-	}
+	onMount(() => void import('$lib/analytics/analytics.svelte').then((m) => m.startAnalytics()));
 	// null while loading; [] when the language has no bundled content.
 	let loaded = $state(false);
 	let empty = $state(false);
@@ -215,13 +205,6 @@
 	{/if}
 </section>
 
-<footer class="privacy">
-	<label>
-		<input type="checkbox" checked={analytics?.enabled ?? true} onchange={(e) => toggleAnalytics(e.currentTarget.checked)} data-testid="analytics-toggle" />
-		{t('Share anonymous usage analytics')}
-	</label>
-</footer>
-
 {#snippet group(title: string, current: string, options: ReadonlyArray<readonly [value: string, label: string]>, key: keyof HomeFilters)}
 			<fieldset class="opts"><legend>{t(title)}</legend>
 				{#each options as [value, label] (value)}<button type="button" class="opt" aria-pressed={key === 'level' ? current.toUpperCase().includes(value.toUpperCase()) : current === value} onclick={() => choose({ [key]: value })} data-testid={`hf-${key}-${value}`}>{label}</button>{/each}
@@ -348,15 +331,5 @@
 	}
 	.status {
 		color: var(--c-muted);
-	}
-	.privacy {
-		color: var(--c-muted);
-		font-size: 0.875rem;
-	}
-	.privacy label {
-		display: inline-flex;
-		gap: var(--space-2);
-		align-items: center;
-		min-block-size: 2.75rem;
 	}
 </style>

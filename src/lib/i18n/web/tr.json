@@ -606,5 +606,6 @@
  "{name} challenged you to a Word Duel": "{name} seni Kelime Düellosuna davet etti",
  "{name}'s Board": "{name} kullanıcısının tahtası",
  "{percent}% confidence": "%{percent} güven",
- "{percent}% to the next vocabulary milestone ({goal})": "Sonraki kelime hazinesi hedefine ({goal}) %{percent}"
+ "{percent}% to the next vocabulary milestone ({goal})": "Sonraki kelime hazinesi hedefine ({goal}) %{percent}",
+ "Fluly home": "Fluly ana sayfa"
 }

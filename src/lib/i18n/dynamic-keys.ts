@@ -14,7 +14,7 @@ export const DYNAMIC_KEYS: readonly string[] = [
 	t('True Crime'), t('Cinema & Movies'), t('Arts & Culture'), t('Environment'), t('Learn & Revise'), t('Documentaries'), t('Biographies'), t('Philosophy & Ideas'),
 	t('Health & Wellness'), t('Humor'), t('Society'), t('Books & Literature'), t('Music'), t('Fiction & Stories'),
 	// The Learn tab row (app layout)
-	t('Home'), t('Library'), t('Review'), t('Speak'), t('Practice'), t('Inbox'), t('Community'), t('People'), t('Main'),
+	t('Home'), t('Library'), t('Review'), t('Speak'), t('Practice'), t('Inbox'), t('Community'), t('People'), t('Main'), t('Fluly home'),
 	// Progress: streak status and milestone labels
 	t('Start a streak'), t('Done for today'), t('Practice today to keep your streak'), t('Protected by a freeze'),
 	t('Your streak ended: it can still be restored in the app'), t('Your streak ended'),

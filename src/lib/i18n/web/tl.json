@@ -606,5 +606,6 @@
  "{name} challenged you to a Word Duel": "{name} hinamon ka sa Word Duel",
  "{name}'s Board": "Board ni {name}",
  "{percent}% confidence": "{percent}% kumpiyansa",
- "{percent}% to the next vocabulary milestone ({goal})": "{percent}% patungo sa susunod na milestone ng bokabularyo ({goal})"
+ "{percent}% to the next vocabulary milestone ({goal})": "{percent}% patungo sa susunod na milestone ng bokabularyo ({goal})",
+ "Fluly home": "Home ng Fluly"
 }

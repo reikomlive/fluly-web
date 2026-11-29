@@ -606,5 +606,6 @@
  "{name} challenged you to a Word Duel": "{name} আপনাকে ওয়ার্ড ডুয়েলে চ্যালেঞ্জ করেছে",
  "{name}'s Board": "{name}-এর বোর্ড",
  "{percent}% confidence": "{percent}% আত্মবিশ্বাস",
- "{percent}% to the next vocabulary milestone ({goal})": "পরবর্তী শব্দভান্ডার মাইলফলকের ({goal}) {percent}%"
+ "{percent}% to the next vocabulary milestone ({goal})": "পরবর্তী শব্দভান্ডার মাইলফলকের ({goal}) {percent}%",
+ "Fluly home": "Fluly হোম"
 }

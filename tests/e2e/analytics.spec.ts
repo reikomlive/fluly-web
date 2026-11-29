@@ -90,26 +90,6 @@ test.describe('analytics journal', () => {
 		expect(f.analytics.every((b: any) => b.ruleOk)).toBe(true);
 	});
 
-	test('opting out stops recording, empties the queue and mirrors the choice to analyticsPreferences/{uid}', async ({ page }) => {
-		await seedFake(page, { sessionUid: 'u1', users: { u1: { email: 'ana@example.com', profile: done } } });
-		await page.route('**/catalog/cards/**', (r) => r.fulfill({ status: 404, body: '' }));
-		await page.goto('/home');
-		await expect(page.getByTestId('analytics-toggle')).toBeVisible();
-		await page.waitForFunction(() => !!(window as any).__flulyAnalytics);
-		await expect.poll(() => page.evaluate(() => (window as any).__flulyAnalytics.journal.account)).toBe('u1'); // session followed
-		await page.getByTestId('analytics-toggle').uncheck();
-		await expect.poll(async () => (await fake(page)).analyticsPreferenceWrites.length).toBe(1);
-		const f = await fake(page);
-		expect(f.analyticsPreferenceWrites[0]).toEqual({ uid: 'u1', data: { enabled: false }, ruleOk: true });
-		const before = f.analytics.length;
-		await page.evaluate(() => (window as any).__flulyAnalytics.journal.record('lessonStarted'));
-		await flush(page);
-		expect((await fake(page)).analytics.length).toBe(before);
-		expect(await page.evaluate(() => JSON.parse(localStorage.getItem('flutter.fluly_product_analytics_enabled') ?? 'null'))).toBe(false);
-		await page.reload(); // the choice survives a reload
-		await expect(page.getByTestId('analytics-toggle')).not.toBeChecked();
-	});
-
 	test('analyticsPreferences/{uid}.enabled === false (set elsewhere) switches tracking off here', async ({ page }) => {
 		await seedFake(page, { sessionUid: 'u1', users: { u1: { email: 'ana@example.com', profile: done } }, analyticsEnabled: { u1: false } });
 		await page.route('**/catalog/cards/**', (r) => r.fulfill({ status: 404, body: '' }));

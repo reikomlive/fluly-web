@@ -606,5 +606,6 @@
  "{name} challenged you to a Word Duel": "{name} hat dich zu einem Wortduell herausgefordert",
  "{name}'s Board": "Tafel von {name}",
  "{percent}% confidence": "{percent} % Sicherheit",
- "{percent}% to the next vocabulary milestone ({goal})": "{percent} % bis zum nächsten Wortschatz-Meilenstein ({goal})"
+ "{percent}% to the next vocabulary milestone ({goal})": "{percent} % bis zum nächsten Wortschatz-Meilenstein ({goal})",
+ "Fluly home": "Fluly Startseite"
 }

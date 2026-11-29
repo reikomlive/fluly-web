@@ -606,5 +606,6 @@
  "{name} challenged you to a Word Duel": "{name}さんがワードデュエルに挑戦しました",
  "{name}'s Board": "{name}のボード",
  "{percent}% confidence": "信頼度 {percent}%",
- "{percent}% to the next vocabulary milestone ({goal})": "次の語彙マイルストーン（{goal}）まで {percent}%"
+ "{percent}% to the next vocabulary milestone ({goal})": "次の語彙マイルストーン（{goal}）まで {percent}%",
+ "Fluly home": "Fluly ホーム"
 }

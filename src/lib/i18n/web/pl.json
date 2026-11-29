@@ -606,5 +606,6 @@
  "{name} challenged you to a Word Duel": "{name} wyzywa Cię na pojedynek słów",
  "{name}'s Board": "Tablica: {name}",
  "{percent}% confidence": "Pewność {percent}%",
- "{percent}% to the next vocabulary milestone ({goal})": "{percent}% do następnego kamienia milowego słownictwa ({goal})"
+ "{percent}% to the next vocabulary milestone ({goal})": "{percent}% do następnego kamienia milowego słownictwa ({goal})",
+ "Fluly home": "Strona główna Fluly"
 }

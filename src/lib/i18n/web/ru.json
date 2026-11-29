@@ -606,5 +606,6 @@
  "{name} challenged you to a Word Duel": "{name} вызывает вас на дуэль слов",
  "{name}'s Board": "Доска: {name}",
  "{percent}% confidence": "Достоверность {percent}%",
- "{percent}% to the next vocabulary milestone ({goal})": "{percent}% до следующей вехи словарного запаса ({goal})"
+ "{percent}% to the next vocabulary milestone ({goal})": "{percent}% до следующей вехи словарного запаса ({goal})",
+ "Fluly home": "Главная Fluly"
 }

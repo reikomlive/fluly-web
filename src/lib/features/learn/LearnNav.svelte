@@ -4,7 +4,6 @@
 	// loaded, so none of it is in any page's first load.
 	import { page } from '$app/state';
 	import { i18n } from '$lib/state/i18n.svelte';
-	import { unread } from '$lib/features/inbox/unread.svelte';
 
 	const t = i18n.t;
 	// [id, label, href, icon path (24 x 24, stroked)]
@@ -21,7 +20,12 @@
 	const path = $derived(page.url.pathname);
 	const current = $derived(TABS.find(([, , href]) => path === href || path.startsWith(href.replace(/\/feed$/, '') + '/'))?.[0] ?? (path === '/community' ? 'community' : ''));
 
-	$effect(() => unread.sync());
+	// The Inbox badge needs the session and a chat listener: loaded on app screens only, never on a lesson page.
+	let inbox = $state<typeof import('$lib/features/inbox/unread.svelte') | null>(null);
+	$effect(() => {
+		if (!path.startsWith('/lesson/') && !inbox) void import('$lib/features/inbox/unread.svelte').then((m) => (inbox = m));
+	});
+	$effect(() => inbox?.unread.sync());
 	// On a phone the row scrolls sideways: keep the current tab in view.
 	$effect(() => {
 		if (current) document.querySelector(`[data-testid="tab-${current}"]`)?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
@@ -33,9 +37,14 @@
 		<a {href} aria-current={id === current ? 'page' : undefined} data-testid="tab-{id}">
 			<svg viewBox="0 0 24 24" aria-hidden="true"><path {d} /></svg>
 			<span class="label">{t(label)}</span>
-			{#if id === 'inbox' && unread.count > 0}<span class="badge" data-testid="tab-inbox-badge">{unread.count}</span>{/if}
+			{#if id === 'inbox' && inbox && inbox.unread.count > 0}<span class="badge" data-testid="tab-inbox-badge">{inbox.unread.count}</span>{/if}
 		</a>
 	{/each}
+	<!-- Back to the landing page: a separate document, so a full load. -->
+	<a href="/" class="site-link" data-sveltekit-reload data-testid="tab-site">
+		<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6" /></svg>
+		<span class="label">{t('Fluly home')}</span>
+	</a>
 </nav>
 
 <style>
@@ -107,7 +116,7 @@
 			z-index: 10; /* under the reader's control bar (20) and the now-playing bar (25), which span the full width */
 			flex-direction: column;
 			gap: var(--space-1);
-			block-size: 100dvh;
+			block-size: calc(100dvh - var(--learn-header-h, 4.125rem));
 			overflow: hidden auto;
 			padding: var(--space-3) var(--space-1);
 			background: var(--c-bg);
@@ -137,6 +146,12 @@
 		}
 		svg {
 			display: block;
+		}
+		/* Pinned to the bottom of the sidebar, under a divider. */
+		.site-link {
+			margin-block-start: auto;
+			border-block-start: 1px solid var(--c-border);
+			border-radius: 0 0 var(--radius) var(--radius);
 		}
 		.badge {
 			position: absolute;

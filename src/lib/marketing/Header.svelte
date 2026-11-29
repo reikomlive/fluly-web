@@ -98,6 +98,22 @@
     max-width: none;
     padding-inline: 1.25rem;
   }
+  /* Desktop Learn: the header stays at the top with a fixed height, and the sidebar fills the space under it
+     (--learn-header-h is read by the app layout and LearnNav). */
+  @media (min-width: 769px) {
+    .site-header.in-app {
+      position: sticky;
+      top: 0;
+      box-sizing: border-box;
+      height: var(--learn-header-h, 4.125rem);
+      padding-block: 0;
+      display: flex;
+      align-items: center;
+    }
+    .site-header.in-app .header-content {
+      flex: 1;
+    }
+  }
 
   /* ── Layout (self-contained: same box as the marketing .container, so it renders the same without global.css) ── */
   .header-content {

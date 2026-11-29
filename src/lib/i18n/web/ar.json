@@ -606,5 +606,6 @@
  "{name} challenged you to a Word Duel": "{name} تحداك في مبارزة كلمات",
  "{name}'s Board": "سبورة {name}",
  "{percent}% confidence": "ثقة {percent}%",
- "{percent}% to the next vocabulary milestone ({goal})": "{percent}% للوصول إلى محطة المفردات التالية ({goal})"
+ "{percent}% to the next vocabulary milestone ({goal})": "{percent}% للوصول إلى محطة المفردات التالية ({goal})",
+ "Fluly home": "الصفحة الرئيسية لـ Fluly"
 }

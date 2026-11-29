@@ -61,13 +61,23 @@
 		};
 	});
 
-	// The Learn navigation (sidebar on desktop, row on phones) is its own component, fetched after the page has loaded, so
-	// it is never in a page's first load (the lesson page keeps its budget). Its space is reserved from the first paint, so
-	// nothing shifts when it arrives. It shows on lesson pages too: leaving a lesson through it keeps the audio playing.
+	// The Learn navigation (sidebar on desktop, row on phones) is its own component, never in a page's first load. App
+	// screens fetch it right after mount; a lesson page waits for the reader's first move (pointer, wheel, scroll, key,
+	// touch), so the lesson keeps its JS budget. Its space is reserved from the first paint, so nothing shifts when it
+	// arrives. Leaving a lesson through it keeps the audio playing.
 	const showNav = true;
 	let LearnNav = $state<typeof import('$lib/features/learn/LearnNav.svelte').default | null>(null);
-	$effect(() => {
-		if (showNav && !LearnNav) void import('$lib/features/learn/LearnNav.svelte').then((m) => (LearnNav = m.default));
+	onMount(() => {
+		const load = () => void import('$lib/features/learn/LearnNav.svelte').then((m) => (LearnNav = m.default));
+		if (!location.pathname.startsWith('/lesson/')) return load();
+		const events = ['pointermove', 'pointerdown', 'wheel', 'scroll', 'keydown', 'touchstart', 'focusin'] as const;
+		const fire = () => {
+			stop();
+			load();
+		};
+		const stop = () => events.forEach((e) => removeEventListener(e, fire, true));
+		events.forEach((e) => addEventListener(e, fire, { capture: true, passive: true }));
+		return stop;
 	});
 
 	// The bar's code loads only once audio has been handed over to it.
@@ -103,7 +113,7 @@
 		.learn.has-nav > :global(nav),
 		.nav-space {
 			position: sticky;
-			inset-block-start: 0;
+			inset-block-start: var(--learn-header-h, 4.125rem);
 		}
 	}
 	@media (min-width: 1200px) {
@@ -117,7 +127,7 @@
 	}
 	@media (min-width: 769px) {
 		.nav-space {
-			block-size: 100dvh;
+			block-size: calc(100dvh - var(--learn-header-h, 4.125rem));
 		}
 	}
 	main:focus {
