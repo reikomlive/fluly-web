@@ -3,6 +3,7 @@
 	import '$lib/marketing/global.css';
 	import Header from '$lib/marketing/Header.svelte';
 	import Footer from '$lib/marketing/Footer.svelte';
+	import { page } from '$app/state';
 
 	let { children }: { children: Snippet } = $props();
 
@@ -35,7 +36,7 @@
 	{@html `<script type="module">${menuScript}<` + `/script>`}
 </svelte:head>
 
-<Header />
+<Header current={'/' + (page.url.pathname.split('/')[1] ?? '')} />
 <main id="main" tabindex="-1">
 	{@render children()}
 </main>

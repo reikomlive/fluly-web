@@ -7,6 +7,7 @@
 	import { page } from '$app/state';
 	import { loadReaderOnDemand } from '$lib/features/reader/lazy-reader';
 	import { nowPlaying } from '$lib/state/now-playing.svelte';
+	import Header from '$lib/marketing/Header.svelte';
 	import '$lib/styles/tokens.css';
 	import '$lib/styles/base.css';
 	import '$lib/styles/reader.css';
@@ -72,11 +73,8 @@
 
 {#if update}<update.Prompt handle={update.handle} />{/if}
 <div class="shell">
+	<Header inApp current="learn" />
 	<header class="top">
-		<a class="brand" href="/" data-sveltekit-reload>
-			<span class="brand-dot" aria-hidden="true"></span>
-			<span>Fluly</span>
-		</a>
 		<!-- App links are client-side navigation, so audio keeps playing between them. -->
 		<nav class="links" aria-label="App">
 			<a href="/home" aria-current={page.url.pathname === '/home' ? 'page' : undefined} data-testid="nav-home">Home</a>
@@ -99,6 +97,7 @@
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
+		justify-content: center;
 		gap: var(--space-2);
 		min-block-size: var(--bar-height);
 		padding-inline: var(--space-4);
@@ -109,8 +108,8 @@
 	.links {
 		display: flex;
 		flex-wrap: wrap;
+		justify-content: center;
 		gap: var(--space-1);
-		margin-inline-start: auto;
 	}
 	.links a {
 		display: inline-flex;
@@ -131,23 +130,6 @@
 	.links a[aria-current='page'] {
 		color: var(--c-text);
 		background: var(--c-accent-soft);
-	}
-	.brand {
-		display: inline-flex;
-		align-items: center;
-		gap: var(--space-2);
-		font-weight: 800;
-		font-size: 1.25rem;
-		letter-spacing: -0.02em;
-		color: var(--c-text);
-		text-decoration: none;
-	}
-	.brand-dot {
-		inline-size: 0.75rem;
-		block-size: 0.75rem;
-		border-radius: 999px;
-		background: var(--c-accent-grad, var(--c-accent));
-		box-shadow: 0 0 12px var(--c-accent);
 	}
 	main:focus {
 		outline: none;

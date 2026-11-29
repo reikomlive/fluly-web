@@ -1,15 +1,37 @@
-<header class="site-header">
-  <div class="container header-content">
-    <a href="/" class="logo">Fluly</a>
-    <nav class="main-nav" id="mobileMenu">
+<script lang="ts">
+  // The one site header, on marketing pages and in the app (Learn), so the site reads as one product.
+  // Marketing pages ship no framework JS (csr = false): there the mobile menu is the inline script in the marketing layout.
+  // In the app (inApp) this component is hydrated, so it is kept almost static to stay light on the lesson page's first
+  // load: every link except Learn is a full page load (data-sveltekit-reload on the nav; marketing pages carry no app
+  // code), the current tab is styled from one data attribute, and one delegated click handler runs the mobile menu.
+  let { inApp = false, current = '' }: { inApp?: boolean; current?: string } = $props();
+  let open = $state(false);
+  let langOpen = $state(false);
+  function navClick(e: MouseEvent) {
+    const a = (e.target as Element).closest('a');
+    if (!a) return;
+    if (a.classList.contains('nav-dropdown-trigger') && window.innerWidth <= 768) {
+      e.preventDefault();
+      langOpen = !langOpen;
+      return;
+    }
+    open = false;
+  }
+</script>
+
+<header class="site-header" class:in-app={inApp} class:menu-open={open} data-current={current}>
+  <div class="header-content">
+    <a href="/" class="logo" data-sveltekit-reload>Fluly</a>
+    <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
+    <nav class="main-nav" class:active={open} id="mobileMenu" aria-label="Site" data-sveltekit-reload onclick={navClick}>
       <ul>
-        <li><a href="/home">Learn</a></li>
+        <li><a href="/home" data-sveltekit-reload="off" aria-current={inApp ? 'page' : undefined}>Learn</a></li>
         <li><a href="/features">Features</a></li>
         <li><a href="/blog">Blog</a></li>
 
         <li class="nav-dropdown">
           <a href="/language" class="nav-dropdown-trigger">Languages</a>
-          <ul class="nav-dropdown-menu" role="menu">
+          <ul class="nav-dropdown-menu" class:open={langOpen} role="menu">
             <li role="none"><a href="/language/english" role="menuitem">🇬🇧 English</a></li>
             <li role="none"><a href="/language/french" role="menuitem">🇫🇷 French</a></li>
             <li role="none"><a href="/language/spanish" role="menuitem">🇪🇸 Spanish</a></li>
@@ -31,7 +53,7 @@
         <li><a href="/about">About</a></li>
       </ul>
     </nav>
-    <button class="mobile-menu-toggle" id="menuToggle" aria-label="Menu" aria-expanded="false">
+    <button class="mobile-menu-toggle" id="menuToggle" aria-label="Menu" aria-expanded={open} onclick={() => (open = !open)}>
       <span class="hamburger-line"></span>
       <span class="hamburger-line"></span>
       <span class="hamburger-line"></span>
@@ -42,6 +64,8 @@
 <style>
   /* ── Sticky glassmorphism header ── */
   .site-header {
+    font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    line-height: 1.65;
     position: sticky;
     top: 0;
     z-index: 1000;
@@ -53,8 +77,28 @@
     transition: background-color 0.35s ease;
   }
 
-  /* ── Layout ── */
+  /* In the app the app's own tab bar is the sticky one, so this header scrolls away with the page. */
+  .site-header.in-app {
+    position: relative;
+    z-index: 30; /* below the app's own bars, prompts and dialogs (the marketing value 1000 would cover them) */
+    background-color: #1e1b4b;
+  }
+
+  /* The open mobile menu drops over the app's tab bar (z-index 40), on a solid background. */
+  .site-header.in-app.menu-open {
+    z-index: 45;
+  }
+
+  .site-header.in-app .main-nav.active {
+    background-color: #1e1b4b;
+  }
+
+  /* ── Layout (self-contained: same box as the marketing .container, so it renders the same without global.css) ── */
   .header-content {
+    max-width: 1140px;
+    margin: 0 auto;
+    padding: 0 1.5rem;
+    box-sizing: border-box;
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -134,11 +178,23 @@
     border-radius: 1px;
   }
 
-  .main-nav a:hover {
+  .main-nav a:hover,
+  .site-header[data-current='learn'] .main-nav > ul > li > a[href='/home'],
+  .site-header[data-current='/features'] .main-nav > ul > li > a[href='/features'],
+  .site-header[data-current='/blog'] .main-nav > ul > li > a[href='/blog'],
+  .site-header[data-current='/community'] .main-nav > ul > li > a[href='/community'],
+  .site-header[data-current='/pricing'] .main-nav > ul > li > a[href='/pricing'],
+  .site-header[data-current='/about'] .main-nav > ul > li > a[href='/about'] {
     color: #ffffff;
   }
 
-  .main-nav a:hover::after {
+  .main-nav a:hover::after,
+  .site-header[data-current='learn'] .main-nav > ul > li > a[href='/home']::after,
+  .site-header[data-current='/features'] .main-nav > ul > li > a[href='/features']::after,
+  .site-header[data-current='/blog'] .main-nav > ul > li > a[href='/blog']::after,
+  .site-header[data-current='/community'] .main-nav > ul > li > a[href='/community']::after,
+  .site-header[data-current='/pricing'] .main-nav > ul > li > a[href='/pricing']::after,
+  .site-header[data-current='/about'] .main-nav > ul > li > a[href='/about']::after {
     width: 100%;
     left: 0;
   }
@@ -182,7 +238,7 @@
 
   /* Show on hover (desktop) */
   .nav-dropdown:hover .nav-dropdown-menu,
-  .nav-dropdown-menu:global(.open) {
+  .nav-dropdown-menu.open {
     opacity: 1;
     visibility: visible;
     transform: translateX(-50%) translateY(0);
@@ -242,7 +298,7 @@
   }
 
   /* ── Mobile menu styles ── */
-  .main-nav:global(.active) {
+  .main-nav.active {
     display: block !important;
     position: absolute;
     top: 100%;
@@ -256,12 +312,12 @@
     z-index: 999;
   }
 
-  .main-nav:global(.active) ul {
+  .main-nav.active ul {
     flex-direction: column;
     gap: 1rem;
   }
 
-  .main-nav:global(.active) a {
+  .main-nav.active a {
     font-size: 1rem;
     padding: 0.5rem 0;
   }
@@ -302,7 +358,7 @@
       padding: 0.5rem;
     }
 
-    .nav-dropdown-menu:global(.open) {
+    .nav-dropdown-menu.open {
       opacity: 1;
       visibility: visible;
       max-height: 70vh;
