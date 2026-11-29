@@ -1,10 +1,11 @@
 <script lang="ts">
 	// Port of SignInOptionsScreen (web): Google, email, and the way into onboarding.
-	// Apple sign-in is deferred (needs an Apple Services ID, plan decision D4).
+	// Apple sign-in needs an Apple Services ID: the button only exists when PUBLIC_APPLE_SIGN_IN=true (plan decision D4).
 	import { page } from '$app/state';
 	import { session } from '$lib/state/session.svelte';
 	import { i18n } from '$lib/state/i18n.svelte';
 	import Button from '$lib/ui/Button.svelte';
+	import { appleSignInEnabled } from './apple';
 
 	const t = i18n.t;
 	let busy = $state(false);
@@ -21,12 +22,22 @@
 		busy = false;
 		if (r === 'error') message = t('Sign in failed. Please try again.');
 	}
+
+	async function apple() {
+		busy = true;
+		message = '';
+		const backend = await session.start();
+		const r = await backend.signInWithApple();
+		busy = false;
+		if (r === 'error') message = t('Apple Sign In Failed');
+	}
 </script>
 
 <div class="options">
 	<h1>{t('Welcome back')}</h1>
 	<p class="sub">{t('Continue your language journey.')}</p>
 	<Button variant="primary" onclick={google} disabled={busy} data-testid="google">{t('Continue with Google')}</Button>
+	{#if appleSignInEnabled()}<Button onclick={apple} disabled={busy} data-testid="apple">{t('Continue with Apple')}</Button>{/if}
 	<a class="btn-link" href={`/login/email${carry}`} data-testid="email-option">{t('Continue with Email')}</a>
 	{#if message}<p role="alert" class="err">{message}</p>{/if}
 	<p class="new">{t('New to Fluly?')}</p>

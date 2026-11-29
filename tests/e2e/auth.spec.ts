@@ -166,13 +166,14 @@ test.describe('auth routes', () => {
 
 	test('age gate: a stored birth date under 13 blocks, and a brand new account (no level yet) is deleted like AuthDeleteAccount', async ({ page }) => {
 		const young = `${new Date().getFullYear() - 9}-06-01T00:00:00.000Z`;
-		await seedFake(page, { sessionUid: 'u1', users: { u1: { email: 'a@b.c', profile: { ...done, currentLanguage: 'en', languageLevels: {}, birthDate: young } } } });
+		// Firebase wants a fresh sign-in: the account stays, the blocked screen offers Sign out, and the delete was attempted once.
+		await seedFake(page, { sessionUid: 'u1', deleteResult: 'requires-recent-login', users: { u1: { email: 'a@b.c', profile: { ...done, currentLanguage: 'en', languageLevels: {}, birthDate: young } } } });
 		await page.goto('/onboarding');
 		await page.getByTestId('lang-fr').click();
-		await expect.poll(async () => (await fake(page)).deletedAccounts).toEqual(['u1']);
-		expect(await lsJson(page, 'onboarding_age_gate_blocked')).toBe(true);
-		await page.goto('/onboarding'); // the flag is device wide: still blocked afterwards
 		await expect(page.getByTestId('age-blocked')).toBeVisible();
+		await expect.poll(async () => (await fake(page)).deleteAttempts).toBe(1);
+		expect(await lsJson(page, 'onboarding_age_gate_blocked')).toBe(true);
+		await expect(page.getByRole('button', { name: 'Sign out' })).toBeVisible();
 	});
 
 	test('age gate: an established account (has a level) is blocked but never deleted, and can sign out', async ({ page }) => {
@@ -182,7 +183,7 @@ test.describe('auth routes', () => {
 		await page.getByTestId('lang-fr').click();
 		await enterBirthday(page, new Date().getFullYear() - 12);
 		await expect(page.getByTestId('age-blocked')).toBeVisible();
-		expect((await fake(page)).deletedAccounts).toEqual([]);
+		expect((await fake(page)).deleteAttempts).toBe(0);
 		await page.getByRole('button', { name: 'Sign out' }).click();
 		await expect(page).toHaveURL(/\/$/); // an explicit sign-out goes to the start page
 		await page.goto('/onboarding');

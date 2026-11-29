@@ -15,6 +15,8 @@
 	import { ReaderController } from './reader.svelte';
 	import { WordHighlighter } from './highlights';
 	import { hitWord, rangeFor, wordTokens } from './word-hit';
+	import { shouldShowReaderTutorial } from '$lib/domain/tutorial';
+	import { browserPrefs } from '$lib/storage/prefs';
 
 	let { view, onActive }: { view: LessonView; onActive: (i: number) => void } = $props();
 	const t = i18n.t;
@@ -39,6 +41,8 @@
 	let NoticeDialog = $state<typeof import('./NoticeDialog.svelte').default | null>(null);
 	let HelpDialog = $state<typeof import('./HelpDialog.svelte').default | null>(null);
 	let helpOpen = $state(false);
+	// First-time guide (TutorialBloc): coach marks over the reader, only while the shared Flutter flags say the flow is active.
+	let Coach = $state<typeof import('./ReaderTutorial.svelte').default | null>(null);
 	let announce = $state('');
 	// roving word cursor (keyboard)
 	let cursor = { sentence: -1, word: -1 };
@@ -220,6 +224,10 @@
 			void reader.onSessionResolved();
 		}
 		track('lessonStarted');
+		if (shouldShowReaderTutorial(browserPrefs())) {
+			// Flutter waits until the word, phrase and mode targets are rendered; the text is server rendered here, so a short delay is enough.
+			setTimeout(() => void import('./ReaderTutorial.svelte').then((m) => (Coach = m.default)), 700);
+		}
 		track('language', { detail: view.lang });
 
 		highlighter = new WordHighlighter(textEl as HTMLElement, view.lang, () => {
@@ -297,7 +305,7 @@
 					{#each RATES as r (r)}<option value={String(r)}>{r}x</option>{/each}
 				</select>
 				{#if pb.hasTimedText}
-					<label class="mode">
+					<label class="mode" data-tutorial="mode">
 						<input
 							type="checkbox"
 							checked={preferences.sentenceMode}
@@ -351,6 +359,9 @@
 			void openSignIn();
 		}}
 	/>
+{/if}
+{#if Coach && textEl}
+	<Coach {textEl} lang={view.lang} modeEl={() => document.querySelector<HTMLElement>('[data-tutorial="mode"]')} ondone={() => (Coach = null)} />
 {/if}
 {#if HelpDialog && helpOpen}
 	<HelpDialog onclose={() => (helpOpen = false)} />

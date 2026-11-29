@@ -61,9 +61,18 @@ describe('playlist and library reads', () => {
 		await adminSet(`users/${uid}/playlists/p1`, { name: 'Morning', language: 'es', lessonIds: ['b', 'a', 'a', ' '], updatedAt: new Date('2026-02-02T00:00:00Z'), kind: 'custom' });
 		await adminSet(`users/${uid}/playlists/p2`, { name: 'Downloads', language: 'es', lessonIds: [], updatedAt: new Date('2026-03-03T00:00:00Z'), kind: 'downloads' });
 		await adminSet(`users/${uid}/playlists/p3`, { name: 'French', language: 'fr', lessonIds: [], updatedAt: new Date('2026-01-01T00:00:00Z') });
-		expect(await b.getPlaylist(uid, 'p1')).toEqual({ id: 'p1', name: 'Morning', kind: 'custom', lessonIds: ['b', 'a'] });
+		expect(await b.getPlaylist(uid, 'p1')).toEqual({ id: 'p1', name: 'Morning', kind: 'custom', lessonIds: ['b', 'a'], language: 'es' });
 		expect(await b.getPlaylist(uid, 'nope')).toBeNull();
 		expect((await b.listPlaylists(uid, 'es')).map((p) => p.id)).toEqual(['p2', 'p1']); // newest update first
+	});
+	it('NEGATIVE: somebody else\'s playlists are not readable (the app shows "not found"), but own lessons are public to read', async () => {
+		const owner = await signedInUser('plown');
+		await adminSet(`users/${owner.uid}/playlists/secret`, { name: 'Private', language: 'es', lessonIds: ['a'] });
+		await adminSet(`users/${owner.uid}/lessons/a`, { title: 'A', language: 'es', content: 'Hola.' });
+		const b = await backend();
+		await signedInUser('plother');
+		expect(await b.getPlaylist(owner.uid, 'secret')).toBeNull(); // permission denied is swallowed into "not found"
+		expect(await b.getOwnLesson(owner.uid, 'a')).toMatchObject({ title: 'A' }); // the rules make users/{uid}/lessons public to read
 	});
 	it('own lessons and public lessons paginate with the real cursor', async () => {
 		const b = await backend();

@@ -18,7 +18,8 @@ describe('admin data through the rules', () => {
 		expect((await call('bug_reports/ad-b1', user)).status).toBe(403);
 		expect((await call('bug_reports/ad-b1?updateMask.fieldPaths=status', user, { method: 'PATCH', body: JSON.stringify({ fields: { status: { stringValue: 'resolved' } } }) })).status).toBe(403);
 		expect((await call('users/ad-target?updateMask.fieldPaths=isBanned', user, { method: 'PATCH', body: JSON.stringify({ fields: { isBanned: { booleanValue: true } } }) })).status).toBe(403);
-		expect((await call('reports?documentId=ad-new', user, { method: 'POST', body: JSON.stringify({ fields: { type: { stringValue: 'user' }, status: { stringValue: 'pending' } } }) })).status).toBe(200);
+		// with my own reporterId, as every app writer sends it (firestore-rules-rooms.patch refuses a report without it or in another name)
+		expect((await call('reports?documentId=ad-new', user, { method: 'POST', body: JSON.stringify({ fields: { type: { stringValue: 'user' }, status: { stringValue: 'pending' }, reporterId: { stringValue: me.uid } } }) })).status).toBe(200);
 		const admin = await adminToken();
 		expect((await call('reports/ad-r1', admin)).status).toBe(200);
 		expect((await call('bug_reports/ad-b1?updateMask.fieldPaths=status', admin, { method: 'PATCH', body: JSON.stringify({ fields: { status: { stringValue: 'resolved' } } }) })).status).toBe(200);

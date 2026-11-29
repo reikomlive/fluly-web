@@ -83,5 +83,8 @@ export function decideRedirect(i: RedirectInput): RedirectResult {
 /** Only same-origin, path-absolute targets are followed (open-redirect guard for ?next=). */
 export function safeNext(next: string | null | undefined): string | null {
 	if (!next || !next.startsWith('/') || next.startsWith('//') || next.includes('\\')) return null;
+	// The URL parser drops tabs and line breaks, so "/\t/evil.com" would become "//evil.com": refuse every control character.
+	// eslint-disable-next-line no-control-regex
+	if (/[\u0000-\u001f\u007f]/.test(next)) return null;
 	return next;
 }

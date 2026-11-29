@@ -4,6 +4,7 @@
 	// Voice notes are not recorded here: uploading them needs a storage endpoint the web does not have (see backend-patches/README.md).
 	import { learningWords, mergePosts, newCorrectionDoc, newPracticePostDoc, parseCorrection, parsePracticePost, type PracticeCorrection, type PracticePost } from '$lib/domain/practice';
 	import { timeAgo } from '$lib/domain/community';
+	import { onDestroy } from 'svelte';
 	import { getBackend } from '$lib/firebase/backend';
 	import { i18n } from '$lib/state/i18n.svelte';
 	import { session } from '$lib/state/session.svelte';
@@ -169,6 +170,8 @@
 		stopCorrections();
 		stopCorrections = (await getBackend()).watchCorrections(p.id, (d) => (corrections = d.map((x) => parseCorrection(x.id, x.data))));
 	}
+	// leaving the page with a post's corrections open must close their listener too
+	onDestroy(() => stopCorrections());
 	function closeCorrections() {
 		stopCorrections();
 		viewing = null;

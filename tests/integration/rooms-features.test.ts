@@ -185,6 +185,24 @@ describe('live room host tools against the real rules', () => {
 	});
 });
 
+// Every writer of `reports`, in the shape it writes (reporterId is the reporter in all of them).
+const REPORT_KINDS: Array<{ name: string; doc: (reporter: string) => Record<string, unknown> }> = [
+	{ name: 'room (RoomBloc._onReportRoom, web reportRoom)', doc: (r) => ({ roomId: 'rf-x', reporterId: r, reason: 'Spam', description: '', status: 'pending', timestamp: { __ts: true } }) },
+	{ name: 'user (UserService.reportUser)', doc: (r) => ({ targetId: 'someone', type: 'user', reporterId: r, reason: 'Spam', status: 'pending', timestamp: { __ts: true } }) },
+	{ name: 'tutor (SpeakService.reportTutor)', doc: (r) => ({ targetId: 'tutor', type: 'tutor_profile', reporterId: r, reason: 'Spam', status: 'pending', timestamp: { __ts: true } }) },
+	{ name: 'content (CommunityLessonsService.reportContent, web reportContent)', doc: (r) => ({ reporterId: r, contentId: 'p1', contentType: 'forum_post', reason: 'Spam', description: '', status: 'pending', createdAt: { __ts: true } }) }
+];
+/** A raw create in `reports` (POST, auto id) judged by the rules; `{__ts: true}` is a timestamp. */
+async function createReport(data: Record<string, unknown>, user: U): Promise<number> {
+	const value = (v: unknown) => (v && typeof v === 'object' && '__ts' in v ? { timestampValue: new Date().toISOString() } : enc(v));
+	const res = await fetch(`${REST}/reports`, {
+		method: 'POST',
+		headers: { 'content-type': 'application/json', Authorization: `Bearer ${await idTokenOf(user.email)}` },
+		body: JSON.stringify({ fields: Object.fromEntries(Object.entries(data).map(([k, x]) => [k, value(x)])) })
+	});
+	return res.status;
+}
+
 describe('live room leftovers against the real rules', () => {
 	it('reporting a room writes the ReportRoomEvent document; only admins can read reports', async () => {
 		const { b, guest } = await roomWithGuest('rf-report');
@@ -199,9 +217,25 @@ describe('live room leftovers against the real rules', () => {
 		const read = await fetch(`${REST}/reports/${added[0]}`, { headers: { Authorization: `Bearer ${await idTokenOf(guest.email)}` } });
 		expect(read.status).toBe(403);
 	});
-	it('a report may name anybody as the reporter (finding: the rules only ask for a signed-in person)', async () => {
-		const { b, host } = await roomWithGuest('rf-report2');
-		await expect(b.reportRoom({ roomId: 'rf-report2', reporterId: host.uid, reason: 'Spam', description: '' })).resolves.toBeUndefined();
+	it.runIf(!ROOMS_PATCHED)('current rules: a report of any kind may name anybody as the reporter (only a signed-in person is required)', async () => {
+		const { guest, host } = await roomWithGuest('rf-report2');
+		for (const kind of REPORT_KINDS) expect(await createReport(kind.doc(host.uid), guest), kind.name).toBe(200);
+	});
+	it.runIf(ROOMS_PATCHED)('with the patch: every kind of report is refused in somebody else\'s name and accepted in my own', async () => {
+		const { b, guest, host } = await roomWithGuest('rf-report3');
+		for (const kind of REPORT_KINDS) {
+			expect(await createReport(kind.doc(host.uid), guest), `${kind.name}, forged`).toBe(403);
+			expect(await createReport(kind.doc(guest.uid), guest), `${kind.name}, own`).toBe(200);
+		}
+		const noReporter = { ...REPORT_KINDS[0].doc(guest.uid) } as Record<string, unknown>;
+		delete noReporter.reporterId;
+		expect(await createReport(noReporter, guest)).toBe(403);
+		// the web's own writers go through
+		await b.reportRoom({ roomId: 'rf-report3', reporterId: guest.uid, reason: 'Spam', description: '' });
+		expect(await denied(b.reportRoom({ roomId: 'rf-report3', reporterId: host.uid, reason: 'Spam', description: '' }))).toBe('permission-denied');
+		const before = (await adminList('reports')).length;
+		await b.reportContent({ reporterId: guest.uid, contentId: 'p1', contentType: 'forum_post', reason: 'Spam', description: '' });
+		expect((await adminList('reports')).length).toBe(before + 1);
 	});
 	it('step A: joining removes my stale entry from another room (my own entry only, as a normal leave)', async () => {
 		const { b, guest } = await roomWithGuest('rf-stale');

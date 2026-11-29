@@ -72,6 +72,22 @@ test.describe('/practice', () => {
 		await expect(page.getByTestId('pr-correction')).toHaveCount(1);
 		await expect(page.getByTestId('pr-correction')).toContainText('Because');
 	});
+	test('leaving the page with the corrections open closes their listener', async ({ page }) => {
+		await seedFake(page, base());
+		await page.goto('/practice');
+		await page.getByTestId('pr-corrections').first().click();
+		await expect(page.getByTestId('pr-corrections-dialog')).toBeVisible();
+		await expect.poll(async () => page.evaluate(() => (window as any).__flulyFake.correctionListeners())).toBe(1);
+		// client-side navigation (the fake backend lives on): a link elsewhere in the app
+		await page.evaluate(() => {
+			const a = document.createElement('a');
+			a.href = '/settings';
+			document.body.firstElementChild!.append(a);
+			a.click();
+		});
+		await expect(page).toHaveURL(/\/settings$/);
+		expect(await page.evaluate(() => (window as any).__flulyFake.correctionListeners())).toBe(0);
+	});
 	test('delete my post after confirming', async ({ page }) => {
 		await seedFake(page, base());
 		await page.goto('/practice');

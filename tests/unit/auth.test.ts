@@ -114,5 +114,9 @@ describe('helpers', () => {
 		expect(safeNext('/lesson/a')).toBe('/lesson/a');
 		for (const bad of ['https://x.io', '//x.io', 'javascript:1', '\\x', '', null, undefined]) expect(safeNext(bad as string)).toBeNull();
 	});
+	it('safeNext refuses control characters the URL parser would strip into a protocol-relative URL', () => {
+		for (const bad of ['/\t/evil.com', '/\n/evil.com', '/\r//evil.com', '/a\u0000b']) expect(safeNext(bad)).toBeNull();
+		expect(new URL('/\t/evil.com', 'https://fluly.io').host).toBe('evil.com'); // why it matters
+	});
 	it('tabLocation', () => expect(tabLocation('?tab=review', '/home')).toBe('/home?tab=review'));
 });

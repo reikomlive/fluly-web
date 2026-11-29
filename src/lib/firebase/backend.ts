@@ -49,6 +49,8 @@ export interface Backend {
 	/** Fires once with the restored session (or null), then on every change. */
 	onSession(cb: (user: SessionUser | null) => void): () => void;
 	signInWithGoogle(): Promise<'ok' | 'cancelled' | 'error'>;
+	/** Firebase OAuthProvider('apple.com') in a popup. Only called when the Apple flag is on (it needs an Apple Services ID). */
+	signInWithApple(): Promise<'ok' | 'cancelled' | 'error'>;
 	signInWithEmail(email: string, password: string): Promise<EmailSignInResult>;
 	signOut(): Promise<void>;
 	/** AuthService.signUp: create the account and users/{uid} (Flutter's registration doc), send the verification email, sign out. */
@@ -56,7 +58,7 @@ export interface Backend {
 	resendVerification(email: string, password: string): Promise<'sent' | 'verified' | 'error'>;
 	resetPassword(email: string): Promise<boolean>;
 	/** Creates users/{uid} with Flutter's defaults when it is missing (Google first sign-in, recovered account). */
-	createProfile(user: SessionUser, kind: 'google' | 'recovery'): Promise<void>;
+	createProfile(user: SessionUser, kind: 'google' | 'recovery' | 'apple'): Promise<void>;
 	/**
 	 * Deletes the Firebase Auth account the way Flutter does when analytics are available: `user.delete()` only. The `users/{uid}` document is
 	 * NOT removed today: no Cloud Functions are deployed (see ARCHITECTURE.md, known backend gap); the rules forbid a client deleting it. 'requires-recent-login'
@@ -125,7 +127,7 @@ export interface Backend {
 	/** PlacementProfileService.saveLearnerSelectedPrior: `users/{uid}/placementProfiles/{code}` merge. Never rejects. */
 	savePlacementPrior(uid: string, code: string, doc: Record<string, unknown>): Promise<void>;
 	/** A user playlist: `users/{uid}/playlists/{id}` (name, kind, lessonIds), or null. */
-	getPlaylist(uid: string, id: string): Promise<{ id: string; name: string; kind: string | null; lessonIds: string[] } | null>;
+	getPlaylist(uid: string, id: string): Promise<{ id: string; name: string; kind: string | null; lessonIds: string[]; language?: string | null } | null>;
 	/** `quiz_levels/{id}`: the authored questions of one level (raw), or null. */
 	getQuizLevel(id: string): Promise<{ id: string; topic: string; questions: unknown[] } | null>;
 	/** Public cards (whitelisted fields only, never email or location) of up to 10 users per query, in the given order; missing users are skipped. */
@@ -301,6 +303,8 @@ export interface Backend {
 	reportRoom(r: { roomId: string; reporterId: string; reason: string; description: string }): Promise<void>;
 	/** saveLessonToLibrary: false (nothing written) when the person already has a copy by the same original author and title. */
 	saveLessonToLibrary(lesson: Record<string, unknown>, uid: string): Promise<boolean>;
+	/** The AI story creator's save (`saveOrUpdateLesson`): `lessons/{doc.id}` set with the whole document; the rules need `userId` to be the caller. */
+	saveGeneratedLesson(doc: Record<string, unknown>): Promise<void>;
 	/** Prefix search on titles (lessons) or content (forum posts) for a language, 20 results, as the search delegates do. */
 	searchCommunity(kind: 'lessons' | 'forum_posts', query: string, language: string): Promise<VocabularyDocRaw[]>;
 	/** `users/{uid}.xp += n` */

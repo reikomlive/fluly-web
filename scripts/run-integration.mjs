@@ -6,7 +6,7 @@
 // - Java: JAVA_HOME if set, else the JDK bundled with Android Studio
 import { spawnSync } from 'node:child_process';
 import { resolve } from 'node:path';
-import { copyFileSync, existsSync, mkdirSync, rmSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
 
 const rules = process.env.FLULY_RULES ?? '/Users/mac/projects/fluly_codebase/apps/fluly/firestore.rules';
 if (!existsSync(rules)) throw new Error(`firestore.rules not found at ${rules} (set FLULY_RULES)`);
@@ -18,14 +18,18 @@ copyFileSync(rules, 'tests/integration/.work/firestore.rules');
 // and keeps the assertions that document the old holes. `--rules=rooms-patch` applies backend-patches/firestore-rules-rooms.patch (not applied in the
 // monorepo yet) to the copy. No mode touches the original file.
 const flag = process.argv.slice(2).find((a) => a.startsWith('--rules='));
-const mode = flag ? flag.slice('--rules='.length) : 'current';
+let mode = flag ? flag.slice('--rules='.length) : 'current';
 if (!['current', 'pre-patch', 'rooms-patch'].includes(mode)) throw new Error(`--rules must be current, pre-patch or rooms-patch, got ${mode}`);
 if (mode === 'pre-patch') {
 	const backup = process.env.PRE_PATCH_RULES ?? resolve('backend-patches/firestore.rules.pre-social-patch');
 	if (!existsSync(backup)) throw new Error(`pre-patch rules not found: ${backup} (set PRE_PATCH_RULES)`);
 	copyFileSync(backup, 'tests/integration/.work/firestore.rules');
 }
-if (mode === 'rooms-patch') {
+// The rooms patch has been applied to the monorepo rules (2026-11-29). When the copied rules already contain it, the
+// default run and `--rules=rooms-patch` are the same thing, so both run with the rooms-patch assertions.
+const roomsApplied = readFileSync('tests/integration/.work/firestore.rules', 'utf8').includes('changesOnlyOwnEntry(');
+if (mode === 'current' && roomsApplied) mode = 'rooms-patch';
+else if (mode === 'rooms-patch' && !roomsApplied) {
 	const p = spawnSync('patch', ['--silent', '--forward', 'tests/integration/.work/firestore.rules', 'backend-patches/firestore-rules-rooms.patch'], { stdio: 'inherit' });
 	if (p.status !== 0) throw new Error('backend-patches/firestore-rules-rooms.patch does not apply to the current rules');
 }

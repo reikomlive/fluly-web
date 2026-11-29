@@ -8,6 +8,7 @@
 		type AppThemeStyle, type FontFamily, type ReaderTheme, type Settings
 	} from '$lib/domain/settings';
 	import { resetOnboarding } from '$lib/domain/onboarding';
+	import { resetTutorial } from '$lib/domain/tutorial';
 	import { getBackend } from '$lib/firebase/backend';
 	import { SUPPORTED_LOCALES, i18n } from '$lib/state/i18n.svelte';
 	import { applyAppearance } from '$lib/state/appearance';
@@ -18,6 +19,7 @@
 	const t = i18n.t;
 	let s = $state<Settings | null>(null);
 	let confirming = $state(false);
+	let tutorialReset = $state(false);
 	let typed = $state('');
 	let deleteMsg = $state('');
 	let deleting = $state(false);
@@ -84,6 +86,11 @@
 					{#each SUPPORTED_LOCALES as c (c)}<option value={c}>{localeName(c)}</option>{/each}
 				</select>
 			</label>
+			<div>
+				<Button onclick={() => (resetTutorial(browserPrefs()), (tutorialReset = true))} data-testid="set-tutorial">{t('Restart Tutorial')}</Button>
+				<span class="hint">{t('Step-by-step guide')}</span>
+				{#if tutorialReset}<p role="status" data-testid="set-tutorial-done">{t('Tutorial reset. Go to Home to start it.')}</p>{/if}
+			</div>
 		</section>
 
 		<section aria-labelledby="ac">
@@ -132,6 +139,11 @@
 </section>
 
 <style>
+	.hint {
+		margin-inline-start: var(--space-2);
+		color: var(--c-muted);
+		font-size: 0.875rem;
+	}
 	.set {
 		display: grid;
 		gap: var(--space-6);

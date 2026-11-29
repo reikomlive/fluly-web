@@ -140,7 +140,9 @@ test.describe('analytics journal', () => {
 		await page.getByTestId('lang-es').click();
 		await enterBirthday(page);
 		await page.getByTestId('level-B1').check();
+		await page.route('**/catalog/cards/*/*/head.json', (r) => r.fulfill({ json: [] })); // B1: the guided first lesson step, nothing to offer
 		await page.getByTestId('start').click();
+		await page.getByTestId('guided-start').click();
 		await expect(page).toHaveURL(/\/home$/);
 		await page.waitForFunction(() => !!(window as any).__flulyAnalytics);
 		await flush(page);

@@ -49,6 +49,18 @@ test.describe('/playlist/:type', () => {
 		await expect(page.getByTestId('lesson-card').first()).toHaveAttribute('href', '/lesson/b');
 	});
 
+	test('catalog lessons stored in a playlist are found in the playlist language, in stored order, next to own lessons', async ({ page }) => {
+		await seedFake(page, {
+			sessionUid: 'u1', users: { u1: { email: 'a@b.c', profile } },
+			playlistDocs: { 'u1/dl': { name: 'Downloads', language: 'fr', lessonIds: ['story_60', 'a', 'gone', 'story_02'] } },
+			ownLessons: { 'u1/a': { ...own, title: 'Alpha' } }
+		});
+		await catalog(page);
+		await page.goto('/playlist/dl');
+		await expect(page.getByTestId('pl-title')).toHaveText('Downloads');
+		expect(await page.getByTestId('lesson-card').locator('.title').allInnerTexts()).toEqual(['Lesson story_60', 'Alpha', 'Lesson story_02']);
+	});
+
 	test('?kind=mine forces the playlist lookup even when the id equals a section name', async ({ page }) => {
 		await seedFake(page, { sessionUid: 'u1', users: { u1: { email: 'a@b.c', profile } }, playlistDocs: { 'u1/stories': { name: 'My stories', lessonIds: ['a'] } }, ownLessons: { 'u1/a': { ...own, title: 'Alpha' } } });
 		await catalog(page);

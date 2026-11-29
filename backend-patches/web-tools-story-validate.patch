@@ -1,0 +1,21 @@
+--- a/apps/fluly/supabase/functions/web-tools/index.ts
++++ b/apps/fluly/supabase/functions/web-tools/index.ts
+@@ -61,6 +61,18 @@
+     (part: { text?: string; thought?: boolean }) => part.text && !part.thought,
+   )?.text;
+   if (typeof output !== "string") return json({ error: "The story was incomplete." }, 502);
++  // The check GeminiService.generateLesson makes on the device: a title, a text and non-empty sentences. A malformed answer is a 502
++  // the client can retry, not the 503 "service unavailable" of the catch-all below. The story itself is returned as the model wrote it.
++  try {
++    const story = JSON.parse(output);
++    const ok = (v: unknown) => typeof v === "string" && v.trim() !== "";
++    if (!ok(story?.title) || !ok(story?.content) || !Array.isArray(story?.sentences) ||
++      story.sentences.length === 0 || !story.sentences.every(ok)) {
++      return json({ error: "The story was incomplete." }, 502);
++    }
++  } catch (_) {
++    return json({ error: "The story was incomplete." }, 502);
++  }
+   return json(JSON.parse(output));
+ }
+ 

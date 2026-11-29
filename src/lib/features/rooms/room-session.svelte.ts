@@ -74,6 +74,8 @@ export class RoomSession {
 	private micSince: number | null = null;
 	private spokenSeconds = 0;
 	private onPageHide = () => this.pageHidden();
+	/** close() ran (the page was left): nothing may connect or subscribe after this. */
+	private closed = false;
 	constructor(readonly roomId: string) {}
 
 	get me(): string {
@@ -120,7 +122,9 @@ export class RoomSession {
 	}
 
 	async open(): Promise<void> {
-		this.backend = await getBackend();
+		const backend = await getBackend();
+		if (this.closed) return; // left before the backend loaded: never subscribe
+		this.backend = backend;
 		window.addEventListener('pagehide', this.onPageHide);
 		this.stop = this.backend.watchRoom(
 			this.roomId,
@@ -163,6 +167,7 @@ export class RoomSession {
 	}
 
 	close(): void {
+		this.closed = true;
 		this.stop();
 		window.removeEventListener('pagehide', this.onPageHide);
 		if (this.phase === 'live' || this.phase === 'connecting') void this.leave();
@@ -206,6 +211,9 @@ export class RoomSession {
 			return;
 		}
 		this.phase = 'connecting';
+		// Leaving (Leave, the page closing or being left) while this join is still on its way ends the visit: every step below checks it,
+		// so no LiveKit connection and no room entry is left behind.
+		const abandoned = () => this.closed || this.phase !== 'connecting';
 		try {
 			const [mine, theirs] = await Promise.all([backend.getBlockedUsers(this.me), backend.getBlockedUsers(room.hostId), this.leaveOtherRooms(backend, room.id)]);
 			if (blockedFromRoom(room, this.me, mine, theirs)) throw new RoomBlockedError();
@@ -214,8 +222,11 @@ export class RoomSession {
 			if (!idToken) throw new Error('User not logged in');
 			this.idToken = idToken;
 			const token = await fetchLiveKitToken({ roomId: room.id, idToken, password: this.me !== room.hostId && needsPassword(room) ? code : undefined });
+			if (abandoned()) return;
 			await backend.joinRoom(room.id, this.myMember());
+			if (abandoned()) return void backend.leaveRoom(room.id, this.me).catch(() => {});
 			const transport = await createTransport();
+			if (abandoned()) return void backend.leaveRoom(room.id, this.me).catch(() => {});
 			this.transport = transport;
 			transport.setBlocked([...this.blocked]);
 			transport.onParticipants((l) => {
@@ -236,11 +247,18 @@ export class RoomSession {
 				if (this.transport === transport) this.end(why);
 			});
 			await transport.connect(LIVEKIT_URL, token);
+			if (abandoned() || this.transport !== transport) {
+				if (this.transport === transport) this.transport = null;
+				transport.disconnect();
+				void backend.leaveRoom(room.id, this.me).catch(() => {});
+				return;
+			}
 			this.phase = 'live';
 			this.joinedAt = Date.now();
 			// the keepalive leave needs a fresh ID token at hand (they last an hour)
 			this.tokenTimer = setInterval(() => void this.refreshIdToken(), 20 * 60_000);
 		} catch (e) {
+			if (abandoned()) return;
 			this.phase = 'lobby';
 			const msg = e instanceof Error ? e.message : '';
 			if (e instanceof RoomBlockedError) this.problem = 'blocked';
@@ -287,7 +305,11 @@ export class RoomSession {
 		this.cameraOn = false;
 		this.screenOn = false;
 		this.participants = [];
+		// A ban seen in the room document, or the room being deleted, must also end the LiveKit call: otherwise the microphone stays
+		// published and the others are still heard (the token server's own removal is best effort).
+		const t = this.transport;
 		this.transport = null;
+		t?.disconnect();
 		if (this.tokenTimer) clearInterval(this.tokenTimer);
 		this.tokenTimer = null;
 	}

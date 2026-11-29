@@ -46,6 +46,15 @@ describe('sign up, sign in and the users/{uid} create rule', () => {
 		expect(await b.getProfile(uid)).toMatchObject({ isPremium: false, email });
 	});
 
+	it('createProfile (Apple first sign-in) writes Flutter\'s Apple document: empty name, English, no target language, isPremium false', async () => {
+		const b = await backend();
+		const { uid, email } = await bareUser('appl');
+		await b.createProfile({ uid, email, displayName: null, emailVerified: true, provider: 'apple.com' }, 'apple');
+		expect(await adminGet(`users/${uid}`)).toMatchObject({ isPremium: false, displayName: '', nativeLanguage: 'en', currentLanguage: 'en', targetLanguages: [] });
+		expect(await adminGet(`users/${uid}`)).not.toHaveProperty('email');
+		expect(await adminGet(`users/${uid}/private/profile`)).toMatchObject({ email });
+	});
+
 	it('another account\'s document cannot be created, and Premium cannot be set when creating your own', async () => {
 		const b = await backend();
 		const { uid } = await signedInUser('rules');

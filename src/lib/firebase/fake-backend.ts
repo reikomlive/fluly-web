@@ -7,6 +7,7 @@ import type { Backend, Profile, SessionUser, VocabularyDocRaw } from './backend'
 import { validAnalyticsBatch, validAnalyticsPreference } from '../domain/analytics-rules';
 import { splitProfileFields } from '../domain/profile-privacy';
 import { passesUserCreateRule, registrationDoc, newUserDoc } from '../domain/user-profile';
+import { appleUserDoc } from '../domain/apple-sign-in';
 import { type Journal, clearMigrated } from '../domain/guest';
 import { browserPrefs } from '../storage/prefs';
 import { nextDictionaryUsage } from '../domain/usage';
@@ -18,6 +19,9 @@ export interface FakeSeed {
 	users?: Record<string, { email: string; password?: string; verified?: boolean; provider?: string; profile?: Partial<Profile> | null }>;
 	/** Which user the Google popup signs in as. */
 	googleUid?: string;
+	/** Which account Apple sign-in resolves to, and what it answers when it does not succeed. */
+	appleUid?: string;
+	appleResult?: 'ok' | 'cancelled' | 'error';
 	vocab?: Record<string, Record<string, Record<string, unknown>>>;
 	usage?: Record<string, Record<string, unknown>>;
 	/** users/{uid}/lessons/{id} documents keyed `${uid}/${id}`. */
@@ -88,7 +92,7 @@ export interface FakeSeed {
 	/** failBank: loading the bank rejects. */
 	placementBankFail?: boolean;
 	/** users/{uid}/playlists/{id} documents keyed by `uid/id`. */
-	playlistDocs?: Record<string, { name: string; kind?: string; lessonIds: string[] }>;
+	playlistDocs?: Record<string, { name: string; kind?: string; language?: string; lessonIds: string[] }>;
 	/** Make streak transactions fail (offline) until state.streakFail is set to false. */
 	streakFail?: boolean;
 	/** Public users/{uid} documents by uid (for other people's profiles). */
@@ -122,6 +126,10 @@ export interface FakeState {
 	vocabDeletes: Array<{ uid: string; id: string }>;
 	authNames: string[];
 	deletedAccounts: string[];
+	/** Every call of deleteAccount, whatever it answered. */
+	deleteAttempts: number;
+	/** Documents written by saveGeneratedLesson (the AI story creator). */
+	storyWrites: Array<Record<string, unknown>>;
 	streakFail: boolean;
 	masteryEvidence: Array<{ uid: string; id: string; data: Record<string, unknown>; firstAttemptOnly: boolean }>;
 	placementProfiles: Record<string, Record<string, unknown>>;
@@ -135,6 +143,10 @@ export interface FakeState {
 	/** Test hooks: another player's write (merged, placeholders resolved) and a raw read of a games document. */
 	gamePatch: (path: string, patch: Record<string, unknown>) => void;
 	gameRaw: (path: string) => Record<string, unknown> | null;
+	/** Changes a room document as another client would (a host's ban, ...; null deletes it), then notifies the listeners. */
+	roomPatch: (roomId: string, patch: Record<string, unknown> | null) => void;
+	/** How many correction listeners are open (leak checks). */
+	correctionListeners: () => number;
 	chatLog: Array<{ op: string; args: unknown }>;
 	chatSubscriptions: Array<{ chatId: string; limit: number }>;
 	communityLog: Array<{ op: string; args: unknown }>;
@@ -259,6 +271,8 @@ export function createFakeBackend(): Backend {
 		profileWrites: [],
 		gamePatch: () => {},
 		gameRaw: () => null,
+		roomPatch: () => {},
+		correctionListeners: () => 0,
 		chatSubscriptions: [],
 		quizHistoryWrites: [],
 		masteryEvidence: [],
@@ -273,8 +287,17 @@ export function createFakeBackend(): Backend {
 		vocabSets: [],
 		vocabDeletes: [],
 		authNames: [],
-		deletedAccounts: []
+		deletedAccounts: [],
+		deleteAttempts: 0,
+		storyWrites: []
 	};
+	state.roomPatch = (roomId, patch) => {
+		const i = rooms.findIndex((x) => x.id === roomId);
+		if (i >= 0 && patch === null) rooms.splice(i, 1);
+		else if (i >= 0) Object.assign(rooms[i].data, structuredClone(patch));
+		emitRooms();
+	};
+	state.correctionListeners = () => Object.values(correctionCbs).reduce((n, set) => n + set.size, 0);
 	state.gamePatch = (path, patch) => {
 		gameStore.set(path, { ...(gameStore.get(path) ?? {}), ...(gameMat(patch) as object) });
 		gameEmit();
@@ -318,6 +341,12 @@ export function createFakeBackend(): Backend {
 			emitSession();
 			return 'ok';
 		},
+		async signInWithApple() {
+			if (seed.appleResult && seed.appleResult !== 'ok') return seed.appleResult;
+			current = seed.appleUid ?? Object.keys(users)[0] ?? null;
+			emitSession();
+			return 'ok';
+		},
 		async signInWithEmail(email, password) {
 			const entry = Object.entries(users).find(([, u]) => u.email === email);
 			if (!entry || (entry[1].password ?? 'secret') !== password) return 'invalid';
@@ -354,8 +383,8 @@ export function createFakeBackend(): Backend {
 			return true;
 		},
 		async createProfile(user, kind) {
-			const base = { email: user.email ?? '', displayName: user.displayName?.trim() || 'New User', createdAt: new Date() };
-			const sp = splitProfileFields(kind === 'google' ? registrationDoc(base) : newUserDoc(base), true);
+			const base = { email: user.email ?? '', displayName: kind === 'apple' ? (user.displayName?.trim() ?? '') : user.displayName?.trim() || 'New User', createdAt: new Date() };
+			const sp = splitProfileFields(kind === 'apple' ? appleUserDoc({ email: base.email, photoUrl: null, createdAt: base.createdAt }) : kind === 'google' ? registrationDoc(base) : newUserDoc(base), true);
 			const doc = sp.public;
 			state.createdProfiles.push({ uid: user.uid, doc, privateDoc: sp.private, ruleOk: passesUserCreateRule(doc) });
 			const p = users[user.uid];
@@ -461,7 +490,7 @@ export function createFakeBackend(): Backend {
 		},
 		async getPlaylist(uid, id) {
 			const p = seed.playlistDocs?.[`${uid}/${id}`];
-			return p ? { id, name: p.name, kind: p.kind ?? null, lessonIds: [...p.lessonIds] } : null;
+			return p ? { id, name: p.name, kind: p.kind ?? null, lessonIds: [...p.lessonIds], language: p.language ?? null } : null;
 		},
 		async getQuizLevel(id) {
 			const l = seed.quizLevels?.[id];
@@ -938,6 +967,9 @@ export function createFakeBackend(): Backend {
 			savedLessons.add(key);
 			return true;
 		},
+		async saveGeneratedLesson(doc) {
+			state.storyWrites.push(structuredClone(doc));
+		},
 		async searchCommunity(kind, query, language) {
 			const key = language.split('-')[0].toLowerCase();
 			const list = kind === 'lessons' ? (seed.communityLessons?.[key] ?? []) : (forum[key] ?? []);
@@ -948,6 +980,7 @@ export function createFakeBackend(): Backend {
 			return current ? `fake-id-token-${current}` : null;
 		},
 		async deleteAccount() {
+			state.deleteAttempts += 1;
 			const r = seed.deleteResult ?? 'ok';
 			if (r === 'ok' && current) {
 				state.deletedAccounts.push(current);

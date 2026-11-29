@@ -67,3 +67,14 @@ diff --git a/apps/fluly/firestore.rules b/apps/fluly/firestore.rules
        }
  
        function isChangingOwnBoardRequest() {
+@@ -454,7 +470,9 @@ match /practice_posts/{postId} {
+     }
+ 
+     match /reports/{reportId} {
+-      allow create: if isAuthenticated();
++      // Every writer (ReportRoomEvent, UserService.reportUser, SpeakService.reportTutor, CommunityLessonsService.reportContent and the web)
++      // stores the signed-in person as `reporterId`: a report in somebody else's name is refused.
++      allow create: if isAuthenticated() && request.resource.data.reporterId == request.auth.uid;
+       allow read, update, delete: if isAdmin();
+     }
+ 

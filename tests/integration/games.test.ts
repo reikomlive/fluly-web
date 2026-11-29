@@ -81,15 +81,16 @@ describe('games against the real rules', () => {
 describe('the game leaderboard (real rules)', () => {
 	const row = (uid: string, xp: number, wins: number, extra: Record<string, unknown> = {}) => ({ userId: uid, wins, losses: 0, draws: 0, xpFromGames: xp, winStreak: wins, gamesPlayed: wins, ...extra }) as never;
 
+	// the XP values are far above anything a duel writes (10 to 135), so earlier tests' rows in the shared emulator never tie with them
 	it('reads the top rows by XP, best first, at most the limit, for any signed-in person', async () => {
 		const b = await backend();
 		await signedInUser('lb-read');
 		const { adminSet } = await import('./helpers');
-		for (const [id, xp] of [['lbr1', 100], ['lbr2', 410], ['lbr3', 230], ['lbr4', 20]] as const) await adminSet(`games/wordDuel/leaderboards/${id}`, row(id, xp, Math.ceil(xp / 100)));
+		for (const [id, xp] of [['lbr1', 700100], ['lbr2', 700410], ['lbr3', 700230], ['lbr4', 700020]] as const) await adminSet(`games/wordDuel/leaderboards/${id}`, row(id, xp, Math.ceil((xp % 1000) / 100)));
 		const { leaderboardRows } = await import('../../src/lib/domain/games');
 		const docs = await b.getGameLeaderboard('wordDuel', 3);
 		expect(docs).toHaveLength(3);
-		expect(leaderboardRows(docs).map((r) => [r.userId, r.xpFromGames])).toEqual([['lbr2', 410], ['lbr3', 230], ['lbr1', 100]]);
+		expect(leaderboardRows(docs).map((r) => [r.userId, r.xpFromGames])).toEqual([['lbr2', 700410], ['lbr3', 700230], ['lbr1', 700100]]);
 	});
 
 	it('a finished duel updates my row exactly as Flutter does, twice in a row, and the next read shows it', async () => {

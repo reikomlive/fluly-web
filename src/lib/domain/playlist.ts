@@ -8,3 +8,10 @@ export function resolvePlaylistTarget(type: string, kindParam: string | null): P
 	if (kindParam !== 'mine' && (SECTIONS as readonly string[]).includes(type)) return { kind: 'section', section: type as Section };
 	return { kind: 'playlist', id: type };
 }
+
+/** Keeps the stored order, drops ids that could not be loaded (Flutter's `_orderLessons`). */
+export function orderByStoredIds<T extends { id: string }>(storedIds: readonly string[], found: Iterable<T>): T[] {
+	const byId = new Map<string, T>();
+	for (const item of found) if (!byId.has(item.id)) byId.set(item.id, item);
+	return storedIds.filter((id) => byId.has(id)).map((id) => byId.get(id) as T);
+}

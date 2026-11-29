@@ -19,6 +19,8 @@
 	import { loadHead, loadManifest, loadPool } from './catalog-client';
 	import { currentLearner, loadVocabularyOnce, seenLessonIds } from './learner.svelte';
 	import LessonCardTile from './LessonCardTile.svelte';
+	import HomeGuide from './HomeGuide.svelte';
+	import StoryCreator from './StoryCreator.svelte';
 	import SignInDialog from '../auth/SignInDialog.svelte';
 
 	const t = i18n.t;
@@ -163,6 +165,7 @@
 				<p><a href="/library">{t('Browse the whole library')}</a></p>
 			</section>
 		{:else}
+		<HomeGuide guided={heads.guided ?? []} all={loadedCards} />
 		{#if today}
 			<section aria-labelledby="today-h" class="today">
 				<h2 id="today-h">{t("Today's lesson")}</h2>
@@ -192,6 +195,7 @@
 				<div class="grid" data-testid={`row-${r.id}`}>{#each r.items as c (c.id)}<LessonCardTile card={c} />{/each}</div>
 			</section>
 		{/each}
+		<StoryCreator />
 		{#if learner?.signedIn && communityDone && community.length > 0}
 			<section aria-labelledby="cl-h" data-testid="community-preview">
 				<h2 id="cl-h"><a href="/community/feed">{t('Community lessons')}</a></h2>

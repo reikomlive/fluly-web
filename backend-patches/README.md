@@ -20,6 +20,13 @@ can run without a Gemini key in any client.
 - **Checked**: `deno check` on the patched function passes (with the real `_shared` and the other files of the function), the diff applies cleanly. It was not run against Gemini.
 - **Apply**: `git apply backend-patches/web-tools-daily-quiz.patch` from the monorepo root, then deploy the function.
 
+## `web-tools-story-validate.patch` (Supabase function `web-tools`, action `story`)
+
+Used by the home's AI story creator (`src/lib/features/home/StoryCreator.svelte`). The action already existed and is called as Flutter Web calls it (`{ action: "story", topic, language, level }`, same gateway headers and Firebase token header as the other actions). What it lacked: a model answer that is not valid JSON, or that has no title, no text or empty sentences, reached the catch-all and came back as 503 "The service is temporarily unavailable", and a story that `GeminiService.generateLesson` would reject was passed on. The patch parses and checks the answer (a title, a text and a non-empty list of non-empty sentences) and answers a retryable **502 "The story was incomplete."** otherwise. A good answer is returned unchanged, so no client changes. The client treats a missing `difficulty` as the requested level, as Flutter does. No change to keys, model, quota (15 stories a day per person, 429 afterwards) or limits.
+- **Checked:** `git apply --check` against the monorepo working tree, and in both orders together with `web-tools-daily-quiz.patch` (the changed lines do not overlap); `deno check` on the patched function passes. Not run against Gemini.
+- **Apply:** `git apply backend-patches/web-tools-story-validate.patch` from the monorepo root, then deploy the function. Without it the creator still works; a bad answer only shows the generic error.
+- Not covered: the Flutter mobile app still holds a Gemini key (see ARCHITECTURE.md, "Secrets held by the Flutter client").
+
 ## Tatoeba virtual units (`tatoeba_N` quiz levels): ported at build time
 
 Flutter downloads whole Tatoeba pair files (up to 20 MB each) from GitHub releases and pages through them on the device. A browser cannot (no CORS headers on release downloads). The web does it at build time instead (option 1 of the earlier proposal), so there is no backend change:
@@ -77,7 +84,7 @@ Other notes for rooms:
 
 ## Admin screen: what is ported and what waits
 
-Ported: Reports, Bugs, Users (with the Premium toggle) and Codes. The Premium toggle calls the Supabase `premium` function with `{action:'admin_set', userId, grant}` and `Authorization: Bearer <Firebase ID token>`, exactly as `PremiumService.adminSetPremium` does; the server decides, the web never writes Premium fields. Codes create and delete `promo_codes/{code}` with the keys `promo_codes_tab.dart` writes; both are admin writes under the existing rules (`tests/integration/admin-codes.test.ts`).
+Ported: Reports, Bugs, Users (with the Premium toggle), Codes and Leaderboard (top 50 by XP with Manage XP). The Premium toggle calls the Supabase `premium` function with `{action:'admin_set', userId, grant}` and `Authorization: Bearer <Firebase ID token>`, exactly as `PremiumService.adminSetPremium` does; the server decides, the web never writes Premium fields. Codes create and delete `promo_codes/{code}` with the keys `promo_codes_tab.dart` writes; both are admin writes under the existing rules (`tests/integration/admin-codes.test.ts`).
 
 Not ported, on purpose: the Analytics, Retention (and legacy analytics), Push notifications ("Learning" tab), Content CMS and Import/Publish tabs. They read and write the analytics ledgers, the notification queue and the content pipeline through server code that is still moving (the analytics backend); porting the screens now would freeze today's data shapes in a second client. They belong to the next backend round.
 
@@ -112,7 +119,7 @@ Rollout risk: low. Flutter has no screen that writes lesson comments today (the 
 
 ## `firestore-rules-rooms.patch` (Firestore rules, `apps/fluly/firestore.rules`, live rooms)
 
-**Status: written and checked with `git apply --check` against the monorepo (also together with `firestore-lesson-comments.patch`), not applied, not deployed.**
+**Status: applied to `apps/fluly/firestore.rules` in the monorepo on 2026-11-29 (with the user's approval), not deployed yet.** The default `npm run test:integration` now runs with these rules (the runner detects the applied patch). Deploy order: deploy the rules, then check that live rooms, join requests, video requests and reports still work on a released mobile build.
 
 Found while porting the room features (whiteboard, YouTube, lock, rename). The emulator tests in `tests/integration/rooms-features.test.ts` assert each hole with the current rules, and the fix with `npm run test:integration -- --rules=rooms-patch` (the runner applies this patch to its copy of the rules; the original file is not touched).
 
@@ -121,11 +128,27 @@ Found while porting the room features (whiteboard, YouTube, lock, rename). The e
 | `isJoiningOrLeaving` only checks that `members` changed by at most one entry. Any member can remove **another** member, or rewrite another entry (name, avatar, `isHost`) | Flutter treats "I am no longer in `members`" as a kick: the victim's app leaves the call and shows "You have been kicked." So any participant can kick anyone from mobile, and fake names (tiles and chat take names from `members`) | Exactly one entry is added or removed, the others are unchanged (`removeAll` both ways), and that entry's `uid` is the caller's. A joining entry may not say `isHost: true`, and the ban check stays |
 | `isAskingToRejoin` only checks that `joinRequests` grew by one | A member can add a request in somebody else's name, or rewrite the other requests | The new request is the caller's own (`uid`), the others are unchanged |
 | `isChangingYouTubeRequest` only checks the size | A member can add or remove anybody's video request | Only the caller's own request (`userId`) is added or removed |
+| `reports` (all kinds) only requires a signed-in person on create | Anyone can file a report in somebody else's name (`reporterId`), so the admin sees a false reporter, and one person can look like many | `create` also requires `reporterId == request.auth.uid`. The field set is not checked (as now); read, update and delete stay admin only |
 | `oldList(field)` is `get(field, [])`, which returns `null` when the field is stored as null | Rooms made by the app store `boardRequests: null` and `youtubeRequests: null`, so **every guest's first board or video request is refused** today (the app ignores the error, so the button seems to do nothing) | A missing or null field counts as an empty list |
+
+Writers of `reports` checked for the `reporterId` rule (all store the signed-in uid, so none breaks): `RoomBloc._onReportRoom` (`reporterId` from `currentUser?.uid ?? "anon"`; "anon" only when signed out, which the rules already refuse), `UserService.reportUser` (throws when signed out), `SpeakService.reportTutor` (returns when signed out), `CommunityLessonsService.reportContent` (its `reporterId` parameter; nothing in Flutter calls it today), and the web's `reportRoom` and `reportContent` (always the session uid). There is no other writer in the apps, the Supabase functions or the token server; `bug_reports` is a separate collection and is not changed. The emulator tests create each kind in my own name (accepted) and in somebody else's or with no `reporterId` (refused).
 
 Host-only actions are already enforced by the current rules and need no change: renaming (`title`, `description`), pausing ("lock", `isPrivate`), spotlight, starting or syncing a feature (`activeFeature*`), bans and the ban list, closing the room. A member may only stop their own whiteboard. Whiteboard objects (`rooms/{id}/whiteboards/{owner}/objects`) can only be written by their owner. All of this is asserted in the same test file.
 
 Rollout risk: low to medium. The apps write the other entries of `members` back as they read them (`RoomMember.fromMap` then `toMap`), which gives identical maps for every entry the apps wrote. An entry written in another shape (for example a `joinedAt` Timestamp, or a fractional `xp`) would make Flutter's join and leave of that room fail until the room is recreated; no code writes such entries today. The web writes the other entries back untouched. The webhook (`livekit-webhook.js`) only sets `memberCount`, which the patch does not look at beyond the existing `memberCount == members.size()` check.
+App versions: no released Flutter version and no web version writes a report without the signed-in uid as `reporterId`, so the report rule changes nothing for honest clients of any version; only forged or hand-made writes are refused. The `members` rule affects the versions described above in the same way for every version (they all write entries in the same shape).
 Not covered: blocking a member's raw writes to their own board at any time (harmless: a board is only shown when the host grants it), and `memberCount` drift caused by the webhook.
 
 Also in the web, not a backend change: leaving when the tab closes. A Firestore transaction cannot finish while a page unloads, so on `pagehide` the web sends one REST `commit` with `keepalive: true` (`removeAllFromArray` of my entry exactly as stored, `memberCount` increment -1, `lastUpdatedAt` request time). The current rules accept it (and the patched ones too, both tested). It is refused, and changes nothing, when the webhook has left `memberCount` different from the list length, because the decrement then gives the wrong count. LiveKit's own leave is sent by the SDK (`disconnectOnPageLeave`). Flutter does neither: its entry stays until the person joins another room.
+
+## `firestore-game-leaderboards.patch` (Firestore rules, `apps/fluly/firestore.rules`)
+
+**Status: written and checked with `git apply --check` against the monorepo, not applied, not deployed.**
+
+`games/{gameType}/leaderboards/{userId}` allows `write` to the owner with no limits, so a player can write any numbers into their own row (999999 XP, 500 wins) or delete it, and the new Game Hub leaderboard of the web shows those numbers to everybody. The patch keeps the row owner-written (the client still computes it, as `MatchmakingService.updateLeaderboard` does) but limits each write:
+
+- first write: `userId` is the player, `gamesPlayed == 1`, exactly one of wins, losses or draws is 1, XP between 0 and 100, win streak 0 or 1;
+- later writes: `gamesPlayed` +1, exactly one of wins, losses, draws +1 (none goes down), XP +0 to +100, win streak at most +1;
+- no delete.
+
+Both the Flutter and the web write are of that shape (`tests/integration/games.test.ts` runs a whole duel under both rule sets: `LEADERBOARD_PATCHED=1 FLULY_RULES=<patched rules>`). Not covered: a cheater can still play fake games one write at a time. Rollout check: rows written by old builds where `gamesPlayed` differs from wins+losses+draws would be refused on their next update; run a one-off query for such rows before deploying.

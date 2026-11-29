@@ -234,6 +234,51 @@ test.describe('a live room', () => {
 		await page.evaluate(() => (window as any).__flulyLive.remove());
 		await expect(page.getByTestId('rv-ended')).toHaveText('removed');
 	});
+	test('a ban seen in the room document also ends the LiveKit call', async ({ page }) => {
+		await seedFake(page, base());
+		await mockToken(page);
+		await page.goto('/speak/room/abc23');
+		await page.getByTestId('rv-join').click();
+		await expect(page.getByTestId('rv-people')).toBeVisible();
+		await page.getByTestId('rv-mic').click();
+		await expect(page.getByTestId('rv-mic')).toHaveAttribute('aria-pressed', 'true');
+		await page.evaluate(() => (window as any).__flulyFake.roomPatch('abc23', { bannedUserIds: ['u1'] }));
+		await expect(page.getByTestId('rv-ended')).toHaveText('removed');
+		expect((await live(page)).map((x) => x.op)).toContain('disconnect');
+	});
+	test('the host closing the room also ends the LiveKit call', async ({ page }) => {
+		await seedFake(page, base());
+		await mockToken(page);
+		await page.goto('/speak/room/abc23');
+		await page.getByTestId('rv-join').click();
+		await expect(page.getByTestId('rv-people')).toBeVisible();
+		await page.evaluate(() => (window as any).__flulyFake.roomPatch('abc23', null));
+		await expect(page.getByTestId('rv-ended')).toHaveText('lost');
+		expect((await live(page)).map((x) => x.op)).toContain('disconnect');
+	});
+	test('leaving the page while the join is on its way connects nothing and leaves no entry', async ({ page }) => {
+		await seedFake(page, base());
+		let release: () => void = () => {};
+		const held = new Promise<void>((r) => (release = r));
+		await page.route('https://linguaflowy.netlify.app/**', async (r) => {
+			await held;
+			await r.fulfill({ status: 200, json: { token: 'jwt-123' }, headers: { 'access-control-allow-origin': '*' } }).catch(() => {});
+		});
+		await page.goto('/speak/room/abc23');
+		await page.getByTestId('rv-join').click();
+		await page.evaluate(() => {
+			const a = document.createElement('a');
+			a.href = '/settings';
+			document.body.firstElementChild!.append(a);
+			a.click();
+		});
+		await expect(page).toHaveURL(/\/settings$/);
+		release();
+		await page.waitForTimeout(500);
+		const ops = ((await page.evaluate(() => (window as any).__flulyLiveLog)) ?? []).map((x: any) => x.op);
+		expect(ops).not.toContain('connect');
+		expect((await fake(page)).roomLog.map((x: any) => x.op)).not.toContain('joinRoom');
+	});
 	test('a failed connection leaves the lobby with a message and takes me out of the room again', async ({ page }) => {
 		await seedFake(page, base());
 		await mockToken(page);

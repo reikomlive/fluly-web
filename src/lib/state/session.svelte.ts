@@ -114,7 +114,7 @@ class Session {
 			if (profile === null) {
 				// Signed in without a users/{uid} document: Flutter creates its default profile (Google first
 				// sign-in, or a recovered account) and the person then goes through onboarding.
-				await backend.createProfile(u, u.provider === 'google.com' ? 'google' : 'recovery');
+				await backend.createProfile(u, u.provider === 'google.com' ? 'google' : u.provider === 'apple.com' ? 'apple' : 'recovery');
 				profile = await backend.getProfile(u.uid);
 			}
 		} catch {

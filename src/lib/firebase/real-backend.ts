@@ -24,6 +24,7 @@ import { NEARBY_BOX_LIMIT, NEARBY_COUNTRY_LIMIT, nearbyPeople } from '../domain/
 import { toPublicCard } from '../domain/social';
 import { overlayPrivate, splitProfileFields } from '../domain/profile-privacy';
 import { newUserDoc, registrationDoc } from '../domain/user-profile';
+import { appleFullName, appleUserDoc } from '../domain/apple-sign-in';
 import { resetOnboarding } from '../domain/onboarding';
 
 /** `_cleanLang`: the language part of a code such as pt-BR or pt_BR, lower case. */
@@ -190,6 +191,23 @@ export function createRealBackend(): Backend {
 			}
 		},
 
+		async signInWithApple() {
+			try {
+				const [auth, a] = await Promise.all([getAuthInstance(), import('firebase/auth')]);
+				const provider = new a.OAuthProvider('apple.com');
+				provider.addScope('email');
+				provider.addScope('name');
+				const cred = await a.signInWithPopup(auth, provider);
+				// Apple sends the name once, on the first consent: keep it on the Auth user like Flutter does.
+				const name = appleFullName(a.getAdditionalUserInfo(cred)?.profile as Record<string, unknown> | null | undefined);
+				if (name !== '') await a.updateProfile(cred.user, { displayName: name }).catch(() => undefined);
+				return 'ok';
+			} catch (e) {
+				const code = (e as { code?: string }).code ?? '';
+				return code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request' ? 'cancelled' : 'error';
+			}
+		},
+
 		async signInWithEmail(email, password): Promise<EmailSignInResult> {
 			try {
 				const [auth, a] = await Promise.all([getAuthInstance(), import('firebase/auth')]);
@@ -267,7 +285,8 @@ export function createRealBackend(): Backend {
 			const [db, f] = await Promise.all([getDb(), import('firebase/firestore')]);
 			const base = { email: user.email ?? '', displayName: user.displayName?.trim() || 'New User', photoUrl: user.photoUrl ?? null, createdAt: new Date() };
 			// Google first sign-in: AuthService.signInWithGoogle. Recovered account: AuthService.signIn (model defaults).
-			const doc = kind === 'google' ? registrationDoc(base) : newUserDoc(base);
+			// Apple first sign-in: AuthBloc._onAppleLoginRequested (empty name, no target language).
+			const doc = kind === 'apple' ? appleUserDoc(base) : kind === 'google' ? registrationDoc(base) : newUserDoc(base);
 			await createUserDocs(db, f, user.uid, doc);
 			resetOnboarding(browserPrefs()); // a new profile starts onboarding afresh, as Flutter does
 		},
@@ -610,7 +629,7 @@ export function createRealBackend(): Backend {
 				if (!snap.exists()) return null;
 				const x = snap.data() as Record<string, unknown>;
 				const ids = Array.isArray(x.lessonIds) ? x.lessonIds.map((v) => String(v).trim()).filter((v) => v !== '') : [];
-				return { id: snap.id, name: typeof x.name === 'string' ? x.name : 'Untitled', kind: typeof x.kind === 'string' ? x.kind : null, lessonIds: [...new Set(ids)] };
+				return { id: snap.id, name: typeof x.name === 'string' ? x.name : 'Untitled', kind: typeof x.kind === 'string' ? x.kind : null, lessonIds: [...new Set(ids)], language: typeof x.language === 'string' ? x.language : null };
 			} catch {
 				return null;
 			}
@@ -1365,6 +1384,11 @@ export function createRealBackend(): Backend {
 			const id = crypto.randomUUID();
 			await f.setDoc(f.doc(db, 'lessons', id), { ...lesson, id, userId: uid, originalAuthorId: original, isPublic: false, isFavorite: false, createdAt: f.Timestamp.now(), progress: 0, isLocal: false });
 			return true;
+		},
+
+		async saveGeneratedLesson(doc) {
+			const [db, f] = await Promise.all([getDb(), import('firebase/firestore')]);
+			await f.setDoc(f.doc(db, 'lessons', String(doc.id)), doc, { merge: true });
 		},
 
 		async searchCommunity(kind, query, language) {

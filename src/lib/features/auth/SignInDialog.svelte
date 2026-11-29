@@ -4,6 +4,7 @@
 	import { i18n } from '$lib/state/i18n.svelte';
 	import { session } from '$lib/state/session.svelte';
 	import Button from '$lib/ui/Button.svelte';
+	import { appleSignInEnabled } from './apple';
 
 	let { onclose }: { onclose: () => void } = $props();
 	const t = i18n.t;
@@ -28,6 +29,14 @@
 		if (r === 'error') message = t('Sign in failed. Please try again.');
 	}
 
+	async function apple() {
+		busy = true;
+		message = '';
+		const r = await (await getBackend()).signInWithApple();
+		busy = false;
+		if (r === 'error') message = t('Apple Sign In Failed');
+	}
+
 	async function withEmail(e: SubmitEvent) {
 		e.preventDefault();
 		busy = true;
@@ -44,6 +53,7 @@
 <dialog bind:this={dialog} class="dlg" aria-labelledby="signin-title" onclose={onclose} data-testid="signin-dialog">
 	<h2 id="signin-title">{t('Sign in')}</h2>
 	<Button variant="primary" onclick={google} disabled={busy} data-testid="google">{t('Continue with Google')}</Button>
+	{#if appleSignInEnabled()}<Button onclick={apple} disabled={busy} data-testid="apple">{t('Continue with Apple')}</Button>{/if}
 	<form onsubmit={withEmail}>
 		<label>{t('Email')}<input type="email" autocomplete="email" required bind:value={email} /></label>
 		<label>{t('Password')}<input type="password" autocomplete="current-password" required bind:value={password} /></label>

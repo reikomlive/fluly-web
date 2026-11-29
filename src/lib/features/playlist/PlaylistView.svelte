@@ -6,7 +6,7 @@
 	import { page } from '$app/state';
 	import { toCard, type LessonCard, type Section } from '$lib/domain/card';
 	import { parseLesson } from '$lib/domain/lesson';
-	import { resolvePlaylistTarget } from '$lib/domain/playlist';
+	import { orderByStoredIds, resolvePlaylistTarget } from '$lib/domain/playlist';
 	import { getLangCode } from '$lib/domain/language';
 	import { getBackend } from '$lib/firebase/backend';
 	import { i18n } from '$lib/state/i18n.svelte';
@@ -66,6 +66,23 @@
 		busy = false;
 	}
 
+	const MAX_CATALOG_PAGES = 30;
+	async function findInCatalog(lang: string, wanted: Set<string>): Promise<LessonCard[]> {
+		const found: LessonCard[] = [];
+		const manifest = await loadManifest(getLangCode(lang));
+		if (!manifest) return found;
+		let fetched = 0;
+		for (const sec of ['guided', 'audio', 'stories', 'native', 'other'] as Section[]) {
+			for (let p = 1; p <= (manifest.sections[sec]?.pages ?? 0) && wanted.size > 0 && fetched < MAX_CATALOG_PAGES; p++) {
+				fetched++;
+				for (const c of await loadPage(getLangCode(lang), sec, p)) {
+					if (wanted.delete(c.id)) found.push(c);
+				}
+			}
+		}
+		return found;
+	}
+
 	async function loadPlaylist(lang: string) {
 		const uid = session.user?.uid;
 		if (!uid) return void (state_ = session.status === 'guest' ? 'guest' : 'loading');
@@ -74,16 +91,21 @@
 		const pl = await backend.getPlaylist(uid, type);
 		if (!pl) return void (state_ = 'missing');
 		name = pl.name;
-		const out: LessonCard[] = [];
-		// Flutter fetches in chunks of 10; the order is the stored order, and ids that cannot be loaded are skipped there.
+		const own: LessonCard[] = [];
+		// Flutter fetches in chunks of 10 from the device cache and users/{uid}/lessons; ids that cannot be loaded are skipped there.
 		for (let i = 0; i < pl.lessonIds.length; i += 10) {
 			const chunk = pl.lessonIds.slice(i, i + 10);
 			const found = await Promise.all(chunk.map(async (id) => {
 				const raw = await backend.getOwnLesson(uid, id).catch(() => null);
 				return raw ? toCard(parseLesson(raw, id), uid) : null;
 			}));
-			out.push(...found.filter((c): c is LessonCard => c !== null));
+			own.push(...found.filter((c): c is LessonCard => c !== null));
 		}
+		// The web has no device cache: catalog lessons that were added to the playlist (Downloads, "add to playlist") are looked up in the
+		// playlist's language, section by section, until every missing id is found or the pages run out.
+		const missing = new Set(pl.lessonIds.filter((id) => !own.some((c) => c.id === id)));
+		const fromCatalog = missing.size > 0 ? await findInCatalog(pl.language || lang, missing) : [];
+		const out = orderByStoredIds(pl.lessonIds, [...own, ...fromCatalog]);
 		cards = out;
 		state_ = 'ready';
 	}

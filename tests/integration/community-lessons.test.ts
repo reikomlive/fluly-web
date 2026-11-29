@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { newLessonComment, parseLessonComment } from '../../src/lib/domain/community';
-import { adminGet, adminList, adminSet, backend, denied, signedInUser } from './helpers';
+import { PATCHED, adminGet, adminList, adminSet, backend, denied, signedInUser } from './helpers';
 
 const geo = (lat: number, lng: number) => ({ $geo: { lat, lng } });
 const lesson = (extra: Record<string, unknown> = {}) => ({ title: 'T', language: 'fr', isPublic: true, userId: 'author', likes: 0, commentCount: 0, views: 10, createdAt: new Date(), ...extra }) as never;
@@ -10,6 +10,12 @@ describe('shared lesson views', () => {
 		const b = await backend();
 		await signedInUser('views');
 		await adminSet('lessons/v1', lesson());
+		if (!PATCHED) {
+			// before firestore-rules-social.patch the counter update is refused for somebody else's lesson (swallowed, as in Flutter)
+			await b.incrementLessonViews('v1');
+			expect((await adminGet('lessons/v1'))?.views).toBe(10);
+			return;
+		}
 		await b.incrementLessonViews('v1');
 		await b.incrementLessonViews('v1');
 		expect((await adminGet('lessons/v1'))?.views).toBe(12);
@@ -28,6 +34,12 @@ describe('shared lesson comments', () => {
 		const b = await backend();
 		const me = await signedInUser('lc');
 		await adminSet('lessons/c1', lesson());
+		if (!PATCHED) {
+			// before firestore-rules-social.patch the commentCount bump is refused, so the whole batch is
+			expect(await denied(b.addLessonComment('c1', newLessonComment({ uid: me.uid, displayName: 'Ana', photoUrl: null, text: 'first' })))).toBeTruthy();
+			expect(await adminList('lessons/c1/comments')).toEqual([]);
+			return;
+		}
 		const seen: string[][] = [];
 		const stop = b.watchLessonComments('c1', (d) => seen.push(d.map((x) => String(x.data.text))));
 		await b.addLessonComment('c1', newLessonComment({ uid: me.uid, displayName: 'Ana', photoUrl: null, text: 'first' }));
@@ -52,7 +64,7 @@ describe('shared lesson comments', () => {
 	});
 
 	// backend-patches/firestore-lesson-comments.patch: set LESSON_COMMENTS_PATCHED=1 and FLULY_RULES to the patched rules to run the stricter half.
-	it('the comment rules: what the current rules allow and what the proposed patch forbids', async () => {
+	it.skipIf(!PATCHED)('the comment rules: what the current rules allow and what the proposed patch forbids', async () => {
 		const b = await backend();
 		const me = await signedInUser('lc3');
 		await adminSet('lessons/c3', lesson());
