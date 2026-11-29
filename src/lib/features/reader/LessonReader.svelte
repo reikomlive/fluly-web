@@ -377,10 +377,11 @@
 		gap: var(--space-3);
 		max-inline-size: 40rem;
 		margin: var(--space-6) auto calc(5rem + env(safe-area-inset-bottom, 0px));
-		padding: var(--space-4);
-		background: var(--c-surface);
-		border: 1px solid var(--c-border);
-		border-radius: var(--radius);
+		padding: var(--space-6);
+		background: linear-gradient(135deg, var(--c-surface), var(--c-surface-elevated));
+		border: 1px solid var(--c-border-strong);
+		border-radius: var(--radius-lg);
+		box-shadow: var(--c-shadow);
 	}
 	.finish h2,
 	.finish dl {
@@ -389,7 +390,7 @@
 	.finish dl {
 		display: flex;
 		flex-wrap: wrap;
-		gap: var(--space-4);
+		gap: var(--space-6);
 	}
 	.finish dt {
 		color: var(--c-muted);
@@ -397,8 +398,9 @@
 	}
 	.finish dd {
 		margin: 0;
-		font-size: 1.25rem;
+		font-size: 1.375rem;
 		font-weight: 800;
+		color: var(--c-gold);
 	}
 	.bar {
 		position: fixed;
@@ -412,8 +414,10 @@
 		justify-content: space-between;
 		padding: var(--space-2) var(--space-4);
 		padding-block-end: calc(var(--space-2) + env(safe-area-inset-bottom, 0px));
-		background: var(--c-surface);
+		background: color-mix(in srgb, var(--c-surface-elevated) 88%, transparent);
+		backdrop-filter: blur(14px);
 		border-block-start: 1px solid var(--c-border);
+		box-shadow: 0 -4px 20px rgba(10, 8, 30, 0.14);
 	}
 	.group {
 		display: flex;

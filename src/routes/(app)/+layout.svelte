@@ -73,13 +73,16 @@
 {#if update}<update.Prompt handle={update.handle} />{/if}
 <div class="shell">
 	<header class="top">
-		<a class="brand" href="/" data-sveltekit-reload>Fluly</a>
+		<a class="brand" href="/" data-sveltekit-reload>
+			<span class="brand-dot" aria-hidden="true"></span>
+			<span>Fluly</span>
+		</a>
 		<!-- App links are client-side navigation, so audio keeps playing between them. -->
 		<nav class="links" aria-label="App">
-			<a href="/home" data-testid="nav-home">Home</a>
-			<a href="/library" data-testid="nav-library">Library</a>
-			<a href="/community/feed" data-testid="nav-community">Community</a>
-			<a href="/people" data-testid="nav-people">People</a>
+			<a href="/home" aria-current={page.url.pathname === '/home' ? 'page' : undefined} data-testid="nav-home">Home</a>
+			<a href="/library" aria-current={page.url.pathname.startsWith('/library') ? 'page' : undefined} data-testid="nav-library">Library</a>
+			<a href="/community/feed" aria-current={page.url.pathname.startsWith('/community') ? 'page' : undefined} data-testid="nav-community">Community</a>
+			<a href="/people" aria-current={page.url.pathname.startsWith('/people') ? 'page' : undefined} data-testid="nav-people">People</a>
 		</nav>
 	</header>
 	<main id="main" tabindex="-1">
@@ -90,32 +93,61 @@
 
 <style>
 	.top {
+		position: sticky;
+		inset-block-start: 0;
+		z-index: 40;
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
+		gap: var(--space-2);
 		min-block-size: var(--bar-height);
 		padding-inline: var(--space-4);
+		background: color-mix(in srgb, var(--c-bg) 86%, transparent);
+		backdrop-filter: blur(14px);
 		border-block-end: 1px solid var(--c-border);
 	}
 	.links {
 		display: flex;
 		flex-wrap: wrap;
-		gap: var(--space-2);
+		gap: var(--space-1);
 		margin-inline-start: auto;
 	}
 	.links a {
 		display: inline-flex;
 		align-items: center;
-		min-block-size: 2.75rem;
+		min-block-size: 2.5rem;
 		padding-inline: var(--space-3);
+		color: var(--c-muted);
+		font-weight: 600;
+		font-size: 0.9375rem;
+		text-decoration: none;
+		border-radius: var(--radius);
+		transition: color var(--duration-fast) var(--ease-out), background var(--duration-fast) var(--ease-out);
+	}
+	.links a:hover {
+		color: var(--c-text);
+		background: var(--c-accent-soft);
+	}
+	.links a[aria-current='page'] {
+		color: var(--c-text);
+		background: var(--c-accent-soft);
+	}
+	.brand {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--space-2);
+		font-weight: 800;
+		font-size: 1.25rem;
+		letter-spacing: -0.02em;
 		color: var(--c-text);
 		text-decoration: none;
 	}
-	.brand {
-		font-weight: 800;
-		font-size: 1.25rem;
-		color: var(--c-text);
-		text-decoration: none;
+	.brand-dot {
+		inline-size: 0.75rem;
+		block-size: 0.75rem;
+		border-radius: 999px;
+		background: var(--c-accent-grad, var(--c-accent));
+		box-shadow: 0 0 12px var(--c-accent);
 	}
 	main:focus {
 		outline: none;

@@ -131,10 +131,11 @@
 	.card {
 		display: grid;
 		gap: var(--space-2);
-		padding: var(--space-4);
-		background: var(--c-surface);
-		border: 1px solid var(--c-border);
-		border-radius: var(--radius);
+		padding: var(--space-5, var(--space-4));
+		background: linear-gradient(135deg, var(--c-surface), var(--c-surface-elevated));
+		border: 1px solid var(--c-border-strong);
+		border-radius: var(--radius-lg);
+		box-shadow: var(--c-shadow);
 	}
 	h2,
 	p {
@@ -152,14 +153,18 @@
 		margin-block-start: var(--space-2);
 	}
 	.chip {
-		padding: 0.125rem 0.625rem;
+		padding: 0.2rem 0.7rem;
+		background: var(--c-accent-soft);
 		border: 1px solid var(--c-border);
 		border-radius: 999px;
 		font-size: 0.8125rem;
+		font-weight: 600;
 	}
 	.big {
-		font-size: 2.25rem;
+		font-size: 2.5rem;
 		font-weight: 800;
+		color: var(--c-gold);
+		line-height: 1;
 	}
 	.now {
 		display: flex;
@@ -203,9 +208,10 @@
 		font-size: 0.9375rem;
 	}
 	li[data-status='practiced'] .dot {
-		background: var(--c-accent, #6d28d9);
-		border-color: var(--c-accent, #6d28d9);
-		color: #fff;
+		background: var(--c-accent-grad, var(--c-accent));
+		border-color: transparent;
+		color: var(--c-accent-text);
+		box-shadow: var(--c-glow);
 	}
 	li[data-status='freeze'] .dot,
 	li[data-status='grace'] .dot,

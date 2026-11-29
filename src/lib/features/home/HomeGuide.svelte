@@ -41,10 +41,11 @@
 	.guide {
 		display: grid;
 		gap: var(--space-2);
-		padding: var(--space-4);
+		padding: var(--space-5, var(--space-4));
 		color: #fff;
-		background: linear-gradient(135deg, #5c45e8, #2e7bea);
-		border-radius: 1.25rem;
+		background: var(--c-accent-grad, linear-gradient(135deg, #5b52f0, #7c6fff));
+		border-radius: var(--radius-xl);
+		box-shadow: var(--c-shadow-hover);
 	}
 	.guide :global(h2),
 	.guide p {

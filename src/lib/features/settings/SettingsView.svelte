@@ -159,6 +159,11 @@
 	.set > section {
 		display: grid;
 		gap: var(--space-3);
+		padding: var(--space-4);
+		background: var(--c-surface);
+		border: 1px solid var(--c-border);
+		border-radius: var(--radius-lg);
+		box-shadow: var(--c-shadow);
 	}
 	label {
 		display: grid;

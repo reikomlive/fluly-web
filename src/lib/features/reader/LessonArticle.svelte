@@ -59,8 +59,9 @@
 		inline-size: 100%;
 		aspect-ratio: 16 / 9;
 		margin-block-end: var(--space-4);
-		background: var(--c-border);
-		border-radius: var(--radius);
+		background: var(--c-surface-subtle);
+		border-radius: var(--radius-lg);
+		box-shadow: var(--c-shadow);
 		overflow: hidden;
 	}
 	.media img {
@@ -72,14 +73,15 @@
 		font-family: var(--reader-font);
 		font-size: calc(1.25rem * var(--reader-scale));
 		line-height: var(--reader-line-height);
-		border-radius: var(--radius);
+		border-radius: var(--radius-lg);
 	}
 	.text p {
 		margin: 0 0 var(--space-4);
-		padding-inline: var(--space-2);
-		border-radius: 0.375rem;
+		padding: var(--space-1) var(--space-2);
+		border-radius: var(--radius-sm);
 		overflow-wrap: anywhere;
 		scroll-margin-block: 30vh;
+		transition: background var(--duration-fast) var(--ease-out);
 	}
 	.text p[aria-current='true'] {
 		background: var(--c-active);

@@ -334,35 +334,50 @@
 		min-block-size: 2.75rem;
 		padding-inline: var(--space-4);
 		font: inherit;
+		font-weight: 600;
 		color: var(--c-text);
 		background: var(--c-surface);
 		border: 1px solid var(--c-border);
 		border-radius: var(--radius);
 		cursor: pointer;
+		transition:
+			transform var(--duration-fast) var(--ease-out),
+			background var(--duration-fast) var(--ease-out),
+			border-color var(--duration-fast) var(--ease-out);
+	}
+	.tabs button:hover,
+	.opt:hover:not([disabled]) {
+		border-color: var(--c-border-strong);
+		background: var(--c-surface-elevated);
+		transform: translateY(-1px);
 	}
 	.tabs button.on {
-		background: var(--c-accent);
+		background: var(--c-accent-grad, var(--c-accent));
 		color: var(--c-accent-text);
-		border-color: var(--c-accent);
+		border-color: transparent;
+		box-shadow: var(--c-glow);
 	}
 	.progress {
-		block-size: 0.375rem;
-		background: var(--c-border);
-		border-radius: 0.25rem;
+		block-size: 0.5rem;
+		background: var(--c-surface-subtle);
+		border-radius: 999px;
 		overflow: hidden;
 	}
 	.progress span {
 		display: block;
 		block-size: 100%;
-		background: var(--c-accent);
+		background: var(--c-accent-grad, var(--c-accent));
+		border-radius: 999px;
+		transition: inline-size var(--duration-base) var(--ease-out);
 	}
 	.card {
 		display: grid;
 		gap: var(--space-3);
 		padding: var(--space-6);
-		background: var(--c-surface);
-		border: 2px solid var(--c-accent);
-		border-radius: 1.5rem;
+		background: linear-gradient(145deg, var(--c-surface), var(--c-surface-elevated));
+		border: 2px solid var(--c-border-strong);
+		border-radius: var(--radius-xl);
+		box-shadow: var(--c-shadow-hover);
 	}
 	.card h2 {
 		font-size: 2.125rem;

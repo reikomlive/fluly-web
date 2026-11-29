@@ -172,24 +172,35 @@
 		min-block-size: 2.75rem;
 		padding-inline: var(--space-4);
 		font: inherit;
+		font-weight: 600;
 		color: var(--c-text);
 		background: var(--c-surface);
 		border: 1px solid var(--c-border);
-		border-radius: var(--radius);
+		border-radius: 999px;
 		cursor: pointer;
+		transition:
+			background var(--duration-fast) var(--ease-out),
+			border-color var(--duration-fast) var(--ease-out),
+			transform var(--duration-fast) var(--ease-out);
+	}
+	.filters button:hover {
+		border-color: var(--c-border-strong);
+		background: var(--c-accent-soft);
 	}
 	.filters button.on {
-		background: var(--c-accent);
+		background: var(--c-accent-grad, var(--c-accent));
 		color: var(--c-accent-text);
-		border-color: var(--c-accent);
+		border-color: transparent;
+		box-shadow: var(--c-glow);
 	}
 	.filters button.on .muted {
 		color: inherit;
+		opacity: 0.9;
 	}
 	.list {
 		display: grid;
-		gap: var(--space-3);
-		grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+		gap: var(--space-4);
+		grid-template-columns: repeat(auto-fill, minmax(15.5rem, 1fr));
 	}
 	.playlists {
 		margin: 0;

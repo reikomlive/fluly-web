@@ -68,10 +68,21 @@
 		padding: var(--space-4);
 		inline-size: auto;
 		color: var(--c-text);
-		background: var(--c-surface);
-		border: 1px solid var(--c-border);
-		border-radius: var(--radius);
-		box-shadow: 0 8px 28px rgb(0 0 0 / 0.25);
+		background: var(--c-surface-elevated);
+		border: 1px solid var(--c-border-strong);
+		border-radius: var(--radius-lg);
+		box-shadow: var(--c-shadow-hover);
+		animation: cardIn var(--duration-base) var(--ease-out);
+	}
+	@keyframes cardIn {
+		from {
+			opacity: 0;
+			transform: translateY(10px) scale(0.98);
+		}
+		to {
+			opacity: 1;
+			transform: translateY(0) scale(1);
+		}
 	}
 	@media (min-width: 901px) {
 		.card {

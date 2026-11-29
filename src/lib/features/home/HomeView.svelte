@@ -268,15 +268,28 @@
 	.opt {
 		padding: var(--space-1) var(--space-3);
 		font: inherit;
+		font-size: 0.9rem;
+		font-weight: 500;
 		color: inherit;
 		background: var(--c-surface);
 		border: 1px solid var(--c-border);
 		border-radius: 999px;
 		cursor: pointer;
+		transition:
+			background var(--duration-fast) var(--ease-out),
+			border-color var(--duration-fast) var(--ease-out),
+			transform var(--duration-fast) var(--ease-out);
+	}
+	.opt:hover {
+		border-color: var(--c-border-strong);
+		background: var(--c-accent-soft);
 	}
 	.opt[aria-pressed='true'] {
-		border-color: var(--c-accent, #6d28d9);
-		font-weight: 800;
+		background: var(--c-accent-grad, var(--c-accent));
+		color: var(--c-accent-text);
+		border-color: transparent;
+		font-weight: 700;
+		box-shadow: var(--c-glow);
 	}
 	.sub {
 		margin: 0;
@@ -286,17 +299,26 @@
 	.home {
 		display: grid;
 		gap: var(--space-6);
-		max-inline-size: 72rem;
+		max-inline-size: 74rem;
 		margin-inline: auto;
-		padding: var(--space-4);
+		padding: var(--space-6) var(--space-4);
 	}
 	h1,
 	h2 {
 		margin: 0;
 	}
 	.lang {
-		margin: var(--space-1) 0 0;
+		display: inline-flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--space-2);
+		margin: var(--space-2) 0 0;
+		padding: var(--space-1) var(--space-3);
 		color: var(--c-muted);
+		background: var(--c-surface);
+		border: 1px solid var(--c-border);
+		border-radius: 999px;
+		font-size: 0.9rem;
 	}
 	.banner {
 		display: flex;
@@ -304,18 +326,20 @@
 		gap: var(--space-3);
 		align-items: center;
 		justify-content: space-between;
-		padding: var(--space-3) var(--space-4);
-		background: var(--c-surface);
-		border: 1px solid var(--c-border);
-		border-radius: var(--radius);
+		padding: var(--space-4);
+		background: linear-gradient(135deg, var(--c-accent-soft), var(--c-gold-soft));
+		border: 1px solid var(--c-border-strong);
+		border-radius: var(--radius-lg);
+		box-shadow: var(--c-shadow);
 	}
 	.banner p {
 		margin: 0;
+		font-weight: 500;
 	}
 	.grid {
 		display: grid;
-		gap: var(--space-3);
-		grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+		gap: var(--space-4);
+		grid-template-columns: repeat(auto-fill, minmax(15.5rem, 1fr));
 		margin-block-start: var(--space-3);
 	}
 	.one {

@@ -85,10 +85,11 @@
 	.can {
 		display: grid;
 		gap: var(--space-2);
-		padding: var(--space-3);
+		padding: var(--space-4);
 		background: var(--c-surface);
 		border: 1px solid var(--c-border);
-		border-radius: var(--radius);
+		border-radius: var(--radius-lg);
+		box-shadow: var(--c-shadow);
 	}
 	.plain {
 		display: grid;
@@ -99,8 +100,8 @@
 	}
 	.grid {
 		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
-		gap: var(--space-2);
+		grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+		gap: var(--space-3);
 		margin: 0;
 		padding: 0;
 		list-style: none;
@@ -111,10 +112,17 @@
 		padding: var(--space-3);
 		background: var(--c-surface);
 		border: 1px solid var(--c-border);
-		border-radius: var(--radius);
+		border-radius: var(--radius-lg);
+		box-shadow: var(--c-shadow);
+		transition: transform var(--duration-fast) var(--ease-out), border-color var(--duration-fast) var(--ease-out);
+	}
+	.ability:hover {
+		transform: translateY(-2px);
+		border-color: var(--c-border-strong);
 	}
 	.lvl {
 		text-align: end;
+		color: var(--c-gold);
 	}
 	.ev {
 		display: flex;
@@ -123,5 +131,6 @@
 	}
 	progress {
 		inline-size: 100%;
+		accent-color: var(--c-accent);
 	}
 </style>

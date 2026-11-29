@@ -40,8 +40,10 @@
 		gap: var(--space-3);
 		padding: var(--space-2) var(--space-4);
 		padding-block-end: calc(var(--space-2) + env(safe-area-inset-bottom, 0px));
-		background: var(--c-surface);
-		border-block-start: 1px solid var(--c-border);
+		background: color-mix(in srgb, var(--c-surface-elevated) 88%, transparent);
+		backdrop-filter: blur(14px);
+		border-block-start: 1px solid var(--c-border-strong);
+		box-shadow: 0 -4px 20px rgba(10, 8, 30, 0.14);
 	}
 	.title {
 		flex: 1;

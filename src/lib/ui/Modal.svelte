@@ -15,17 +15,30 @@
 
 <style>
 	.modal {
-		max-inline-size: min(28rem, calc(100vw - 2rem));
-		padding: var(--space-4);
+		max-inline-size: min(30rem, calc(100vw - 2rem));
+		padding: var(--space-6);
 		color: var(--c-text);
-		background: var(--c-surface);
-		border: 1px solid var(--c-border);
-		border-radius: var(--radius);
+		background: var(--c-surface-elevated);
+		border: 1px solid var(--c-border-strong);
+		border-radius: var(--radius-lg);
+		box-shadow: var(--c-shadow-hover);
+		animation: modalIn var(--duration-base) var(--ease-out);
 	}
 	.modal::backdrop {
-		background: rgb(0 0 0 / 0.5);
+		background: rgb(10 8 30 / 0.65);
+		backdrop-filter: blur(6px);
 	}
 	h2 {
 		margin: 0 0 var(--space-3);
+	}
+	@keyframes modalIn {
+		from {
+			opacity: 0;
+			transform: translateY(8px) scale(0.98);
+		}
+		to {
+			opacity: 1;
+			transform: translateY(0) scale(1);
+		}
 	}
 </style>

@@ -25,11 +25,11 @@
 <style>
 	.badge {
 		margin-inline-start: var(--space-1);
-		padding: 0 0.4rem;
+		padding: 0.1rem 0.45rem;
 		font-size: 0.75rem;
 		font-weight: 800;
-		color: #fff;
-		background: var(--c-accent, #6d28d9);
+		color: #1e1b4b;
+		background: var(--c-gold-bright, #fcd34d);
 		border-radius: 999px;
 	}
 	.tabs {
@@ -37,21 +37,37 @@
 		gap: var(--space-2);
 		overflow-x: auto;
 		padding: var(--space-2) var(--space-4);
+		background: var(--c-surface-subtle);
 		border-block-end: 1px solid var(--c-border);
+		scrollbar-width: none;
+	}
+	.tabs::-webkit-scrollbar {
+		display: none;
 	}
 	a {
 		display: inline-flex;
 		align-items: center;
-		min-block-size: 2.75rem;
+		min-block-size: 2.625rem;
 		padding-inline: var(--space-4);
-		color: var(--c-text);
+		color: var(--c-muted);
+		font-weight: 600;
+		font-size: 0.9375rem;
 		text-decoration: none;
-		border-radius: var(--radius);
+		border-radius: 999px;
 		white-space: nowrap;
+		transition:
+			color var(--duration-fast) var(--ease-out),
+			background var(--duration-fast) var(--ease-out),
+			transform var(--duration-fast) var(--ease-out);
+	}
+	a:hover {
+		color: var(--c-text);
+		background: var(--c-accent-soft);
 	}
 	a[aria-current='page'] {
-		background: var(--c-accent);
+		background: var(--c-accent-grad, var(--c-accent));
 		color: var(--c-accent-text);
-		font-weight: 600;
+		font-weight: 700;
+		box-shadow: var(--c-glow);
 	}
 </style>

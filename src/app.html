@@ -11,7 +11,10 @@
 				try {
 					var g = function (k) { var v = localStorage.getItem('flutter.' + k); return v === null ? null : JSON.parse(v); };
 					var r = document.documentElement, st = g('appThemeStyle'), rd = g('readerTheme');
-					if (typeof st === 'number' && st >= 0 && st < 4) r.dataset.theme = st === 1 || st === 3 ? 'dark' : 'light';
+					if (typeof st === 'number' && st >= 0 && st < 4) {
+						r.dataset.theme = st === 1 || st === 3 ? 'dark' : 'light';
+						r.dataset.themeStyle = ['standardLight', 'standardDark', 'brandedLight', 'brandedDark'][st];
+					}
 					if (typeof rd === 'number' && rd >= 0 && rd < 3) r.dataset.readerTheme = ['light', 'dark', 'sepia'][rd];
 					var fs = g('fontScale'), lh = g('lineHeight'), ff = g('fontFamily');
 					if (typeof fs === 'number') r.style.setProperty('--reader-scale', String(fs));

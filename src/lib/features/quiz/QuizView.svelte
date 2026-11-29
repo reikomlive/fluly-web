@@ -238,6 +238,7 @@
 	.top progress {
 		flex: 1;
 		block-size: 0.5rem;
+		accent-color: var(--c-accent);
 	}
 	.x {
 		inline-size: 2.75rem;

@@ -12,8 +12,13 @@ const FAMILIES: Record<string, string> = {
 export function applyAppearance(): void {
 	const s = loadSettings(browserPrefs());
 	const root = document.documentElement;
-	if (s.appThemeStyle) root.dataset.theme = isDarkStyle(s.appThemeStyle) ? 'dark' : 'light';
-	else delete root.dataset.theme; // never chosen: follow the system
+	if (s.appThemeStyle) {
+		root.dataset.theme = isDarkStyle(s.appThemeStyle) ? 'dark' : 'light';
+		root.dataset.themeStyle = s.appThemeStyle;
+	} else {
+		delete root.dataset.theme; // never chosen: follow the system
+		delete root.dataset.themeStyle;
+	}
 	if (s.readerTheme) root.dataset.readerTheme = s.readerTheme;
 	else delete root.dataset.readerTheme;
 	// Only values the person chose are applied: the defaults of the server-rendered page stay as they are, so nothing shifts at load.
