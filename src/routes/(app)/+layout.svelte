@@ -61,6 +61,31 @@
 		};
 	});
 
+	// The Learn tab row. Labels are translated once the i18n module has loaded (after mount, so it stays out of the lesson
+	// page's first load); the Inbox unread badge (session + chat listener) loads only on app screens, never on lesson pages.
+	const TABS = [
+		['home', 'Home', '/home'],
+		['library', 'Library', '/library'],
+		['review', 'Review', '/vocabulary'],
+		['speak', 'Speak', '/speak'],
+		['practice', 'Practice', '/practice'],
+		['inbox', 'Inbox', '/inbox'],
+		['community', 'Community', '/community/feed'],
+		['people', 'People', '/people']
+	] as const;
+	const currentTab = $derived(TABS.find(([, , href]) => page.url.pathname === href || page.url.pathname.startsWith(href.replace(/\/feed$/, '') + '/'))?.[0] ?? (page.url.pathname === '/community' ? 'community' : ''));
+	let tr = $state<((key: string) => string) | null>(null);
+	let inbox = $state<typeof import('$lib/features/inbox/unread.svelte') | null>(null);
+	onMount(() => void import('$lib/state/i18n.svelte').then((m) => (tr = m.i18n.t)));
+	$effect(() => {
+		if (!page.url.pathname.startsWith('/lesson/') && !inbox) void import('$lib/features/inbox/unread.svelte').then((m) => (inbox = m));
+	});
+	$effect(() => inbox?.unread.sync());
+	// On a phone the row scrolls sideways: keep the current tab in view.
+	$effect(() => {
+		if (currentTab) document.querySelector(`[data-testid="tab-${currentTab}"]`)?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+	});
+
 	// The bar's code loads only once audio has been handed over to it.
 	let NowPlayingBar = $state<typeof import('$lib/features/playback/NowPlayingBar.svelte').default | null>(null);
 	$effect(() => {
@@ -75,12 +100,13 @@
 <div class="shell">
 	<Header inApp current="learn" />
 	<header class="top">
-		<!-- App links are client-side navigation, so audio keeps playing between them. -->
-		<nav class="links" aria-label="App">
-			<a href="/home" aria-current={page.url.pathname === '/home' ? 'page' : undefined} data-testid="nav-home">Home</a>
-			<a href="/library" aria-current={page.url.pathname.startsWith('/library') ? 'page' : undefined} data-testid="nav-library">Library</a>
-			<a href="/community/feed" aria-current={page.url.pathname.startsWith('/community') ? 'page' : undefined} data-testid="nav-community">Community</a>
-			<a href="/people" aria-current={page.url.pathname.startsWith('/people') ? 'page' : undefined} data-testid="nav-people">People</a>
+		<!-- The one Learn tab row (it replaced the separate per-screen tabs). Client-side links, so audio keeps playing. -->
+		<nav class="links" aria-label={tr ? tr('Main') : 'Main'}>
+			{#each TABS as [id, label, href] (id)}
+				<a {href} aria-current={id === currentTab ? 'page' : undefined} data-testid="tab-{id}"
+					>{tr ? tr(label) : label}{#if id === 'inbox' && inbox && inbox.unread.count > 0}<span class="badge" data-testid="tab-inbox-badge">{inbox.unread.count}</span>{/if}</a
+				>
+			{/each}
 		</nav>
 	</header>
 	<main id="main" tabindex="-1">
@@ -107,20 +133,27 @@
 	}
 	.links {
 		display: flex;
-		flex-wrap: wrap;
-		justify-content: center;
-		gap: var(--space-1);
+		justify-content: safe center;
+		gap: var(--space-2);
+		max-inline-size: 100%;
+		overflow-x: auto;
+		scrollbar-width: none;
+		padding-block: var(--space-2);
+	}
+	.links::-webkit-scrollbar {
+		display: none;
 	}
 	.links a {
 		display: inline-flex;
 		align-items: center;
-		min-block-size: 2.5rem;
-		padding-inline: var(--space-3);
+		min-block-size: 2.625rem;
+		padding-inline: var(--space-4);
 		color: var(--c-muted);
 		font-weight: 600;
 		font-size: 0.9375rem;
 		text-decoration: none;
-		border-radius: var(--radius);
+		white-space: nowrap;
+		border-radius: 999px;
 		transition: color var(--duration-fast) var(--ease-out), background var(--duration-fast) var(--ease-out);
 	}
 	.links a:hover {
@@ -128,8 +161,19 @@
 		background: var(--c-accent-soft);
 	}
 	.links a[aria-current='page'] {
-		color: var(--c-text);
-		background: var(--c-accent-soft);
+		background: var(--c-accent-grad, var(--c-accent));
+		color: var(--c-accent-text);
+		font-weight: 700;
+		box-shadow: var(--c-glow);
+	}
+	.badge {
+		margin-inline-start: var(--space-1);
+		padding: 0.1rem 0.45rem;
+		font-size: 0.75rem;
+		font-weight: 800;
+		color: #1e1b4b;
+		background: var(--c-gold-bright, #fcd34d);
+		border-radius: 999px;
 	}
 	main:focus {
 		outline: none;

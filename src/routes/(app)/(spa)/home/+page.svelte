@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
-	import AppTabs from '$lib/features/home/AppTabs.svelte';
 	import HomeView from '$lib/features/home/HomeView.svelte';
 	import DailyReminder from '$lib/features/streak/DailyReminder.svelte';
 
@@ -21,7 +20,6 @@
 	<meta name="robots" content="noindex" />
 </svelte:head>
 
-<AppTabs current="home" />
 {#if tab !== 'library' && tab !== 'review' && tab !== 'inbox' && tab !== 'practice' && tab !== 'admin'}
 	<HomeView />
 	<DailyReminder />

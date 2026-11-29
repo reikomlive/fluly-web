@@ -1,5 +1,4 @@
 <script lang="ts">
-	import AppTabs from '$lib/features/home/AppTabs.svelte';
 	import VocabularyView from '$lib/features/vocab/VocabularyView.svelte';
 
 	// ReviewSessionView._showFinalSessionResults: StreakTracker.record(flashcardReview, sessionStartedAt, sessionTimeZoneId, xpEarned: total)
@@ -15,5 +14,4 @@
 	<meta name="robots" content="noindex" />
 </svelte:head>
 
-<AppTabs current="review" />
 <VocabularyView onSessionComplete={recordStreak} />
