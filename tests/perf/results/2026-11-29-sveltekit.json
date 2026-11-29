@@ -1,22 +1,22 @@
 {
   "target": "https://fluuuly--preview-c5679rnl.web.app",
   "runs": 5,
-  "date": "2026-11-29T20:55:30.827Z",
+  "date": "2026-11-29T21:43:35.496Z",
   "results": [
     {
       "name": "short storybook (en)",
       "path": "/lesson/story_en_0001_a-very-tall-man",
       "runs": 5,
       "median": {
-        "lcp": 967.226,
+        "lcp": 986.981,
         "cls": 0,
-        "tbt": 0,
-        "fcp": 949.8589999999999,
-        "jsBytes": 52997,
-        "cssBytes": 5545,
-        "htmlBytes": 3176,
-        "totalBytes": 62680,
-        "perfScore": 1,
+        "tbt": 31.999999999999886,
+        "fcp": 986.981,
+        "jsBytes": 70164,
+        "cssBytes": 6726,
+        "htmlBytes": 3131,
+        "totalBytes": 80905,
+        "perfScore": 0.98,
         "a11yScore": 1
       }
     },
@@ -25,14 +25,14 @@
       "path": "/lesson/yt_OgJDt2MDNi4",
       "runs": 5,
       "median": {
-        "lcp": 1340.209,
+        "lcp": 1531.575,
         "cls": 0,
-        "tbt": 75,
-        "fcp": 1017.087,
-        "jsBytes": 52869,
-        "cssBytes": 5644,
-        "htmlBytes": 6149,
-        "totalBytes": 83061,
+        "tbt": 41,
+        "fcp": 1098.461,
+        "jsBytes": 69892,
+        "cssBytes": 6723,
+        "htmlBytes": 6099,
+        "totalBytes": 101100,
         "perfScore": 1,
         "a11yScore": 1
       }
@@ -42,14 +42,14 @@
       "path": "/lesson/yt_JZg90ozHzN4",
       "runs": 5,
       "median": {
-        "lcp": 1003.279,
+        "lcp": 1169.446,
         "cls": 0,
-        "tbt": 5.684341886080802e-14,
-        "fcp": 1003.279,
-        "jsBytes": 52858,
-        "cssBytes": 5652,
-        "htmlBytes": 8876,
-        "totalBytes": 68365,
+        "tbt": 0,
+        "fcp": 1169.446,
+        "jsBytes": 69940,
+        "cssBytes": 6601,
+        "htmlBytes": 8824,
+        "totalBytes": 86350,
         "perfScore": 1,
         "a11yScore": 1
       }
@@ -59,14 +59,14 @@
       "path": "/lesson/pod_7f28bab40269018c464f63d2",
       "runs": 5,
       "median": {
-        "lcp": 1340.299,
+        "lcp": 1257.653,
         "cls": 0,
-        "tbt": 0,
-        "fcp": 1340.299,
-        "jsBytes": 52864,
-        "cssBytes": 5657,
-        "htmlBytes": 46388,
-        "totalBytes": 105886,
+        "tbt": 37,
+        "fcp": 1257.653,
+        "jsBytes": 70125,
+        "cssBytes": 6600,
+        "htmlBytes": 46490,
+        "totalBytes": 124192,
         "perfScore": 1,
         "a11yScore": 1
       }
@@ -76,14 +76,14 @@
       "path": "/lesson/yt_qKQK-QZX4AY",
       "runs": 5,
       "median": {
-        "lcp": 1357.723,
+        "lcp": 1436.867,
         "cls": 0,
         "tbt": 0,
-        "fcp": 1057.723,
-        "jsBytes": 53026,
-        "cssBytes": 5562,
-        "htmlBytes": 10930,
-        "totalBytes": 79355,
+        "fcp": 1137.336,
+        "jsBytes": 70044,
+        "cssBytes": 6634,
+        "htmlBytes": 10888,
+        "totalBytes": 97443,
         "perfScore": 1,
         "a11yScore": 1
       }

@@ -93,6 +93,12 @@
     background-color: #1e1b4b;
   }
 
+  /* In Learn the header spans the full width (as YouTube's does), so the logo sits above the sidebar. */
+  .site-header.in-app .header-content {
+    max-width: none;
+    padding-inline: 1.25rem;
+  }
+
   /* ── Layout (self-contained: same box as the marketing .container, so it renders the same without global.css) ── */
   .header-content {
     max-width: 1140px;

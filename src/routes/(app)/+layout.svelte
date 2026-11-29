@@ -61,29 +61,13 @@
 		};
 	});
 
-	// The Learn tab row. Labels are translated once the i18n module has loaded (after mount, so it stays out of the lesson
-	// page's first load); the Inbox unread badge (session + chat listener) loads only on app screens, never on lesson pages.
-	const TABS = [
-		['home', 'Home', '/home'],
-		['library', 'Library', '/library'],
-		['review', 'Review', '/vocabulary'],
-		['speak', 'Speak', '/speak'],
-		['practice', 'Practice', '/practice'],
-		['inbox', 'Inbox', '/inbox'],
-		['community', 'Community', '/community/feed'],
-		['people', 'People', '/people']
-	] as const;
-	const currentTab = $derived(TABS.find(([, , href]) => page.url.pathname === href || page.url.pathname.startsWith(href.replace(/\/feed$/, '') + '/'))?.[0] ?? (page.url.pathname === '/community' ? 'community' : ''));
-	let tr = $state<((key: string) => string) | null>(null);
-	let inbox = $state<typeof import('$lib/features/inbox/unread.svelte') | null>(null);
-	onMount(() => void import('$lib/state/i18n.svelte').then((m) => (tr = m.i18n.t)));
+	// The Learn navigation (sidebar on desktop, row on phones) is its own component, fetched after the page has loaded, so
+	// it is never in a page's first load (the lesson page keeps its budget). Its space is reserved from the first paint, so
+	// nothing shifts when it arrives. It shows on lesson pages too: leaving a lesson through it keeps the audio playing.
+	const showNav = true;
+	let LearnNav = $state<typeof import('$lib/features/learn/LearnNav.svelte').default | null>(null);
 	$effect(() => {
-		if (!page.url.pathname.startsWith('/lesson/') && !inbox) void import('$lib/features/inbox/unread.svelte').then((m) => (inbox = m));
-	});
-	$effect(() => inbox?.unread.sync());
-	// On a phone the row scrolls sideways: keep the current tab in view.
-	$effect(() => {
-		if (currentTab) document.querySelector(`[data-testid="tab-${currentTab}"]`)?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+		if (showNav && !LearnNav) void import('$lib/features/learn/LearnNav.svelte').then((m) => (LearnNav = m.default));
 	});
 
 	// The bar's code loads only once audio has been handed over to it.
@@ -99,81 +83,42 @@
 {#if update}<update.Prompt handle={update.handle} />{/if}
 <div class="shell">
 	<Header inApp current="learn" />
-	<header class="top">
-		<!-- The one Learn tab row (it replaced the separate per-screen tabs). Client-side links, so audio keeps playing. -->
-		<nav class="links" aria-label={tr ? tr('Main') : 'Main'}>
-			{#each TABS as [id, label, href] (id)}
-				<a {href} aria-current={id === currentTab ? 'page' : undefined} data-testid="tab-{id}"
-					>{tr ? tr(label) : label}{#if id === 'inbox' && inbox && inbox.unread.count > 0}<span class="badge" data-testid="tab-inbox-badge">{inbox.unread.count}</span>{/if}</a
-				>
-			{/each}
-		</nav>
-	</header>
-	<main id="main" tabindex="-1">
-		{@render children()}
-	</main>
+	<div class="learn" class:has-nav={showNav}>
+		{#if showNav && LearnNav}<LearnNav />{:else if showNav}<div class="nav-space" aria-hidden="true"></div>{/if}
+		<main id="main" tabindex="-1">
+			{@render children()}
+		</main>
+	</div>
 	{#if NowPlayingBar && nowPlaying.active}<NowPlayingBar />{/if}
 </div>
 
 <style>
-	.top {
-		position: sticky;
-		inset-block-start: 0;
-		z-index: 40;
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		justify-content: center;
-		gap: var(--space-2);
-		min-block-size: var(--bar-height);
-		padding-inline: var(--space-4);
-		background: color-mix(in srgb, var(--c-bg) 86%, transparent);
-		backdrop-filter: blur(14px);
-		border-block-end: 1px solid var(--c-border);
+	/* Desktop: the Learn sidebar on the left (an icon rail below 1200px), the screen on the right. */
+	@media (min-width: 769px) {
+		.learn.has-nav {
+			display: grid;
+			grid-template-columns: 5.5rem minmax(0, 1fr);
+			align-items: start;
+		}
+		.learn.has-nav > :global(nav),
+		.nav-space {
+			position: sticky;
+			inset-block-start: 0;
+		}
 	}
-	.links {
-		display: flex;
-		justify-content: safe center;
-		gap: var(--space-2);
-		max-inline-size: 100%;
-		overflow-x: auto;
-		scrollbar-width: none;
-		padding-block: var(--space-2);
+	@media (min-width: 1200px) {
+		.learn.has-nav {
+			grid-template-columns: 15rem minmax(0, 1fr);
+		}
 	}
-	.links::-webkit-scrollbar {
-		display: none;
+	/* Phones: the row's height, reserved until the component has loaded. */
+	.nav-space {
+		block-size: 3.5rem;
 	}
-	.links a {
-		display: inline-flex;
-		align-items: center;
-		min-block-size: 2.625rem;
-		padding-inline: var(--space-4);
-		color: var(--c-muted);
-		font-weight: 600;
-		font-size: 0.9375rem;
-		text-decoration: none;
-		white-space: nowrap;
-		border-radius: 999px;
-		transition: color var(--duration-fast) var(--ease-out), background var(--duration-fast) var(--ease-out);
-	}
-	.links a:hover {
-		color: var(--c-text);
-		background: var(--c-accent-soft);
-	}
-	.links a[aria-current='page'] {
-		background: var(--c-accent-grad, var(--c-accent));
-		color: var(--c-accent-text);
-		font-weight: 700;
-		box-shadow: var(--c-glow);
-	}
-	.badge {
-		margin-inline-start: var(--space-1);
-		padding: 0.1rem 0.45rem;
-		font-size: 0.75rem;
-		font-weight: 800;
-		color: #1e1b4b;
-		background: var(--c-gold-bright, #fcd34d);
-		border-radius: 999px;
+	@media (min-width: 769px) {
+		.nav-space {
+			block-size: 100dvh;
+		}
 	}
 	main:focus {
 		outline: none;
