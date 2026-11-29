@@ -2,7 +2,7 @@
 // recommendation_interest_profile.dart and topic_synonyms.dart. Same constants and scoring formula.
 // Differences, by design: lessons arrive as light cards whose `text` is a sample of the content (the first
 // characters), not the whole transcript, so the vocabulary-coverage term is an estimate; the behavioural
-// interest profile (RecommendationSignalService) is not ported and defaults to empty.
+// interest profile (RecommendationSignalService, see interest.ts and features/recommendation/signals.ts) is passed in by the caller; it is empty for guests.
 import { getLangCode } from './language';
 import { TOPIC_SYNONYMS } from './topic-synonyms-data';
 import type { VocabularyItem } from './vocabulary';

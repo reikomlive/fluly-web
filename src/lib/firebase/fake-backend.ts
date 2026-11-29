@@ -12,6 +12,7 @@ import { type Journal, clearMigrated } from '../domain/guest';
 import { browserPrefs } from '../storage/prefs';
 import { nextDictionaryUsage } from '../domain/usage';
 import type { VocabularyWrite } from '../domain/vocabulary';
+import { checkAdminWrites } from '../domain/admin-writes';
 
 export interface FakeSeed {
 	/** Session restored at start (uid key into `users`). */
@@ -42,6 +43,11 @@ export interface FakeSeed {
 	allUsers?: Record<string, Record<string, unknown>>;
 	/** follow writes fail (the rules do not let a user update someone else's document). */
 	followFail?: boolean;
+	/** recommendationProfiles topic documents by `${uid}:${languageKey}`, and lesson_history ids by uid (newest first). */
+	interestTopics?: Record<string, Array<{ id: string; data: Record<string, unknown> }>>;
+	recentLessons?: Record<string, string[]>;
+	/** writeInterestTopics fails (rules refusal or offline). */
+	interestWritesFail?: boolean;
 	/** getQuizContext result. */
 	quizContext?: { vocabulary: string[]; history: string[] };
 	/** Community: public lessons and forum posts (each {id, data}), by language code; comments by post id; liked ids by `${uid}:${collection}`. */
@@ -81,6 +87,10 @@ export interface FakeSeed {
 	promoCodes?: Array<{ id: string; data: Record<string, unknown> }>;
 	/** users/{uid}/private/profile documents by uid. */
 	privateProfiles?: Record<string, Record<string, unknown>>;
+	/** Documents for the admin data ports by full path (analyticsDashboard/current, users/u1/activeDays/2026-11-01, lessons/x, ...). */
+	adminDocs?: Record<string, Record<string, unknown>>;
+	/** Path prefixes whose admin port reads reject with permission-denied. */
+	adminDeniedPaths?: string[];
 	/** games documents by full path (games/...). */
 	gameDocs?: Record<string, Record<string, unknown>>;
 	gameWritesFail?: boolean;
@@ -93,6 +103,8 @@ export interface FakeSeed {
 	placementBankFail?: boolean;
 	/** users/{uid}/playlists/{id} documents keyed by `uid/id`. */
 	playlistDocs?: Record<string, { name: string; kind?: string; language?: string; lessonIds: string[] }>;
+	/** playlist order and remove writes reject with permission-denied. */
+	playlistWritesFail?: boolean;
 	/** Make streak transactions fail (offline) until state.streakFail is set to false. */
 	streakFail?: boolean;
 	/** Public users/{uid} documents by uid (for other people's profiles). */
@@ -108,6 +120,8 @@ export interface FakeState {
 	listeners: number;
 	vocabWrites: Array<{ uid: string; id: string; write: VocabularyWrite }>;
 	xp: Record<string, number>;
+	/** Reminder events written to users/{uid}/streakEvents (StreakTracker._logReminderEvent). */
+	reminderEvents: Array<{ uid: string; id: string; data: Record<string, unknown> }>;
 	usage: Record<string, Record<string, unknown> | null>;
 	migrations: Array<{ uid: string; guestId: string; journal: Journal }>;
 	migrated: Set<string>;
@@ -154,6 +168,10 @@ export interface FakeState {
 	leaderboardQueries: Array<{ q: unknown; cursor: unknown }>;
 	placementSaves: Array<{ uid: string; code: string; profile: Record<string, unknown>; attempt: Record<string, unknown> }>;
 	placementPriors: Array<{ uid: string; code: string; doc: Record<string, unknown> }>;
+	/** writeInterestTopics calls (the topic documents they merged). */
+	interestWrites: Array<{ uid: string; languageKey: string; writes: Array<{ docId: string; topic: string; increments: Record<string, number> }> }>;
+	/** Playlist writes in the order they were made (the document is updated in seed.playlistDocs too). */
+	playlistWrites: Array<{ op: 'replaceOrder' | 'remove'; uid: string; playlistId: string; lessonIds?: string[]; lessonId?: string }>;
 	lessonCounterWrites: Array<{ uid: string; lessonsCompleted: number; todayLessonsCompleted: number; lastLessonDate: string }>;
 	activityLog: Array<{ uid: string; dateId: string; minutes: number; xp: number; lessonId: string }>;
 	/** What the streak transactions stored (Firestore paths relative to users/{uid}). */
@@ -198,6 +216,41 @@ export function createFakeBackend(): Backend {
 	const adminPromos: Array<{ id: string; data: Record<string, unknown> }> = structuredClone(seed.promoCodes ?? []);
 	const adminBugs: Array<{ id: string; data: Record<string, unknown> }> = structuredClone(seed.bugs ?? []);
 	const gameStore = new Map<string, Record<string, unknown>>(Object.entries(structuredClone(seed.gameDocs ?? {})));
+	const adminStore = new Map<string, Record<string, unknown>>(Object.entries(structuredClone(seed.adminDocs ?? {})));
+	const adminDenied = (path: string) => {
+		if ((seed.adminDeniedPaths ?? []).some((p) => path.startsWith(p))) throw Object.assign(new Error('Missing or insufficient permissions.'), { code: 'permission-denied' });
+	};
+	const adminComparable = (v: unknown): unknown => (v && typeof v === 'object' && 'seconds' in (v as object) ? Number((v as { seconds: number }).seconds) * 1000 : v && typeof v === 'object' && '$timestamp' in (v as object) ? Date.parse(String((v as { $timestamp: string }).$timestamp)) : v);
+	const adminMatches = (q: import('./backend').AdminQuery) =>
+		[...adminStore.entries()]
+			.filter(([path]) => {
+				const parts = path.split('/');
+				return q.group ? parts.length % 2 === 0 && parts.at(-2) === q.path : parts.slice(0, -1).join('/') === q.path;
+			})
+			.filter(([, d]) =>
+				(q.where ?? []).every(([k, op, v]) => {
+					const a = adminComparable(d[k]) as number | string;
+					const b = adminComparable(v) as number | string;
+					if (op === 'in') return Array.isArray(v) && v.includes(d[k]);
+					if (a === undefined || a === null) return false;
+					return op === '==' ? a === b : op === '<' ? a < b : op === '<=' ? a <= b : op === '>' ? a > b : a >= b;
+				})
+			)
+			.sort(([, x], [, y]) => {
+				for (const [k, dir] of q.orderBy ?? []) {
+					const a = adminComparable(x[k]) as number | string;
+					const b = adminComparable(y[k]) as number | string;
+					if (a !== b) return (a < b ? -1 : 1) * (dir === 'desc' ? -1 : 1);
+				}
+				return 0;
+			})
+			.filter(([, d]) => {
+				const k = q.orderBy?.[0]?.[0];
+				if (!k) return true;
+				const v = String(d[k] ?? '');
+				return (!q.startAt || v >= String(q.startAt[0])) && (!q.endAt || v <= String(q.endAt[0]));
+			})
+			.slice(0, q.limit ?? Infinity);
 	const gameCbs = new Set<() => void>();
 	const gameEmit = () => gameCbs.forEach((cb) => cb());
 	const gameMat = (v: unknown): unknown => {
@@ -249,6 +302,7 @@ export function createFakeBackend(): Backend {
 		listeners: 0,
 		vocabWrites: [],
 		xp: {},
+		reminderEvents: [],
 		usage: structuredClone((seed.usage ?? {}) as FakeState['usage']),
 		migrations: [],
 		migrated: new Set(),
@@ -280,6 +334,8 @@ export function createFakeBackend(): Backend {
 		leaderboardQueries: [],
 		placementSaves: [],
 		placementPriors: [],
+		interestWrites: [],
+		playlistWrites: [],
 		lessonCounterWrites: [],
 		activityLog: [],
 		streak: Object.fromEntries(Object.entries(seed.streakDocs ?? {}).map(([uid, d]) => [uid, { state: structuredClone(d), days: {}, events: {}, transactions: 0, skipped: 0 }])),
@@ -492,6 +548,20 @@ export function createFakeBackend(): Backend {
 			const p = seed.playlistDocs?.[`${uid}/${id}`];
 			return p ? { id, name: p.name, kind: p.kind ?? null, lessonIds: [...p.lessonIds], language: p.language ?? null } : null;
 		},
+		async replacePlaylistLessonOrder(uid, playlistId, lessonIds) {
+			const p = seed.playlistDocs?.[`${uid}/${playlistId}`];
+			if (seed.playlistWritesFail) throw Object.assign(new Error('Missing or insufficient permissions.'), { code: 'permission-denied' });
+			if (!p) throw Object.assign(new Error('No document to update.'), { code: 'not-found' });
+			p.lessonIds = [...lessonIds];
+			state.playlistWrites.push({ op: 'replaceOrder', uid, playlistId, lessonIds: [...lessonIds] });
+		},
+		async removeLessonFromPlaylist(uid, playlistId, lessonId) {
+			const p = seed.playlistDocs?.[`${uid}/${playlistId}`];
+			if (seed.playlistWritesFail) throw Object.assign(new Error('Missing or insufficient permissions.'), { code: 'permission-denied' });
+			if (!p) throw Object.assign(new Error('No document to update.'), { code: 'not-found' });
+			p.lessonIds = p.lessonIds.filter((id) => id !== lessonId);
+			state.playlistWrites.push({ op: 'remove', uid, playlistId, lessonId });
+		},
 		async getQuizLevel(id) {
 			const l = seed.quizLevels?.[id];
 			return l ? { id, topic: l.topic ?? '', questions: structuredClone(l.questions) } : null;
@@ -596,6 +666,32 @@ export function createFakeBackend(): Backend {
 		},
 		async adminClaimedCodes(uid) {
 			return seed.promoClaims?.[uid] ?? [];
+		},
+		async adminGetDoc(path) {
+			adminDenied(path);
+			return structuredClone(adminStore.get(path) ?? null);
+		},
+		async adminQuery(q) {
+			adminDenied(q.path);
+			return adminMatches(q).map(([path, data]) => ({ id: path.split('/').at(-1)!, path, data: structuredClone(data) }));
+		},
+		async adminCount(q) {
+			adminDenied(q.path);
+			return adminMatches(q).length;
+		},
+		async adminWrite(ops) {
+			checkAdminWrites(ops);
+			state.adminLog.push({ op: 'adminWrite', args: structuredClone(ops) });
+			if (seed.adminWritesFail) throw Object.assign(new Error('Missing or insufficient permissions.'), { code: 'permission-denied' });
+			return ops.map((w) => {
+				const path = w.op === 'add' ? `${w.path}/fake_${Math.random().toString(36).slice(2, 12)}` : w.path;
+				if (w.op === 'delete') adminStore.delete(path);
+				else if (w.op === 'update') {
+					if (!adminStore.has(path)) throw Object.assign(new Error('No document to update.'), { code: 'not-found' });
+					adminStore.set(path, { ...adminStore.get(path), ...(gameMat(w.data) as Record<string, unknown>) });
+				} else adminStore.set(path, gameMat(w.data) as Record<string, unknown>);
+				return path.split('/').at(-1)!;
+			});
 		},
 		async gameGet(path) {
 			return structuredClone(gameStore.get(path) ?? null);
@@ -1088,6 +1184,20 @@ export function createFakeBackend(): Backend {
 		},
 		async addXp(uid, xp) {
 			state.xp[uid] = (state.xp[uid] ?? 0) + xp;
+		},
+		async logStreakReminderEvent(uid, id, data) {
+			state.reminderEvents.push({ uid, id, data: structuredClone(data) });
+		},
+		async getInterestTopics(uid, languageKey) {
+			return structuredClone(seed.interestTopics?.[`${uid}:${languageKey}`] ?? []);
+		},
+		async writeInterestTopics(uid, languageKey, writes) {
+			if (seed.interestWritesFail) return false;
+			state.interestWrites.push({ uid, languageKey, writes: structuredClone(writes) });
+			return true;
+		},
+		async getRecentLessonIds(uid, limit) {
+			return (seed.recentLessons?.[uid] ?? []).slice(0, limit);
 		},
 		async migrateGuest(uid, journal, guestId) {
 			const key = `${uid}:${guestId}`;

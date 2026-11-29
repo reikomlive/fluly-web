@@ -26,6 +26,8 @@ import { overlayPrivate, splitProfileFields } from '../domain/profile-privacy';
 import { newUserDoc, registrationDoc } from '../domain/user-profile';
 import { appleFullName, appleUserDoc } from '../domain/apple-sign-in';
 import { resetOnboarding } from '../domain/onboarding';
+import { checkAdminWrites } from '../domain/admin-writes';
+import type { AdminQuery } from './backend';
 
 /** `_cleanLang`: the language part of a code such as pt-BR or pt_BR, lower case. */
 const cleanLang = (language: string) => language.split('-')[0].split('_')[0].toLowerCase();
@@ -92,6 +94,19 @@ function getDb(): Promise<Firestore> {
 		return db;
 	});
 	return dbPromise;
+}
+
+/** An admin port query (backend.ts AdminQuery) as a Firestore query. */
+function adminQueryRef(f: typeof import('firebase/firestore'), db: Firestore, q: AdminQuery) {
+	const base = q.group ? f.collectionGroup(db, q.path) : f.collection(db, q.path);
+	const parts = [
+		...(q.where ?? []).map(([k, op, v]) => f.where(k, op, materialize(f, v))),
+		...(q.orderBy ?? []).map(([k, dir]) => f.orderBy(k, dir)),
+		...(q.startAt ? [f.startAt(...q.startAt.map((v) => materialize(f, v)))] : []),
+		...(q.endAt ? [f.endAt(...q.endAt.map((v) => materialize(f, v)))] : []),
+		...(q.limit ? [f.limit(q.limit)] : [])
+	];
+	return f.query(base, ...parts);
 }
 
 /** Turns {$timestamp} placeholders into Firestore Timestamps, recursively. */
@@ -635,6 +650,16 @@ export function createRealBackend(): Backend {
 			}
 		},
 
+		async replacePlaylistLessonOrder(uid, playlistId, lessonIds) {
+			const [db, f] = await Promise.all([getDb(), import('firebase/firestore')]);
+			await f.updateDoc(f.doc(db, 'users', uid, 'playlists', playlistId), { lessonIds, updatedAt: f.serverTimestamp() });
+		},
+
+		async removeLessonFromPlaylist(uid, playlistId, lessonId) {
+			const [db, f] = await Promise.all([getDb(), import('firebase/firestore')]);
+			await f.updateDoc(f.doc(db, 'users', uid, 'playlists', playlistId), { lessonIds: f.arrayRemove(lessonId), updatedAt: f.serverTimestamp() });
+		},
+
 		async getQuizLevel(id) {
 			const [db, f] = await Promise.all([getDb(), import('firebase/firestore')]);
 			const snap = await f.getDoc(f.doc(db, 'quiz_levels', id));
@@ -829,6 +854,42 @@ export function createRealBackend(): Backend {
 			const [db, f] = await Promise.all([getDb(), import('firebase/firestore')]);
 			const snap = await f.getDocs(f.query(f.collection(db, 'promo_codes'), f.where('claimedBy', '==', uid)));
 			return snap.docs.map((d) => d.id);
+		},
+		// ---- admin data ports (features/admin/data/*) ----
+		async adminGetDoc(path) {
+			const [db, f] = await Promise.all([getDb(), import('firebase/firestore')]);
+			const s = await f.getDocFromServer(f.doc(db, path));
+			return s.exists() ? plainDoc(s.data()) : null;
+		},
+		async adminQuery(q) {
+			const [db, f] = await Promise.all([getDb(), import('firebase/firestore')]);
+			const snap = await f.getDocsFromServer(adminQueryRef(f, db, q));
+			return snap.docs.map((d) => ({ id: d.id, path: d.ref.path, data: plainDoc(d.data()) }));
+		},
+		async adminCount(q) {
+			const [db, f] = await Promise.all([getDb(), import('firebase/firestore')]);
+			return (await f.getCountFromServer(adminQueryRef(f, db, q))).data().count;
+		},
+		async adminWrite(ops) {
+			checkAdminWrites(ops);
+			const [db, f] = await Promise.all([getDb(), import('firebase/firestore')]);
+			const batch = f.writeBatch(db);
+			const ids: string[] = [];
+			for (const w of ops) {
+				if (w.op === 'add') {
+					const ref = f.doc(f.collection(db, w.path));
+					batch.set(ref, materialize(f, w.data));
+					ids.push(ref.id);
+					continue;
+				}
+				const ref = f.doc(db, w.path);
+				if (w.op === 'set') batch.set(ref, materialize(f, w.data));
+				else if (w.op === 'update') batch.update(ref, materialize(f, w.data));
+				else batch.delete(ref);
+				ids.push(ref.id);
+			}
+			await batch.commit();
+			return ids;
 		},
 		async gameGet(path) {
 			const [db, f] = await Promise.all([getDb(), import('firebase/firestore')]);
@@ -1402,6 +1463,51 @@ export function createRealBackend(): Backend {
 		async addXp(uid, xp) {
 			const [db, f] = await Promise.all([getDb(), import('firebase/firestore')]);
 			await f.updateDoc(f.doc(db, 'users', uid), { xp: f.increment(xp) });
+		},
+
+		async logStreakReminderEvent(uid, id, data) {
+			try {
+				const [db, f] = await Promise.all([getDb(), import('firebase/firestore')]);
+				await f.setDoc(f.doc(db, 'users', uid, 'streakEvents', id), { ...data, createdAt: f.serverTimestamp() });
+			} catch {
+				// Reminders are optional and must not affect learning sessions.
+			}
+		},
+
+		async getInterestTopics(uid, languageKey) {
+			try {
+				const [db, f] = await Promise.all([getDb(), import('firebase/firestore')]);
+				const snap = await f.getDocs(f.query(f.collection(db, 'users', uid, 'recommendationProfiles', languageKey, 'topics'), f.orderBy('lastInteractionAt', 'desc'), f.limit(150)));
+				return snap.docs.map((d) => ({ id: d.id, data: plainDoc(d.data()) }));
+			} catch {
+				return []; // recommendations stay usable when the read is denied or offline
+			}
+		},
+
+		async writeInterestTopics(uid, languageKey, writes) {
+			try {
+				const [db, f] = await Promise.all([getDb(), import('firebase/firestore')]);
+				const batch = f.writeBatch(db);
+				for (const w of writes) {
+					const fields: Record<string, unknown> = { topic: w.topic, lastInteractionAt: f.serverTimestamp() };
+					for (const [k, v] of Object.entries(w.increments)) fields[k] = f.increment(v);
+					batch.set(f.doc(db, 'users', uid, 'recommendationProfiles', languageKey, 'topics', w.docId), fields, { merge: true });
+				}
+				await batch.commit();
+				return true;
+			} catch {
+				return false; // "Recommendations must remain usable when telemetry is offline/denied"
+			}
+		},
+
+		async getRecentLessonIds(uid, limit) {
+			try {
+				const [db, f] = await Promise.all([getDb(), import('firebase/firestore')]);
+				const snap = await f.getDocs(f.query(f.collection(db, 'users', uid, 'lesson_history'), f.orderBy('timestamp', 'desc'), f.limit(limit)));
+				return snap.docs.map((d) => String(d.get('lessonId') ?? '')).filter((id) => id !== '');
+			} catch {
+				return [];
+			}
 		},
 
 		async migrateGuest(uid, journal: Journal, guestId) {

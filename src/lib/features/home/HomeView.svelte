@@ -75,9 +75,15 @@
 			}
 			const present = SECTIONS.filter((s) => manifest.sections[s]);
 			const [poolCards, ...rowCards] = await Promise.all([loadPool(l.language), ...present.map((s) => loadHead(l.language, s))]);
-			const vocab = l.uid ? await loadVocabularyOnce(await getBackend(), l.uid) : new Map();
+			const backend = l.uid ? await getBackend() : null;
+			const signals = l.uid ? await import('$lib/features/recommendation/signals') : null;
+			// The vocabulary, the behavioural interest profile and the recent history (seen penalty) are the same data the mobile app ranks with.
+			const [vocab, interest, seen] =
+				backend && signals && l.uid
+					? await Promise.all([loadVocabularyOnce(backend, l.uid), signals.loadInterestProfile(backend, l.uid, getLangCode(l.language)), signals.loadRecentLessonIds(backend, l.uid, 30)])
+					: [new Map(), undefined, seenLessonIds()];
 			const byId = new Map(poolCards.map((c) => [c.id, c]));
-			ranked = rankLessons({ lessons: poolCards.map(toRec), vocab, user: l.rec, seen: l.signedIn ? new Set() : seenLessonIds() }).map((r) => byId.get(r.id) as LessonCard);
+			ranked = rankLessons({ lessons: poolCards.map(toRec), vocab, user: l.rec, interest, seen }).map((r) => byId.get(r.id) as LessonCard);
 			pool = poolCards;
 			heads = Object.fromEntries(present.map((s, i) => [s, rowCards[i]]));
 			empty = false;
@@ -92,14 +98,15 @@
 		let off = false;
 		void (async () => {
 			const backend = await getBackend();
-			const vocab = l.uid ? await loadVocabularyOnce(backend, l.uid) : new Map();
+			const signals = await import('$lib/features/recommendation/signals');
+			const [vocab, interest] = l.uid ? await Promise.all([loadVocabularyOnce(backend, l.uid), signals.loadInterestProfile(backend, l.uid, getLangCode(language))]) : [new Map(), undefined];
 			if (off) return;
 			stopCommunity = backend.watchCommunityLessons(
 				language,
 				(docs) => {
 					const cards = docs.map((d) => toCard(parseLesson(d.data, d.id), String(d.data.userId ?? '')));
 					const byId = new Map(cards.map((c) => [c.id, c]));
-					community = rankLessons({ lessons: cards.map(toRec), vocab, user: l.rec }).slice(0, 10).map((r) => byId.get(r.id) as LessonCard);
+					community = rankLessons({ lessons: cards.map(toRec), vocab, user: l.rec, interest }).slice(0, 10).map((r) => byId.get(r.id) as LessonCard);
 					communityDone = true;
 				},
 				() => ((community = []), (communityDone = true))

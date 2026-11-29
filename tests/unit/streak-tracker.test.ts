@@ -109,3 +109,60 @@ describe('planStreakSync', () => {
 		expect(p.writes?.user.streakRepairDeadline).toEqual({ $delete: true });
 	});
 });
+
+describe('StreakTracker daily reminder (showDailyReminder)', () => {
+	const make = (iso: string, u: StreakUser = user) => {
+		const prefs = new MemoryPrefs();
+		const events: Array<{ id: string; data: Record<string, unknown> }> = [];
+		const backend = { async logStreakReminderEvent(_uid: string, id: string, data: Record<string, unknown>) { events.push({ id, data }); } } as unknown as Backend;
+		const c = clock(iso);
+		const tr = new StreakTracker({ prefs, backend: async () => backend, now: c.now, timeZoneId: () => 'UTC', calendar: utcCalendar });
+		return { prefs, events, tr, u };
+	};
+	const flush = () => new Promise((r) => setTimeout(r, 0));
+
+	it('shows at most twice a day, counts under the Flutter keys and logs sent events', async () => {
+		const { prefs, events, tr } = make('2026-03-10T10:00:00Z');
+		expect(tr.dailyReminder(user)).not.toBeNull();
+		expect(tr.dailyReminder(user)).not.toBeNull();
+		expect(tr.dailyReminder(user)).toBeNull();
+		await flush();
+		expect(prefs.getString('streak_reminder_date_u1')).toBe('2026-03-10');
+		expect(prefs.getInt('streak_reminder_count_u1')).toBe(2);
+		expect(events.map((e) => e.id)).toEqual(['reminder_sent_2026-03-10_1', 'reminder_sent_2026-03-10_2']);
+		expect(events[0].data).toEqual({ eventType: 'streak_reminder_sent', localDate: '2026-03-10', ordinal: 1, timeZoneId: 'UTC' });
+	});
+
+	it('logs opened with the same ordinal and starts a new count on a new day', async () => {
+		const prefs = new MemoryPrefs();
+		prefs.setString('streak_reminder_date_u1', '2026-03-09');
+		prefs.setInt('streak_reminder_count_u1', 2);
+		const { events, tr } = make('2026-03-10T10:00:00Z');
+		const t2 = new StreakTracker({ prefs, backend: async () => ({ async logStreakReminderEvent(_u: string, id: string, data: Record<string, unknown>) { events.push({ id, data }); } }) as unknown as Backend, now: () => new Date('2026-03-10T10:00:00Z'), timeZoneId: () => 'UTC', calendar: utcCalendar });
+		void tr;
+		const r = t2.dailyReminder(user);
+		expect(r).not.toBeNull();
+		r!.opened();
+		await flush();
+		expect(events.map((e) => e.id)).toEqual(['reminder_sent_2026-03-10_1', 'reminder_opened_2026-03-10_1']);
+		expect(prefs.getInt('streak_reminder_count_u1')).toBe(1);
+	});
+
+	it('shows nothing when the person already practiced today (last login or local record)', async () => {
+		const a = make('2026-03-10T10:00:00Z');
+		expect(a.tr.dailyReminder({ ...user, lastLoginDate: new Date('2026-03-10T01:00:00Z') })).toBeNull();
+		expect(a.prefs.getString('streak_reminder_date_u1')).toBeNull();
+		const b = make('2026-03-10T10:00:00Z');
+		const r = await b.tr.record(user, 'flashcardReview', { xpEarned: 12 });
+		expect(r.firstActivityToday).toBe(true);
+		expect(b.tr.dailyReminder(user)).toBeNull();
+	});
+
+	it('carries the cached streak for the message', () => {
+		const prefs = new MemoryPrefs();
+		const st = { ...emptyStreakState(), current: 5, timeZoneId: "UTC" };
+		prefs.setString(stateKey('u1'), JSON.stringify(stateToMap(st as never)));
+		const tr = new StreakTracker({ prefs, backend: async () => ({ async logStreakReminderEvent() {} }) as unknown as Backend, now: () => new Date('2026-03-10T10:00:00Z'), timeZoneId: () => 'UTC', calendar: utcCalendar });
+		expect(tr.dailyReminder(user)?.streakDays).toBe(5);
+	});
+});

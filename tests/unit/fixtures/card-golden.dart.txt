@@ -1,0 +1,34 @@
+// Run in the throwaway Flutter package (see interest-golden.dart.txt): flutter test test/card_test.dart
+// TranslationManager is the real file (its only import is flutter/foundation), loaded by path.
+import 'dart:convert';
+import 'dart:io';
+import 'package:flutter_test/flutter_test.dart';
+import 'file:///Users/mac/projects/fluly_codebase/packages/shared_ui/lib/screens/reader/widgets/floating_translation_card/managers/translation_manager.dart';
+
+void main() {
+  test('card golden', () async {
+    final input = jsonDecode(File('card-golden.input.json').readAsStringSync()) as Map<String, dynamic>;
+    final combined = <String>[];
+    for (final c in input['cases'] as List) {
+      combined.add(await TranslationManager.getCombinedTranslations(
+        text: (c['text'] as String).toLowerCase(),
+        googleTranslation: Future.value(c['google'] as String),
+        myMemoryTranslation: (_) async => c['myMemory'] as String?,
+        libreTranslation: (_) async => c['libre'] as String?,
+        dictionaryDefinition: (_) async => c['dictionary'] as String?,
+        isPhrase: c['isPhrase'] as bool,
+      ));
+    }
+    final roots = <String?>[];
+    for (final r in input['roots'] as List) {
+      roots.add(await TranslationManager.getRootTranslation(
+        baseForm: r['baseForm'] as String,
+        originalText: r['originalText'] as String,
+        myMemoryTranslation: (_) async => r['myMemory'] as String?,
+        libreTranslation: (_) async => null,
+        dictionaryDefinition: (_) async => r['dictionary'] as String?,
+      ));
+    }
+    File('golden_out.json').writeAsStringSync(jsonEncode({'combined': combined, 'roots': roots}));
+  });
+}

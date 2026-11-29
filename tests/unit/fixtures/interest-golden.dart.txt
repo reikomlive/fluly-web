@@ -1,0 +1,93 @@
+// Run in a throwaway Flutter package that depends on learning_core and shared_models (path dependencies):
+//   flutter test test/interest_test.dart   (reads interest-golden.input.json, writes golden_out.json -> interest-golden.json)
+// The topic keys and affinityFor are the real RecommendationInterestProfile. RecommendationSignalService cannot be constructed without Firebase
+// (its singleton reads FirebaseFirestore.instance), so the arithmetic of loadInterestProfile, recordVideoSession and _writeTopicDeltas is copied
+// verbatim below (recommendation_signal_service.dart lines 92-130, 150-185, 218-236).
+import 'dart:convert';
+import 'dart:io';
+import 'dart:math' as math;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:learning_core/learning_core.dart';
+import 'package:shared_models/lesson.dart';
+
+LessonModel lesson(Map<String, dynamic> m) => LessonModel.fromMap({
+      'title': m['title'],
+      'genre': m['genre'],
+      'tags': m['tags'],
+      if (m['seriesTitle'] != null) 'seriesTitle': m['seriesTitle'],
+      'language': 'fr',
+      'type': 'video',
+    }, 'id');
+
+void main() {
+  test('interest golden', () {
+    final input = jsonDecode(File('interest-golden.input.json').readAsStringSync()) as Map<String, dynamic>;
+    final now = DateTime.fromMillisecondsSinceEpoch((input['now'] as num).toInt(), isUtc: true);
+    final lessons = (input['lessons'] as List).map((l) => lesson(l as Map<String, dynamic>)).toList();
+
+    final keys = [for (final l in lessons) RecommendationInterestProfile.topicKeysForLesson(l)];
+    final normalized = {
+      for (final w in ['Hello, World!', "l'été", 'rock & roll', '  A--B  ', 'x_y', 'Straße', 'ÉCOLE', 'tab\tsep', ''])
+        w: RecommendationInterestProfile.normalizeTopicKey(w),
+    };
+
+    final profiles = <Map<String, dynamic>>[];
+    for (final p in input['profiles'] as List) {
+      final affinities = <String, double>{};
+      for (final d in p['docs'] as List) {
+        final data = Map<String, dynamic>.from(d['data'] as Map);
+        DateTime? lastInteraction;
+        final raw = data['lastInteractionAt'];
+        if (raw is Map && raw['sec'] != null) {
+          lastInteraction = DateTime.fromMillisecondsSinceEpoch((raw['sec'] as num).toInt() * 1000, isUtc: true);
+        } else if (raw is Map && raw['iso'] != null) {
+          lastInteraction = DateTime.tryParse(raw['iso'] as String);
+        }
+        final key = RecommendationInterestProfile.normalizeTopicKey(data['topic']?.toString() ?? d['id'] as String);
+        final rawAffinity = (data['affinity'] as num?)?.toDouble() ?? 0;
+        if (key.isEmpty || rawAffinity <= 0) continue;
+        final opens = (data['opens'] as num?)?.toDouble() ?? 0;
+        final bounces = (data['bounces'] as num?)?.toDouble() ?? 0;
+        final bounceRatio = opens <= 0 ? 0.0 : (bounces / opens).clamp(0, .6);
+        final ageDays = lastInteraction == null ? 365 : math.max(0, now.difference(lastInteraction).inDays);
+        final decayedAffinity = rawAffinity * (1 - bounceRatio * .5) * math.pow(.5, ageDays / 60).toDouble();
+        affinities[key] = (decayedAffinity / (decayedAffinity + 2.5)).clamp(0, 1);
+      }
+      final profile = RecommendationInterestProfile(topicAffinities: affinities);
+      profiles.add({
+        'affinities': affinities,
+        'scores': [for (final i in p['lessonIdx'] as List) profile.affinityFor(lessons[i as int])],
+      });
+    }
+
+    final sessions = <Map<String, dynamic>>[];
+    for (final s in input['sessions'] as List) {
+      final readerTime = (s['readerSeconds'] as int).clamp(0, 7200).toInt();
+      final listeningTime = (s['listeningSeconds'] as int).clamp(0, 7200).toInt();
+      final lookups = (s['vocabularyLookups'] as int).clamp(0, 100).toInt();
+      final unknownLookups = (s['unknownVocabularyLookups'] as int).clamp(0, 100).toInt();
+      final learned = (s['wordsLearned'] as int).clamp(0, 100).toInt();
+      final completed = s['completed'] as bool;
+      var affinityDelta =
+          (math.min(readerTime, 900) / 60) * .06 +
+          (math.min(listeningTime, 900) / 60) * .12 +
+          math.min(lookups, 12) * .01 +
+          math.min(learned, 10) * .04;
+      if (completed) affinityDelta += 1.25;
+      final topics = RecommendationInterestProfile.topicKeysForLesson(lessons[s['lessonIdx'] as int]);
+      sessions.add({
+        'affinity': affinityDelta,
+        'readerSeconds': readerTime,
+        'listeningSeconds': listeningTime,
+        'vocabularyLookups': lookups,
+        'unknownVocabularyLookups': unknownLookups,
+        'wordsLearned': learned,
+        'completions': completed ? 1 : 0,
+        'bounces': readerTime < 8 && listeningTime < 8 && !completed ? 1 : 0,
+        'perTopicAffinity': topics.isEmpty ? null : affinityDelta / topics.length,
+        'docIds': topics.map((t) => t.replaceAll(' ', '_')).toList(),
+      });
+    }
+    File('golden_out.json').writeAsStringSync(jsonEncode({'keys': keys, 'normalized': normalized, 'profiles': profiles, 'sessions': sessions}));
+  });
+}

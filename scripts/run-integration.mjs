@@ -41,7 +41,15 @@ if (process.env.WALLET_LOCK === '1' && !walletLocked) {
 	if (p.status !== 0) throw new Error('backend-patches/firestore-wallet-lock.patch does not apply to the current rules');
 	walletLocked = true;
 }
-console.log(`integration rules: ${mode}${walletLocked ? ' + wallet lock' : ''}`);
+// backend-patches/firestore-admin-notifications.patch (NOT applied in the monorepo): `ADMIN_NOTIFICATIONS=1 npm run test:integration` applies it
+// to the copy and tests/integration/admin-tabs.test.ts asserts that only the admin can add a learning opportunity (ADMIN_NOTIFICATIONS_PATCHED=1).
+let adminNotifications = readFileSync('tests/integration/.work/firestore.rules', 'utf8').includes('function claimsAdmin()');
+if (process.env.ADMIN_NOTIFICATIONS === '1' && !adminNotifications) {
+	const p = spawnSync('patch', ['--silent', '--forward', 'tests/integration/.work/firestore.rules', 'backend-patches/firestore-admin-notifications.patch'], { stdio: 'inherit' });
+	if (p.status !== 0) throw new Error('backend-patches/firestore-admin-notifications.patch does not apply to the current rules');
+	adminNotifications = true;
+}
+console.log(`integration rules: ${mode}${walletLocked ? ' + wallet lock' : ''}${adminNotifications ? ' + admin notifications' : ''}`);
 
 const studioJava = '/Applications/Android Studio.app/Contents/jbr/Contents/Home';
 const env = { ...process.env, RULES_MODE: mode };
@@ -51,6 +59,7 @@ const copied = readFileSync('tests/integration/.work/firestore.rules', 'utf8');
 if (copied.includes('LessonComment.toMap writes')) env.LESSON_COMMENTS_PATCHED ??= '1';
 if (copied.includes('MatchmakingService.updateLeaderboard writes')) env.LEADERBOARD_PATCHED ??= '1';
 if (walletLocked) env.WALLET_LOCK_PATCHED ??= '1';
+if (adminNotifications) env.ADMIN_NOTIFICATIONS_PATCHED ??= '1';
 if (!env.JAVA_HOME && existsSync(`${studioJava}/bin/java`)) env.JAVA_HOME = studioJava;
 if (env.JAVA_HOME) env.PATH = `${env.JAVA_HOME}/bin:${env.PATH}`;
 

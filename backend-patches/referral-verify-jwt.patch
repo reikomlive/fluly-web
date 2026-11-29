@@ -1,0 +1,15 @@
+--- a/apps/fluly/supabase/config.toml
++++ b/apps/fluly/supabase/config.toml
+@@ -420,6 +420,12 @@
+ 
+ # Owns every coin change (users/{uid}.wallet). Authenticates the Firebase ID token itself, like `premium`.
+ [functions.wallet]
++verify_jwt = false
++
++# Invite codes. Authenticates the Firebase ID token itself (Authorization header, like `premium`). Both apps call it with only that header,
++# so it must be deployed without Supabase's JWT check; without this entry a plain `supabase functions deploy referral` turns the check on and
++# every call from the apps and the web is refused (docs/retention_rollout.md says to pass --no-verify-jwt by hand).
++[functions.referral]
+ verify_jwt = false
+ 
+ [functions.web-tools]

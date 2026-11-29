@@ -1,5 +1,5 @@
 <script lang="ts">
-	// /admin: reports (dismiss or ban), bug reports (status) and user search. Shown to the admin email only (the rules decide what the data allows);
+	// /admin: all ten tabs of admin_screen.dart: Learning, Analytics, Retention, Codes, Users, CMS, Import/Publish, Leaderboard, Bugs and Reports. Shown to the admin email only (the rules decide what the data allows);
 	// everyone else is sent to the start page and nothing admin related is rendered or linked.
 	import { goto } from '$app/navigation';
 	import { isAdmin, banCollection, parseAdminUser, parseLeaderboardUser, parseXpInput, type AdminLeaderboardUser, parseBug, parsePromo, parseReport, promoCodeDocs, REPORT_TYPES, type AdminUser, type Bug, type PromoCode, type Report } from '$lib/domain/admin';
@@ -8,8 +8,15 @@
 	import { session } from '$lib/state/session.svelte';
 	import Button from '$lib/ui/Button.svelte';
 	import Modal from '$lib/ui/Modal.svelte';
+	import AnalyticsTab from './AnalyticsTab.svelte';
+	import LearningTab from './LearningTab.svelte';
+	import ContentTab from './ContentTab.svelte';
+	import ImportTab from './ImportTab.svelte';
 
-	let tab = $state<'reports' | 'bugs' | 'users' | 'codes' | 'leaderboard'>('reports');
+	type Tab = 'learning' | 'analytics' | 'retention' | 'codes' | 'users' | 'cms' | 'import' | 'leaderboard' | 'bugs' | 'reports';
+	// Flutter's tab order (admin_screen.dart). The web opens on Reports, as it did before the other tabs were ported.
+	const TABS: Array<[Tab, string]> = [['learning', 'Learning'], ['analytics', 'Analytics'], ['retention', 'Retention'], ['codes', 'Codes'], ['users', 'Users'], ['cms', 'CMS'], ['import', 'Import/Publish'], ['leaderboard', 'Leaderboard'], ['bugs', 'Bugs'], ['reports', 'Reports']];
+	let tab = $state<Tab>('reports');
 	let board = $state.raw<AdminLeaderboardUser[] | null>(null);
 	let boardFailed = $state(false);
 	let boardEmails = $state<Record<string, string>>({});
@@ -140,12 +147,22 @@
 	<section class="admin" aria-labelledby="ad-h">
 		<h1 id="ad-h">Admin</h1>
 		<div class="row" role="tablist" aria-label="Admin sections">
-			{#each [['reports', 'Reports'], ['bugs', 'Bugs'], ['users', 'Users'], ['codes', 'Codes'], ['leaderboard', 'Leaderboard']] as [id, label] (id)}
-				<button type="button" role="tab" aria-selected={tab === id} class:on={tab === id} onclick={() => (tab = id as typeof tab)} data-testid={`ad-tab-${id}`}>{label}</button>
+			{#each TABS as [id, label] (id)}
+				<button type="button" role="tab" aria-selected={tab === id} class:on={tab === id} onclick={() => ((tab = id), (note = ''))} data-testid={`ad-tab-${id}`}>{label}</button>
 			{/each}
 		</div>
 		{#if note}<p role="status" data-testid="ad-note">{note}</p>{/if}
-		{#if tab === 'reports'}
+		{#if tab === 'learning'}
+			<LearningTab />
+		{:else if tab === 'analytics'}
+			<AnalyticsTab />
+		{:else if tab === 'retention'}
+			<AnalyticsTab initial="retention" />
+		{:else if tab === 'cms'}
+			<ContentTab />
+		{:else if tab === 'import'}
+			<ImportTab />
+		{:else if tab === 'reports'}
 			<label>Type<select bind:value={reportType} data-testid="ad-type">{#each REPORT_TYPES as r (r)}<option value={r}>{r}</option>{/each}</select></label>
 			{#if reports.length === 0}<p data-testid="ad-no-reports">No pending reports.</p>{/if}
 			<ul class="list">
@@ -272,7 +289,8 @@
 	.admin {
 		display: grid;
 		gap: var(--space-3);
-		max-inline-size: 48rem;
+		max-inline-size: 64rem;
+		min-inline-size: 0;
 		margin-inline: auto;
 		padding: var(--space-4);
 	}

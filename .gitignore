@@ -75,3 +75,4 @@ key.properties
 **/*cookies*.txt
 .firebaserc.local
 *.log
+/static/lemmas

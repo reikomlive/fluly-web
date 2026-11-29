@@ -1,0 +1,16 @@
+// Generates the INPUT of the word card golden test (card-golden.input.json); card-golden.dart.txt runs the real TranslationManager on it
+// (card-golden.json). Run: node --input-type=module < card-golden.gen.mjs.txt > card-golden.input.json
+let seed = 99;
+const rnd = () => ((seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
+const pick = (a) => a[Math.floor(rnd() * a.length)];
+const texts = ['house', 'House', 'run', 'a long phrase', 'Bonjour le monde', 'été', 'ÉTÉ', 'x y', 'tree'];
+const vals = ['casa', 'Casa', 'CASA', 'hogar', '📖 casa', 'la casa', 'maison', ' hogar ', 'A structure built as an abode.', 'ABODE', 'BIG', 'ok', ''];
+const cases = [];
+for (let i = 0; i < 400; i++) {
+	const text = pick(texts);
+	const v = () => (rnd() < 0.25 ? null : pick(vals));
+	cases.push({ text, google: pick(vals), myMemory: v(), libre: v(), dictionary: v(), isPhrase: text.includes(' ') || rnd() < 0.1 });
+}
+const roots = [];
+for (let i = 0; i < 60; i++) roots.push({ baseForm: pick(['run', 'house', 'tree', 'house']), originalText: pick(['run', 'running', 'house', 'tree']), dictionary: rnd() < 0.5 ? null : pick(vals), myMemory: rnd() < 0.5 ? null : pick(vals) });
+console.log(JSON.stringify({ cases, roots }));

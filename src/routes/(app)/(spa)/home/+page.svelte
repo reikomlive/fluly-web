@@ -3,6 +3,7 @@
 	import { page } from '$app/state';
 	import AppTabs from '$lib/features/home/AppTabs.svelte';
 	import HomeView from '$lib/features/home/HomeView.svelte';
+	import DailyReminder from '$lib/features/streak/DailyReminder.svelte';
 
 	// ?tab= URL state (Flutter's _webTabs): library is its own route here, the rest still lives in the Flutter app.
 	const tab = $derived(page.url.searchParams.get('tab'));
@@ -23,4 +24,5 @@
 <AppTabs current="home" />
 {#if tab !== 'library' && tab !== 'review' && tab !== 'inbox' && tab !== 'practice' && tab !== 'admin'}
 	<HomeView />
+	<DailyReminder />
 {/if}

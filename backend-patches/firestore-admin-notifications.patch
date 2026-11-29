@@ -1,0 +1,17 @@
+--- a/apps/fluly/firestore.rules	2026-11-29 18:29:01
++++ b/apps/fluly/firestore.rules	2026-11-29 18:29:01
+@@ -84,7 +84,13 @@
+       // Notifications
+       match /notifications/{notificationId} {
+         allow read, update, delete: if isOwner(userId) || isAdmin();
+-        allow create: if isAuthenticated();
++        // The admin "Learning" tab (push_notifications_tab.dart) adds {type: 'tip', ..., data: {source: 'admin', learningOpportunity: true}}.
++        // Only an admin may create a notification that carries those markers; every other create is unchanged.
++        function claimsAdmin() {
++          let d = request.resource.data.get('data', {});
++          return d is map && (d.get('source', '') == 'admin' || d.get('learningOpportunity', false) == true);
++        }
++        allow create: if isAdmin() || (isAuthenticated() && !claimsAdmin());
+       }
+ 
+       // Catch-all for other subcollections (settings, stats, etc.)

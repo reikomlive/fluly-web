@@ -1,0 +1,50 @@
+// Generates the INPUT of the interest golden test (interest-golden.input.json); interest-golden.dart.txt runs the real
+// RecommendationInterestProfile (and the arithmetic of RecommendationSignalService, copied verbatim) on it and writes interest-golden.json.
+// Run: node interest-golden.gen.mjs.txt > interest-golden.input.json
+const NOW = Date.UTC(2026, 10, 29, 12);
+let seed = 777;
+const rnd = () => ((seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
+const pick = (a) => a[Math.floor(rnd() * a.length)];
+const words = ['Cooking', 'pasta', 'at', 'Home', 'Café', 'Paris!', 'Learn', 'FRENCH', 'easy', 'Vlog: day-in-the-life', 'música', 'Música', 'ÉCOLE', "l'été", 'news (slow)', 'Football', 'Top 10', 'normal', 'a', 'with', 'travel_tips', 'C++', 'Ünïcode', 'تعلم', 'こんにちは', 'Straße', 'Weather   report', ' spaced ', 'cinéma', 'video', 'Lesson', 'Sports/Tennis', 'rock & roll', 'x'];
+const genres = ['general', 'Food', 'Travel & Culture', 'news', 'Comedy', 'sports', 'Video', ' Music ', 'tech-talk', ''];
+const lessons = [];
+for (let i = 0; i < 80; i++) {
+	const tags = Array.from({ length: Math.floor(rnd() * 10) }, () => pick(words));
+	const title = Array.from({ length: 1 + Math.floor(rnd() * 8) }, () => pick(words)).join(pick([' ', '  ', ' ', '\t']));
+	lessons.push({ title, genre: pick(genres), tags, seriesTitle: rnd() < 0.4 ? pick(words) : rnd() < 0.5 ? '   ' : null });
+}
+const topics = ['cooking', 'pasta', 'food', 'travel culture', 'news', 'comedy', 'sports', 'music', 'tech talk', 'café', 'paris', 'home', 'música', 'école', 'football', 'weather report', 'tennis', 'cinéma', 'straße'];
+const days = (d) => Math.floor((NOW - d * 86400000) / 1000);
+const profiles = [];
+for (let p = 0; p < 40; p++) {
+	const docs = [];
+	for (let i = 0; i < 1 + Math.floor(rnd() * 25); i++) {
+		const topic = pick(topics);
+		const doc = { id: topic.replaceAll(' ', '_'), data: {} };
+		if (rnd() < 0.9) doc.data.topic = rnd() < 0.2 ? topic.toUpperCase() + '!' : topic;
+		const r = rnd();
+		doc.data.affinity = r < 0.08 ? 0 : r < 0.12 ? -1 : r < 0.2 ? 0.05 : r < 0.5 ? rnd() * 3 : rnd() * 40;
+		doc.data.opens = Math.floor(rnd() * 12);
+		doc.data.bounces = Math.floor(rnd() * 14);
+		const t = rnd();
+		if (t < 0.1) doc.noTime = true;
+		else if (t < 0.2) doc.data.lastInteractionAt = { iso: new Date(NOW - rnd() * 400 * 86400000).toISOString() };
+		else if (t < 0.25) doc.data.lastInteractionAt = { sec: days(-3) }; // in the future
+		else doc.data.lastInteractionAt = { sec: days(rnd() * 500) };
+		docs.push(doc);
+	}
+	profiles.push({ docs, lessonIdx: Array.from({ length: 12 }, () => Math.floor(rnd() * lessons.length)) });
+}
+const sessions = [];
+for (let s = 0; s < 60; s++) {
+	sessions.push({
+		readerSeconds: Math.floor(rnd() < 0.2 ? rnd() * 10 : rnd() * 9000) - (rnd() < 0.05 ? 50 : 0),
+		listeningSeconds: Math.floor(rnd() < 0.3 ? 0 : rnd() * 9000),
+		vocabularyLookups: Math.floor(rnd() * 130),
+		unknownVocabularyLookups: Math.floor(rnd() * 130),
+		wordsLearned: Math.floor(rnd() * 130),
+		completed: rnd() < 0.3,
+		lessonIdx: Math.floor(rnd() * lessons.length)
+	});
+}
+console.log(JSON.stringify({ now: NOW, lessons, profiles, sessions }));

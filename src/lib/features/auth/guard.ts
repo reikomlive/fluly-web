@@ -1,7 +1,6 @@
 // The router redirect (app_router.dart:142-277) wired to the session. Lazy-loaded by the (app) layout, and only on
 // the routes that need it, so lesson pages do not pay for it.
 import { goto } from '$app/navigation';
-import { FLUTTER_ORIGIN } from '../../config';
 import { decideRedirect } from '../../domain/routing';
 import { session } from '../../state/session.svelte';
 
@@ -22,7 +21,7 @@ const writePending = (v: string | null) => {
 	}
 };
 
-export const GUARDED = /^\/(login|web-login|welcome|onboarding|home|library|vocabulary|profile|profile-details|edit_profile|complete-profile|settings|premium|progress|placement-test|playlist|quiz|leaderboard|journey|community|people|inbox|practice|speak|games|game-hub|admin|r)(\/|$)/;
+export const GUARDED = /^\/(login|web-login|welcome|onboarding|home|library|vocabulary|profile|profile-details|edit_profile|complete-profile|settings|premium|invite|progress|placement-test|playlist|quiz|leaderboard|journey|community|people|inbox|practice|speak|games|game-hub|admin|r)(\/|$)/;
 
 /** Call from an effect that reads session.status / session.revision so it re-runs when they change. */
 export function runGuard(path: string, search: string): void {
@@ -43,10 +42,6 @@ export function runGuard(path: string, search: string): void {
 	if (result.pendingRoom !== undefined) writePending(result.pendingRoom);
 	if (result.clearPendingRoom) writePending(null);
 	if (result.to === null) return;
-	if (result.external) {
-		location.replace(`${FLUTTER_ORIGIN}${result.to}`);
-		return;
-	}
 	if (result.to === '/') {
 		location.replace('/');
 		return;

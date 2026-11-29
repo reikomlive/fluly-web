@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { TRANSLATION, USER, lsJson, mockTranslation, ready, seedFake, tapWord } from './helpers';
+import { TRANSLATION, CARD_TRANSLATION, USER, lsJson, mockTranslation, ready, seedFake, tapWord } from './helpers';
 
 test.use({ locale: 'en-US' });
 test.beforeEach(async ({ page }) => {
@@ -78,7 +78,7 @@ test.describe('lesson completion (reader_screen_web.dart _markLessonAsComplete)'
 		await expect.poll(() => page.evaluate(() => (window as any).__flulyReader?.vocabularySize)).toBe(words.length - 1);
 		await expect(page.getByTestId('finish-btn')).toHaveText('Finish Anyway');
 		await tapWord(page, 0, 'world');
-		await expect(page.getByTestId('translation')).toHaveText(TRANSLATION);
+		await expect(page.getByTestId('translation')).toHaveText(CARD_TRANSLATION);
 		await page.getByTestId('save-2').click();
 		await expect(page.getByTestId('finish')).toHaveAttribute('data-complete', 'true');
 		// Like Flutter, the vocabulary listener then re-snapshots the unknown words (now none), so the button label falls back to "Finish Anyway".

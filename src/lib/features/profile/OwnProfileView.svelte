@@ -1,6 +1,5 @@
 <script lang="ts">
-	// /profile for the signed-in person (ProfileScreen). Journey, invitations and My Practice are Flutter-only for now.
-	import { FLUTTER_ORIGIN } from '$lib/config';
+	// /profile for the signed-in person (ProfileScreen). Journey, invitations and My Practice link to their own pages.
 	import { i18n } from '$lib/state/i18n.svelte';
 	import { session } from '$lib/state/session.svelte';
 	import Button from '$lib/ui/Button.svelte';
@@ -29,7 +28,7 @@
 		<ul class="rows">
 			<li><a href="/progress" data-testid="row-progress"><strong>{t('Journey')}</strong><span class="muted">{t('Your progress, goals, and learning activity')}</span></a></li>
 			<li><a href="/settings" data-testid="row-settings"><strong>{t('Account & app settings')}</strong><span class="muted">{t('Preferences, data, and account access')}</span></a></li>
-			<li><a href={`${FLUTTER_ORIGIN}/profile`} data-sveltekit-reload data-testid="row-invite"><strong>{t('Invite friends')}</strong><span class="muted">{t('Open in the Fluly app')}</span></a></li>
+			<li><a href="/invite" data-testid="row-invite"><strong>{t('Invite friends')}</strong><span class="muted">{t('You both get 50 coins')}</span></a></li>
 			<li><a href="/practice"><strong>{t('My Practice')}</strong></a></li>
 		</ul>
 		<p class="muted legal">© 2026 FLULY LTD. &middot; <a href="/privacy" data-sveltekit-reload>{t('Privacy')}</a> &middot; <a href="/terms" data-sveltekit-reload>{t('Terms')}</a></p>

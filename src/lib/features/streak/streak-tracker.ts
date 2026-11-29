@@ -1,5 +1,5 @@
 // Port of StreakTracker (packages/shared_ui/lib/services/streak/streak_tracker.dart): record(), summary(), the pending queue and the
-// local cache, under the same SharedPreferences keys, plus repairWithCoins and planRestDay. Not ported: daily reminder dialog, home widget, review prompt.
+// local cache, under the same SharedPreferences keys, plus repairWithCoins and planRestDay. The daily reminder banner is ported (dailyReminder). Not ported on purpose: the home screen widget (StreakWidgetService, an Android/iOS widget) and the review prompt (ReviewPrompt asks the store for an app review and returns at once on kIsWeb), see ARCHITECTURE.md.
 import { planRestDay, activityToMap, activityFromMap, deviceCalendar, emptyStreakState, qualifies, reconcile, stateFromLegacy, stateFromMap, stateToMap, summarize, type StreakActivity, type StreakActivityEvent, type StreakCalendar, type StreakState, type StreakSummary, type StreakMap } from '$lib/domain/streak';
 import { planStreakSync } from '$lib/domain/streak-sync';
 import { planRepair, planRestDayWrite, type RepairResult } from '$lib/domain/streak-repair';
@@ -47,6 +47,16 @@ export const deviceTimeZoneId = (): string => {
 		return 'local';
 	}
 };
+
+/** `StreakConfig.maxRemindersPerDay`. */
+export const MAX_REMINDERS_PER_DAY = 2;
+
+export interface DailyReminder {
+	/** The streak shown in the message (0: "ready for a short practice"). */
+	streakDays: number;
+	/** Records the `streak_reminder_opened` event (the person pressed Practice Now). */
+	opened: () => void;
+}
 
 export const stateKey = (uid: string) => `streak_state_v2_${uid}`;
 export const pendingKey = (uid: string) => `streak_pending_v2_${uid}`;
@@ -96,6 +106,43 @@ export class StreakTracker {
 		this.lastSync = this.syncAfterRecord(user, zoneId, now, pending);
 		const incremented = local.state.current > previous.current || local.events.some((e) => e.type === 'broken');
 		return { streakIncremented: incremented, newStreak: local.state.current, firstActivityToday };
+	}
+
+	/** `hasActivityToday`: the profile's last login is today, or the local state has today as practiced. */
+	hasActivityToday(user: StreakUser): boolean {
+		const zoneId = this.zone();
+		const cal = this.cal();
+		const today = cal.dateKey(this.now(), zoneId);
+		if (user.lastLoginDate && cal.dateKey(user.lastLoginDate, zoneId) === today) return true;
+		return this.loadState(user, zoneId).records[today]?.status === 'practiced';
+	}
+
+	/**
+	 * `StreakTracker.showDailyReminder`: null when there is nothing to show (activity today, or {@link MAX_REMINDERS_PER_DAY} shown today).
+	 * Otherwise counts the reminder (`streak_reminder_date_{uid}`, `streak_reminder_count_{uid}`), logs `streak_reminder_sent` and returns what to show.
+	 */
+	dailyReminder(user: StreakUser): DailyReminder | null {
+		if (this.hasActivityToday(user)) return null;
+		const zoneId = this.zone();
+		const today = this.cal().dateKey(this.now(), zoneId);
+		const dateKey = `streak_reminder_date_${user.uid}`;
+		const countKey = `streak_reminder_count_${user.uid}`;
+		let count: number;
+		try {
+			count = this.d.prefs.getString(dateKey) === today ? (this.d.prefs.getInt(countKey) ?? 0) : 0;
+			if (count >= MAX_REMINDERS_PER_DAY) return null;
+			this.d.prefs.setString(dateKey, today);
+			this.d.prefs.setInt(countKey, count + 1);
+		} catch {
+			return null;
+		}
+		const log = (action: 'sent' | 'opened') =>
+			void this.d
+				.backend()
+				.then((b) => b.logStreakReminderEvent(user.uid, `reminder_${action}_${today}_${count + 1}`, { eventType: `streak_reminder_${action}`, localDate: today, ordinal: count + 1, timeZoneId: zoneId }))
+				.catch(() => undefined);
+		log('sent');
+		return { streakDays: this.cachedStreak, opened: () => log('opened') };
 	}
 
 	async summary(user: StreakUser): Promise<StreakSummary> {

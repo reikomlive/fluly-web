@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { TRANSLATION, USER, lsJson, mockTranslation, ready, seedFake, tapWord, todayInBrowser, wordPoint } from './helpers';
+import { TRANSLATION, CARD_TRANSLATION, USER, lsJson, mockTranslation, ready, seedFake, tapWord, todayInBrowser, wordPoint } from './helpers';
 
 // English UI, Spanish as the learner's native language (so English lessons get a translation).
 test.use({ locale: 'en-US' });
@@ -215,7 +215,7 @@ test.describe('guest', () => {
 		console.log(`tap to card visible at 4x CPU: median ${median.toFixed(1)} ms (samples ${samples.map((v) => v.toFixed(0)).join(', ')})`);
 		expect(median).toBeLessThan(100);
 		await tapWord(page, 1, 'nice');
-		await expect(page.getByTestId('translation')).toHaveText(TRANSLATION);
+		await expect(page.getByTestId('translation')).toHaveText(CARD_TRANSLATION);
 	});
 
 	test('guest tap limit (50/day, shared keys) blocks the 51st lookup', async ({ page }) => {
@@ -248,12 +248,27 @@ test.describe('guest', () => {
 		expect(await lsJson(page, 'guest_tap_date')).toBe(await todayInBrowser(page));
 	});
 
+	test('the card shows the lemma as Root and the save stores it as baseForm (lemma file loaded on demand)', async ({ page }) => {
+		await mockTranslation(page);
+		let lemmaRequests = 0;
+		await page.route('**/lemmas/en.txt', (r) => (lemmaRequests++, r.fulfill({ body: 'earth\tworld\tworlds\n', contentType: 'text/plain' })));
+		await page.goto('/lesson/fx_story_en');
+		await ready(page);
+		expect(lemmaRequests).toBe(0); // never at page load
+		await tapWord(page, 0, 'world');
+		await expect(page.getByTestId('root-form')).toContainText('earth');
+		expect(lemmaRequests).toBe(1);
+		await page.getByTestId('save-3').click();
+		const j = JSON.parse((await lsJson(page, 'guest_learning_journal_v2')) as string);
+		expect(JSON.stringify(j)).toContain('"baseForm":"earth"');
+	});
+
 	test('saving a word writes the Flutter guest journal shape and shared keys', async ({ page }) => {
 		await mockTranslation(page);
 		await page.goto('/lesson/fx_story_en');
 		await ready(page);
 		await tapWord(page, 0, 'world');
-		await expect(page.getByTestId('translation')).toHaveText(TRANSLATION);
+		await expect(page.getByTestId('translation')).toHaveText(CARD_TRANSLATION);
 		await page.getByTestId('save-3').click();
 		const raw = (await lsJson(page, 'guest_learning_journal_v2')) as string; // a JSON string inside JSON
 		const j = JSON.parse(raw);
@@ -407,7 +422,7 @@ test.describe('signed in', () => {
 		await ready(page);
 		await expect(page.getByRole('button', { name: 'Sign out' })).toBeVisible();
 		await tapWord(page, 0, 'world');
-		await expect(page.getByTestId('translation')).toHaveText(TRANSLATION);
+		await expect(page.getByTestId('translation')).toHaveText(CARD_TRANSLATION);
 		await page.getByTestId('save-2').click();
 		await expect.poll(() => page.evaluate(() => (window as any).__flulyFake.vocabWrites.length)).toBe(1);
 		const w = await page.evaluate(() => (window as any).__flulyFake.vocabWrites[0]);
@@ -500,7 +515,7 @@ test.describe('signed in', () => {
 		await page.goto('/lesson/fx_story_en');
 		await ready(page);
 		await tapWord(page, 0, 'world');
-		await expect(page.getByTestId('translation')).toHaveText(TRANSLATION);
+		await expect(page.getByTestId('translation')).toHaveText(CARD_TRANSLATION);
 		await page.getByTestId('save-1').click();
 		await page.keyboard.press('Escape');
 		await page.getByTestId('sign-in').click();

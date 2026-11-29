@@ -16,6 +16,8 @@ export interface LessonView {
 	difficulty: string;
 	genre: string;
 	seriesTitle: string | null;
+	/** Lesson tags (interest signals only). */
+	tags?: string[];
 	imageUrl: string | null;
 	mediaUrl: string | null;
 	mediaKind: MediaKind;
@@ -42,6 +44,7 @@ export function toLessonView(lesson: Lesson): LessonView {
 		difficulty: lesson.difficulty,
 		genre: lesson.genre,
 		seriesTitle: lesson.seriesTitle,
+		tags: lesson.tags,
 		imageUrl: lesson.imageUrl && /^https?:\/\//i.test(lesson.imageUrl) ? lesson.imageUrl : null,
 		mediaUrl: usableMediaUrl(lesson),
 		mediaKind: determineMediaKind(lesson),

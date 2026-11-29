@@ -86,7 +86,21 @@ Other notes for rooms:
 
 Ported: Reports, Bugs, Users (with the Premium toggle), Codes and Leaderboard (top 50 by XP with Manage XP). The Premium toggle calls the Supabase `premium` function with `{action:'admin_set', userId, grant}` and `Authorization: Bearer <Firebase ID token>`, exactly as `PremiumService.adminSetPremium` does; the server decides, the web never writes Premium fields. Codes create and delete `promo_codes/{code}` with the keys `promo_codes_tab.dart` writes; both are admin writes under the existing rules (`tests/integration/admin-codes.test.ts`).
 
-Not ported, on purpose: the Analytics, Retention (and legacy analytics), Push notifications ("Learning" tab), Content CMS and Import/Publish tabs. They read and write the analytics ledgers, the notification queue and the content pipeline through server code that is still moving (the analytics backend); porting the screens now would freeze today's data shapes in a second client. They belong to the next backend round.
+The other five tabs (Learning, Analytics, Retention, CMS, Import/Publish) are ported too; see ARCHITECTURE.md, "Admin tabs". They read the same documents as Flutter
+through one adapter file per tab, and invent no aggregation. The analytics dashboard (`analyticsDashboard/*`, written by the undeployed `analytics-functions`) does not
+exist yet, so those tabs show "Analytics backend not deployed" and the released client-side tabs.
+
+## `firestore-admin-notifications.patch` (Firestore rules, `apps/fluly/firestore.rules`, NOT applied)
+
+The admin "Learning" tab adds a notification `{type:'tip', ..., data:{source:'admin', learningOpportunity:true}}` to `users/{uid}/notifications`. The current rule lets any
+signed-in person create any notification for anyone (needed for chat message notifications), so a non-admin can forge one of these too (asserted in
+`tests/integration/admin-tabs.test.ts`). The patch adds `claimsAdmin()`: a create whose `data.source == 'admin'` or `data.learningOpportunity == true` needs `isAdmin()`;
+every other create is unchanged (the test checks that a chat message notification still works). Checked with `git apply --check`.
+`ADMIN_NOTIFICATIONS=1 npm run test:integration` applies it to the copied rules and runs the strict assertions. Risk: low; no client except the admin tab writes those keys.
+
+Push: neither Flutter's admin tab nor the web calls `send-push`, so the web needs no push secret and no patch to `send-push` was written. The secret in
+`packages/shared_ui/lib/config/environment.dart` (used by `PushDispatcher` for chat messages and podcast alerts on mobile) is still a client-held secret; moving that
+check to a Firebase ID token verified on the server remains open (ARCHITECTURE.md 1.10).
 
 ## Practice voice notes: upload security (note and proposal)
 
@@ -213,3 +227,13 @@ Answers: `{ok:true,...}`; a repair refusal is `{ok:false, code}` with status 200
 - Server repairs need `streakState/current`. Flutter could repair from its local cached state when that document did not exist yet; such a repair is now refused.
 - The streak itself is still written by the apps (`streakState`, `streakDays`, `streakEvents`), so a person can still forge a long streak or a repair without paying. This closes the coin forgery, not streak forgery.
 - One extra function call per streak sync (`streak_claim`).
+
+## `web-tools-card-sources.patch` (Supabase function `web-tools`, new action `libretranslate`)
+
+The word card's LibreTranslate source. libretranslate.com refuses requests without an API key, and a key cannot live in the browser, so the card calls this action.
+- **Input** (same headers as the other actions): `{ action: "libretranslate", text (<= 500 chars), source, target }` with language codes. **Output:** `{ translation: string | null, configured: boolean }`. Without `FLULY_WEB_LIBRETRANSLATE_API_KEY` it answers `{ translation: null, configured: false }` (the client then stops asking for the session). Optional `FLULY_WEB_LIBRETRANSLATE_URL` (default `https://libretranslate.com`).
+- **Quota:** 300 a day per person, kind `libretranslate` in `web_tool_usage` (429 afterwards, counted only when a key is set).
+- **Checked:** `git apply --check` against the monorepo working tree and `deno check` on the patched function pass. Not run against LibreTranslate. Not applied, not deployed. Without it the card works with the other sources.
+
+## `referral-verify-jwt.patch` (`apps/fluly/supabase/config.toml`)
+The `referral` function authenticates the Firebase ID token itself and both apps and the web call it with only `Authorization: Bearer <Firebase token>`. Without a `[functions.referral] verify_jwt = false` entry a plain `supabase functions deploy referral` enables Supabase's JWT check, which rejects that token (`docs/retention_rollout.md` passes `--no-verify-jwt` by hand). The patch adds the entry so the right setting is the default. No client change.

@@ -1,12 +1,15 @@
 import { expect, type Page } from '@playwright/test';
 
 export const TRANSLATION = 'hola mock';
+/** The card shows the merged list (Flutter's TranslationManager): one bullet per distinct source. A save stores TRANSLATION (the Google answer). */
+export const CARD_TRANSLATION = `- ${TRANSLATION}`;
 
 /** Mock the translation endpoints: tests never reach Google/MyMemory. */
 export async function mockTranslation(page: Page, text = TRANSLATION): Promise<void> {
 	await page.route('https://translate.googleapis.com/**', (r) =>
 		r.fulfill({ json: [[[text, 'x', null, null, 1]], null, 'en'] })
 	);
+	await page.route('https://api.dictionaryapi.dev/**', (r) => r.fulfill({ status: 404, json: { title: 'No Definitions Found' } }));
 	await page.route('https://api.mymemory.translated.net/**', (r) =>
 		r.fulfill({ json: { responseData: { translatedText: text } } })
 	);

@@ -34,7 +34,9 @@ import { session } from '../../state/session.svelte';
 import { preferences } from '../../state/preferences.svelte';
 import { browserPrefs } from '../../storage/prefs';
 import { PlaybackController, type PlaybackHooks } from '../playback/playback.svelte';
-import { translate } from '../vocab/translate';
+import { cardSources, combinedTranslations, rootTranslation, translate } from '../vocab/translate';
+import { lemmaFor } from '../vocab/lemmatizer';
+import { SessionTracker, recordVideoOpened, recordVideoSession } from '../recommendation/signals';
 import type { WordHit } from './word-hit';
 
 export interface CardState {
@@ -44,7 +46,12 @@ export interface CardState {
 	sentenceIndex: number;
 	rect: { top: number; bottom: number; left: number; right: number };
 	translation: string | null;
+	/** What a save stores: the Google translation (Flutter saves `_cardTranslationFuture`, not the merged list shown on the card). */
+	saved: string | null;
 	loading: boolean;
+	/** The lemma when it differs from the tapped word (shown as "Root:"), and the meaning of that root. */
+	baseForm: string | null;
+	root: string | null;
 }
 
 export type Notice = 'guest-lessons' | 'guest-lookups' | 'free-lookups' | null;
@@ -70,6 +77,9 @@ export class ReaderController {
 	private tappedManualWords = new Set<string>();
 	private destroyed = false;
 	private listeningRecorded = false;
+	/** RecommendationSessionTracker: coarse engagement for the interest profile (video lessons, signed in). */
+	private readonly tracker = new SessionTracker();
+	private readonly onVisibility = () => (document.visibilityState === 'visible' ? this.tracker.resume() : this.tracker.pause());
 
 	// ---- completion (reader_screen_web.dart: _markLessonAsComplete and the state it reads) ----
 	/** True once the lesson has been marked complete (Flutter: _hasMarkedLessonComplete). */
@@ -121,6 +131,32 @@ export class ReaderController {
 			this.playback = new PlaybackController(view, playbackHooks);
 		}
 		this.snapshotUnknown();
+		document.addEventListener('visibilitychange', this.onVisibility);
+		void this.signalOpened();
+	}
+
+	/** reader initState: opening a video is a light interest signal (signed-in people only). */
+	private async signalOpened(): Promise<void> {
+		if (this.view.type.toLowerCase() !== 'video') return;
+		if (session.status === 'unknown') await session.whenResolved();
+		const uid = session.status === 'signed-in' ? session.user?.uid : null;
+		if (!uid || this.destroyed) return;
+		this.backend ??= await getBackend();
+		await recordVideoOpened(this.backend, uid, this.trackedLesson());
+	}
+
+	private trackedLesson() {
+		const v = this.view;
+		return { id: v.id, type: v.type, language: v.language, title: v.title, genre: v.genre, tags: v.tags ?? [], seriesTitle: v.seriesTitle };
+	}
+
+	/** reader dispose: one session write. */
+	private finishSignals(): void {
+		const uid = session.status === 'signed-in' ? session.user?.uid : null;
+		if (!uid || this.view.type.toLowerCase() !== 'video') return;
+		const s = this.tracker.finish(this.playback.listenedSeconds, this.sessionWordsLearned.size, this.completed);
+		if (!s) return;
+		void getBackend().then((b) => recordVideoSession(b, uid, this.trackedLesson(), s));
 	}
 
 	/** `_snapshotUnknownWords`: runs when the content is ready and on every vocabulary listener update; clears the tapped set. */
@@ -209,6 +245,7 @@ export class ReaderController {
 
 	async handleWordTap(hit: WordHit): Promise<void> {
 		if (hit.cleanId.trim() === '') return;
+		if (this.view.type.toLowerCase() === 'video') this.tracker.recordVocabularyLookup(hit.cleanId, (this.vocabulary.get(hit.cleanId)?.status ?? 0) > 0);
 		await this.openFor(hit.word, hit.cleanId, hit.rect, hit.sentenceIndex, false);
 	}
 
@@ -251,13 +288,46 @@ export class ReaderController {
 		this.card = {
 			text, cleanId, isPhrase, sentenceIndex,
 			rect: { top: rect.top, bottom: rect.bottom, left: rect.left, right: rect.right },
-			translation: null, loading: true
+			translation: null, saved: null, loading: true, baseForm: null, root: null
 		};
 		this.savedMessage = '';
-		void translate(text, this.lang, this.nativeLanguage).then((t) => {
-			if (token !== this.cardToken || !this.card) return;
-			this.card = { ...this.card, translation: t, loading: false };
-		});
+		void this.loadCard(token, text, isPhrase);
+	}
+
+	/**
+	 * FloatingTranslationCard._loadAllTranslations. Phase 1: Google, shown as soon as it arrives. Phase 2 (in parallel): the merged list
+	 * (MyMemory, LibreTranslate, Google, dictionary_api_free; phrases: Google, LibreTranslate, MyMemory) that replaces it, and the meaning of the lemma.
+	 */
+	private async loadCard(token: number, text: string, isPhrase: boolean): Promise<void> {
+		const live = () => token === this.cardToken && this.card !== null;
+		const from = getLangCode(this.lang);
+		const to = getLangCode(this.nativeLanguage);
+		const sameLanguage = from === to;
+		const lemma = isPhrase ? Promise.resolve(text) : lemmaFor(this.lang, text);
+		let google = '';
+		if (!sameLanguage) google = (await translate(text, this.lang, this.nativeLanguage).catch(() => null)) ?? '';
+		if (!live()) return;
+		if (google !== '') this.card = { ...this.card!, translation: google, saved: google, loading: false };
+		if (sameLanguage) {
+			this.card = { ...this.card!, loading: false };
+			return;
+		}
+		const sources = cardSources(from, to);
+		const [combined, base] = await Promise.all([combinedTranslations(text, google, text.trim().includes(' '), sources), lemma]);
+		if (!live()) return;
+		const baseForm = base !== text ? base : null;
+		this.card = {
+			...this.card!,
+			baseForm,
+			translation: combined !== 'Translation not found.' ? combined : this.card!.translation,
+			// no Google answer: the first line of the merged list stands in for it, so the save buttons keep working
+			saved: this.card!.saved ?? (combined !== 'Translation not found.' ? (combined.split('\n')[0]?.replace(/^- /, '') ?? null) : null),
+			loading: false
+		};
+		if (baseForm) {
+			const root = await rootTranslation(baseForm, text, sources);
+			if (live()) this.card = { ...this.card!, root };
+		}
 	}
 
 	closeCard(): void {
@@ -274,17 +344,19 @@ export class ReaderController {
 	async saveWord(status: number): Promise<boolean> {
 		const card = this.card;
 		if (!card) return false;
-		const translation = normalizeTranslation(card.translation);
+		const translation = normalizeTranslation(card.saved);
 		if (!hasUsableTranslation(translation)) return false; // "vocabulary save deferred" in Flutter
 		const starts = this.view.starts;
 		const idx = this.playback.activeIndex >= 0 ? this.playback.activeIndex : card.sentenceIndex;
 		const prefs = browserPrefs();
+		// LocalLemmatizer().getLemma(orig), for words and phrases alike (an unknown text, or a language without a dictionary, stays as it is)
+		const baseForm = await lemmaFor(this.lang, card.text);
 
 		if (session.status !== 'signed-in') {
 			recordWordSaved(prefs, {
 				cleanId: card.cleanId,
 				word: card.text,
-				baseForm: card.text, // lemma TSV is not ported in slice 1 (Flutter falls back to the word too)
+				baseForm,
 				translation,
 				status,
 				languageCode: this.lang,
@@ -322,7 +394,7 @@ export class ReaderController {
 
 		const write = buildVocabularyWrite({
 			word: card.text,
-			baseForm: card.text,
+			baseForm,
 			language: this.view.language,
 			translation,
 			status,
@@ -339,7 +411,7 @@ export class ReaderController {
 			card.cleanId,
 			parseVocabularyItem(
 				{
-					word: card.text, baseForm: card.text, language: this.view.language, translation, status,
+					word: card.text, baseForm, language: this.view.language, translation, status,
 					timesEncountered: (existing?.timesEncountered ?? 0) + 1, lastReviewed: new Date().toISOString(),
 					createdAt: existing?.createdAt.toISOString(), learnedAt: learnedAt?.toISOString()
 				},
@@ -475,6 +547,8 @@ export class ReaderController {
 	/** `handOver`: the audio keeps playing in the now-playing bar, so the controller must not be torn down. */
 	destroy(handOver = false): void {
 		this.destroyed = true;
+		document.removeEventListener('visibilitychange', this.onVisibility);
+		untrack(() => this.finishSignals());
 		untrack(() => this.persistProgress());
 		if (!handOver) this.playback.destroy();
 		this.stopVocabulary();

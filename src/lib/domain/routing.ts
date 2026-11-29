@@ -3,8 +3,6 @@
 // Pure: callers pass what the router read from auth state and shared preferences.
 
 export const WEB_TABS: Record<string, string> = { home: '/home', library: '/library', review: '/vocabulary', inbox: '/inbox', practice: '/practice', admin: '/admin' };
-/** Tabs that still live in the Flutter app (app.fluly.io) until they are ported. */
-export const FLUTTER_TABS = [] as const;
 const KNOWN_TABS = ['home', 'library', 'review', 'inbox', 'practice', 'admin'];
 
 /** `_webTabLocation`: keep ?tab= unless it is missing, "home" or unknown. */
@@ -32,8 +30,6 @@ export interface RedirectInput {
 
 export interface RedirectResult {
 	to: string | null;
-	/** Set when the destination is the Flutter app (full navigation to app.fluly.io). */
-	external?: boolean;
 	pendingRoom?: string | null;
 	clearPendingRoom?: boolean;
 }

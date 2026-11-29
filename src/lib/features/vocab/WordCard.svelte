@@ -33,6 +33,11 @@
 		<p class="translation" aria-live="polite" data-testid="translation">
 			{#if card.loading}{t('Translating...')}{:else if card.translation}{card.translation}{:else}{t('No translation found')}{/if}
 		</p>
+		{#if card.baseForm}
+			<p class="root" data-testid="root-form">
+				<span class="muted">{t('Root: ')}</span><b lang={reader.view.lang} dir={reader.view.dir}>{card.baseForm}</b>{#if card.root}<span class="muted"> ({card.root})</span>{/if}
+			</p>
+		{/if}
 		{#if card.translation}
 			<div class="status" role="group" aria-label={t('Save word')}>
 				{#each [1, 2, 3, 4, 5] as level (level)}
@@ -88,6 +93,14 @@
 	.translation {
 		font-size: 1.125rem;
 		min-block-size: 1.5rem;
+		white-space: pre-line;
+	}
+	.root {
+		font-size: 0.875rem;
+	}
+	.muted {
+		color: var(--c-muted, inherit);
+		opacity: 0.75;
 	}
 	.status {
 		display: flex;

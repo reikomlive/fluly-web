@@ -8,6 +8,7 @@ import type { SyncPlan } from '../domain/streak-sync';
 import type { ActionPlan } from '../domain/streak-repair';
 import type { VocabularyWrite } from '../domain/vocabulary';
 import type { Journal } from '../domain/guest';
+import type { AdminWrite } from '../domain/admin-writes';
 
 export interface SessionUser {
 	uid: string;
@@ -44,6 +45,24 @@ export type EmailSignInResult = 'ok' | 'unverified' | 'invalid' | 'error';
 export type RegisterResult = 'ok' | 'email-in-use' | 'weak-password' | 'invalid-email' | 'error';
 
 export type GameWhere = [field: string, op: '==' | '>', value: unknown];
+
+/** An admin port query: a collection path (or a collection group id when `group`), filters, order, cursors and a limit. Values use the
+ * {$timestamp: iso} placeholder for Timestamps, as the game seam does. */
+export interface AdminQuery {
+	path: string;
+	group?: boolean;
+	where?: Array<[field: string, op: '==' | '<' | '<=' | '>' | '>=' | 'in', value: unknown]>;
+	orderBy?: Array<[field: string, dir: 'asc' | 'desc']>;
+	startAt?: unknown[];
+	endAt?: unknown[];
+	limit?: number;
+}
+/** A document from an admin query: its id, full path (`users/u1/activeDays/2026-11-01`) and plain data (Timestamps as {seconds, nanoseconds}). */
+export interface AdminDoc {
+	id: string;
+	path: string;
+	data: Record<string, unknown>;
+}
 
 export interface Backend {
 	/** Fires once with the restored session (or null), then on every change. */
@@ -128,6 +147,10 @@ export interface Backend {
 	savePlacementPrior(uid: string, code: string, doc: Record<string, unknown>): Promise<void>;
 	/** A user playlist: `users/{uid}/playlists/{id}` (name, kind, lessonIds), or null. */
 	getPlaylist(uid: string, id: string): Promise<{ id: string; name: string; kind: string | null; lessonIds: string[]; language?: string | null } | null>;
+	/** `replacePlaylistLessonOrder`: `users/{uid}/playlists/{id}` update {lessonIds: <trimmed, de-duplicated ids>, updatedAt: server time}. Rejects when the playlist does not exist or the write is refused (Firestore `update`). */
+	replacePlaylistLessonOrder(uid: string, playlistId: string, lessonIds: string[]): Promise<void>;
+	/** `removeLessonFromPlaylist`: same document, update {lessonIds: arrayRemove([lessonId]), updatedAt: server time}. Rejects like the above. */
+	removeLessonFromPlaylist(uid: string, playlistId: string, lessonId: string): Promise<void>;
 	/** `quiz_levels/{id}`: the authored questions of one level (raw), or null. */
 	getQuizLevel(id: string): Promise<{ id: string; topic: string; questions: unknown[] } | null>;
 	/** Public cards (whitelisted fields only, never email or location) of up to 10 users per query, in the given order; missing users are skipped. */
@@ -180,6 +203,14 @@ export interface Backend {
 	adminDeletePromoCode(id: string): Promise<void>;
 	/** Promo codes claimed by a user (code ids). */
 	adminClaimedCodes(uid: string): Promise<string[]>;
+	// ---- admin data ports (features/admin/data/*: analytics, retention, learning, content, import). Reads go to the server (no cache), as the Flutter tabs do;
+	// the rules decide what they return. Writes are limited to the paths in domain/admin-writes.ts (checked here before anything is sent). ----
+	adminGetDoc(path: string): Promise<Record<string, unknown> | null>;
+	adminQuery(q: AdminQuery): Promise<AdminDoc[]>;
+	/** A count aggregation over the same query shape. */
+	adminCount(q: AdminQuery): Promise<number>;
+	/** One batch; rejects without sending anything when a path is not allowed. Returns each written document id (the new one for 'add'). */
+	adminWrite(ops: AdminWrite[]): Promise<string[]>;
 	// ---- games (WordDuelService, MatchmakingService): thin document access under `games/`; the rules of the games are in domain/games.ts ----
 	// Paths are '/'-separated and must start with "games/". Written timestamps are {$timestamp: iso} or {$serverTimestamp: true}; read ones are {seconds}.
 	gameGet(path: string): Promise<Record<string, unknown> | null>;
@@ -309,8 +340,20 @@ export interface Backend {
 	searchCommunity(kind: 'lessons' | 'forum_posts', query: string, language: string): Promise<VocabularyDocRaw[]>;
 	/** `users/{uid}.xp += n` */
 	addXp(uid: string, xp: number): Promise<void>;
+	/** `StreakTracker._logReminderEvent`: `users/{uid}/streakEvents/{id}` set {...data, createdAt: server time}. Never rejects (reminders must not affect learning). */
+	logStreakReminderEvent(uid: string, id: string, data: Record<string, unknown>): Promise<void>;
 	/** GuestProgressStore.migrateToFirebase; true when finished (or nothing to do). */
 	migrateGuest(uid: string, journal: Journal, guestId: string): Promise<boolean>;
+	// ---- behavioural interest signals (RecommendationSignalService), shared with the mobile apps ----
+	/** `users/{uid}/recommendationProfiles/{languageKey}/topics`, newest interaction first, 150 at most. Timestamps as {seconds, nanoseconds}. Empty on any error. */
+	getInterestTopics(uid: string, languageKey: string): Promise<VocabularyDocRaw[]>;
+	/**
+	 * One batch of merge-sets, one per topic document: `topic`, `lastInteractionAt` (server time) and `FieldValue.increment` on affinity, opens, readerSeconds,
+	 * listeningSeconds, vocabularyLookups, unknownVocabularyLookups, wordsLearned, completions and bounces. Resolves true when committed; never rejects.
+	 */
+	writeInterestTopics(uid: string, languageKey: string, writes: Array<{ docId: string; topic: string; increments: Record<string, number> }>): Promise<boolean>;
+	/** `users/{uid}/lesson_history` lesson ids, newest first (`loadRecentLessonIds`). Empty on any error. */
+	getRecentLessonIds(uid: string, limit: number): Promise<string[]>;
 }
 
 let backend: Promise<Backend> | null = null;
