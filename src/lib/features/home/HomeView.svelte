@@ -22,6 +22,7 @@
 	import LessonCardTile from './LessonCardTile.svelte';
 	import HomeGuide from './HomeGuide.svelte';
 	import HomeHeader from './HomeHeader.svelte';
+	import WeekCard from './WeekCard.svelte';
 	import StoryCreator from './StoryCreator.svelte';
 	import SignInDialog from '../auth/SignInDialog.svelte';
 
@@ -191,6 +192,7 @@
 				<p><a href="/library">{t('Browse the whole library')}</a></p>
 			</section>
 		{:else}
+		{#if learner?.signedIn}<WeekCard />{/if}
 		<HomeGuide guided={heads.guided ?? []} all={loadedCards} />
 		{#if today}
 			<section aria-labelledby="today-h" class="today">
