@@ -31,6 +31,7 @@ import { readDate } from '../../domain/streak-sync';
 import { activityDateId, allWordsExplored, completionXp, nextLessonCounters, sessionXpTotal, unknownWords, vocabProgress } from '../../domain/lesson-completion';
 import { recordLessonCompleted, recordXp } from '../../domain/guest';
 import { session } from '../../state/session.svelte';
+import { i18n } from '../../state/i18n.svelte';
 import { preferences } from '../../state/preferences.svelte';
 import { browserPrefs } from '../../storage/prefs';
 import { PlaybackController, type PlaybackHooks } from '../playback/playback.svelte';
@@ -55,6 +56,11 @@ export interface CardState {
 	root: string | null;
 }
 
+export interface Toast {
+	text: string;
+	kind: 'info' | 'error';
+}
+
 export type Notice = 'guest-lessons' | 'guest-lookups' | 'free-lookups' | null;
 
 const XP_FLUSH_MS = 5 * 60 * 1000;
@@ -66,12 +72,24 @@ export class ReaderController {
 	vocabulary = $state.raw<ReadonlyMap<string, VocabularyItem>>(new Map());
 	signInOpen = $state(false);
 	savedMessage = $state('');
+	/** The Flutter snackbar: the one-time "Word status updated" hint and the failed-save message. */
+	toast = $state<Toast | null>(null);
+	/** True while a save waits for its translation or the write (the rank buttons ignore a second tap). */
+	saving = $state(false);
 	playback: PlaybackController;
 
 	private backend: Backend | null = null;
 	private stopVocab: (() => void) | null = null;
 	private vocabUid: string | null = null;
 	private cardToken = 0;
+	/** The Google translation of the open card, awaited by a save that comes before the card finished loading (_cardTranslationFuture). */
+	private googleFuture: Promise<string> | null = null;
+	/** What was playing when the card opened (_wasPlayingBeforeCard): only media resumes on close, as in Flutter. */
+	private pausedFor: 'media' | 'tts' | null = null;
+	private hintSeen: boolean | null = null;
+	private pendingSaves = new Map<string, Promise<boolean>>();
+	private toastTimer: ReturnType<typeof setTimeout> | null = null;
+	private speaker: { stop(): void } | null = null;
 	/** Pending XP, flushed every 5 minutes, when the page is hidden, and on pagehide (keepalive request). */
 	private readonly xp = new XpBuffer(() => (this.backend ? Promise.resolve(this.backend) : getBackend().then((b) => (this.backend = b))), () => this.uid, XP_FLUSH_MS);
 	private sessionXp = 0;
@@ -286,6 +304,10 @@ export class ReaderController {
 
 	private activateCard(text: string, cleanId: string, rect: DOMRect, sentenceIndex: number, isPhrase: boolean): void {
 		const token = ++this.cardToken;
+		// Media and TTS stop while the card is open. A second tap with the card already open keeps what the first one noted.
+		if (this.card === null) this.pausedFor = this.playback.pauseForCard();
+		else this.playback.pauseForCard();
+		this.stopSpeaker();
 		this.card = {
 			text, cleanId, isPhrase, sentenceIndex,
 			rect: { top: rect.top, bottom: rect.bottom, left: rect.left, right: rect.right },
@@ -306,7 +328,11 @@ export class ReaderController {
 		const sameLanguage = from === to;
 		const lemma = isPhrase ? Promise.resolve(text) : lemmaFor(this.lang, text);
 		let google = '';
-		if (!sameLanguage) google = (await translate(text, this.lang, this.nativeLanguage).catch(() => null)) ?? '';
+		if (!sameLanguage) {
+			const future = translate(text, this.lang, this.nativeLanguage).then((v) => v ?? '', () => '');
+			this.googleFuture = future;
+			google = await future;
+		}
 		if (!live()) return;
 		if (google !== '') this.card = { ...this.card!, translation: google, saved: google, loading: false };
 		if (sameLanguage) {
@@ -332,8 +358,83 @@ export class ReaderController {
 	}
 
 	closeCard(): void {
+		const wasPhrase = this.card?.isPhrase === true;
 		this.cardToken++;
 		this.card = null;
+		this.googleFuture = null;
+		this.stopSpeaker();
+		// A phrase card owns the text selection (_activeSelectionClearer).
+		if (wasPhrase) getSelection()?.removeAllRanges();
+		// Resume only what the card paused, and only media (reader_screen_web.dart:1666-1670).
+		const resume = this.pausedFor === 'media';
+		this.pausedFor = null;
+		if (resume) this.playback.resumeMedia();
+	}
+
+	/** The card's speaker button: the word or phrase, in the lesson language, with the browser voice. */
+	async speakCard(): Promise<void> {
+		const card = this.card;
+		if (!card) return;
+		const { Tts } = await import('../playback/tts');
+		if (!Tts.supported()) return;
+		this.stopSpeaker();
+		const tts = new Tts();
+		this.speaker = tts;
+		await tts.speak(card.text, this.view.lang, 1);
+	}
+
+	private stopSpeaker(): void {
+		this.speaker?.stop();
+		this.speaker = null;
+	}
+
+	showToast(text: string, kind: Toast['kind'] = 'info'): void {
+		if (this.toastTimer) clearTimeout(this.toastTimer);
+		this.toast = { text, kind };
+		this.toastTimer = setTimeout(() => (this.toast = null), kind === 'error' ? 5000 : 2500);
+	}
+
+	/**
+	 * A rank button: saves, and after a successful save the card closes (`onUpdateStatus`, reader_screen_web.dart:1920-1925).
+	 * A failed save keeps the card open so the person can try again.
+	 */
+	async chooseStatus(status: number): Promise<boolean> {
+		const card = this.card;
+		if (!card) return false;
+		const ok = await this.saveWord(status);
+		if (ok && this.card?.cleanId === card.cleanId) this.closeCard();
+		return ok;
+	}
+
+	/** Flutter reads the flag at start (users/{uid}/preferences/reader, or reader_status_hint_seen for guests); here it is read once, on the first save. */
+	private async showStatusHintOnce(): Promise<void> {
+		const uid = session.status === 'signed-in' ? (session.user?.uid ?? null) : null;
+		if (this.hintSeen === null) {
+			if (uid) {
+				this.backend ??= await getBackend();
+				this.hintSeen = await this.backend.getReaderStatusHintSeen(uid);
+			} else this.hintSeen = browserPrefs().getBool('reader_status_hint_seen') === true;
+		}
+		if (this.hintSeen || this.destroyed) return;
+		this.hintSeen = true;
+		this.showToast(i18n.t('Word status updated'));
+		if (uid) void this.backend?.setReaderStatusHintSeen(uid).catch(() => undefined);
+		else browserPrefs().setBool('reader_status_hint_seen', true);
+	}
+
+	/**
+	 * `_saveSelectedWordStatus`: the offered translation, else the card's Google future, else a fresh Google lookup. Null = nothing usable,
+	 * so nothing is saved (a status without a translation is never written).
+	 */
+	private async resolveTranslation(card: CardState): Promise<string | null> {
+		let translation = normalizeTranslation(card.saved);
+		if (hasUsableTranslation(translation)) return translation;
+		if (this.googleFuture) {
+			translation = normalizeTranslation(await this.googleFuture);
+			if (hasUsableTranslation(translation)) return translation;
+		}
+		translation = normalizeTranslation((await translate(card.text, this.lang, this.nativeLanguage).catch(() => null)) ?? '');
+		return hasUsableTranslation(translation) ? translation : null;
 	}
 
 	// ---- save ----
@@ -345,8 +446,25 @@ export class ReaderController {
 	async saveWord(status: number): Promise<boolean> {
 		const card = this.card;
 		if (!card) return false;
-		const translation = normalizeTranslation(card.saved);
-		if (!hasUsableTranslation(translation)) return false; // "vocabulary save deferred" in Flutter
+		const pending = this.pendingSaves.get(card.cleanId);
+		if (pending) return pending;
+		const operation = this.saveWordNow(card, status);
+		this.pendingSaves.set(card.cleanId, operation);
+		this.saving = true;
+		try {
+			return await operation;
+		} finally {
+			this.pendingSaves.delete(card.cleanId);
+			this.saving = this.pendingSaves.size > 0;
+		}
+	}
+
+	private async saveWordNow(card: CardState, status: number): Promise<boolean> {
+		const translation = await this.resolveTranslation(card);
+		if (translation === null) {
+			this.showToast(i18n.t('The translation could not be verified. Please try again.'), 'error');
+			return false;
+		}
 		const starts = this.view.starts;
 		const idx = this.playback.activeIndex >= 0 ? this.playback.activeIndex : card.sentenceIndex;
 		const prefs = browserPrefs();
@@ -365,6 +483,7 @@ export class ReaderController {
 				timestamp: starts && this.playback.activeIndex >= 0 ? starts[this.playback.activeIndex] : null
 			});
 			this.savedMessage = 'Saved';
+			void this.showStatusHintOnce();
 			return true;
 		}
 
@@ -433,6 +552,7 @@ export class ReaderController {
 		}
 		void idx;
 		this.savedMessage = 'Saved';
+		void this.showStatusHintOnce();
 		return true;
 	}
 
@@ -540,6 +660,8 @@ export class ReaderController {
 	/** `handOver`: the audio keeps playing in the now-playing bar, so the controller must not be torn down. */
 	destroy(handOver = false): void {
 		this.destroyed = true;
+		if (this.toastTimer) clearTimeout(this.toastTimer);
+		this.stopSpeaker();
 		document.removeEventListener('visibilitychange', this.onVisibility);
 		untrack(() => this.finishSignals());
 		untrack(() => this.persistProgress());

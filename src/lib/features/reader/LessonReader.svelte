@@ -352,6 +352,10 @@
 
 <div class="visually-hidden" role="status" aria-live="polite">{announce}</div>
 
+{#if reader.toast}
+	<div class="toast" class:error={reader.toast.kind === 'error'} role={reader.toast.kind === 'error' ? 'alert' : 'status'} data-testid="toast">{reader.toast.text}</div>
+{/if}
+
 {#if WordCard && reader.card}
 	<WordCard {reader} />
 {/if}
@@ -405,6 +409,37 @@
 		font-size: 1.375rem;
 		font-weight: 800;
 		color: var(--c-gold);
+	}
+	.toast {
+		position: fixed;
+		inset-inline: var(--space-4);
+		inset-block-end: calc(5.5rem + env(safe-area-inset-bottom, 0px));
+		z-index: 40;
+		inline-size: fit-content;
+		max-inline-size: calc(100% - 2 * var(--space-4));
+		margin-inline: auto;
+		padding: var(--space-2) var(--space-4);
+		color: #ffffff;
+		background: #26235c;
+		border: 1px solid var(--c-border-strong);
+		border-radius: var(--radius-lg);
+		box-shadow: var(--c-shadow-hover);
+		overflow-wrap: anywhere;
+		animation: toastIn var(--duration-base) var(--ease-out);
+	}
+	.toast.error {
+		background: #7f1d1d;
+	}
+	@keyframes toastIn {
+		from {
+			opacity: 0;
+			transform: translateY(8px);
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.toast {
+			animation: none;
+		}
 	}
 	.bar {
 		position: fixed;

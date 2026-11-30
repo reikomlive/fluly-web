@@ -419,6 +419,21 @@ export function createRealBackend(): Backend {
 			await f.setDoc(f.doc(db, 'users', uid, 'vocabulary', cleanId), data, { merge: true });
 		},
 
+		async getReaderStatusHintSeen(uid) {
+			try {
+				const [db, f] = await Promise.all([getDb(), import('firebase/firestore')]);
+				const snap = await f.getDoc(f.doc(db, 'users', uid, 'preferences', 'reader'));
+				return snap.exists() && (snap.data() as { hasSeenStatusHint?: unknown }).hasSeenStatusHint === true;
+			} catch {
+				return false;
+			}
+		},
+
+		async setReaderStatusHintSeen(uid) {
+			const [db, f] = await Promise.all([getDb(), import('firebase/firestore')]);
+			await f.setDoc(f.doc(db, 'users', uid, 'preferences', 'reader'), { hasSeenStatusHint: true }, { merge: true });
+		},
+
 		async consumeDictionaryLookup(uid, today) {
 			try {
 				const [db, f] = await Promise.all([getDb(), import('firebase/firestore')]);

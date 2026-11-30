@@ -119,6 +119,8 @@ export interface FakeSeed {
 	streakFail?: boolean;
 	/** Public users/{uid} documents by uid (for other people's profiles). */
 	userDocs?: Record<string, Record<string, unknown>>;
+	/** users/{uid}/preferences/reader.hasSeenStatusHint */
+	readerStatusHintSeen?: Record<string, boolean>;
 	/** analyticsPreferences/{uid}.enabled */
 	analyticsEnabled?: Record<string, boolean>;
 	/** Public `lessons` documents, already in query order (newest first). */
@@ -145,6 +147,7 @@ export interface FakeState {
 	lessonQueries: Array<{ language: string; cursor: number }>;
 	/** Every analyticsJournal write the app attempted, with the rule verdict and the auth state it was sent under. */
 	analytics: Array<{ id: string; payload: Record<string, unknown>; authUid: string | null; ruleOk: boolean }>;
+	readerHintWrites: string[];
 	analyticsPreferenceWrites: Array<{ uid: string; data: Record<string, unknown>; ruleOk: boolean }>;
 	analyticsFail: boolean;
 	vocabPages: Array<{ uid: string; cursor: unknown; size: number }>;
@@ -341,6 +344,7 @@ export function createFakeBackend(): Backend {
 		lessonQueries: [],
 		analytics: [],
 		analyticsPreferenceWrites: [],
+		readerHintWrites: [],
 		analyticsFail: seed.analyticsFail ?? false,
 		streakFail: seed.streakFail ?? false,
 		followWrites: [],
@@ -1207,6 +1211,12 @@ export function createFakeBackend(): Backend {
 			}
 			(vocab[uid] ??= {})[id] = next;
 			emitVocab(uid);
+		},
+		async getReaderStatusHintSeen(uid) {
+			return seed.readerStatusHintSeen?.[uid] === true || state.readerHintWrites.includes(uid);
+		},
+		async setReaderStatusHintSeen(uid) {
+			state.readerHintWrites.push(uid);
 		},
 		async consumeDictionaryLookup(uid, today) {
 			const d = nextDictionaryUsage(state.usage[uid] ?? null, today);

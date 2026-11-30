@@ -61,6 +61,34 @@ export class PlaybackController {
 		if (this.playing) void this.toggle();
 	}
 
+	/**
+	 * The word card opens (reader_screen_web.dart:1855-1865): media and TTS stop. Returns what was playing so the card can resume
+	 * it on close; `singleSentence` is left alone so a paused sentence replay is still a sentence replay.
+	 */
+	pauseForCard(): 'media' | 'tts' | null {
+		if (this.driver?.playing()) {
+			this.driver.pause();
+			this.playing = false;
+			return 'media';
+		}
+		if (this.ttsRunning) {
+			this.ttsRunning = false;
+			this.currentRun = null;
+			this.tts?.stop();
+			this.playing = false;
+			return 'tts';
+		}
+		return null;
+	}
+
+	/** `_playMedia` after the card closes: plays from where it paused, no sentence replay, no seek. */
+	resumeMedia(): void {
+		const d = this.driver;
+		if (!d || d.playing()) return;
+		d.play();
+		this.poll();
+	}
+
 	get hasMedia(): boolean {
 		return this.view.mediaKind !== 'none' && this.view.mediaUrl !== null;
 	}
