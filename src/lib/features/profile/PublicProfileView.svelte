@@ -3,18 +3,31 @@
 	// never email or location, although the Firestore rules allow reading them.
 	import { AVAILABLE_LANGUAGES } from '$lib/domain/language-data';
 	import { publicProfile, type PublicProfile } from '$lib/domain/profile';
+	import { isFollowing } from '$lib/domain/safety';
 	import { getBackend } from '$lib/firebase/backend';
 	import { i18n } from '$lib/state/i18n.svelte';
+	import { session } from '$lib/state/session.svelte';
+	import Button from '$lib/ui/Button.svelte';
+	import SignInDialog from '../auth/SignInDialog.svelte';
+	import SafetyMenu from '../safety/SafetyMenu.svelte';
 
 	let { userId }: { userId: string } = $props();
 	const t = i18n.t;
 	let profile = $state<PublicProfile | null>(null);
 	let status = $state<'loading' | 'ready' | 'missing'>('loading');
+	let signIn = $state(false);
+	let followDelta = $state(0);
+	let followError = $state('');
+	const me = $derived(session.user?.uid ?? '');
+	const own = $derived(!!me && me === userId);
+	const following = $derived(isFollowing(session.profile?.doc, userId));
 	const nameOf = (c: string) => AVAILABLE_LANGUAGES.find(([k]) => k === c.toLowerCase())?.[1] ?? c;
 
 	$effect(() => {
 		const id = userId;
 		status = 'loading';
+		followDelta = 0;
+		followError = '';
 		void (async () => {
 			const doc = await Promise.race([(await getBackend()).getUserDoc(id), new Promise<null>((r) => setTimeout(() => r(null), 10_000))]);
 			if (doc) {
@@ -23,6 +36,23 @@
 			} else status = 'missing';
 		})();
 	});
+
+	// UserService.followUser / unfollowUser through setFollow: the local list changes first and is restored when the write fails.
+	async function toggleFollow() {
+		if (!me) return void (signIn = true);
+		const on = !following;
+		const list = Array.isArray(session.profile?.doc.following) ? (session.profile!.doc.following as string[]) : [];
+		session.mergeProfileDoc({ following: on ? [...list.filter((x) => x !== userId), userId] : list.filter((x) => x !== userId) });
+		followDelta += on ? 1 : -1;
+		followError = '';
+		try {
+			await (await getBackend()).setFollow(me, userId, on);
+		} catch {
+			session.mergeProfileDoc({ following: list });
+			followDelta += on ? -1 : 1;
+			followError = t('Could not update follow. Please try again.');
+		}
+	}
 </script>
 
 <section class="p" aria-labelledby="pp-h">
@@ -43,11 +73,23 @@
 				{#if profile.username}<p class="muted">@{profile.username}</p>{/if}
 			</div>
 		</header>
+		{#if !own}
+			<div class="actions" data-testid="pp-actions">
+				<Button variant={following ? 'quiet' : 'primary'} onclick={toggleFollow} aria-pressed={following} data-testid="pp-follow">{following ? t('Following') : t('Follow')}</Button>
+				{#if me}
+					<a class="btn" href={`/inbox?with=${encodeURIComponent(userId)}`} data-testid="pp-message">{t('Message')}</a>
+				{:else}
+					<Button onclick={() => (signIn = true)} data-testid="pp-message">{t('Message')}</Button>
+				{/if}
+				<SafetyMenu {userId} userName={profile.displayName} />
+			</div>
+			{#if followError}<p role="alert" class="err" data-testid="pp-follow-error">{followError}</p>{/if}
+		{/if}
 		{#if profile.bio}<p data-testid="pp-bio">{profile.bio}</p>{/if}
 		<dl class="stats">
 			<div><dt>XP</dt><dd data-testid="pp-xp">{profile.xp}</dd></div>
 			<div><dt>{t('Streak')}</dt><dd data-testid="pp-streak">{profile.streakDays}</dd></div>
-			<div><dt>{t('Followers')}</dt><dd>{profile.followers}</dd></div>
+			<div><dt>{t('Followers')}</dt><dd data-testid="pp-followers">{Math.max(0, profile.followers + followDelta)}</dd></div>
 			<div><dt>{t('Following')}</dt><dd>{profile.following}</dd></div>
 		</dl>
 		{#if profile.targetLanguages.length}
@@ -62,6 +104,7 @@
 		{/if}
 	{/if}
 </section>
+{#if signIn}<SignInDialog onclose={() => (signIn = false)} />{/if}
 
 <style>
 	.p {
@@ -89,6 +132,19 @@
 		font-size: 2.5rem;
 		font-weight: 800;
 		background: var(--c-border);
+	}
+	.actions {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--space-2);
+	}
+	.actions a {
+		text-decoration: none;
+	}
+	.err {
+		margin: 0;
+		color: var(--c-error);
 	}
 	h1,
 	h2,

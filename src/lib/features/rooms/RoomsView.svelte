@@ -1,6 +1,7 @@
 <script lang="ts">
 	// /speak: the live rooms list (SpeakScreen) with search, level and free/paid filters, and "Create room".
 	import { goto } from '$app/navigation';
+	import { blockedIds } from '$lib/domain/safety';
 	import { buildRoomSecret } from '$lib/domain/room-secret';
 	import { LEVELS, newRoomDoc, parseRoom, shortRoomId, visibleRooms, type ChatRoom } from '$lib/domain/rooms';
 	import { getBackend } from '$lib/firebase/backend';
@@ -23,7 +24,7 @@
 	let error = $state('');
 	let form = $state({ title: '', description: '', language: '', level: 'Any', maxMembers: 5, password: '' });
 
-	const shown = $derived(visibleRooms(rooms, { query, level, paid }));
+	const shown = $derived(visibleRooms(rooms, { query, level, paid, blocked: blockedIds(session.profile?.doc) }));
 
 	$effect(() => {
 		let stop = () => {};

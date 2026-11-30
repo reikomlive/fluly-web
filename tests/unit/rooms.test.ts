@@ -28,6 +28,8 @@ describe('rooms', () => {
 		expect(visibleRooms(rooms, { level: 'A2' }, NOW).map((r) => r.id)).toEqual(['a']);
 		expect(visibleRooms(rooms, { paid: 'Free' }, NOW).map((r) => r.id)).toEqual(['a']);
 		expect(visibleRooms(rooms, { paid: 'Paid' }, NOW).map((r) => r.id)).toEqual(['b']);
+		expect(visibleRooms(rooms, { blocked: [rooms[0].hostId] }, NOW).map((r) => r.id)).not.toContain('a');
+		expect(visibleRooms(rooms, { blocked: ['nobody'] }, NOW).map((r) => r.id)).toEqual(['a', 'b']);
 	});
 	it('join checks: banned, full, password, blocks', () => {
 		const r = room('a', { bannedUserIds: ['bad'], memberCount: 3, members: [{ uid: 'h' }, { uid: 'm2' }, { uid: 'm3' }] });

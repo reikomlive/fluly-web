@@ -161,12 +161,13 @@ export function newRoomDoc(a: { id: string; hostId: string; hostName: string | n
 	};
 }
 
-/** The public list: no ghost rooms (empty and older than 2 hours), no private or tutor rooms, search by title or host, level and paid filters. */
-export function visibleRooms(rooms: ChatRoom[], f: { query?: string; level?: string; paid?: 'Free' | 'Paid' | '' }, now = Date.now()): ChatRoom[] {
+/** The public list: no ghost rooms (empty and older than 2 hours), no private or tutor rooms, none hosted by someone I blocked, search by title or host, level and paid filters. */
+export function visibleRooms(rooms: ChatRoom[], f: { query?: string; level?: string; paid?: 'Free' | 'Paid' | ''; blocked?: string[] }, now = Date.now()): ChatRoom[] {
 	const q = (f.query ?? '').trim().toLowerCase();
 	return rooms.filter((r) => {
 		if (r.memberCount === 0 && r.createdAt < now - 2 * 3600_000) return false;
 		if (r.isPrivate || r.roomType === 'tutor_session') return false;
+		if (f.blocked?.includes(r.hostId)) return false;
 		if (q && !r.title.toLowerCase().includes(q) && !(r.hostName ?? '').toLowerCase().includes(q)) return false;
 		if (f.level && f.level !== 'Any' && r.level !== f.level) return false;
 		if (f.paid && r.isPaid !== (f.paid !== 'Free')) return false;
