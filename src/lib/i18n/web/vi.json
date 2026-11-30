@@ -1,4 +1,5 @@
 {
+ "1 lesson": "1 bài học",
  "1,000-word milestone": "Cột mốc 1.000 từ",
  "2,000-word milestone": "Cột mốc 2.000 từ",
  "4,000-word milestone": "Cột mốc 4.000 từ",
@@ -124,6 +125,7 @@
  "Edit": "Sửa",
  "Edit Room": "Sửa phòng",
  "Edit profile": "Chỉnh sửa hồ sơ",
+ "Enter name": "Nhập tên",
  "Environment": "Môi trường",
  "Eraser": "Tẩy",
  "Every lesson card opens the Reader. Let’s use this one to learn the basics.": "Mỗi thẻ bài học đều mở trình đọc. Hãy dùng bài này để học những điều cơ bản.",
@@ -500,6 +502,7 @@
  "The connection was lost": "Mất kết nối",
  "The game was abandoned.": "Trò chơi đã bị bỏ dở.",
  "The learning proof, mastery dashboard and weekly sessions chart are in the Fluly app.": "Bằng chứng học tập, bảng thành thạo và biểu đồ buổi học hằng tuần có trong ứng dụng Fluly.",
+ "The lessons inside will not be deleted.": "Các bài học bên trong sẽ không bị xóa.",
  "The room is hidden from the list. People with the link can still join.": "Phòng đã bị ẩn khỏi danh sách. Người có liên kết vẫn có thể vào.",
  "The sign-in window was blocked. Allow pop-ups for this site, then tap the button again.": "Cửa sổ đăng nhập đã bị chặn. Hãy cho phép cửa sổ bật lên cho trang này, rồi chạm lại vào nút.",
  "The translation could not be verified. Please try again.": "Không thể xác minh bản dịch. Vui lòng thử lại.",

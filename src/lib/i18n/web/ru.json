@@ -1,4 +1,5 @@
 {
+ "1 lesson": "1 урок",
  "1,000-word milestone": "Веха: 1000 слов",
  "2,000-word milestone": "Веха: 2000 слов",
  "4,000-word milestone": "Веха: 4000 слов",
@@ -124,6 +125,7 @@
  "Edit": "Изменить",
  "Edit Room": "Изменить комнату",
  "Edit profile": "Редактировать профиль",
+ "Enter name": "Введите название",
  "Environment": "Окружающая среда",
  "Eraser": "Ластик",
  "Every lesson card opens the Reader. Let’s use this one to learn the basics.": "Каждая карточка урока открывает читалку. Давайте изучим основы на этом уроке.",
@@ -500,6 +502,7 @@
  "The connection was lost": "Соединение потеряно",
  "The game was abandoned.": "Игра прервана.",
  "The learning proof, mastery dashboard and weekly sessions chart are in the Fluly app.": "Подтверждение прогресса, панель освоения и график недельных занятий доступны в приложении Fluly.",
+ "The lessons inside will not be deleted.": "Уроки внутри не будут удалены.",
  "The room is hidden from the list. People with the link can still join.": "Комната скрыта из списка. Люди со ссылкой всё ещё могут войти.",
  "The sign-in window was blocked. Allow pop-ups for this site, then tap the button again.": "Окно входа было заблокировано. Разрешите всплывающие окна для этого сайта и нажмите кнопку ещё раз.",
  "The translation could not be verified. Please try again.": "Не удалось проверить перевод. Попробуйте ещё раз.",

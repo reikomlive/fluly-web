@@ -1,4 +1,5 @@
 {
+ "1 lesson": "درس واحد",
  "1,000-word milestone": "محطة 1,000 كلمة",
  "2,000-word milestone": "محطة 2,000 كلمة",
  "4,000-word milestone": "محطة 4,000 كلمة",
@@ -124,6 +125,7 @@
  "Edit": "تعديل",
  "Edit Room": "تعديل الغرفة",
  "Edit profile": "تعديل الملف الشخصي",
+ "Enter name": "أدخل الاسم",
  "Environment": "البيئة",
  "Eraser": "ممحاة",
  "Every lesson card opens the Reader. Let’s use this one to learn the basics.": "كل بطاقة درس تفتح القارئ. لنستخدم هذا الدرس لتعلم الأساسيات.",
@@ -500,6 +502,7 @@
  "The connection was lost": "فُقد الاتصال",
  "The game was abandoned.": "تم التخلي عن اللعبة.",
  "The learning proof, mastery dashboard and weekly sessions chart are in the Fluly app.": "شهادة التعلّم ولوحة الإتقان ومخطط الجلسات الأسبوعية متوفرة في تطبيق Fluly.",
+ "The lessons inside will not be deleted.": "لن يتم حذف الدروس الموجودة بداخلها.",
  "The room is hidden from the list. People with the link can still join.": "الغرفة مخفية من القائمة. لا يزال بإمكان من لديهم الرابط الانضمام.",
  "The sign-in window was blocked. Allow pop-ups for this site, then tap the button again.": "تم حظر نافذة تسجيل الدخول. اسمح بالنوافذ المنبثقة لهذا الموقع، ثم اضغط على الزر مرة أخرى.",
  "The translation could not be verified. Please try again.": "تعذر التحقق من الترجمة. يرجى المحاولة مرة أخرى.",

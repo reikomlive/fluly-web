@@ -41,6 +41,15 @@ export interface VocabularyDocRaw {
 	data: Record<string, unknown>;
 }
 
+/** One `users/{uid}/playlists/{id}` document, as the Library lists it. */
+export interface PlaylistSummary {
+	id: string;
+	name: string;
+	kind: string | null;
+	lessonIds: string[];
+	thumbnailUrl: string;
+}
+
 export type EmailSignInResult = 'ok' | 'unverified' | 'invalid' | 'error';
 export type RegisterResult = 'ok' | 'email-in-use' | 'weak-password' | 'invalid-email' | 'error';
 
@@ -161,6 +170,12 @@ export interface Backend {
 	savePlacementPrior(uid: string, code: string, doc: Record<string, unknown>): Promise<void>;
 	/** A user playlist: `users/{uid}/playlists/{id}` (name, kind, lessonIds), or null. */
 	getPlaylist(uid: string, id: string): Promise<{ id: string; name: string; kind: string | null; lessonIds: string[]; language?: string | null } | null>;
+	/** Live `users/{uid}/playlists` of a language, newest update first (50), as the Library's playlists section streams them. Returns the unsubscribe function. */
+	watchPlaylists(uid: string, language: string, cb: (playlists: PlaylistSummary[]) => void, onError?: (e: unknown) => void): () => void;
+	/** Library rename: `users/{uid}/playlists/{id}` update {name}. Rejects when the write is refused. */
+	renamePlaylist(uid: string, playlistId: string, name: string): Promise<void>;
+	/** Library delete: removes `users/{uid}/playlists/{id}`; the lessons inside are not touched. Rejects when the write is refused. */
+	deletePlaylist(uid: string, playlistId: string): Promise<void>;
 	/** `replacePlaylistLessonOrder`: `users/{uid}/playlists/{id}` update {lessonIds: <trimmed, de-duplicated ids>, updatedAt: server time}. Rejects when the playlist does not exist or the write is refused (Firestore `update`). */
 	replacePlaylistLessonOrder(uid: string, playlistId: string, lessonIds: string[]): Promise<void>;
 	/** `removeLessonFromPlaylist`: same document, update {lessonIds: arrayRemove([lessonId]), updatedAt: server time}. Rejects like the above. */

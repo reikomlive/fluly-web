@@ -1,4 +1,5 @@
 {
+ "1 lesson": "1 ders",
  "1,000-word milestone": "1.000 kelimelik hedef",
  "2,000-word milestone": "2.000 kelimelik hedef",
  "4,000-word milestone": "4.000 kelimelik hedef",
@@ -124,6 +125,7 @@
  "Edit": "Düzenle",
  "Edit Room": "Odayı düzenle",
  "Edit profile": "Profili düzenle",
+ "Enter name": "Bir ad girin",
  "Environment": "Çevre",
  "Eraser": "Silgi",
  "Every lesson card opens the Reader. Let’s use this one to learn the basics.": "Her ders kartı Okuyucu'yu açar. Temelleri öğrenmek için bunu kullanalım.",
@@ -500,6 +502,7 @@
  "The connection was lost": "Bağlantı koptu",
  "The game was abandoned.": "Oyun terk edildi.",
  "The learning proof, mastery dashboard and weekly sessions chart are in the Fluly app.": "Öğrenme kanıtı, ustalık panosu ve haftalık oturum grafiği Fluly uygulamasında.",
+ "The lessons inside will not be deleted.": "İçindeki dersler silinmeyecek.",
  "The room is hidden from the list. People with the link can still join.": "Oda listede gizli. Bağlantısı olanlar yine de katılabilir.",
  "The sign-in window was blocked. Allow pop-ups for this site, then tap the button again.": "Giriş penceresi engellendi. Bu site için açılır pencerelere izin verin, sonra düğmeye tekrar dokunun.",
  "The translation could not be verified. Please try again.": "Çeviri doğrulanamadı. Lütfen tekrar deneyin.",

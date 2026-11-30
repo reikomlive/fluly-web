@@ -1,4 +1,5 @@
 {
+ "1 lesson": "1 lekcja",
  "1,000-word milestone": "Kamień milowy: 1000 słów",
  "2,000-word milestone": "Kamień milowy: 2000 słów",
  "4,000-word milestone": "Kamień milowy: 4000 słów",
@@ -124,6 +125,7 @@
  "Edit": "Edytuj",
  "Edit Room": "Edytuj pokój",
  "Edit profile": "Edytuj profil",
+ "Enter name": "Wpisz nazwę",
  "Environment": "Środowisko",
  "Eraser": "Gumka",
  "Every lesson card opens the Reader. Let’s use this one to learn the basics.": "Każda karta lekcji otwiera czytnik. Użyjmy tej, aby poznać podstawy.",
@@ -500,6 +502,7 @@
  "The connection was lost": "Utracono połączenie",
  "The game was abandoned.": "Gra została porzucona.",
  "The learning proof, mastery dashboard and weekly sessions chart are in the Fluly app.": "Dowód nauki, panel opanowania i wykres sesji tygodniowych są w aplikacji Fluly.",
+ "The lessons inside will not be deleted.": "Lekcje w środku nie zostaną usunięte.",
  "The room is hidden from the list. People with the link can still join.": "Pokój jest ukryty na liście. Osoby z linkiem nadal mogą dołączyć.",
  "The sign-in window was blocked. Allow pop-ups for this site, then tap the button again.": "Okno logowania zostało zablokowane. Zezwól na wyskakujące okna dla tej strony, a potem ponownie dotknij przycisku.",
  "The translation could not be verified. Please try again.": "Nie udało się zweryfikować tłumaczenia. Spróbuj ponownie.",

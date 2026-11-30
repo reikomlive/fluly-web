@@ -1,4 +1,5 @@
 {
+ "1 lesson": "1 レッスン",
  "1,000-word milestone": "1,000語のマイルストーン",
  "2,000-word milestone": "2,000語のマイルストーン",
  "4,000-word milestone": "4,000語のマイルストーン",
@@ -124,6 +125,7 @@
  "Edit": "編集",
  "Edit Room": "ルームを編集",
  "Edit profile": "プロフィールを編集",
+ "Enter name": "名前を入力",
  "Environment": "環境",
  "Eraser": "消しゴム",
  "Every lesson card opens the Reader. Let’s use this one to learn the basics.": "どのレッスンカードもリーダーを開きます。このレッスンで基本を学びましょう。",
@@ -500,6 +502,7 @@
  "The connection was lost": "接続が失われました",
  "The game was abandoned.": "ゲームは中断されました。",
  "The learning proof, mastery dashboard and weekly sessions chart are in the Fluly app.": "学習の証明、習熟度ダッシュボード、週ごとのセッショングラフは Fluly アプリにあります。",
+ "The lessons inside will not be deleted.": "中のレッスンは削除されません。",
  "The room is hidden from the list. People with the link can still join.": "ルームは一覧に表示されません。リンクを知っている人は引き続き参加できます。",
  "The sign-in window was blocked. Allow pop-ups for this site, then tap the button again.": "ログイン用のウィンドウがブロックされました。このサイトのポップアップを許可してから、もう一度ボタンをタップしてください。",
  "The translation could not be verified. Please try again.": "翻訳を確認できませんでした。もう一度お試しください。",

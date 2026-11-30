@@ -1,4 +1,5 @@
 {
+ "1 lesson": "레슨 1개",
  "1,000-word milestone": "1,000단어 달성",
  "2,000-word milestone": "2,000단어 달성",
  "4,000-word milestone": "4,000단어 달성",
@@ -124,6 +125,7 @@
  "Edit": "수정",
  "Edit Room": "방 수정",
  "Edit profile": "프로필 편집",
+ "Enter name": "이름 입력",
  "Environment": "환경",
  "Eraser": "지우개",
  "Every lesson card opens the Reader. Let’s use this one to learn the basics.": "모든 레슨 카드는 리더를 열어요. 이 레슨으로 기본을 배워 봐요.",
@@ -500,6 +502,7 @@
  "The connection was lost": "연결이 끊어졌습니다",
  "The game was abandoned.": "게임이 중단되었습니다.",
  "The learning proof, mastery dashboard and weekly sessions chart are in the Fluly app.": "학습 증명, 숙련도 대시보드, 주간 세션 차트는 Fluly 앱에서 볼 수 있습니다.",
+ "The lessons inside will not be deleted.": "안에 있는 레슨은 삭제되지 않습니다.",
  "The room is hidden from the list. People with the link can still join.": "방이 목록에서 숨겨졌어요. 링크가 있는 사람은 여전히 참여할 수 있어요.",
  "The sign-in window was blocked. Allow pop-ups for this site, then tap the button again.": "로그인 창이 차단되었습니다. 이 사이트의 팝업을 허용한 다음 버튼을 다시 누르세요.",
  "The translation could not be verified. Please try again.": "번역을 확인할 수 없습니다. 다시 시도해 주세요.",

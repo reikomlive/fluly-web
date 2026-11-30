@@ -112,7 +112,7 @@ export interface FakeSeed {
 	/** failBank: loading the bank rejects. */
 	placementBankFail?: boolean;
 	/** users/{uid}/playlists/{id} documents keyed by `uid/id`. */
-	playlistDocs?: Record<string, { name: string; kind?: string; language?: string; lessonIds: string[] }>;
+	playlistDocs?: Record<string, { name: string; kind?: string; language?: string; lessonIds: string[]; thumbnailUrl?: string }>;
 	/** playlist order and remove writes reject with permission-denied. */
 	playlistWritesFail?: boolean;
 	/** Make streak transactions fail (offline) until state.streakFail is set to false. */
@@ -193,7 +193,7 @@ export interface FakeState {
 	/** writeInterestTopics calls (the topic documents they merged). */
 	interestWrites: Array<{ uid: string; languageKey: string; writes: Array<{ docId: string; topic: string; increments: Record<string, number> }> }>;
 	/** Playlist writes in the order they were made (the document is updated in seed.playlistDocs too). */
-	playlistWrites: Array<{ op: 'replaceOrder' | 'remove'; uid: string; playlistId: string; lessonIds?: string[]; lessonId?: string }>;
+	playlistWrites: Array<{ op: 'replaceOrder' | 'remove' | 'rename' | 'delete'; uid: string; playlistId: string; lessonIds?: string[]; lessonId?: string; name?: string }>;
 	lessonCounterWrites: Array<{ uid: string; lessonsCompleted: number; todayLessonsCompleted: number; lastLessonDate: string }>;
 	activityLog: Array<{ uid: string; dateId: string; minutes: number; xp: number; lessonId: string }>;
 	/** What the streak transactions stored (Firestore paths relative to users/{uid}). */
@@ -403,6 +403,28 @@ export function createFakeBackend(): Backend {
 	const vocabCbs = new Map<string, Set<(d: VocabularyDocRaw[]) => void>>();
 	let current: string | null = seed.sessionUid ?? null;
 	let warmUps = 0;
+
+	// users/{uid}/playlists: seed.playlistDocs (keyed uid/id) plus the lighter seed.playlists lists, which become documents when first changed.
+	const playlistWatchers = new Set<{ uid: string; language: string; cb: (p: import('./backend').PlaylistSummary[]) => void }>();
+	const goneKeys = new Set<string>();
+	const materialisePlaylist = (uid: string, id: string) => {
+		const docs = (seed.playlistDocs ??= {});
+		const key = `${uid}/${id}`;
+		if (!docs[key] && !goneKeys.has(key)) {
+			const light = seed.playlists?.[uid]?.find((p) => p.id === id);
+			if (light) docs[key] = { name: light.name, kind: light.kind, language: light.language, lessonIds: [] };
+		}
+		return docs[key];
+	};
+	const playlistsFor = (uid: string, language: string): import('./backend').PlaylistSummary[] => {
+		for (const p of seed.playlists?.[uid] ?? []) materialisePlaylist(uid, p.id);
+		return Object.entries(seed.playlistDocs ?? {})
+			.filter(([k, p]) => k.startsWith(`${uid}/`) && p.language === language)
+			.map(([k, p]) => ({ id: k.slice(uid.length + 1), name: p.name, kind: p.kind ?? null, lessonIds: [...p.lessonIds], thumbnailUrl: p.thumbnailUrl ?? '' }));
+	};
+	const notifyPlaylists = (uid: string) => {
+		for (const w of playlistWatchers) if (w.uid === uid) w.cb(playlistsFor(uid, w.language));
+	};
 
 	const sessionUser = (uid: string | null): SessionUser | null => {
 		if (!uid || !users[uid]) return null;
@@ -1238,6 +1260,28 @@ export function createFakeBackend(): Backend {
 			state.lessonQueries.push({ language, cursor: from });
 			const items = all.slice(from, from + 50).map((l) => ({ id: l.id, data: l.data }));
 			return { items, next: from + 50 < all.length ? from + 50 : null };
+		},
+		watchPlaylists(uid, language, cb) {
+			const entry = { uid, language, cb };
+			playlistWatchers.add(entry);
+			setTimeout(() => cb(playlistsFor(uid, language)), 0);
+			return () => void playlistWatchers.delete(entry);
+		},
+		async renamePlaylist(uid, playlistId, name) {
+			const p = materialisePlaylist(uid, playlistId);
+			if (seed.playlistWritesFail) throw Object.assign(new Error('Missing or insufficient permissions.'), { code: 'permission-denied' });
+			if (!p) throw Object.assign(new Error('No document to update.'), { code: 'not-found' });
+			p.name = name;
+			state.playlistWrites.push({ op: 'rename', uid, playlistId, name });
+			notifyPlaylists(uid);
+		},
+		async deletePlaylist(uid, playlistId) {
+			materialisePlaylist(uid, playlistId);
+			if (seed.playlistWritesFail) throw Object.assign(new Error('Missing or insufficient permissions.'), { code: 'permission-denied' });
+			delete seed.playlistDocs?.[`${uid}/${playlistId}`];
+			goneKeys.add(`${uid}/${playlistId}`);
+			state.playlistWrites.push({ op: 'delete', uid, playlistId });
+			notifyPlaylists(uid);
 		},
 		async listOwnLessons(uid, language) {
 			if (seed.ownLessonsFail) throw new Error('offline');

@@ -493,6 +493,33 @@ export function createRealBackend(): Backend {
 			return { items, next: snap.docs.length === 50 ? snap.docs[snap.docs.length - 1] : null };
 		},
 
+		watchPlaylists(uid, language, cb, onError) {
+			return watchQuery(
+				(f, db) => f.query(f.collection(db, 'users', uid, 'playlists'), f.where('language', '==', language), f.orderBy('updatedAt', 'desc'), f.limit(50)),
+				(docs) =>
+					cb(
+						docs.map((d) => ({
+							id: d.id,
+							name: typeof d.data.name === 'string' && d.data.name.trim() !== '' ? d.data.name : 'Untitled',
+							kind: typeof d.data.kind === 'string' ? d.data.kind : null,
+							lessonIds: Array.isArray(d.data.lessonIds) ? d.data.lessonIds.map(String) : [],
+							thumbnailUrl: typeof d.data.thumbnailUrl === 'string' ? d.data.thumbnailUrl : ''
+						}))
+					),
+				onError
+			);
+		},
+
+		async renamePlaylist(uid, playlistId, name) {
+			const [db, f] = await Promise.all([getDb(), import('firebase/firestore')]);
+			await f.updateDoc(f.doc(db, 'users', uid, 'playlists', playlistId), { name });
+		},
+
+		async deletePlaylist(uid, playlistId) {
+			const [db, f] = await Promise.all([getDb(), import('firebase/firestore')]);
+			await f.deleteDoc(f.doc(db, 'users', uid, 'playlists', playlistId));
+		},
+
 		async listOwnLessons(uid, language) {
 			const [db, f] = await Promise.all([getDb(), import('firebase/firestore')]);
 			const snap = await f.getDocs(

@@ -1,4 +1,5 @@
 {
+ "1 lesson": "1 урок",
  "1,000-word milestone": "Віха: 1000 слів",
  "2,000-word milestone": "Віха: 2000 слів",
  "4,000-word milestone": "Віха: 4000 слів",
@@ -124,6 +125,7 @@
  "Edit": "Редагувати",
  "Edit Room": "Редагувати кімнату",
  "Edit profile": "Редагувати профіль",
+ "Enter name": "Введіть назву",
  "Environment": "Довкілля",
  "Eraser": "Гумка",
  "Every lesson card opens the Reader. Let’s use this one to learn the basics.": "Кожна картка уроку відкриває читалку. Давайте вивчимо основи на цьому уроці.",
@@ -500,6 +502,7 @@
  "The connection was lost": "З'єднання втрачено",
  "The game was abandoned.": "Гру перервано.",
  "The learning proof, mastery dashboard and weekly sessions chart are in the Fluly app.": "Підтвердження навчання, панель опанування та графік тижневих занять доступні в застосунку Fluly.",
+ "The lessons inside will not be deleted.": "Уроки всередині не буде видалено.",
  "The room is hidden from the list. People with the link can still join.": "Кімнату приховано зі списку. Люди з посиланням усе ще можуть увійти.",
  "The sign-in window was blocked. Allow pop-ups for this site, then tap the button again.": "Вікно входу заблоковано. Дозвольте спливні вікна для цього сайту й натисніть кнопку ще раз.",
  "The translation could not be verified. Please try again.": "Не вдалося перевірити переклад. Спробуйте ще раз.",

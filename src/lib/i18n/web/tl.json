@@ -1,4 +1,5 @@
 {
+ "1 lesson": "1 aralin",
  "1,000-word milestone": "Milestone na 1,000 salita",
  "2,000-word milestone": "Milestone na 2,000 salita",
  "4,000-word milestone": "Milestone na 4,000 salita",
@@ -124,6 +125,7 @@
  "Edit": "I-edit",
  "Edit Room": "I-edit ang room",
  "Edit profile": "I-edit ang profile",
+ "Enter name": "Ilagay ang pangalan",
  "Environment": "Kapaligiran",
  "Eraser": "Pambura",
  "Every lesson card opens the Reader. Let’s use this one to learn the basics.": "Bawat card ng aralin ay nagbubukas ng Reader. Gamitin natin ito para matutunan ang mga pangunahing kaalaman.",
@@ -500,6 +502,7 @@
  "The connection was lost": "Nawala ang koneksyon",
  "The game was abandoned.": "Inabandona ang laro.",
  "The learning proof, mastery dashboard and weekly sessions chart are in the Fluly app.": "Ang patunay ng pag-aaral, mastery dashboard, at lingguhang chart ng sesyon ay nasa Fluly app.",
+ "The lessons inside will not be deleted.": "Hindi made-delete ang mga aralin sa loob.",
  "The room is hidden from the list. People with the link can still join.": "Nakatago ang room sa listahan. Makakasali pa rin ang may link.",
  "The sign-in window was blocked. Allow pop-ups for this site, then tap the button again.": "Na-block ang window ng pag-sign in. Payagan ang mga pop-up para sa site na ito, pagkatapos ay pindutin muli ang button.",
  "The translation could not be verified. Please try again.": "Hindi ma-verify ang salin. Pakisubukan muli.",

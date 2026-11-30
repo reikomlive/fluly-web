@@ -1,4 +1,5 @@
 {
+ "1 lesson": "1 节课程",
  "1,000-word milestone": "1,000 词里程碑",
  "2,000-word milestone": "2,000 词里程碑",
  "4,000-word milestone": "4,000 词里程碑",
@@ -124,6 +125,7 @@
  "Edit": "编辑",
  "Edit Room": "编辑房间",
  "Edit profile": "编辑资料",
+ "Enter name": "输入名称",
  "Environment": "环境",
  "Eraser": "橡皮擦",
  "Every lesson card opens the Reader. Let’s use this one to learn the basics.": "每张课程卡片都会打开阅读器。我们就用这一节来学习基础操作吧。",
@@ -500,6 +502,7 @@
  "The connection was lost": "连接已断开",
  "The game was abandoned.": "游戏已中止。",
  "The learning proof, mastery dashboard and weekly sessions chart are in the Fluly app.": "学习证明、掌握度面板和每周学习图表请在 Fluly 应用中查看。",
+ "The lessons inside will not be deleted.": "其中的课程不会被删除。",
  "The room is hidden from the list. People with the link can still join.": "房间已从列表中隐藏。有链接的人仍可加入。",
  "The sign-in window was blocked. Allow pop-ups for this site, then tap the button again.": "登录窗口被拦截了。请允许此网站的弹出窗口，然后再次点击按钮。",
  "The translation could not be verified. Please try again.": "无法验证翻译。请重试。",

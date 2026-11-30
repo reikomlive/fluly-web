@@ -1,4 +1,5 @@
 {
+ "1 lesson": "১টি পাঠ",
  "1,000-word milestone": "১,০০০ শব্দের মাইলফলক",
  "2,000-word milestone": "২,০০০ শব্দের মাইলফলক",
  "4,000-word milestone": "৪,০০০ শব্দের মাইলফলক",
@@ -124,6 +125,7 @@
  "Edit": "সম্পাদনা",
  "Edit Room": "রুম সম্পাদনা",
  "Edit profile": "প্রোফাইল সম্পাদনা",
+ "Enter name": "নাম লিখুন",
  "Environment": "পরিবেশ",
  "Eraser": "ইরেজার",
  "Every lesson card opens the Reader. Let’s use this one to learn the basics.": "প্রতিটি পাঠ কার্ড রিডার খোলে। চলুন এটি দিয়ে মূল বিষয়গুলো শিখি।",
@@ -500,6 +502,7 @@
  "The connection was lost": "সংযোগ বিচ্ছিন্ন হয়েছে",
  "The game was abandoned.": "গেমটি পরিত্যক্ত হয়েছে।",
  "The learning proof, mastery dashboard and weekly sessions chart are in the Fluly app.": "শেখার প্রমাণ, দক্ষতা ড্যাশবোর্ড ও সাপ্তাহিক সেশন চার্ট Fluly অ্যাপে আছে।",
+ "The lessons inside will not be deleted.": "ভেতরের পাঠগুলো মুছে ফেলা হবে না।",
  "The room is hidden from the list. People with the link can still join.": "রুমটি তালিকা থেকে লুকানো। লিংক থাকলে এখনও যোগ দেওয়া যায়।",
  "The sign-in window was blocked. Allow pop-ups for this site, then tap the button again.": "সাইন-ইন উইন্ডোটি ব্লক করা হয়েছে। এই সাইটের জন্য পপ-আপ অনুমতি দিন, তারপর আবার বোতামটি চাপুন।",
  "The translation could not be verified. Please try again.": "অনুবাদ যাচাই করা যায়নি। আবার চেষ্টা করুন।",

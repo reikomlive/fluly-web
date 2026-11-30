@@ -13,6 +13,7 @@
 	import { currentLearner } from './learner.svelte';
 	import LessonCardTile from './LessonCardTile.svelte';
 	import OwnLibrary from '../library/OwnLibrary.svelte';
+	import PlaylistsSection from '../library/PlaylistsSection.svelte';
 	import SignInDialog from '../auth/SignInDialog.svelte';
 
 	const t = i18n.t;
@@ -29,7 +30,6 @@
 	let cursor = $state<Partial<Record<'community', unknown | null | undefined>>>({});
 	let busy = $state(false);
 	let failed = $state(false);
-	let playlists = $state<Array<{ id: string; name: string; kind: string | null }>>([]);
 	let listEl: HTMLElement | null = null;
 	let signInOpen = $state(false);
 	let ownEmpty = $state(false);
@@ -64,13 +64,6 @@
 			ready = true;
 			const first = SECTIONS.find((s) => manifest?.sections[s]);
 			await select((first ?? 'community') as Tab);
-			if (l.uid) {
-				try {
-					playlists = await (await getBackend()).listPlaylists(l.uid, l.language);
-				} catch {
-					playlists = [];
-				}
-			} else playlists = [];
 		})();
 	});
 
@@ -126,13 +119,8 @@
 		</section>
 	{/if}
 
-	{#if learner?.signedIn && playlists.length > 0}
-		<section aria-labelledby="pl-h" data-testid="playlists">
-			<h2 id="pl-h">{t('Playlists')}</h2>
-			<ul class="playlists">
-				{#each playlists as p (p.id)}<li><a href={`/playlist/${encodeURIComponent(p.id)}`}>{p.name}</a>{#if p.kind === 'downloads'} <span class="muted">({t('Downloads')})</span>{/if}</li>{/each}
-			</ul>
-		</section>
+	{#if learner?.signedIn && learner.uid}
+		{#key `${learner.uid}:${learner.language}`}<PlaylistsSection uid={learner.uid} language={learner.language} />{/key}
 	{/if}
 
 	{#if ready}
@@ -216,10 +204,6 @@
 		display: grid;
 		gap: var(--space-4);
 		grid-template-columns: repeat(auto-fill, minmax(15.5rem, 1fr));
-	}
-	.playlists {
-		margin: 0;
-		padding-inline-start: 1.25rem;
 	}
 	.err {
 		color: var(--c-error);
