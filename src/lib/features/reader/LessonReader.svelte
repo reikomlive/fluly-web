@@ -1,7 +1,7 @@
 <script lang="ts">
 	// Client-side enhancement of the server-rendered lesson text: playback, word taps, highlights,
 	// keyboard navigation, sign-in. Everything heavy is a dynamic import.
-	import { onMount } from 'svelte';
+	import { onMount, untrack } from 'svelte';
 	import type { LessonView } from '$lib/domain/lesson-view';
 	import { generateCleanId } from '$lib/domain/language';
 	import { i18n } from '$lib/state/i18n.svelte';
@@ -18,7 +18,7 @@
 	import { shouldShowReaderTutorial } from '$lib/domain/tutorial';
 	import { browserPrefs } from '$lib/storage/prefs';
 
-	let { view, onActive }: { view: LessonView; onActive: (i: number) => void } = $props();
+	let { view, onActive, onTimed }: { view: LessonView; onActive: (i: number) => void; onTimed?: (t: { chunks: string[]; starts: number[]; ends: number[] }) => void } = $props();
 	const t = i18n.t;
 
 	// Same lesson reopened while its audio plays in the now-playing bar: take it back, still playing.
@@ -70,6 +70,27 @@
 	$effect(() => {
 		if (helpOpen && !HelpDialog) void import('./HelpDialog.svelte').then((m) => (HelpDialog = m.default));
 	});
+
+	// The page swaps in the sentences of a subtitle file: the controller and the word colours follow.
+	$effect(() => {
+		const v = view;
+		untrack(() => reader.setView(v));
+		queueMicrotask(() => highlighter?.rescan());
+	});
+
+	// A lesson with a subtitle file and no transcript: fetch it (2 tries, 12 s each), then build timed sentences (reader_screen_web.dart:296-304).
+	async function loadSubtitles(url: string): Promise<void> {
+		textEl?.setAttribute('aria-busy', 'true');
+		try {
+			const { fetchSubtitles } = await import('$lib/domain/subtitles');
+			const lines = await fetchSubtitles(url);
+			onTimed?.({ chunks: lines.map((l) => l.text), starts: lines.map((l) => l.start), ends: lines.map((l) => l.end) });
+		} catch {
+			// Flutter logs and keeps the lesson's own text.
+		} finally {
+			textEl?.removeAttribute('aria-busy');
+		}
+	}
 
 	// follow the session: start/stop the vocabulary listener, gates
 	$effect(() => {
@@ -251,6 +272,8 @@
 			return m;
 		});
 		highlighter.start();
+
+		if (view.subtitleUrl && view.starts === null) void loadSubtitles(view.subtitleUrl);
 
 		textEl?.addEventListener('pointerup', onPointerUp);
 		textEl?.addEventListener('keydown', onTextKey);

@@ -42,6 +42,13 @@ export class WordHighlighter {
 		this.root.querySelectorAll<HTMLElement>('p[data-i]').forEach((p) => this.observer?.observe(p));
 	}
 
+	/** The paragraphs were replaced (new sentences): observe the new ones. */
+	rescan(): void {
+		this.observer?.disconnect();
+		this.visible.clear();
+		this.root.querySelectorAll<HTMLElement>('p[data-i]').forEach((p) => this.observer?.observe(p));
+	}
+
 	refresh(): void {
 		if (!highlightsSupported()) return;
 		const registry = (CSS as unknown as { highlights: Registry }).highlights;

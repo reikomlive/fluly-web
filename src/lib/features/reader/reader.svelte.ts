@@ -72,6 +72,7 @@ export class ReaderController {
 	vocabulary = $state.raw<ReadonlyMap<string, VocabularyItem>>(new Map());
 	signInOpen = $state(false);
 	savedMessage = $state('');
+	view = $state.raw<LessonView>() as LessonView;
 	/** The Flutter snackbar: the one-time "Word status updated" hint and the failed-save message. */
 	toast = $state<Toast | null>(null);
 	/** True while a save waits for its translation or the write (the rank buttons ignore a second tap). */
@@ -123,11 +124,12 @@ export class ReaderController {
 	private readonly sessionZone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'local';
 
 	constructor(
-		readonly view: LessonView,
+		view: LessonView,
 		hooks: { mediaContainer: () => HTMLElement | null; isWide: () => boolean; onActive: (i: number) => void },
 		/** Audio that kept playing in the now-playing bar while the person was elsewhere. */
 		existing: PlaybackController | null = null
 	) {
+		this.view = view;
 		const playbackHooks: PlaybackHooks = {
 			mediaContainer: hooks.mediaContainer,
 			isWide: hooks.isWide,
@@ -240,6 +242,14 @@ export class ReaderController {
 			(docs) => this.applyVocabulary(uid, docs),
 			() => undefined
 		);
+	}
+
+	/** The lesson text changed in place (sentences built from a subtitle file): the text-derived state follows. */
+	setView(view: LessonView): void {
+		if (view === this.view) return;
+		this.view = view;
+		this.playback.setView(view);
+		this.snapshotUnknown();
 	}
 
 	private applyVocabulary(uid: string, docs: VocabularyDocRaw[]): void {

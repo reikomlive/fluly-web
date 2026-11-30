@@ -31,6 +31,8 @@ export class PlaybackController {
 	sentenceMode = $state(false);
 	youtubeFallback = $state(false);
 	failed = $state(false);
+	/** Replaced when the sentences come from a subtitle file, so the bar (sentence mode, seek) follows. */
+	view = $state.raw<LessonView>() as LessonView;
 
 	private driver: MediaDriver | null = null;
 	private timer: ReturnType<typeof setInterval> | null = null;
@@ -43,9 +45,15 @@ export class PlaybackController {
 	private ttsRunning = false;
 
 	constructor(
-		readonly view: LessonView,
+		view: LessonView,
 		private hooks: PlaybackHooks
-	) {}
+	) {
+		this.view = view;
+	}
+
+	setView(view: LessonView): void {
+		this.view = view;
+	}
 
 	/** The owner changes when playback moves between a lesson view and the global now-playing bar. */
 	setHooks(hooks: PlaybackHooks): void {

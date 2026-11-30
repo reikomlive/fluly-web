@@ -24,6 +24,22 @@ const docs = {
 		title: STR('System Lesson'), language: STR('en'), type: STR('text'), userId: STR('system_course'),
 		content: STR('Shipped by Fluly.'), sentences: arr([STR('Shipped by Fluly.')])
 	},
+	// Audio with a subtitle file and no transcript: the reader builds timed sentences from the SRT/VTT.
+	'lessons/fs_subs': {
+		title: STR('Subtitled Audio'), language: STR('en'), type: STR('audio'), userId: STR('someone'), isPublic: { booleanValue: true },
+		videoUrl: STR('http://localhost:4390/media/test.wav'), subtitleUrl: STR('http://localhost:4390/media/test.srt'),
+		content: STR('Fallback text only.'), sentences: arr([STR('Fallback text only.')])
+	},
+	'lessons/fs_subs_flaky': {
+		title: STR('Flaky Subtitles'), language: STR('en'), type: STR('audio'), userId: STR('someone'), isPublic: { booleanValue: true },
+		videoUrl: STR('http://localhost:4390/media/test.wav'), subtitleUrl: STR('http://localhost:4390/media/flaky.vtt'),
+		content: STR('Fallback text only.'), sentences: arr([STR('Fallback text only.')])
+	},
+	'lessons/fs_subs_missing': {
+		title: STR('Missing Subtitles'), language: STR('en'), type: STR('audio'), userId: STR('someone'), isPublic: { booleanValue: true },
+		videoUrl: STR('http://localhost:4390/media/test.wav'), subtitleUrl: STR('http://localhost:4390/media/missing.srt'),
+		content: STR('Fallback text only.'), sentences: arr([STR('Fallback text only.')])
+	},
 	'generated_lessons/gen_public': {
 		title: STR('Public AI Lesson'), language: STR('fr'), type: STR('text'), isPublic: { booleanValue: true },
 		content: STR('Bonjour le monde. Ceci est un test.'), createdAt: STR('2026-01-01T00:00:00Z')
@@ -60,6 +76,19 @@ createServer((req, res) => {
 			return;
 		}
 		res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify({ name: id, fields: doc }));
+		return;
+	}
+	if (url.pathname === '/media/test.srt') {
+		res.writeHead(200, { 'content-type': 'application/x-subrip' }).end('1\n00:00:00,000 --> 00:00:01,500\nFirst subtitle line.\n\n2\n00:00:01,500 --> 00:00:03,000\nSecond <i>subtitle</i> line.\n\n3\n00:00:03,000 --> 00:00:04,000\nThird one.\n');
+		return;
+	}
+	if (url.pathname === '/media/flaky.vtt') {
+		// the first request fails; the retry (which carries _fluly_retry) succeeds
+		if (!url.searchParams.has('_fluly_retry')) {
+			res.writeHead(500).end('try again');
+			return;
+		}
+		res.writeHead(200, { 'content-type': 'text/vtt' }).end('WEBVTT\n\n00:00.000 --> 00:02.000\nRetried line one.\n\n00:02.000 --> 00:04.000\nRetried line two.\n');
 		return;
 	}
 	if (url.pathname === '/media/test.wav') {

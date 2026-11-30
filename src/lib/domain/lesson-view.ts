@@ -26,6 +26,8 @@ export interface LessonView {
 	starts: number[] | null;
 	ends: number[] | null;
 	durationSeconds: number | null;
+	/** Only for a lesson with no transcript: an SRT/VTT file the reader loads to make timed sentences (reader_screen_web.dart:296-304). */
+	subtitleUrl?: string | null;
 	description: string;
 }
 
@@ -52,6 +54,7 @@ export function toLessonView(lesson: Lesson): LessonView {
 		starts: timed ? lesson.transcript.map((t) => t.start) : null,
 		ends: timed ? lesson.transcript.map((t) => t.end) : null,
 		durationSeconds: typeof duration === 'number' ? duration : null,
+		subtitleUrl: !timed && lesson.subtitleUrl && lesson.subtitleUrl.trim() !== '' ? lesson.subtitleUrl.trim() : null,
 		description: plain === '' ? fallbackDescription(lesson) : plain.length > 160 ? plain.slice(0, 157).trimEnd() + '...' : plain
 	};
 }

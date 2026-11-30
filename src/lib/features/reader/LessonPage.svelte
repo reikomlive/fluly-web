@@ -9,7 +9,10 @@
 	import { readSignedInHint } from '$lib/state/hint';
 
 	// `indexable` is false for a private lesson that someone shared by link: no canonical, and noindex.
-	let { view, indexable = true }: { view: LessonView; indexable?: boolean } = $props();
+	let { view: base, indexable = true }: { view: LessonView; indexable?: boolean } = $props();
+	// Timed sentences built in the browser from a subtitle file replace the server-rendered text (the lesson had no transcript).
+	let timed = $state.raw<{ id: string; chunks: string[]; starts: number[]; ends: number[] } | null>(null);
+	const view = $derived(timed && timed.id === base.id ? { ...base, chunks: timed.chunks, starts: timed.starts, ends: timed.ends } : base);
 	let active = $state(-1);
 	let Reader = $state<typeof import('./LessonReader.svelte').default | null>(null);
 	onMount(() =>
@@ -40,7 +43,7 @@
 	<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 </svelte:head>
 
-{#key view.id}
+{#key base.id}
 	<LessonArticle {view} activeIndex={active} />
-	{#if Reader}<Reader {view} onActive={(i: number) => (active = i)} />{/if}
+	{#if Reader}<Reader {view} onActive={(i: number) => (active = i)} onTimed={(t: { chunks: string[]; starts: number[]; ends: number[] }) => (timed = { id: base.id, ...t })} />{/if}
 {/key}
