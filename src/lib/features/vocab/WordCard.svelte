@@ -84,7 +84,7 @@
 	.card {
 		position: fixed;
 		inset-inline: var(--space-2);
-		inset-block: auto 4.75rem;
+		inset-block: auto calc(var(--lesson-bar-h, 4.25rem) + 0.5rem);
 		z-index: 30;
 		margin: 0;
 		padding: var(--space-4);

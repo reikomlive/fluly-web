@@ -38,7 +38,7 @@
 		max-inline-size: var(--measure);
 		margin-inline: auto;
 		padding: var(--space-4);
-		padding-block-end: 7rem;
+		padding-block-end: calc(var(--lesson-bar-h, 4.5rem) + 3rem);
 	}
 	.eyebrow {
 		margin: 0 0 var(--space-1);

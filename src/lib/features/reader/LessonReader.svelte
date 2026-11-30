@@ -109,7 +109,12 @@
 			return;
 		}
 		const hit = hitWord(e.clientX, e.clientY, textEl, view.lang);
-		if (!hit) return;
+		if (!hit) {
+			// Not on a word: the sentence itself was tapped (seek and play, or speak it).
+			const sentence = (e.target as HTMLElement | null)?.closest<HTMLElement>('p[data-i]');
+			if (sentence && textEl.contains(sentence)) void pb.tapSentence(Number(sentence.dataset.i));
+			return;
+		}
 		void loadCard();
 		void reader.handleWordTap(hit);
 	}
@@ -217,6 +222,12 @@
 		preferences.init();
 		void i18n.setLocale(preferences.uiLocale);
 		textEl = document.getElementById('lesson-text');
+		// The bar grows a row when there is a seek slider: the card, the toast and the end of the text keep clear of it.
+		const root = document.documentElement;
+		const sizeBar = () => root.style.setProperty('--lesson-bar-h', `${barEl.offsetHeight}px`);
+		const barObserver = new ResizeObserver(sizeBar);
+		barObserver.observe(barEl);
+		sizeBar();
 		if (reclaimed) onActive(pb.activeIndex);
 		if (readSignedInHint()) {
 			// Returning signed-in person: restore the session at idle.
@@ -257,6 +268,8 @@
 			document.removeEventListener('keydown', onDocKey);
 			removeEventListener('pagehide', onHide);
 			document.removeEventListener('visibilitychange', onVisibility);
+			barObserver.disconnect();
+			root.style.removeProperty('--lesson-bar-h');
 			highlighter?.destroy();
 			// Direct audio that is still playing moves to the now-playing bar instead of stopping.
 			reader.destroy(nowPlaying.adopt(pb, () => reader.persistProgress()));
@@ -281,7 +294,17 @@
 	}
 
 	const canPlay = $derived(pb.hasMedia || pb.canSpeak);
-	const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+	const fmt = (s: number) => {
+		const h = Math.floor(s / 3600);
+		const m = Math.floor((s % 3600) / 60);
+		const sec = String(Math.floor(s % 60)).padStart(2, '0');
+		return h > 0 ? `${h}:${String(m).padStart(2, '0')}:${sec}` : `${m}:${sec}`;
+	};
+	// Seek slider: the lesson's own duration is known before the first Play, the player's once it has loaded.
+	const total = $derived(pb.duration > 0 ? pb.duration : (view.durationSeconds ?? 0));
+	let scrub = $state<number | null>(null);
+	const shown = $derived(Math.min(total, scrub ?? pb.time));
+	let barEl: HTMLElement;
 	const RATES = [0.75, 1, 1.25, 1.5];
 
 	// exposed to e2e tests (read only)
@@ -294,7 +317,31 @@
 	});
 </script>
 
-<nav class="bar" aria-label={t('Lesson controls')} data-testid="lesson-bar">
+<nav class="bar" aria-label={t('Lesson controls')} data-testid="lesson-bar" bind:this={barEl}>
+	{#if canPlay && pb.hasMedia && total > 0}
+		<div class="seek" data-testid="seek">
+			<Button variant="quiet" class="jump" onclick={() => pb.seekBy(-10)} aria-label={t('Rewind 10 seconds')} data-testid="back10"><span aria-hidden="true">-10</span></Button>
+			<span class="time" aria-hidden="true">{fmt(shown)}</span>
+			<input
+				class="slider"
+				type="range"
+				min="0"
+				max={Math.floor(total)}
+				step="1"
+				value={Math.floor(shown)}
+				aria-label={t('Seek')}
+				aria-valuetext={`${fmt(shown)} / ${fmt(total)}`}
+				oninput={(e) => (scrub = Number(e.currentTarget.value))}
+				onchange={(e) => {
+					void pb.seekTo(Number(e.currentTarget.value));
+					scrub = null;
+				}}
+				data-testid="seek-slider"
+			/>
+			<span class="time" aria-hidden="true">{fmt(total)}</span>
+			<Button variant="quiet" class="jump" onclick={() => pb.seekBy(10)} aria-label={t('Forward 10 seconds')} data-testid="fwd10"><span aria-hidden="true">+10</span></Button>
+		</div>
+	{/if}
 	<div class="group">
 		{#if canPlay}
 			<Button variant="primary" onclick={() => pb.toggle()} aria-label={pb.playing ? t('Pause') : t('Play')} data-testid="play">
@@ -322,7 +369,6 @@
 						{t('Sentence mode')}
 					</label>
 				{/if}
-				{#if pb.duration > 0}<span class="time" aria-hidden="true">{fmt(pb.time)} / {fmt(pb.duration)}</span>{/if}
 			{/if}
 			{#if pb.youtubeFallback && pb.youtubeId}
 				<a href={`https://www.youtube.com/watch?v=${pb.youtubeId}`} target="_blank" rel="noopener noreferrer">{t('Open on YouTube')}</a>
@@ -384,7 +430,7 @@
 		display: grid;
 		gap: var(--space-3);
 		max-inline-size: 40rem;
-		margin: var(--space-6) auto calc(5rem + env(safe-area-inset-bottom, 0px));
+		margin: var(--space-6) auto calc(var(--lesson-bar-h, 4.5rem) + var(--space-4));
 		padding: var(--space-6);
 		background: linear-gradient(135deg, var(--c-surface), var(--c-surface-elevated));
 		border: 1px solid var(--c-border-strong);
@@ -413,7 +459,7 @@
 	.toast {
 		position: fixed;
 		inset-inline: var(--space-4);
-		inset-block-end: calc(5.5rem + env(safe-area-inset-bottom, 0px));
+		inset-block-end: calc(var(--lesson-bar-h, 4.5rem) + 0.75rem);
 		z-index: 40;
 		inline-size: fit-content;
 		max-inline-size: calc(100% - 2 * var(--space-4));
@@ -480,6 +526,27 @@
 	}
 	.time {
 		color: var(--c-muted);
+		font-size: 0.8125rem;
+		font-variant-numeric: tabular-nums;
+	}
+	.seek {
+		display: flex;
+		flex: 1 0 100%;
+		gap: var(--space-2);
+		align-items: center;
+		min-inline-size: 0;
+	}
+	.slider {
+		flex: 1;
+		min-inline-size: 0;
+		block-size: 2.75rem;
+		margin: 0;
+		cursor: pointer;
+		accent-color: var(--c-accent);
+	}
+	.seek :global(.jump) {
+		min-inline-size: 2.75rem;
+		font-size: 0.8125rem;
 		font-variant-numeric: tabular-nums;
 	}
 	@media (max-width: 480px) {

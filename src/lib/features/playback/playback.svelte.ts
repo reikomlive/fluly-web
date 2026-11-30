@@ -219,6 +219,57 @@ export class PlaybackController {
 		}
 	}
 
+	/**
+	 * A tap on a sentence (not on a word), `onSentenceTap` in reader_screen_web.dart:3083-3092: media with a transcript seeks there and
+	 * plays that sentence; a text-only lesson speaks it. Anything else does nothing.
+	 */
+	async tapSentence(index: number): Promise<void> {
+		const starts = this.view.starts;
+		if (this.hasMedia && starts) {
+			if (index < 0 || index >= starts.length) return;
+			const d = await this.ensureDriver();
+			if (!d) return;
+			this.resumed = true; // an explicit seek replaces the saved resume position (_resumePositionMs = null)
+			this.singleSentence = true; // sentence mode: just this sentence
+			this.setActive(index);
+			d.seek(starts[index]);
+			this.time = starts[index];
+			await this.playWithResume(d);
+		} else if (this.canSpeak && index >= 0 && index < this.view.chunks.length) {
+			this.ttsRunning = false;
+			this.tts?.stop();
+			await this.speakFrom(index);
+		}
+	}
+
+	/** The seek slider and the +-10 s buttons (`_seekToTime`, `_seekRelative`): the position moves at once, whether or not it is playing. */
+	async seekTo(seconds: number): Promise<void> {
+		if (!this.hasMedia) return;
+		const d = await this.ensureDriver();
+		if (!d) return;
+		const total = d.duration();
+		const to = Math.max(0, total > 0 ? Math.min(total, seconds) : seconds);
+		this.resumed = true;
+		this.singleSentence = false;
+		d.seek(to);
+		this.time = to;
+		this.syncActiveTo(to);
+		this.poll();
+	}
+
+	async seekBy(delta: number): Promise<void> {
+		await this.seekTo((this.driver ? this.driver.time() : this.time) + delta);
+	}
+
+	private syncActiveTo(t: number): void {
+		const starts = this.view.starts;
+		const ends = this.view.ends;
+		if (!starts || !ends) return;
+		const lines = starts.map((s, i) => ({ text: '', start: s, end: ends[i] }));
+		const idx = sentenceAt(lines, t, this.activeIndex);
+		if (idx !== -1 && idx !== this.activeIndex) this.setActive(idx);
+	}
+
 	setActive(index: number): void {
 		this.activeIndex = index;
 		this.hooks.onActiveSentence?.(index);
