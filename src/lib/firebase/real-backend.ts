@@ -493,6 +493,14 @@ export function createRealBackend(): Backend {
 			return { items, next: snap.docs.length === 50 ? snap.docs[snap.docs.length - 1] : null };
 		},
 
+		async listOwnLessons(uid, language) {
+			const [db, f] = await Promise.all([getDb(), import('firebase/firestore')]);
+			const snap = await f.getDocs(
+				f.query(f.collection(db, 'lessons'), f.where('userId', '==', uid), f.where('language', '==', language), f.orderBy('createdAt', 'desc'), f.limit(100))
+			);
+			return snap.docs.map((d) => ({ id: d.id, data: plainDoc(d.data()) }));
+		},
+
 		async listPlaylists(uid, language) {
 			const [db, f] = await Promise.all([getDb(), import('firebase/firestore')]);
 			const snap = await f.getDocs(

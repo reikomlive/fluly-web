@@ -123,6 +123,10 @@ export interface FakeSeed {
 	readerStatusHintSeen?: Record<string, boolean>;
 	/** analyticsPreferences/{uid}.enabled */
 	analyticsEnabled?: Record<string, boolean>;
+	/** `lessons/{id}` documents of signed-in people (any userId), by id; listOwnLessons filters them and saveGeneratedLesson adds to them. */
+	userLessons?: Record<string, Record<string, unknown>>;
+	/** listOwnLessons rejects (offline). */
+	ownLessonsFail?: boolean;
 	/** Public `lessons` documents, already in query order (newest first). */
 	lessons?: Array<{ id: string; language: string; data: Record<string, unknown> }>;
 	playlists?: Record<string, Array<{ id: string; language: string; name: string; kind?: string }>>;
@@ -1150,6 +1154,7 @@ export function createFakeBackend(): Backend {
 		},
 		async saveGeneratedLesson(doc) {
 			state.storyWrites.push(structuredClone(doc));
+			(seed.userLessons ??= {})[String(doc.id)] = structuredClone(doc);
 		},
 		async searchCommunity(kind, query, language) {
 			const key = language.split('-')[0].toLowerCase();
@@ -1233,6 +1238,17 @@ export function createFakeBackend(): Backend {
 			state.lessonQueries.push({ language, cursor: from });
 			const items = all.slice(from, from + 50).map((l) => ({ id: l.id, data: l.data }));
 			return { items, next: from + 50 < all.length ? from + 50 : null };
+		},
+		async listOwnLessons(uid, language) {
+			if (seed.ownLessonsFail) throw new Error('offline');
+			const when = (d: Record<string, unknown>) => {
+				const v = d.createdAt as { seconds?: number } | string | undefined;
+				return typeof v === 'string' ? Date.parse(v) || 0 : (v?.seconds ?? 0) * 1000;
+			};
+			return Object.entries(seed.userLessons ?? {})
+				.filter(([, d]) => d.userId === uid && d.language === language)
+				.sort((a, b) => when(b[1]) - when(a[1]))
+				.map(([id, d]) => ({ id, data: structuredClone(d) }));
 		},
 		async listPlaylists(uid, language) {
 			return (seed.playlists?.[uid] ?? []).filter((p) => p.language === language).map((p) => ({ id: p.id, name: p.name, kind: p.kind ?? null }));

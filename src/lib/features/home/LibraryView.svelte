@@ -12,6 +12,8 @@
 	import { loadManifest, loadPage } from './catalog-client';
 	import { currentLearner } from './learner.svelte';
 	import LessonCardTile from './LessonCardTile.svelte';
+	import OwnLibrary from '../library/OwnLibrary.svelte';
+	import SignInDialog from '../auth/SignInDialog.svelte';
 
 	const t = i18n.t;
 	type Tab = Section | 'community';
@@ -29,6 +31,8 @@
 	let failed = $state(false);
 	let playlists = $state<Array<{ id: string; name: string; kind: string | null }>>([]);
 	let listEl: HTMLElement | null = null;
+	let signInOpen = $state(false);
+	let ownEmpty = $state(false);
 
 	const learner = $derived(session.status === 'unknown' ? null : currentLearner());
 	const languageName = $derived(learner ? (AVAILABLE_LANGUAGES.find(([c]) => c === learner.language)?.[1] ?? learner.language) : '');
@@ -112,6 +116,16 @@
 		{#if learner}<p class="sub">{t('Learning')} <strong>{languageName}</strong></p>{/if}
 	</header>
 
+	{#if learner?.signedIn && learner.uid}
+		<OwnLibrary uid={learner.uid} language={learner.language} bind:empty={ownEmpty} />
+	{:else if learner && !learner.signedIn && session.status === 'guest'}
+		<section class="guest" aria-labelledby="guest-h" data-testid="library-guest">
+			<svg width="40" height="40" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg>
+			<h2 id="guest-h">{t('To see your library you have to login')}</h2>
+			<Button variant="primary" onclick={() => (signInOpen = true)} data-testid="library-signin">{t('Create Account to Save lessons')}</Button>
+		</section>
+	{/if}
+
 	{#if learner?.signedIn && playlists.length > 0}
 		<section aria-labelledby="pl-h" data-testid="playlists">
 			<h2 id="pl-h">{t('Playlists')}</h2>
@@ -145,6 +159,7 @@
 		<p class="muted" role="status">{t('Loading...')}</p>
 	{/if}
 </section>
+{#if signInOpen}<SignInDialog onclose={() => (signInOpen = false)} />{/if}
 
 <style>
 	.library {
@@ -208,5 +223,24 @@
 	}
 	.err {
 		color: var(--c-error);
+	}
+	.guest {
+		display: grid;
+		justify-items: center;
+		gap: var(--space-3);
+		padding: var(--space-6) var(--space-4);
+		text-align: center;
+		color: var(--c-muted);
+		background: var(--c-surface);
+		border: 1px solid var(--c-border);
+		border-radius: var(--radius-lg);
+		box-shadow: var(--c-shadow);
+	}
+	.guest svg {
+		color: var(--c-accent);
+	}
+	.guest h2 {
+		font-size: 1.05rem;
+		color: var(--c-text);
 	}
 </style>

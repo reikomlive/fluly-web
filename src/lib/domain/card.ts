@@ -25,6 +25,13 @@ export interface LessonCard {
 	mediaKind: 'none' | 'audio' | 'video' | 'youtube-audio';
 	/** First characters of the text, for the recommendation engine's coverage estimate. Only in the for-you pool. */
 	sample?: string;
+	/** Only on cards built from a signed-in person's Firestore lessons (see own-lessons.ts). */
+	isFavorite?: boolean;
+	isPublic?: boolean;
+	isLocal?: boolean;
+	originalAuthorId?: string | null;
+	/** Text to compute "% known" from (own lessons carry it; catalog cards use `sample`). */
+	text?: string;
 }
 
 export const SAMPLE_CHARS = 100;
