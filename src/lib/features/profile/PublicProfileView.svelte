@@ -60,7 +60,6 @@
 			<h2>{t('Interests')}</h2>
 			<ul class="chips">{#each profile.topics as topic (topic)}<li>{topic}</li>{/each}</ul>
 		{/if}
-		<p class="muted">{t('Following and messaging are available in the Fluly app.')}</p>
 	{/if}
 </section>
 

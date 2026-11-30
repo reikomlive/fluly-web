@@ -106,7 +106,6 @@
 				{/each}
 			</ul>
 		{/if}
-		<p class="muted">{t('The learning proof, mastery dashboard and weekly sessions chart are in the Fluly app.')}</p>
 	{/if}
 </section>
 {#if signIn}<SignInDialog onclose={() => (signIn = false)} />{/if}

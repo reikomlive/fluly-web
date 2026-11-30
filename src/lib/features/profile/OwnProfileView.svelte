@@ -26,7 +26,7 @@
 			</div>
 		</header>
 		<ul class="rows">
-			<li><a href="/progress" data-testid="row-progress"><strong>{t('Journey')}</strong><span class="muted">{t('Your progress, goals, and learning activity')}</span></a></li>
+			<li><a href="/journey" data-testid="row-progress"><strong>{t('Journey')}</strong><span class="muted">{t('Your progress, goals, and learning activity')}</span></a></li>
 			<li><a href="/settings" data-testid="row-settings"><strong>{t('Account & app settings')}</strong><span class="muted">{t('Preferences, data, and account access')}</span></a></li>
 			<li><a href="/invite" data-testid="row-invite"><strong>{t('Invite friends')}</strong><span class="muted">{t('You both get 50 coins')}</span></a></li>
 			<li><a href="/practice"><strong>{t('My Practice')}</strong></a></li>

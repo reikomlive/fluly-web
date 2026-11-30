@@ -11,6 +11,7 @@
 		['home', 'Home', '/home', 'M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z'],
 		['library', 'Library', '/library', 'M4 19.5v-15A1.5 1.5 0 0 1 5.5 3H20v18H5.5A1.5 1.5 0 0 1 4 19.5zm0 0A1.5 1.5 0 0 1 5.5 18H20'],
 		['review', 'Review', '/vocabulary', 'M21 12a9 9 0 1 1-2.64-6.36L21 8M21 3v5h-5'],
+		['journey', 'Journey', '/journey', 'M5 21V4m0 0h11l-2 4 2 4H5'],
 		['speak', 'Speak', '/speak', 'M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zm7 8a7 7 0 0 1-14 0m7 7v3'],
 		['practice', 'Practice', '/practice', 'M4 20h4L19 9l-4-4L4 16zm10-14 4 4'],
 		['inbox', 'Inbox', '/inbox', 'M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z'],

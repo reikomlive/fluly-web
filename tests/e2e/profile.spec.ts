@@ -15,7 +15,7 @@ test.describe('profile routes', () => {
 		await expect(page.getByTestId('me-name')).toHaveText('Ana');
 		await expect(page.getByTestId('edit-link')).toHaveAttribute('href', '/edit_profile');
 		await expect(page.getByTestId('row-settings')).toHaveAttribute('href', '/settings');
-		await expect(page.getByTestId('row-progress')).toHaveAttribute('href', '/progress');
+		await expect(page.getByTestId('row-progress')).toHaveAttribute('href', '/journey');
 	});
 
 	test('guests see a sign-in prompt on /profile and /edit_profile; /complete-profile sends them to /home', async ({ page }) => {
