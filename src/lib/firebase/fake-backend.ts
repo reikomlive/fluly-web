@@ -188,7 +188,7 @@ export interface FakeState {
 declare global {
 	interface Window {
 		__flulyFakeSeed?: FakeSeed;
-		__flulyFake?: FakeState & { setSession(uid: string | null): void; setProfile(uid: string, patch: Partial<Profile>): void };
+		__flulyFake?: FakeState & { setSession(uid: string | null): void; setProfile(uid: string, patch: Partial<Profile>): void; receiveMessage(chatId: string, senderId: string, text: string): void };
 	}
 }
 
@@ -398,6 +398,11 @@ export function createFakeBackend(): Backend {
 			emitSession();
 		},
 		/** Test hook: change a user's profile as the server would (for example Premium fields written by the Supabase function). */
+		/** Test hook: a message from the other person arrives in an open conversation. */
+		receiveMessage(chatId: string, senderId: string, text: string) {
+			(chatMsgs[chatId] ??= []).push({ id: `in-${Date.now()}-${chatMsgs[chatId]?.length ?? 0}`, data: { senderId, text, createdAt: { seconds: Math.floor(Date.now() / 1000), nanoseconds: 0 }, isRead: false } });
+			emitChats();
+		},
 		setProfile(uid: string, patch: Partial<Profile>) {
 			const u = users[uid];
 			if (u) u.profile = { ...DEFAULT_PROFILE, ...(u.profile ?? {}), ...patch, doc: { ...((u.profile?.doc as Record<string, unknown>) ?? {}), ...(patch.doc ?? {}) } };

@@ -4,12 +4,14 @@
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { tick } from 'svelte';
-	import { chatId as makeChatId, extractLessonId, extractRoomId, formatChatTime, otherParticipant, parseConversation, parseMessage, rowUnread, visibleConversations, type Conversation, type Message } from '$lib/domain/chat';
+	import { chatId as makeChatId, extractLessonId, extractRoomId, followNewest, formatChatTime, nearBottom, otherParticipant, parseConversation, parseMessage, rowUnread, visibleConversations, type Conversation, type Message } from '$lib/domain/chat';
+	import { isBlocked } from '$lib/domain/safety';
 	import { getBackend } from '$lib/firebase/backend';
 	import { i18n } from '$lib/state/i18n.svelte';
 	import { session } from '$lib/state/session.svelte';
 	import Button from '$lib/ui/Button.svelte';
 	import SignInDialog from '../auth/SignInDialog.svelte';
+	import SafetyMenu from '../safety/SafetyMenu.svelte';
 	import LiveStoriesBar from './LiveStoriesBar.svelte';
 	import SharedLessonCard from './SharedLessonCard.svelte';
 	import { translate } from '../vocab/translate';
@@ -27,6 +29,10 @@
 	let translations = $state<Record<string, string | null>>({});
 	let signIn = $state(false);
 	let listEl: HTMLElement | null = null;
+	let msgsEl = $state<HTMLElement>();
+	let atEnd = true;
+	let scrolledFor = '';
+	let lastSeen = '';
 	let started = '';
 
 	const me = $derived(session.user?.uid ?? '');
@@ -38,6 +44,7 @@
 	const otherId = $derived(chat ? otherParticipant(chat, me) : '');
 	const otherName = $derived(active?.participantData[otherId]?.name ?? (otherId ? t('Chat') : ''));
 	const ordered = $derived([...messages].sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime()));
+	const iBlockedThem = $derived(!!otherId && isBlocked(session.profile?.doc, otherId));
 	const hasEarlier = $derived(messages.length >= limit);
 
 	// the conversation list
@@ -96,6 +103,23 @@
 		draft = '';
 		notice = '';
 		translations = {};
+	});
+
+	// The list opens at the newest message and follows new ones (reverse: true in Flutter): when it opens, after I send, and when
+	// something arrives while I am already near the end. "Load earlier" adds older messages above and does not move the view.
+	$effect(() => {
+		const last = ordered.at(-1);
+		const el = msgsEl;
+		if (!el || !chat || !last) return;
+		const key = `${chat}:${last.id}`;
+		if (key === lastSeen) return;
+		const opened = scrolledFor !== chat;
+		lastSeen = key;
+		scrolledFor = chat;
+		if (followNewest({ opened, mine: last.senderId === me, near: atEnd })) {
+			el.scrollTop = el.scrollHeight;
+			atEnd = true;
+		}
 	});
 
 	// mark as read when the conversation is open and something unread from the other person is there
@@ -211,8 +235,9 @@
 				<header class="chead">
 					<a class="back" href="/inbox" data-testid="ib-back">&larr; {t('Inbox')}</a>
 					<a href={`/profile-details/${encodeURIComponent(otherId)}`} data-testid="ib-with"><b>{otherName}</b></a>
+					<span class="end"><SafetyMenu userId={otherId} userName={otherName} /></span>
 				</header>
-				<div class="msgs" role="log" aria-live="polite" aria-label={t('Messages')} data-testid="ib-messages">
+				<div class="msgs" bind:this={msgsEl} onscroll={() => msgsEl && (atEnd = nearBottom(msgsEl.scrollHeight, msgsEl.scrollTop, msgsEl.clientHeight))} role="log" aria-live="polite" aria-label={t('Messages')} data-testid="ib-messages">
 					{#if hasEarlier}<Button variant="quiet" onclick={() => (limit += PAGE)} data-testid="ib-earlier">{t('Load earlier messages')}</Button>{/if}
 					{#each ordered as m (m.id)}
 						<div class="msg" class:mine={m.senderId === me} data-testid="ib-msg">
@@ -230,11 +255,15 @@
 					{/each}
 				</div>
 				{#if notice}<p role="status" class="note" data-testid="ib-notice">{notice}</p>{/if}
+				{#if iBlockedThem}
+					<p class="blocked" data-testid="ib-blocked">{t('You blocked this person. Unblock them from the menu above to send a message.')}</p>
+				{:else}
 				<form class="composer" onsubmit={send}>
 					<label class="sr" for="ib-text">{t('Type a message...')}</label>
 					<textarea id="ib-text" bind:value={draft} rows="1" placeholder={t('Type a message...')} onkeydown={onKey} maxlength="4000" data-testid="ib-text"></textarea>
 					<Button type="submit" variant="primary" disabled={sending || draft.trim() === ''} data-testid="ib-send">{t('Send')}</Button>
 				</form>
+				{/if}
 			{/if}
 		</div>
 	{/if}
@@ -384,6 +413,17 @@
 	}
 	.back {
 		color: inherit;
+	}
+	.end {
+		margin-inline-start: auto;
+	}
+	.blocked {
+		padding: var(--space-3) var(--space-4);
+		color: var(--c-muted);
+		text-align: center;
+		background: var(--c-surface);
+		border: 1px solid var(--c-border);
+		border-radius: var(--radius);
 	}
 	.msgs {
 		display: flex;

@@ -151,3 +151,12 @@ export function shareTargets(conversations: readonly Conversation[], me: string,
 	}
 	return out;
 }
+
+/** Whether the message list was at (or within `slack` px of) its end: scrollHeight - scrollTop - clientHeight. */
+export const nearBottom = (scrollHeight: number, scrollTop: number, clientHeight: number, slack = 120): boolean => scrollHeight - scrollTop - clientHeight <= slack;
+
+/**
+ * Whether the list should jump to its newest message: when a conversation opens, after I send, and when something arrives while the
+ * reader is already near the end. Someone reading older messages is not pulled away.
+ */
+export const followNewest = (a: { opened: boolean; mine: boolean; near: boolean }): boolean => a.opened || a.mine || a.near;

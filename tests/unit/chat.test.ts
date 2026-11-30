@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { chatId, formatChatTime, hasBlocked, isWithBlockedUser, messageNotification, otherParticipant, parseConversation, parseMessage, rowUnread, startChatDoc, unreadConversationCount, visibleConversations } from '../../src/lib/domain/chat';
+import { chatId, followNewest, nearBottom, formatChatTime, hasBlocked, isWithBlockedUser, messageNotification, otherParticipant, parseConversation, parseMessage, rowUnread, startChatDoc, unreadConversationCount, visibleConversations } from '../../src/lib/domain/chat';
 
 const conv = (id: string, o: Record<string, unknown> = {}) => parseConversation(id, { participants: id.split('_'), lastMessage: 'hi', lastMessageTime: { seconds: 1767225600, nanoseconds: 0 }, isRead: true, unreadCount: 0, participantData: Object.fromEntries(id.split('_').map((p) => [p, { name: `N-${p}`, photo: p === 'b' ? 'https://x/p.png' : 'http://x/q.png' }])), ...o });
 
@@ -87,5 +87,19 @@ describe('shared lessons and room links in messages', () => {
 		expect(t.map((x) => x.id)).not.toContain('p2');
 		expect(t[1]).toEqual({ id: 'p1', chatId: 'me_p1', name: 'Person 1', photo: 'https://p/1.png' });
 		expect(shareTargets([{ ...conv(0), participants: ['me'] }], 'me')).toEqual([]);
+	});
+});
+
+describe('the message list follows the newest message', () => {
+	it('is near the bottom within the slack', () => {
+		expect(nearBottom(1000, 500, 400)).toBe(true); // 100 px from the end
+		expect(nearBottom(1000, 400, 400)).toBe(false); // 200 px from the end
+		expect(nearBottom(300, 0, 400)).toBe(true); // everything fits
+	});
+	it('jumps when opened or after I send, follows an arrival only near the end', () => {
+		expect(followNewest({ opened: true, mine: false, near: false })).toBe(true);
+		expect(followNewest({ opened: false, mine: true, near: false })).toBe(true);
+		expect(followNewest({ opened: false, mine: false, near: true })).toBe(true);
+		expect(followNewest({ opened: false, mine: false, near: false })).toBe(false);
 	});
 });

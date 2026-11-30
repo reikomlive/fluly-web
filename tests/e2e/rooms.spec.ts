@@ -323,3 +323,10 @@ test.describe('/r/:roomId landing', () => {
 		await ctx.close();
 	});
 });
+
+test('rooms hosted by a person I blocked are not listed', async ({ page }) => {
+	await seedFake(page, base({ users: { u1: { email: 'a@b.c', profile: { isPremium: false, nativeLanguage: 'en', currentLanguage: 'fr', targetLanguages: ['fr'], languageLevels: { fr: 'A1' }, displayName: 'Ana', email: 'a@b.c', doc: { blockedUsers: ['badhost'] } } } }, rooms: [room('ok1', { title: 'Friendly chat' }), room('bad1', { title: 'Blocked host room', hostId: 'badhost' })] }));
+	await page.goto('/speak');
+	await expect(page.getByText('Friendly chat')).toBeVisible();
+	await expect(page.getByText('Blocked host room')).toHaveCount(0);
+});
