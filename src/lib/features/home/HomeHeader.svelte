@@ -77,6 +77,9 @@
 	.grow {
 		flex: 1;
 	}
+	.level {
+		min-inline-size: 0;
+	}
 	.vh {
 		position: absolute;
 		inline-size: 1px;
@@ -205,6 +208,15 @@
 	.signin:focus-visible {
 		outline: 2px solid var(--c-focus);
 		outline-offset: 2px;
+	}
+	/* Phones: the guest banner below already has Sign in, and the level name gives way before anything overflows. */
+	@media (max-width: 40rem) {
+		.signin {
+			display: none;
+		}
+		.bar {
+			gap: var(--space-2);
+		}
 	}
 	@media (max-width: 22.5rem) {
 		.name {
