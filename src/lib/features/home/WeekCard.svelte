@@ -77,8 +77,7 @@
 	/* Two equal cards side by side on wide screens; on a phone the week sits on the page without a card. */
 	@media (min-width: 52rem) {
 		.week {
-			align-content: space-between;
-			padding: var(--space-4);
+						padding: var(--space-4);
 			background: var(--c-surface);
 			border: 1px solid var(--c-border);
 			box-shadow: var(--c-shadow);

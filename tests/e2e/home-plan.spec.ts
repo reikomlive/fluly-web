@@ -95,7 +95,8 @@ test.describe('today plan', () => {
 		const [key] = (await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('flutter.today_plan_lesson_v3:')))) as string[];
 		await page.evaluate((k) => localStorage.setItem(k, JSON.stringify('a1_zeta')), key);
 		await page.reload();
-		await expect(page.getByTestId('plan-lesson')).X	});
+		await expect(page.getByTestId('plan-lesson')).toContainText('Lesson a1_zeta');
+	});
 
 	test('guests get the lesson step only, in a card no wider than 560px', async ({ page }) => {
 		await page.clock.setFixedTime(NOW);

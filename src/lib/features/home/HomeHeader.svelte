@@ -35,7 +35,7 @@
 	</button>
 	<button type="button" class="level" onclick={() => (levelOpen = true)} aria-label={t('Change Your Level')} data-testid="level-button">
 		<span class="top" data-testid="learning-language">
-			<span class="vh">{languageName}: </span><strong>{parts.code}</strong><span class="name"> &middot; {parts.name}</span>
+			<span class="vh">{languageName}: </span><strong>{parts.code}</strong><span class="name">&middot; {parts.name}</span>
 			<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
 		</span>
 		<span class="sub" data-testid="words-goal">
@@ -151,6 +151,9 @@
 	}
 	.top strong {
 		font-weight: 800;
+	}
+	.name {
+		margin-inline-start: 0.35em;
 	}
 	.top svg {
 		inline-size: 1.15rem;
