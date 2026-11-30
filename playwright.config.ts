@@ -1,5 +1,10 @@
 import { defineConfig, devices } from '@playwright/test';
 
+// One clock for the test runner and the browser. Node's bundled time zone data can disagree with Chrome's (on this Mac,
+// Africa/Casablanca is UTC+1 in Node and UTC+0 in Chrome), and then a test that seeds "today" from Node fails for the hour
+// in which the two dates differ. The app itself computes every date in the browser, so it never sees this mismatch.
+process.env.TZ = 'UTC';
+
 const PORT = 4176;
 // Uses the installed Google Chrome (no browser download). Set PW_CHANNEL= to use bundled Chromium.
 const channel = process.env.PW_CHANNEL ?? 'chrome';
@@ -11,7 +16,7 @@ export default defineConfig({
 	retries: 0,
 	reporter: [['list']],
 	// Service workers are blocked by default so page.route() mocks keep working; tests/e2e/service-worker.spec.ts turns them on.
-	use: { baseURL: `http://localhost:${PORT}`, trace: 'retain-on-failure', serviceWorkers: 'block', ...devices['Desktop Chrome'], channel },
+	use: { baseURL: `http://localhost:${PORT}`, trace: 'retain-on-failure', serviceWorkers: 'block', ...devices['Desktop Chrome'], timezoneId: 'UTC', channel },
 	webServer: [
 		{
 			command: 'node tests/e2e/mock-servers.mjs',

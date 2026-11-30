@@ -132,7 +132,9 @@ test.describe('playlist editing (PlaylistContentSheet)', () => {
 		await seedFake(page, seed());
 		await page.goto('/playlist/pl1');
 		await expect(page.getByTestId('pl-options').first()).toBeVisible();
-		const axe = () => new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+		// Contrast is measured once the menu and the dialog have finished fading in (mid-fade colours are not what anyone reads).
+		const settled = () => page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'));
+		const axe = async () => (await settled(), new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze());
 		expect((await axe()).violations.map((v) => `list ${v.id} ${v.nodes.map((n) => n.target).join(' ')}`)).toEqual([]);
 		await open(page, 'Bravo');
 		expect((await axe()).violations.map((v) => `menu ${v.id} ${v.nodes.map((n) => n.target).join(' ')}`)).toEqual([]);
