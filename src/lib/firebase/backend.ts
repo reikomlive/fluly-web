@@ -169,6 +169,12 @@ export interface Backend {
 	queryLeaderboard(q: LeaderboardQuery, cursor: unknown | null): Promise<{ items: PublicUserCard[]; next: unknown | null }>;
 	/** UserService.followUser / unfollowUser: one batch, `following` on my document and `followers` on the target's. */
 	setFollow(me: string, target: string, follow: boolean): Promise<void>;
+	/** UserService.blockUser: one batch on `users/{me}`: blockedUsers arrayUnion([target]), following and friends arrayRemove([target]). */
+	blockUser(me: string, target: string): Promise<void>;
+	/** UserService.unblockUser: `users/{me}` update {blockedUsers: arrayRemove([target])}. */
+	unblockUser(me: string, target: string): Promise<void>;
+	/** UserService.reportUser: `reports` add {targetId, type: 'user', reporterId, reason, timestamp: server time, status: 'pending'}. */
+	reportUser(me: string, target: string, reason: string): Promise<void>;
 	/** MasteryService.record: `users/{uid}/masteryEvidence/{id}` (merge; with `firstAttemptOnly` only when it does not exist yet, in a transaction). Never rejects, like Flutter. */
 	recordMasteryEvidence(uid: string, ev: { id: string; data: Record<string, unknown> }, firstAttemptOnly: boolean): Promise<boolean>;
 	/** MasteryService.watchEvidence: `users/{uid}/masteryEvidence` where language == code, at most 400 (Timestamps as {seconds}). */

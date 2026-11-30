@@ -711,6 +711,25 @@ export function createRealBackend(): Backend {
 			await batch.commit();
 		},
 
+		async blockUser(me, target) {
+			const [db, f] = await Promise.all([getDb(), import('firebase/firestore')]);
+			const batch = f.writeBatch(db);
+			const mine = f.doc(db, 'users', me);
+			batch.update(mine, { blockedUsers: f.arrayUnion(target) });
+			batch.update(mine, { following: f.arrayRemove(target), friends: f.arrayRemove(target) });
+			await batch.commit();
+		},
+
+		async unblockUser(me, target) {
+			const [db, f] = await Promise.all([getDb(), import('firebase/firestore')]);
+			await f.updateDoc(f.doc(db, 'users', me), { blockedUsers: f.arrayRemove(target) });
+		},
+
+		async reportUser(me, target, reason) {
+			const [db, f] = await Promise.all([getDb(), import('firebase/firestore')]);
+			await f.addDoc(f.collection(db, 'reports'), { targetId: target, type: 'user', reporterId: me, reason, timestamp: f.serverTimestamp(), status: 'pending' });
+		},
+
 		async recordMasteryEvidence(uid, ev, firstAttemptOnly) {
 			try {
 				const [db, f] = await Promise.all([getDb(), import('firebase/firestore')]);

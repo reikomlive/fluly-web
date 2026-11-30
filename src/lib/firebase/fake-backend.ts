@@ -45,6 +45,8 @@ export interface FakeSeed {
 	allUsers?: Record<string, Record<string, unknown>>;
 	/** follow writes fail (the rules do not let a user update someone else's document). */
 	followFail?: boolean;
+	/** blockUser / unblockUser / reportUser reject with permission-denied. */
+	safetyFail?: boolean;
 	/** recommendationProfiles topic documents by `${uid}:${languageKey}`, and lesson_history ids by uid (newest first). */
 	interestTopics?: Record<string, Array<{ id: string; data: Record<string, unknown> }>>;
 	recentLessons?: Record<string, string[]>;
@@ -169,6 +171,7 @@ export interface FakeState {
 	chatSubscriptions: Array<{ chatId: string; limit: number }>;
 	communityLog: Array<{ op: string; args: unknown }>;
 	followWrites: Array<{ me: string; target: string; follow: boolean }>;
+	safetyWrites: Array<{ kind: 'block' | 'unblock' | 'report'; me: string; target: string; reason?: string }>;
 	leaderboardQueries: Array<{ q: unknown; cursor: unknown }>;
 	placementSaves: Array<{ uid: string; code: string; profile: Record<string, unknown>; attempt: Record<string, unknown> }>;
 	placementPriors: Array<{ uid: string; code: string; doc: Record<string, unknown> }>;
@@ -301,6 +304,14 @@ export function createFakeBackend(): Backend {
 		for (const [cb, w] of msgCbs) cb(structuredClone((chatMsgs[w.chatId] ?? []).slice().sort((a, b) => sec(b.data.createdAt) - sec(a.data.createdAt)).slice(0, w.limit)));
 	};
 	const currentUid = () => current ?? '';
+	const list = (v: unknown): string[] => (Array.isArray(v) ? (v as string[]) : []);
+	const addTo = (v: unknown, id: string) => [...new Set([...list(v), id])];
+	const removeFrom = (v: unknown, id: string) => list(v).filter((x) => x !== id);
+	/** Applies a change to the signed-in person's own users/{uid} document (what a Firestore update does). */
+	const patchOwnDoc = (uid: string, change: (doc: Record<string, unknown>) => Record<string, unknown>) => {
+		const u = users[uid];
+		if (u) u.profile = { ...DEFAULT_PROFILE, ...(u.profile ?? {}), doc: { ...(u.profile?.doc as object | undefined), ...change((u.profile?.doc ?? {}) as Record<string, unknown>) } };
+	};
 	const vocab: Record<string, Record<string, Record<string, unknown>>> = structuredClone(seed.vocab ?? {});
 	const state: FakeState = {
 		listeners: 0,
@@ -321,6 +332,7 @@ export function createFakeBackend(): Backend {
 		analyticsFail: seed.analyticsFail ?? false,
 		streakFail: seed.streakFail ?? false,
 		followWrites: [],
+		safetyWrites: [],
 		communityLog: [],
 		chatLog: [],
 		practiceLog: [],
@@ -604,6 +616,20 @@ export function createFakeBackend(): Backend {
 				else cur.delete(target);
 				u.profile = { ...DEFAULT_PROFILE, ...(u.profile ?? {}), doc: { ...(u.profile?.doc as object | undefined), following: [...cur] } };
 			}
+		},
+		async blockUser(me, target) {
+			state.safetyWrites.push({ kind: 'block', me, target });
+			if (seed.safetyFail) throw Object.assign(new Error('Missing or insufficient permissions.'), { code: 'permission-denied' });
+			patchOwnDoc(me, (d) => ({ blockedUsers: addTo(d.blockedUsers, target), following: removeFrom(d.following, target), friends: removeFrom(d.friends, target) }));
+		},
+		async unblockUser(me, target) {
+			state.safetyWrites.push({ kind: 'unblock', me, target });
+			if (seed.safetyFail) throw Object.assign(new Error('Missing or insufficient permissions.'), { code: 'permission-denied' });
+			patchOwnDoc(me, (d) => ({ blockedUsers: removeFrom(d.blockedUsers, target) }));
+		},
+		async reportUser(me, target, reason) {
+			state.safetyWrites.push({ kind: 'report', me, target, reason });
+			if (seed.safetyFail) throw Object.assign(new Error('Missing or insufficient permissions.'), { code: 'permission-denied' });
 		},
 		async recordMasteryEvidence(uid, ev, firstAttemptOnly) {
 			if (firstAttemptOnly && state.masteryEvidence.some((e) => e.uid === uid && e.id === ev.id)) return false;
