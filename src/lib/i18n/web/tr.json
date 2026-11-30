@@ -615,5 +615,7 @@
  "App Settings": "Uygulama ayarları",
  "Clear filters": "Filtreleri temizle",
  "Sign in to change your level and keep it on every device.": "Seviyeni değiştirmek ve her cihazda korumak için giriş yap.",
- "{count} min": "{count} dk"
+ "{count} min": "{count} dk",
+ "Lesson": "Ders",
+ "{count} of {total} steps done": "{total} adımdan {count} tamamlandı"
 }

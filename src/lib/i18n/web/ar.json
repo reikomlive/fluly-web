@@ -615,5 +615,7 @@
  "App Settings": "إعدادات التطبيق",
  "Clear filters": "مسح عوامل التصفية",
  "Sign in to change your level and keep it on every device.": "سجّل الدخول لتغيير مستواك والاحتفاظ به على كل أجهزتك.",
- "{count} min": "{count} د"
+ "{count} min": "{count} د",
+ "Lesson": "الدرس",
+ "{count} of {total} steps done": "اكتملت {count} من {total} خطوات"
 }

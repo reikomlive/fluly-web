@@ -615,5 +615,7 @@
  "App Settings": "Налаштування застосунку",
  "Clear filters": "Скинути фільтри",
  "Sign in to change your level and keep it on every device.": "Увійдіть, щоб змінити рівень і зберегти його на всіх пристроях.",
- "{count} min": "{count} хв"
+ "{count} min": "{count} хв",
+ "Lesson": "Урок",
+ "{count} of {total} steps done": "Виконано кроків: {count} із {total}"
 }

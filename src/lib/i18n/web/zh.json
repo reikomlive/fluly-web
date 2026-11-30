@@ -615,5 +615,7 @@
  "App Settings": "应用设置",
  "Clear filters": "清除筛选",
  "Sign in to change your level and keep it on every device.": "登录后可更改等级，并在所有设备上保留。",
- "{count} min": "{count} 分钟"
+ "{count} min": "{count} 分钟",
+ "Lesson": "课程",
+ "{count} of {total} steps done": "已完成 {count}/{total} 步"
 }

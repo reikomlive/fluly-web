@@ -615,5 +615,7 @@
  "App Settings": "Mga setting ng app",
  "Clear filters": "I-clear ang mga filter",
  "Sign in to change your level and keep it on every device.": "Mag-sign in para baguhin ang iyong level at magamit ito sa bawat device.",
- "{count} min": "{count} min"
+ "{count} min": "{count} min",
+ "Lesson": "Aralin",
+ "{count} of {total} steps done": "{count} sa {total} hakbang ang tapos"
 }

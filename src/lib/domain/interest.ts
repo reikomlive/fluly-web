@@ -44,6 +44,7 @@ export function topicKeysForLesson(l: TopicLesson): string[] {
 /** RecommendationInterestProfile(topicAffinities).affinityFor: the best three matching affinities, added, at most 1. */
 export function interestProfile(topicAffinities: ReadonlyMap<string, number>): InterestProfile {
 	return {
+		topicAffinities,
 		affinityFor(l) {
 			const matches = topicKeysForLesson(l)
 				.map((k) => topicAffinities.get(k) ?? 0)

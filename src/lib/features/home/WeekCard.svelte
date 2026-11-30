@@ -6,7 +6,6 @@
 	import { session } from '$lib/state/session.svelte';
 	import { currentStreakUser, getStreakTracker } from '$lib/features/streak';
 
-	let { card = true }: { card?: boolean } = $props();
 	const t = i18n.t;
 	let days = $state<WeekDay[]>(calculateWeekDays({ summary: null, streakDays: 0, hasActivityToday: false }));
 	let ready = $state(false);
@@ -40,7 +39,7 @@
 	const label = (i: number, f: Intl.DateTimeFormat) => f.format(new Date(2024, 0, 1 + i));
 </script>
 
-<a class="week" class:card href="/progress" data-testid="week-card">
+<a class="week" href="/progress" data-testid="week-card">
 	<span class="head">
 		<span class="title">{t('Your week')}</span>
 		<svg class="flame" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22c4 0 7-2.8 7-7 0-3-1.6-5-3-6.5-.2 1.600-1 2.600-2 3 .5-3.800-1-7.500-4.500-9.500.2 3-1.500 5-3 7C5 10.500 5 12.500 5 15c0 4.200 3 7 7 7z" /></svg>
@@ -75,18 +74,22 @@
 			box-shadow var(--duration-base) var(--ease-out),
 			transform var(--duration-base) var(--ease-out);
 	}
-	.week.card {
-		padding: var(--space-4);
-		background: var(--c-surface);
-		border: 1px solid var(--c-border);
-		box-shadow: var(--c-shadow);
+	/* Two equal cards side by side on wide screens; on a phone the week sits on the page without a card. */
+	@media (min-width: 52rem) {
+		.week {
+			align-content: space-between;
+			padding: var(--space-4);
+			background: var(--c-surface);
+			border: 1px solid var(--c-border);
+			box-shadow: var(--c-shadow);
+		}
+		.week:hover {
+			transform: translateY(-2px);
+			box-shadow: var(--c-shadow-hover);
+		}
 	}
 	.week:hover {
 		background: var(--c-accent-soft);
-	}
-	.week.card:hover {
-		transform: translateY(-2px);
-		box-shadow: var(--c-shadow-hover);
 	}
 	.week:focus-visible {
 		outline: 2px solid var(--c-focus);
@@ -193,7 +196,7 @@
 			transition: none;
 			animation: none;
 		}
-		.week.card:hover {
+		.week:hover {
 			transform: none;
 		}
 	}

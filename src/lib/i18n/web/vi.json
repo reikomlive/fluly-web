@@ -615,5 +615,7 @@
  "App Settings": "Cài đặt ứng dụng",
  "Clear filters": "Xóa bộ lọc",
  "Sign in to change your level and keep it on every device.": "Đăng nhập để đổi trình độ và giữ nó trên mọi thiết bị.",
- "{count} min": "{count} phút"
+ "{count} min": "{count} phút",
+ "Lesson": "Bài học",
+ "{count} of {total} steps done": "Đã xong {count} trên {total} bước"
 }

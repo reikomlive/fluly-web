@@ -615,5 +615,7 @@
  "App Settings": "Configurações do app",
  "Clear filters": "Limpar filtros",
  "Sign in to change your level and keep it on every device.": "Entre para mudar o seu nível e mantê-lo em todos os dispositivos.",
- "{count} min": "{count} min"
+ "{count} min": "{count} min",
+ "Lesson": "Lição",
+ "{count} of {total} steps done": "{count} de {total} etapas concluídas"
 }

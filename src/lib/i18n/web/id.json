@@ -615,5 +615,7 @@
  "App Settings": "Pengaturan aplikasi",
  "Clear filters": "Hapus filter",
  "Sign in to change your level and keep it on every device.": "Masuk untuk mengubah levelmu dan menyimpannya di semua perangkat.",
- "{count} min": "{count} mnt"
+ "{count} min": "{count} mnt",
+ "Lesson": "Pelajaran",
+ "{count} of {total} steps done": "{count} dari {total} langkah selesai"
 }

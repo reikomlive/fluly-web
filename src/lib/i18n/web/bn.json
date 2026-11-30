@@ -615,5 +615,7 @@
  "App Settings": "অ্যাপ সেটিংস",
  "Clear filters": "ফিল্টার মুছুন",
  "Sign in to change your level and keep it on every device.": "আপনার লেভেল পরিবর্তন করতে এবং সব ডিভাইসে রাখতে সাইন ইন করুন।",
- "{count} min": "{count} মিনিট"
+ "{count} min": "{count} মিনিট",
+ "Lesson": "পাঠ",
+ "{count} of {total} steps done": "{total}টির মধ্যে {count}টি ধাপ সম্পন্ন"
 }

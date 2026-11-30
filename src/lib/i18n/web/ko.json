@@ -615,5 +615,7 @@
  "App Settings": "앱 설정",
  "Clear filters": "필터 지우기",
  "Sign in to change your level and keep it on every device.": "로그인하면 레벨을 변경하고 모든 기기에서 유지할 수 있습니다.",
- "{count} min": "{count}분"
+ "{count} min": "{count}분",
+ "Lesson": "레슨",
+ "{count} of {total} steps done": "{total}단계 중 {count}단계 완료"
 }

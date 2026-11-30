@@ -615,5 +615,7 @@
  "App Settings": "App-instellingen",
  "Clear filters": "Filters wissen",
  "Sign in to change your level and keep it on every device.": "Meld je aan om je niveau te wijzigen en op elk apparaat te bewaren.",
- "{count} min": "{count} min"
+ "{count} min": "{count} min",
+ "Lesson": "Les",
+ "{count} of {total} steps done": "{count} van {total} stappen voltooid"
 }

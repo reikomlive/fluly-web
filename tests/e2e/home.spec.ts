@@ -11,7 +11,7 @@ const card = (id: string, difficulty: string, owner: string, extra: Record<strin
 });
 const CARDS = [
 	card('a1_story', 'A1', 'system_storybooks'),
-	card('b1_course', 'B1', 'system_course', { mediaKind: 'video', type: 'news' }),
+	card('b1_course', 'B1', 'system_course', { mediaKind: 'video', type: 'video' }),
 	card('b2_pod', 'B2', 'system_podcast', { mediaKind: 'audio', type: 'audio', durationSeconds: 600 }),
 	card('a2_story', 'A2', 'system_storybooks')
 ];
@@ -43,8 +43,8 @@ test.describe('/home', () => {
 		await expect(page.getByTestId('learning-language')).toContainText('French');
 		await expect(page.getByTestId('learning-language')).toContainText('A1');
 		await expect(page.getByTestId('guest-banner')).toBeVisible();
-		await expect(page.getByRole('heading', { name: "Today's lesson" })).toBeVisible();
-		await expect(page.locator('.today [data-testid="lesson-card"]')).toContainText('Lesson a1_story');
+		await expect(page.getByRole('heading', { name: 'Today' })).toBeVisible();
+		await expect(page.getByTestId('plan-lesson')).toContainText('Lesson a1_story');
 		await expect(page.getByTestId('row-stories')).toContainText('Lesson a2_story');
 		await expect(page.getByTestId('row-guided')).toContainText('Lesson b1_course');
 		await expect(page.getByTestId('tab-home')).toHaveAttribute('aria-current', 'page');
@@ -55,18 +55,20 @@ test.describe('/home', () => {
 		await seedFake(page, { sessionUid: 'u1', users: { u1: { email: 'a@b.c', profile: { currentLanguage: 'fr', nativeLanguage: 'en', targetLanguages: ['fr'], languageLevels: { fr: 'B1' } } } } });
 		await mockCards(page);
 		await page.goto('/home');
-		await expect(page.locator('.today [data-testid="lesson-card"]')).toContainText('Lesson b1_course');
+		await expect(page.getByTestId('plan-lesson')).toContainText('Lesson b1_course');
 		await expect(page.getByTestId('guest-banner')).toHaveCount(0);
 		await expect(page.getByTestId('learning-language')).toContainText('B1');
 	});
 
-	test('Continue shows the lesson saved under the shared resume key', async ({ page }) => {
+	test('Today continues the lesson saved under the shared resume key', async ({ page }) => {
 		await seedFake(page, { sessionUid: null, users: {} });
 		await guest(page);
 		await page.addInitScript(() => localStorage.setItem('flutter.lesson_resume_v1:guest:fr', JSON.stringify(['a2_story', '0', '4000'])));
 		await mockCards(page);
 		await page.goto('/home');
-		await expect(page.getByTestId('continue')).toContainText('Lesson a2_story');
+		await expect(page.getByTestId('plan-lesson')).toContainText('Lesson a2_story');
+		await expect(page.getByTestId('plan-cta')).toHaveText('Continue lesson');
+		await expect(page.getByTestId('plan-cta')).toHaveAttribute('href', '/lesson/a2_story');
 	});
 
 	test('?tab= URL state: library and review open their routes, admin goes to /admin (which sends non-admins to the start page)', async ({ page }) => {
@@ -135,6 +137,11 @@ test.describe('/home filters and community preview', () => {
 		await page.getByTestId('hf-open').click();
 		await page.getByTestId('hf-genre-science').click();
 		await expect(page.getByTestId('hf-none')).toBeVisible();
+		await page.getByTestId('hf-clear').click(); // the empty state's own way out
+		await expect(page.getByTestId('for-you')).toBeVisible();
+		await page.getByTestId('hf-open').click();
+		await page.getByTestId('hf-global-Audio').click();
+		await expect(page.getByTestId('hf-results')).toBeVisible();
 		await page.getByTestId('hf-reset').click();
 		await expect(page.getByTestId('for-you')).toBeVisible();
 	});

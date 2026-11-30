@@ -3,14 +3,12 @@
 	// recommendation engine. Browser-rendered, personalised for guests (shared preference keys) and signed-in people.
 	import { onMount } from 'svelte';
 	import { SECTIONS, toRec, type LessonCard, type Section } from '$lib/domain/card';
-	import { loadResume, resumeKey } from '$lib/domain/guest';
-	import { getLangCode, getLangCode as code } from '$lib/domain/language';
+		import { getLangCode } from '$lib/domain/language';
 	import { rankLessons } from '$lib/domain/recommendation';
 	import { getBackend } from '$lib/firebase/backend';
 	import { i18n } from '$lib/state/i18n.svelte';
 	import { session } from '$lib/state/session.svelte';
-	import { browserPrefs } from '$lib/storage/prefs';
-	import { CONTENT_TYPES, DEFAULT_FILTERS, DIFFICULTY_OPTIONS, GENRE_CATEGORIES, LEVEL_OPTIONS, SORT_OPTIONS, capitalize, filterLessons, isFiltering, searchLessons, type HomeFilters } from '$lib/domain/home-filters';
+		import { CONTENT_TYPES, DEFAULT_FILTERS, DIFFICULTY_OPTIONS, GENRE_CATEGORIES, LEVEL_OPTIONS, SORT_OPTIONS, capitalize, filterLessons, isFiltering, searchLessons, type HomeFilters } from '$lib/domain/home-filters';
 	import { knownWordCount } from '$lib/domain/home-header';
 	import type { VocabularyItem } from '$lib/domain/vocabulary';
 	import { parseLesson } from '$lib/domain/lesson';
@@ -23,6 +21,8 @@
 	import HomeGuide from './HomeGuide.svelte';
 	import HomeHeader from './HomeHeader.svelte';
 	import WeekCard from './WeekCard.svelte';
+	import TodayPlanCard from './TodayPlanCard.svelte';
+	import type { InterestProfile } from '$lib/domain/recommendation';
 	import StoryCreator from './StoryCreator.svelte';
 	import SignInDialog from '../auth/SignInDialog.svelte';
 
@@ -55,6 +55,9 @@
 	// The signed-in person's vocabulary, loaded with the content (null until then): the header's word count.
 	let vocab = $state<Map<string, VocabularyItem> | null>(null);
 	const known = $derived(vocab && learner?.signedIn ? knownWordCount(vocab.values(), learner.language) : null);
+	let interest = $state<InterestProfile | undefined>(undefined);
+	let seen = $state<ReadonlySet<string>>(new Set());
+	let planLessonId = $state<string | null>(null);
 	let searching = $state(false);
 	let query = $state('');
 	const found = $derived(searchLessons(loadedCards, query));
@@ -84,14 +87,16 @@
 			const backend = l.uid ? await getBackend() : null;
 			const signals = l.uid ? await import('$lib/features/recommendation/signals') : null;
 			// The vocabulary, the behavioural interest profile and the recent history (seen penalty) are the same data the mobile app ranks with.
-			const [vocab_, interest, seen] =
+			const [vocab_, interest_, seen_] =
 				backend && signals && l.uid
 					? await Promise.all([loadVocabularyOnce(backend, l.uid), signals.loadInterestProfile(backend, l.uid, getLangCode(l.language)), signals.loadRecentLessonIds(backend, l.uid, 30)])
 					: [new Map(), undefined, seenLessonIds()];
 			if (mine !== loadedFor) return; // the language changed while this one loaded
 			vocab = l.uid ? vocab_ : null;
+			interest = interest_;
+			seen = seen_;
 			const byId = new Map(poolCards.map((c) => [c.id, c]));
-			ranked = rankLessons({ lessons: poolCards.map(toRec), vocab: vocab_, user: l.rec, interest, seen }).map((r) => byId.get(r.id) as LessonCard);
+			ranked = rankLessons({ lessons: poolCards.map(toRec), vocab: vocab_, user: l.rec, interest: interest_, seen: seen_ }).map((r) => byId.get(r.id) as LessonCard);
 			pool = poolCards;
 			heads = Object.fromEntries(present.map((s, i) => [s, rowCards[i]]));
 			empty = false;
@@ -128,17 +133,7 @@
 		};
 	});
 
-	const today = $derived(ranked[0] ?? null);
-	const resumeId = $derived.by(() => {
-		if (!learner || !loaded) return null;
-		const r = loadResume(browserPrefs(), resumeKey(learner.uid ?? 'guest', code(learner.language)));
-		return r?.lessonId ?? null;
-	});
-	// A card when the lesson is in the data already loaded, otherwise a plain link (no extra download just to show a title).
-	const resumeCard = $derived(
-		resumeId ? ([...pool, ...Object.values(heads).flat()].find((c) => c.id === resumeId) ?? null) : null
-	);
-	const forYou = $derived(ranked.slice(1, 9));
+	const forYou = $derived(ranked.filter((c) => c.id !== planLessonId).slice(0, 8));
 	const ROW_TITLES: Record<Section, string> = { guided: 'Guided courses', audio: 'Podcasts and audio', stories: 'Stories', native: 'Native videos', other: 'More lessons' };
 	const rows = $derived(
 		SECTIONS.filter((s) => (heads[s]?.length ?? 0) > 0).map((s) => ({ id: s, title: t(ROW_TITLES[s]), items: (heads[s] ?? []).slice(0, 10) }))
@@ -192,25 +187,13 @@
 				<p><a href="/library">{t('Browse the whole library')}</a></p>
 			</section>
 		{:else}
-		{#if learner?.signedIn}<WeekCard />{/if}
+		{#if learner}
+			<div class="top" class:solo={!learner.signedIn}>
+				<TodayPlanCard {learner} {ranked} cards={loadedCards} vocab={vocab ?? new Map()} {interest} {seen} onchoose={(id) => (planLessonId = id)} />
+				{#if learner.signedIn}<WeekCard />{/if}
+			</div>
+		{/if}
 		<HomeGuide guided={heads.guided ?? []} all={loadedCards} />
-		{#if today}
-			<section aria-labelledby="today-h" class="today">
-				<h2 id="today-h">{t("Today's lesson")}</h2>
-				<div class="one"><LessonCardTile card={today} /></div>
-			</section>
-		{/if}
-		{#if resumeCard}
-			<section aria-labelledby="cont-h">
-				<h2 id="cont-h">{t('Continue')}</h2>
-				<div class="one" data-testid="continue"><LessonCardTile card={resumeCard} /></div>
-			</section>
-		{:else if resumeId}
-			<section aria-labelledby="cont-h">
-				<h2 id="cont-h">{t('Continue')}</h2>
-				<p data-testid="continue"><a href={`/lesson/${encodeURIComponent(resumeId)}`}>{t('Continue your last lesson')}</a></p>
-			</section>
-		{/if}
 		{#if forYou.length}
 			<section aria-labelledby="fy-h">
 				<h2 id="fy-h">{t('For you')}</h2>
@@ -373,9 +356,18 @@
 		grid-template-columns: repeat(auto-fill, minmax(15.5rem, 1fr));
 		margin-block-start: var(--space-3);
 	}
-	.one {
-		max-inline-size: 22rem;
-		margin-block-start: var(--space-3);
+	.top {
+		display: grid;
+		gap: var(--space-4);
+		align-items: stretch;
+	}
+	.top.solo {
+		max-inline-size: 35rem;
+	}
+	@media (min-width: 52rem) {
+		.top:not(.solo) {
+			grid-template-columns: 1fr 1fr;
+		}
 	}
 	.status {
 		color: var(--c-muted);

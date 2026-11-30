@@ -28,7 +28,7 @@ export interface RecUser {
 	learningGoal: string | null;
 }
 
-export type InterestProfile = { affinityFor(l: RecLesson): number };
+export type InterestProfile = { affinityFor(l: RecLesson): number; /** The raw topic weights (the today plan pins its lesson against them). */ topicAffinities?: ReadonlyMap<string, number> };
 export const EMPTY_INTEREST: InterestProfile = { affinityFor: () => 0 };
 
 const LEVEL_TIER: Record<string, number> = {

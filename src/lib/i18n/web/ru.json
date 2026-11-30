@@ -615,5 +615,7 @@
  "App Settings": "Настройки приложения",
  "Clear filters": "Сбросить фильтры",
  "Sign in to change your level and keep it on every device.": "Войдите, чтобы изменить уровень и сохранить его на всех устройствах.",
- "{count} min": "{count} мин"
+ "{count} min": "{count} мин",
+ "Lesson": "Урок",
+ "{count} of {total} steps done": "Выполнено шагов: {count} из {total}"
 }

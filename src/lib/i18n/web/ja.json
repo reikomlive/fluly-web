@@ -615,5 +615,7 @@
  "App Settings": "アプリ設定",
  "Clear filters": "フィルターをクリア",
  "Sign in to change your level and keep it on every device.": "サインインすると、レベルを変更してすべての端末で引き継げます。",
- "{count} min": "{count}分"
+ "{count} min": "{count}分",
+ "Lesson": "レッスン",
+ "{count} of {total} steps done": "{total}ステップ中{count}ステップ完了"
 }

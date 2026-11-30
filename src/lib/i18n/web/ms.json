@@ -615,5 +615,7 @@
  "App Settings": "Tetapan aplikasi",
  "Clear filters": "Kosongkan penapis",
  "Sign in to change your level and keep it on every device.": "Log masuk untuk menukar tahap anda dan menyimpannya pada setiap peranti.",
- "{count} min": "{count} min"
+ "{count} min": "{count} min",
+ "Lesson": "Pelajaran",
+ "{count} of {total} steps done": "{count} daripada {total} langkah selesai"
 }
