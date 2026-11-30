@@ -607,5 +607,13 @@
  "{name}'s Board": "{name}のボード",
  "{percent}% confidence": "信頼度 {percent}%",
  "{percent}% to the next vocabulary milestone ({goal})": "次の語彙マイルストーン（{goal}）まで {percent}%",
- "Fluly home": "Fluly ホーム"
+ "Fluly home": "Fluly ホーム",
+ "Current language": "現在の言語",
+ "Menu": "メニュー",
+ "Premium Access": "Premium アクセス",
+ "My Profile": "マイプロフィール",
+ "App Settings": "アプリ設定",
+ "Clear filters": "フィルターをクリア",
+ "Sign in to change your level and keep it on every device.": "サインインすると、レベルを変更してすべての端末で引き継げます。",
+ "{count} min": "{count}分"
 }

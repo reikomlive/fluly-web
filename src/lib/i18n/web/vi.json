@@ -607,5 +607,13 @@
  "{name}'s Board": "Bảng của {name}",
  "{percent}% confidence": "Độ tin cậy {percent}%",
  "{percent}% to the next vocabulary milestone ({goal})": "{percent}% đến cột mốc từ vựng tiếp theo ({goal})",
- "Fluly home": "Trang chủ Fluly"
+ "Fluly home": "Trang chủ Fluly",
+ "Current language": "Ngôn ngữ hiện tại",
+ "Menu": "Menu",
+ "Premium Access": "Quyền truy cập Premium",
+ "My Profile": "Hồ sơ của tôi",
+ "App Settings": "Cài đặt ứng dụng",
+ "Clear filters": "Xóa bộ lọc",
+ "Sign in to change your level and keep it on every device.": "Đăng nhập để đổi trình độ và giữ nó trên mọi thiết bị.",
+ "{count} min": "{count} phút"
 }

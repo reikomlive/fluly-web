@@ -607,5 +607,13 @@
  "{name}'s Board": "Bord van {name}",
  "{percent}% confidence": "{percent}% zekerheid",
  "{percent}% to the next vocabulary milestone ({goal})": "{percent}% naar de volgende woordenschatmijlpaal ({goal})",
- "Fluly home": "Fluly-startpagina"
+ "Fluly home": "Fluly-startpagina",
+ "Current language": "Huidige taal",
+ "Menu": "Menu",
+ "Premium Access": "Premium-toegang",
+ "My Profile": "Mijn profiel",
+ "App Settings": "App-instellingen",
+ "Clear filters": "Filters wissen",
+ "Sign in to change your level and keep it on every device.": "Meld je aan om je niveau te wijzigen en op elk apparaat te bewaren.",
+ "{count} min": "{count} min"
 }

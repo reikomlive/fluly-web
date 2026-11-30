@@ -607,5 +607,13 @@
  "{name}'s Board": "Lavagna di {name}",
  "{percent}% confidence": "Affidabilità {percent}%",
  "{percent}% to the next vocabulary milestone ({goal})": "{percent}% verso il prossimo traguardo di vocabolario ({goal})",
- "Fluly home": "Home di Fluly"
+ "Fluly home": "Home di Fluly",
+ "Current language": "Lingua attuale",
+ "Menu": "Menu",
+ "Premium Access": "Accesso Premium",
+ "My Profile": "Il mio profilo",
+ "App Settings": "Impostazioni app",
+ "Clear filters": "Cancella filtri",
+ "Sign in to change your level and keep it on every device.": "Accedi per cambiare il tuo livello e mantenerlo su ogni dispositivo.",
+ "{count} min": "{count} min"
 }

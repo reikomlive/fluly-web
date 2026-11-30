@@ -607,5 +607,13 @@
  "{name}'s Board": "Board ni {name}",
  "{percent}% confidence": "{percent}% kumpiyansa",
  "{percent}% to the next vocabulary milestone ({goal})": "{percent}% patungo sa susunod na milestone ng bokabularyo ({goal})",
- "Fluly home": "Home ng Fluly"
+ "Fluly home": "Home ng Fluly",
+ "Current language": "Kasalukuyang wika",
+ "Menu": "Menu",
+ "Premium Access": "Premium Access",
+ "My Profile": "Aking profile",
+ "App Settings": "Mga setting ng app",
+ "Clear filters": "I-clear ang mga filter",
+ "Sign in to change your level and keep it on every device.": "Mag-sign in para baguhin ang iyong level at magamit ito sa bawat device.",
+ "{count} min": "{count} min"
 }

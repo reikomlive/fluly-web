@@ -607,5 +607,13 @@
  "{name}'s Board": "Ubao wa {name}",
  "{percent}% confidence": "Uhakika wa {percent}%",
  "{percent}% to the next vocabulary milestone ({goal})": "{percent}% kuelekea hatua inayofuata ya msamiati ({goal})",
- "Fluly home": "Ukurasa wa nyumbani wa Fluly"
+ "Fluly home": "Ukurasa wa nyumbani wa Fluly",
+ "Current language": "Lugha ya sasa",
+ "Menu": "Menyu",
+ "Premium Access": "Ufikiaji wa Premium",
+ "My Profile": "Wasifu wangu",
+ "App Settings": "Mipangilio ya programu",
+ "Clear filters": "Futa vichujio",
+ "Sign in to change your level and keep it on every device.": "Ingia ili kubadilisha kiwango chako na kukiweka kwenye kila kifaa.",
+ "{count} min": "dakika {count}"
 }

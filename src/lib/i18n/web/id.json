@@ -607,5 +607,13 @@
  "{name}'s Board": "Papan {name}",
  "{percent}% confidence": "Keyakinan {percent}%",
  "{percent}% to the next vocabulary milestone ({goal})": "{percent}% menuju tonggak kosakata berikutnya ({goal})",
- "Fluly home": "Beranda Fluly"
+ "Fluly home": "Beranda Fluly",
+ "Current language": "Bahasa saat ini",
+ "Menu": "Menu",
+ "Premium Access": "Akses Premium",
+ "My Profile": "Profil saya",
+ "App Settings": "Pengaturan aplikasi",
+ "Clear filters": "Hapus filter",
+ "Sign in to change your level and keep it on every device.": "Masuk untuk mengubah levelmu dan menyimpannya di semua perangkat.",
+ "{count} min": "{count} mnt"
 }

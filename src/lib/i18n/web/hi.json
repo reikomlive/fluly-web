@@ -607,5 +607,13 @@
  "{name}'s Board": "{name} का बोर्ड",
  "{percent}% confidence": "{percent}% विश्वसनीयता",
  "{percent}% to the next vocabulary milestone ({goal})": "अगले शब्दावली पड़ाव ({goal}) तक {percent}%",
- "Fluly home": "Fluly होम"
+ "Fluly home": "Fluly होम",
+ "Current language": "वर्तमान भाषा",
+ "Menu": "मेनू",
+ "Premium Access": "Premium एक्सेस",
+ "My Profile": "मेरी प्रोफ़ाइल",
+ "App Settings": "ऐप सेटिंग्स",
+ "Clear filters": "फ़िल्टर हटाएँ",
+ "Sign in to change your level and keep it on every device.": "अपना स्तर बदलने और उसे हर डिवाइस पर रखने के लिए साइन इन करें।",
+ "{count} min": "{count} मिनट"
 }

@@ -5,13 +5,14 @@
 	import { SECTIONS, toRec, type LessonCard, type Section } from '$lib/domain/card';
 	import { loadResume, resumeKey } from '$lib/domain/guest';
 	import { getLangCode, getLangCode as code } from '$lib/domain/language';
-	import { AVAILABLE_LANGUAGES } from '$lib/domain/language-data';
 	import { rankLessons } from '$lib/domain/recommendation';
 	import { getBackend } from '$lib/firebase/backend';
 	import { i18n } from '$lib/state/i18n.svelte';
 	import { session } from '$lib/state/session.svelte';
 	import { browserPrefs } from '$lib/storage/prefs';
-	import { CONTENT_TYPES, DEFAULT_FILTERS, DIFFICULTY_OPTIONS, GENRE_CATEGORIES, LEVEL_OPTIONS, SORT_OPTIONS, capitalize, filterLessons, isFiltering, type HomeFilters } from '$lib/domain/home-filters';
+	import { CONTENT_TYPES, DEFAULT_FILTERS, DIFFICULTY_OPTIONS, GENRE_CATEGORIES, LEVEL_OPTIONS, SORT_OPTIONS, capitalize, filterLessons, isFiltering, searchLessons, type HomeFilters } from '$lib/domain/home-filters';
+	import { knownWordCount } from '$lib/domain/home-header';
+	import type { VocabularyItem } from '$lib/domain/vocabulary';
 	import { parseLesson } from '$lib/domain/lesson';
 	import { toCard } from '$lib/domain/card';
 	import Button from '$lib/ui/Button.svelte';
@@ -20,6 +21,7 @@
 	import { currentLearner, loadVocabularyOnce, seenLessonIds } from './learner.svelte';
 	import LessonCardTile from './LessonCardTile.svelte';
 	import HomeGuide from './HomeGuide.svelte';
+	import HomeHeader from './HomeHeader.svelte';
 	import StoryCreator from './StoryCreator.svelte';
 	import SignInDialog from '../auth/SignInDialog.svelte';
 
@@ -45,8 +47,16 @@
 	let community = $state<LessonCard[]>([]);
 	let communityDone = $state(false);
 	let stopCommunity = () => {};
-	const learner = $derived(session.status === 'unknown' ? null : currentLearner());
-	const languageName = $derived(learner ? (AVAILABLE_LANGUAGES.find(([c]) => c === learner.language)?.[1] ?? learner.language) : '');
+	const learner = $derived.by(() => {
+		void session.revision; // a guest's language or level changes in the preference keys
+		return session.status === 'unknown' ? null : currentLearner();
+	});
+	// The signed-in person's vocabulary, loaded with the content (null until then): the header's word count.
+	let vocab = $state<Map<string, VocabularyItem> | null>(null);
+	const known = $derived(vocab && learner?.signedIn ? knownWordCount(vocab.values(), learner.language) : null);
+	let searching = $state(false);
+	let query = $state('');
+	const found = $derived(searchLessons(loadedCards, query));
 
 	let loadedFor = '';
 	$effect(() => {
@@ -55,9 +65,14 @@
 		const key = `${l.language}:${l.uid ?? 'guest'}`;
 		if (key === loadedFor) return;
 		loadedFor = key;
+		loaded = false;
+		empty = false;
+		filters = { ...DEFAULT_FILTERS };
 		void (async () => {
+			const mine = key;
 			// First render fetches the small manifest, the 160-entry recommendation pool and one short row per section.
 			const manifest = await loadManifest(l.language);
+			if (mine !== loadedFor) return;
 			if (!manifest) {
 				empty = true;
 				loaded = true;
@@ -68,12 +83,14 @@
 			const backend = l.uid ? await getBackend() : null;
 			const signals = l.uid ? await import('$lib/features/recommendation/signals') : null;
 			// The vocabulary, the behavioural interest profile and the recent history (seen penalty) are the same data the mobile app ranks with.
-			const [vocab, interest, seen] =
+			const [vocab_, interest, seen] =
 				backend && signals && l.uid
 					? await Promise.all([loadVocabularyOnce(backend, l.uid), signals.loadInterestProfile(backend, l.uid, getLangCode(l.language)), signals.loadRecentLessonIds(backend, l.uid, 30)])
 					: [new Map(), undefined, seenLessonIds()];
+			if (mine !== loadedFor) return; // the language changed while this one loaded
+			vocab = l.uid ? vocab_ : null;
 			const byId = new Map(poolCards.map((c) => [c.id, c]));
-			ranked = rankLessons({ lessons: poolCards.map(toRec), vocab, user: l.rec, interest, seen }).map((r) => byId.get(r.id) as LessonCard);
+			ranked = rankLessons({ lessons: poolCards.map(toRec), vocab: vocab_, user: l.rec, interest, seen }).map((r) => byId.get(r.id) as LessonCard);
 			pool = poolCards;
 			heads = Object.fromEntries(present.map((s, i) => [s, rowCards[i]]));
 			empty = false;
@@ -129,15 +146,16 @@
 </script>
 
 <section class="home" aria-labelledby="home-h">
-	<header class="intro">
-		<h1 id="home-h">{t('Home')}</h1>
-		{#if learner}
-			<p class="lang" data-testid="learning-language">
-				{t('Learning')} <strong>{languageName}</strong>{#if learner.level} &middot; {learner.level}{/if}
-				<a href="/onboarding" data-testid="change-language">{t('Change language')}</a>
-			</p>
+	<h1 id="home-h" class="vh">{t('Home')}</h1>
+	{#if learner}
+		<HomeHeader {learner} {known} {searching} onsearch={() => (searching = !searching)} onsignin={() => (signInOpen = true)} />
+		{#if searching}
+			<div class="searchbar" role="search">
+				<!-- svelte-ignore a11y_autofocus -->
+				<input type="search" bind:value={query} placeholder={t('Search library')} aria-label={t('Search library')} autofocus data-testid="home-search-input" />
+			</div>
 		{/if}
-	</header>
+	{/if}
 
 	{#if learner && !learner.signedIn}
 		<aside class="banner" data-testid="guest-banner">
@@ -155,9 +173,20 @@
 			<Button onclick={() => (filterOpen = true)} data-testid="hf-open">{t('Filters')}{#if isFiltering(filters)} &middot; {t('{count} lessons', { count: filtered.length })}{/if}</Button>
 			{#if isFiltering(filters) || filters.sort !== 'Newest'}<Button variant="quiet" onclick={() => (filters = { ...DEFAULT_FILTERS })} data-testid="hf-reset">{t('Reset')}</Button>{/if}
 		</div>
-		{#if isFiltering(filters)}
+		{#if searching && query.trim() !== ''}
+			<section aria-label={t('Search library')} data-testid="search-results">
+				{#if found.length === 0}<p class="status" data-testid="search-none">{t('No lessons here yet.')}</p>{/if}
+				<div class="grid">{#each found.slice(0, 60) as c (c.id)}<LessonCardTile card={c} />{/each}</div>
+				<p><a href="/library">{t('Browse the whole library')}</a></p>
+			</section>
+		{:else if isFiltering(filters)}
 			<section aria-label={t('Filters')} data-testid="hf-results">
-				{#if filtered.length === 0}<p class="status" data-testid="hf-none">{t('No lessons here yet.')}</p>{/if}
+				{#if filtered.length === 0}
+					<div class="status empty" data-testid="hf-none">
+						<p>{t('No lessons here yet.')}</p>
+						<Button onclick={() => (filters = { ...DEFAULT_FILTERS })} data-testid="hf-clear">{t('Clear filters')}</Button>
+					</div>
+				{/if}
 				<div class="grid">{#each filtered.slice(0, 60) as c (c.id)}<LessonCardTile card={c} />{/each}</div>
 				<p><a href="/library">{t('Browse the whole library')}</a></p>
 			</section>
@@ -274,6 +303,36 @@
 		font-weight: 700;
 		box-shadow: var(--c-glow);
 	}
+	.vh {
+		position: absolute;
+		inline-size: 1px;
+		block-size: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+	}
+	.searchbar input {
+		inline-size: 100%;
+		box-sizing: border-box;
+		min-block-size: 2.75rem;
+		padding-inline: var(--space-4);
+		font: inherit;
+		color: inherit;
+		background: var(--c-surface);
+		border: 1px solid var(--c-border-strong);
+		border-radius: 999px;
+	}
+	.searchbar input:focus-visible {
+		outline: 2px solid var(--c-focus);
+		outline-offset: 2px;
+	}
+	.empty {
+		display: grid;
+		justify-items: start;
+		gap: var(--space-3);
+	}
+	.empty p {
+		margin: 0;
+	}
 	.sub {
 		margin: 0;
 		color: var(--c-muted);
@@ -289,19 +348,6 @@
 	h1,
 	h2 {
 		margin: 0;
-	}
-	.lang {
-		display: inline-flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: var(--space-2);
-		margin: var(--space-2) 0 0;
-		padding: var(--space-1) var(--space-3);
-		color: var(--c-muted);
-		background: var(--c-surface);
-		border: 1px solid var(--c-border);
-		border-radius: 999px;
-		font-size: 0.9rem;
 	}
 	.banner {
 		display: flex;

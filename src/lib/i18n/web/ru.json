@@ -607,5 +607,13 @@
  "{name}'s Board": "Доска: {name}",
  "{percent}% confidence": "Достоверность {percent}%",
  "{percent}% to the next vocabulary milestone ({goal})": "{percent}% до следующей вехи словарного запаса ({goal})",
- "Fluly home": "Главная Fluly"
+ "Fluly home": "Главная Fluly",
+ "Current language": "Текущий язык",
+ "Menu": "Меню",
+ "Premium Access": "Доступ Premium",
+ "My Profile": "Мой профиль",
+ "App Settings": "Настройки приложения",
+ "Clear filters": "Сбросить фильтры",
+ "Sign in to change your level and keep it on every device.": "Войдите, чтобы изменить уровень и сохранить его на всех устройствах.",
+ "{count} min": "{count} мин"
 }

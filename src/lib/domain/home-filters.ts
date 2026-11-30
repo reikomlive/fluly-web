@@ -51,3 +51,13 @@ export function filterLessons(lessons: readonly LessonCard[], f: HomeFilters): L
 }
 
 export const capitalize = (s: string): string => (s === '' ? s : s[0].toUpperCase() + s.slice(1));
+
+/** The home's search (LibrarySearchDelegate over the loaded lessons): every word of the query is in the title, series, genre or a tag. */
+export function searchLessons(lessons: readonly LessonCard[], query: string): LessonCard[] {
+	const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+	if (words.length === 0) return [];
+	return lessons.filter((l) => {
+		const hay = [l.title, l.seriesTitle ?? '', l.genre, ...l.tags].join(' ').toLowerCase();
+		return words.every((w) => hay.includes(w));
+	});
+}

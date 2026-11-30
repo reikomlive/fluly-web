@@ -3,12 +3,12 @@
 	import type { Snippet } from 'svelte';
 	import { onMount } from 'svelte';
 
-	let { title, onclose, blocking = false, children, testid }: { title: string; onclose?: () => void; blocking?: boolean; children: Snippet; testid?: string } = $props();
+	let { title, onclose, blocking = false, children, testid, sheet = false }: { title: string; onclose?: () => void; blocking?: boolean; children: Snippet; testid?: string; sheet?: boolean } = $props();
 	let dialog: HTMLDialogElement;
 	onMount(() => dialog.showModal());
 </script>
 
-<dialog bind:this={dialog} class="modal" aria-labelledby="modal-title" oncancel={(e) => blocking && e.preventDefault()} onclose={() => onclose?.()} data-testid={testid}>
+<dialog bind:this={dialog} class="modal" class:sheet aria-labelledby="modal-title" oncancel={(e) => blocking && e.preventDefault()} onclose={() => onclose?.()} data-testid={testid}>
 	<h2 id="modal-title">{title}</h2>
 	{@render children()}
 </dialog>
@@ -30,6 +30,33 @@
 	}
 	h2 {
 		margin: 0 0 var(--space-3);
+	}
+	/* A bottom sheet on phones (the home's menu and pickers); a centred dialog elsewhere. */
+	@media (max-width: 40rem) {
+		.modal.sheet {
+			inline-size: 100%;
+			max-inline-size: 100%;
+			max-block-size: 88dvh;
+			margin: auto 0 0;
+			border-end-start-radius: 0;
+			border-end-end-radius: 0;
+			animation-name: sheetIn;
+		}
+	}
+	@keyframes sheetIn {
+		from {
+			opacity: 0;
+			transform: translateY(24px);
+		}
+		to {
+			opacity: 1;
+			transform: translateY(0);
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.modal {
+			animation: none;
+		}
 	}
 	@keyframes modalIn {
 		from {

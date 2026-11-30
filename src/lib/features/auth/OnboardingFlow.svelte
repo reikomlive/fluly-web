@@ -9,7 +9,7 @@
 	import { track } from '$lib/analytics/lite';
 	import type { LessonCard, Section } from '$lib/domain/card';
 	import { difficultyRank, pickFirstLesson, targetDifficultyFor } from '$lib/domain/first-lesson';
-	import { AVAILABLE_LANGUAGES } from '$lib/domain/language-data';
+	import { searchLanguages } from '$lib/domain/language-list';
 	import { getLangCode } from '$lib/domain/language';
 	import { markComplete, resolveLevelCode, saveGuestSetup } from '$lib/domain/onboarding';
 	import { tabLocation } from '$lib/domain/routing';
@@ -42,11 +42,7 @@
 		trackStep('stepViewed', 'targetLanguage');
 	});
 
-	const PRIORITY = 13;
-	const sorted = [...AVAILABLE_LANGUAGES.slice(0, PRIORITY), ...AVAILABLE_LANGUAGES.slice(PRIORITY).sort((a, b) => a[1].localeCompare(b[1]))];
-	const shown = $derived(
-		query.trim() === '' ? sorted : sorted.filter(([code, name]) => name.toLowerCase().includes(query.trim().toLowerCase()) || code === query.trim().toLowerCase())
-	);
+	const shown = $derived(searchLanguages(query));
 	const destination = $derived(tabLocation(page.url.search, '/home'));
 
 	async function chooseLanguage(code: string) {

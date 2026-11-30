@@ -607,5 +607,13 @@
  "{name}'s Board": "Tableau de {name}",
  "{percent}% confidence": "{percent} % de confiance",
  "{percent}% to the next vocabulary milestone ({goal})": "{percent} % du prochain palier de vocabulaire ({goal})",
- "Fluly home": "Accueil Fluly"
+ "Fluly home": "Accueil Fluly",
+ "Current language": "Langue actuelle",
+ "Menu": "Menu",
+ "Premium Access": "Accès Premium",
+ "My Profile": "Mon profil",
+ "App Settings": "Réglages de l'app",
+ "Clear filters": "Effacer les filtres",
+ "Sign in to change your level and keep it on every device.": "Connectez-vous pour changer votre niveau et le garder sur tous vos appareils.",
+ "{count} min": "{count} min"
 }

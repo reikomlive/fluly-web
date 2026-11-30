@@ -607,5 +607,13 @@
  "{name}'s Board": "{name} 的白板",
  "{percent}% confidence": "可信度 {percent}%",
  "{percent}% to the next vocabulary milestone ({goal})": "距离下一个词汇里程碑（{goal}）已完成 {percent}%",
- "Fluly home": "Fluly 首页"
+ "Fluly home": "Fluly 首页",
+ "Current language": "当前语言",
+ "Menu": "菜单",
+ "Premium Access": "开通 Premium",
+ "My Profile": "我的资料",
+ "App Settings": "应用设置",
+ "Clear filters": "清除筛选",
+ "Sign in to change your level and keep it on every device.": "登录后可更改等级，并在所有设备上保留。",
+ "{count} min": "{count} 分钟"
 }

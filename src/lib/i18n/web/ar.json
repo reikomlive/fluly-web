@@ -607,5 +607,13 @@
  "{name}'s Board": "سبورة {name}",
  "{percent}% confidence": "ثقة {percent}%",
  "{percent}% to the next vocabulary milestone ({goal})": "{percent}% للوصول إلى محطة المفردات التالية ({goal})",
- "Fluly home": "الصفحة الرئيسية لـ Fluly"
+ "Fluly home": "الصفحة الرئيسية لـ Fluly",
+ "Current language": "اللغة الحالية",
+ "Menu": "القائمة",
+ "Premium Access": "الوصول إلى Premium",
+ "My Profile": "ملفي الشخصي",
+ "App Settings": "إعدادات التطبيق",
+ "Clear filters": "مسح عوامل التصفية",
+ "Sign in to change your level and keep it on every device.": "سجّل الدخول لتغيير مستواك والاحتفاظ به على كل أجهزتك.",
+ "{count} min": "{count} د"
 }

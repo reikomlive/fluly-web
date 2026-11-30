@@ -607,5 +607,13 @@
  "{name}'s Board": "Pizarra de {name}",
  "{percent}% confidence": "{percent} % de confianza",
  "{percent}% to the next vocabulary milestone ({goal})": "{percent} % hacia el siguiente hito de vocabulario ({goal})",
- "Fluly home": "Inicio de Fluly"
+ "Fluly home": "Inicio de Fluly",
+ "Current language": "Idioma actual",
+ "Menu": "Menú",
+ "Premium Access": "Acceso Premium",
+ "My Profile": "Mi perfil",
+ "App Settings": "Ajustes de la app",
+ "Clear filters": "Quitar filtros",
+ "Sign in to change your level and keep it on every device.": "Inicia sesión para cambiar tu nivel y conservarlo en todos tus dispositivos.",
+ "{count} min": "{count} min"
 }
