@@ -1,10 +1,11 @@
-/* Global rules the reader needs (pseudo-elements Svelte cannot scope). */
-::highlight(fluly-w0) { background-color: var(--c-word-new); }
-::highlight(fluly-w1) { background-color: var(--c-word-1); }
-::highlight(fluly-w2) { background-color: var(--c-word-2); }
-::highlight(fluly-w3) { background-color: var(--c-word-3); }
-::highlight(fluly-w4) { background-color: var(--c-word-4); }
-::highlight(fluly-w5) { background-color: var(--c-word-5); }
+/* Global rules the reader needs (pseudo-elements Svelte cannot scope).
+   Word tints follow Flutter's ReaderUtils.getWordColor: unseen words blue, statuses 1 to 4 yellow to orange, Known has no tint.
+   Statuses 1 to 4 always use dark text (getTextColorForStatus), including in dark mode. */
+::highlight(fluly-w0) { background-color: var(--c-word-0); }
+::highlight(fluly-w1) { background-color: var(--c-word-1); color: var(--c-word-text); }
+::highlight(fluly-w2) { background-color: var(--c-word-2); color: var(--c-word-text); }
+::highlight(fluly-w3) { background-color: var(--c-word-3); color: var(--c-word-text); }
+::highlight(fluly-w4) { background-color: var(--c-word-4); color: var(--c-word-text); }
 ::highlight(fluly-cursor) { background-color: var(--c-accent); color: var(--c-accent-text); }
 
 .lesson-video { inline-size: 100%; block-size: 100%; background: #000; }

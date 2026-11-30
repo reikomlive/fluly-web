@@ -12,10 +12,14 @@ export function highlightsSupported(): boolean {
 	return typeof CSS !== 'undefined' && 'highlights' in CSS && typeof (globalThis as { Highlight?: unknown }).Highlight === 'function';
 }
 
+/** A word that is not in the vocabulary map is new (status 0, tinted blue like Flutter); statuses are clamped to 0..5. */
+export function wordStatus(raw: number | undefined): number {
+	return raw === undefined || !Number.isFinite(raw) ? 0 : Math.min(5, Math.max(0, Math.trunc(raw)));
+}
+
 export class WordHighlighter {
 	private visible = new Set<HTMLElement>();
 	private observer: IntersectionObserver | null = null;
-	private mutation: ((s: ReadonlyMap<string, number>) => void) | null = null;
 
 	constructor(
 		private root: HTMLElement,
@@ -44,15 +48,15 @@ export class WordHighlighter {
 		const H = (globalThis as unknown as { Highlight: HighlightCtor }).Highlight;
 		const byStatus: Range[][] = [[], [], [], [], [], []];
 		const map = this.statuses();
-		if (map.size > 0) {
-			for (const p of this.visible) {
-				const text = p.textContent ?? '';
-				for (const t of wordTokens(text, this.lang)) {
-					const status = map.get(generateCleanId(t.text));
-					if (status === undefined) continue;
-					const r = rangeFor(p, t.start, t.end);
-					if (r) byStatus[Math.min(5, Math.max(0, status))].push(r);
-				}
+		for (const p of this.visible) {
+			const text = p.textContent ?? '';
+			for (const t of wordTokens(text, this.lang)) {
+				const id = generateCleanId(t.text);
+				if (id === '') continue;
+				const status = wordStatus(map.get(id));
+				if (status === 5) continue; // Known: no tint
+				const r = rangeFor(p, t.start, t.end);
+				if (r) byStatus[status].push(r);
 			}
 		}
 		for (let s = 0; s <= 5; s++) {
@@ -65,7 +69,6 @@ export class WordHighlighter {
 	destroy(): void {
 		this.observer?.disconnect();
 		this.visible.clear();
-		this.mutation = null;
 		if (highlightsSupported()) {
 			const registry = (CSS as unknown as { highlights: Registry }).highlights;
 			for (let s = 0; s <= 5; s++) registry.delete(HIGHLIGHT_PREFIX + s);

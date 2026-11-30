@@ -129,7 +129,11 @@
 		}
 		const r = rangeFor(p, tok.start, tok.end);
 		const H = (globalThis as unknown as { Highlight?: new (...r: Range[]) => unknown }).Highlight;
-		if (r && H) registry.set('fluly-cursor', new H(r));
+		if (r && H) {
+			const h = new H(r) as { priority: number };
+			h.priority = 1; // above the word tints
+			registry.set('fluly-cursor', h);
+		}
 		announce = tok.text;
 		p.scrollIntoView({ block: 'nearest' });
 	}

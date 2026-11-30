@@ -346,6 +346,22 @@ test.describe('guest', () => {
 	});
 });
 
+test.describe('word colours as a guest', () => {
+	test('every word is new (blue); axe stays clean in light, dark and each reader theme', async ({ page }) => {
+		await page.goto('/lesson/fx_story_en');
+		await ready(page);
+		await expect.poll(() => page.evaluate(() => (CSS as any).highlights.has('fluly-w0')), { timeout: 2000 }).toBe(true);
+		for (const scheme of ['light', 'dark'] as const) {
+			for (const theme of ['sepia', 'dark', 'light']) {
+				await page.emulateMedia({ colorScheme: scheme });
+				await page.evaluate((th) => (document.documentElement.dataset.readerTheme = th), theme);
+				const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+				expect(results.violations.map((v) => `${scheme}/${theme}: ${v.id}`)).toEqual([]);
+			}
+		}
+	});
+});
+
 // ---------- playback ----------
 test.describe('playback', () => {
 	test('audio plays through a media element, active sentence follows, resume key is written', async ({ page }) => {
@@ -470,6 +486,16 @@ test.describe('signed in', () => {
 		await page.goto('/lesson/fx_story_en');
 		await ready(page);
 		await expect.poll(() => page.evaluate(() => (CSS as any).highlights.has('fluly-w4')), { timeout: 2000 }).toBe(true);
+	});
+
+	test('word colours: unseen words blue, 1 to 4 tinted, Known has no tint', async ({ page }) => {
+		await seedFake(page, { ...seed, vocab: { u1: { hello: { word: 'Hello', language: 'en', status: 5, translation: 'hola' }, world: { word: 'world', language: 'en', status: 3, translation: 'mundo' } } } });
+		await page.goto('/lesson/fx_story_en');
+		await ready(page);
+		await expect.poll(() => page.evaluate(() => (CSS as any).highlights.has('fluly-w3')), { timeout: 2000 }).toBe(true);
+		const names = await page.evaluate(() => [...(CSS as any).highlights.keys()].filter((k: string) => k.startsWith('fluly-w')));
+		expect(names).toContain('fluly-w0');
+		expect(names).not.toContain('fluly-w5');
 	});
 
 	test('free-tier dictionary limit: 500 per local day blocks the lookup; transaction increments below it', async ({ page }) => {
