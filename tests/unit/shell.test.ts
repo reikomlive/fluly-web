@@ -34,6 +34,14 @@ describe('static SPA shell for browser-rendered paths', () => {
 		for (const f of files.filter((f) => /\+(page|layout)\.server\.ts$/.test(f))) expect(readFileSync(join('src/routes', f), 'utf8'), f).not.toMatch(/export const (actions|prerender = (false|'auto'))/);
 	});
 
+	it('the notification screens get the HTML cache header like every other app screen', () => {
+		for (const cfg of [proposed, preview]) {
+			const rule = cfg.headers.find((h) => h.regex?.includes('about|admin'));
+			expect(rule, 'the app screens cache rule').toBeTruthy();
+			for (const path of ['/notifications/activity', '/notifications/system', '/journey']) expect(new RegExp(rule!.regex!).test(path), path).toBe(true);
+		}
+	});
+
 	it('the preview channel config has the same rewrites and headers as the proposal', () => {
 		expect(preview.rewrites).toEqual(proposed.rewrites);
 		expect(preview.headers).toEqual(proposed.headers);

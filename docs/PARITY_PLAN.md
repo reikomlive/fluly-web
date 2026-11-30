@@ -10,7 +10,7 @@ Header (language circle, level button, words-to-milestone counter, search, menu)
 Journey), "Your week" row, Today plan card (TodayPlanEngine port, `today_plan_lesson_v3` day pin), Today and Week side by side,
 filters "Clear" empty state.
 
-## Round 2: Navigation, safety, notifications
+## Round 2: Navigation, safety, notifications (done)
 - Journey reachable as a tab (LearnNav), own-profile "Journey" row goes to `/journey` (now `/progress`).
 - Public profile: Follow/Following, Message (`/inbox?with=uid`), safety menu Block/Unblock + Report
   (`users/{me}.blockedUsers` arrayUnion, `following`/`friends` arrayRemove; `reports` add `{targetId, type:'user', reporterId, reason, timestamp, status:'pending'}`, Flutter `user_service.dart:128-175`).

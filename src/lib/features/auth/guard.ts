@@ -21,7 +21,7 @@ const writePending = (v: string | null) => {
 	}
 };
 
-export const GUARDED = /^\/(login|web-login|welcome|onboarding|home|library|vocabulary|profile|profile-details|edit_profile|complete-profile|settings|premium|invite|progress|placement-test|playlist|quiz|leaderboard|journey|community|people|inbox|practice|speak|games|game-hub|admin|r)(\/|$)/;
+export const GUARDED = /^\/(login|web-login|welcome|onboarding|home|library|vocabulary|profile|profile-details|edit_profile|complete-profile|settings|premium|invite|progress|placement-test|playlist|quiz|leaderboard|journey|community|people|inbox|notifications|practice|speak|games|game-hub|admin|r)(\/|$)/;
 
 /** Call from an effect that reads session.status / session.revision so it re-runs when they change. */
 export function runGuard(path: string, search: string): void {

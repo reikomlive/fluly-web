@@ -45,6 +45,12 @@ export interface FakeSeed {
 	allUsers?: Record<string, Record<string, unknown>>;
 	/** follow writes fail (the rules do not let a user update someone else's document). */
 	followFail?: boolean;
+	/** users/{uid}/notifications: the documents (Timestamps as {seconds, nanoseconds}); each has `type`, `isRead` and `timestamp`. */
+	notifications?: Record<string, Array<{ id: string; data: Record<string, unknown> }>>;
+	/** Reading notifications fails (the listeners report an error). */
+	notificationsFail?: boolean;
+	/** markNotificationsRead rejects with permission-denied. */
+	notificationWriteFail?: boolean;
 	/** blockUser / unblockUser / reportUser reject with permission-denied. */
 	safetyFail?: boolean;
 	/** recommendationProfiles topic documents by `${uid}:${languageKey}`, and lesson_history ids by uid (newest first). */
@@ -171,6 +177,8 @@ export interface FakeState {
 	chatSubscriptions: Array<{ chatId: string; limit: number }>;
 	communityLog: Array<{ op: string; args: unknown }>;
 	followWrites: Array<{ me: string; target: string; follow: boolean }>;
+	notificationReads: Array<{ uid: string; ids: string[] }>;
+	notificationQueries: Array<{ uid: string; types: string[]; limit: number | null }>;
 	safetyWrites: Array<{ kind: 'block' | 'unblock' | 'report'; me: string; target: string; reason?: string }>;
 	leaderboardQueries: Array<{ q: unknown; cursor: unknown }>;
 	placementSaves: Array<{ uid: string; code: string; profile: Record<string, unknown>; attempt: Record<string, unknown> }>;
@@ -188,7 +196,7 @@ export interface FakeState {
 declare global {
 	interface Window {
 		__flulyFakeSeed?: FakeSeed;
-		__flulyFake?: FakeState & { setSession(uid: string | null): void; setProfile(uid: string, patch: Partial<Profile>): void; receiveMessage(chatId: string, senderId: string, text: string): void };
+		__flulyFake?: FakeState & { setSession(uid: string | null): void; setProfile(uid: string, patch: Partial<Profile>): void; receiveMessage(chatId: string, senderId: string, text: string): void; addNotification(uid: string, id: string, data: Record<string, unknown>): void };
 	}
 }
 
@@ -304,6 +312,10 @@ export function createFakeBackend(): Backend {
 		for (const [cb, w] of msgCbs) cb(structuredClone((chatMsgs[w.chatId] ?? []).slice().sort((a, b) => sec(b.data.createdAt) - sec(a.data.createdAt)).slice(0, w.limit)));
 	};
 	const currentUid = () => current ?? '';
+	const notes: Record<string, Array<{ id: string; data: Record<string, unknown> }>> = structuredClone(seed.notifications ?? {});
+	const noteCbs = new Set<() => void>();
+	const noteSec = (d: Record<string, unknown>) => sec(d.timestamp);
+	const notesOf = (uid: string, types: string[]) => (notes[uid] ?? []).filter((n) => types.includes(String(n.data.type)));
 	const list = (v: unknown): string[] => (Array.isArray(v) ? (v as string[]) : []);
 	const addTo = (v: unknown, id: string) => [...new Set([...list(v), id])];
 	const removeFrom = (v: unknown, id: string) => list(v).filter((x) => x !== id);
@@ -333,6 +345,8 @@ export function createFakeBackend(): Backend {
 		streakFail: seed.streakFail ?? false,
 		followWrites: [],
 		safetyWrites: [],
+		notificationReads: [],
+		notificationQueries: [],
 		communityLog: [],
 		chatLog: [],
 		practiceLog: [],
@@ -396,6 +410,11 @@ export function createFakeBackend(): Backend {
 		setSession(uid: string | null) {
 			current = uid;
 			emitSession();
+		},
+		/** Test hook: a notification arrives (as another person's write would make it). */
+		addNotification(uid: string, id: string, data: Record<string, unknown>) {
+			(notes[uid] ??= []).push({ id, data: structuredClone(data) });
+			for (const emit of [...noteCbs]) emit();
 		},
 		/** Test hook: change a user's profile as the server would (for example Premium fields written by the Supabase function). */
 		/** Test hook: a message from the other person arrives in an open conversation. */
@@ -621,6 +640,26 @@ export function createFakeBackend(): Backend {
 				else cur.delete(target);
 				u.profile = { ...DEFAULT_PROFILE, ...(u.profile ?? {}), doc: { ...(u.profile?.doc as object | undefined), following: [...cur] } };
 			}
+		},
+		watchNotifications(uid, types, limit, cb, onError) {
+			state.notificationQueries.push({ uid, types, limit });
+			const emit = () => (seed.notificationsFail ? onError?.(new Error('unavailable')) : cb(structuredClone(notesOf(uid, types).sort((a, b) => noteSec(b.data) - noteSec(a.data)).slice(0, limit))));
+			noteCbs.add(emit);
+			setTimeout(emit, 0);
+			return () => noteCbs.delete(emit);
+		},
+		watchUnreadNotificationCount(uid, types, cb, onError) {
+			state.notificationQueries.push({ uid, types, limit: null });
+			const emit = () => (seed.notificationsFail ? onError?.(new Error('unavailable')) : cb(Math.min(101, notesOf(uid, types).filter((n) => n.data.isRead !== true).length)));
+			noteCbs.add(emit);
+			setTimeout(emit, 0);
+			return () => noteCbs.delete(emit);
+		},
+		async markNotificationsRead(uid, ids) {
+			state.notificationReads.push({ uid, ids: [...ids] });
+			if (seed.notificationWriteFail) throw Object.assign(new Error('Missing or insufficient permissions.'), { code: 'permission-denied' });
+			for (const n of notes[uid] ?? []) if (ids.includes(n.id)) n.data.isRead = true;
+			for (const emit of [...noteCbs]) emit();
 		},
 		async blockUser(me, target) {
 			state.safetyWrites.push({ kind: 'block', me, target });

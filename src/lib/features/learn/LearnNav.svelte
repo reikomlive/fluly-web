@@ -38,7 +38,7 @@
 		<a {href} aria-current={id === current ? 'page' : undefined} data-testid="tab-{id}">
 			<svg viewBox="0 0 24 24" aria-hidden="true"><path {d} /></svg>
 			<span class="label">{t(label)}</span>
-			{#if id === 'inbox' && inbox && inbox.unread.count > 0}<span class="badge" data-testid="tab-inbox-badge">{inbox.unread.count}</span>{/if}
+			{#if id === 'inbox' && inbox && inbox.unread.count > 0}<span class="badge" data-testid="tab-inbox-badge">{inbox.unread.count}</span>{:else if id === 'inbox' && inbox && inbox.unread.notifications > 0}<span class="dot" data-testid="tab-inbox-dot"><span class="sr">{t('Unread')}</span></span>{/if}
 		</a>
 	{/each}
 	<!-- Back to the landing page: a separate document, so a full load. -->
@@ -111,6 +111,24 @@
 		border-radius: 999px;
 	}
 
+	.dot {
+		position: absolute;
+		inset-block-start: 0.3rem;
+		inset-inline-end: 0.35rem;
+		inline-size: 0.6rem;
+		block-size: 0.6rem;
+		background: var(--c-gold-bright, #fcd34d);
+		border: 1.5px solid var(--c-bg);
+		border-radius: 50%;
+	}
+	.sr {
+		position: absolute;
+		inline-size: 1px;
+		block-size: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+	}
+
 	/* Medium screens: an icon rail on the left, small label under each icon (YouTube's mini guide). */
 	@media (min-width: 769px) {
 		.learn-nav {
@@ -160,6 +178,10 @@
 			inset-inline-end: calc(50% - 1.35rem);
 			font-size: 0.6875rem;
 		}
+		.dot {
+			inset-block-start: 0.7rem;
+			inset-inline-end: calc(50% - 1.2rem);
+		}
 	}
 
 	/* Wide screens: the full sidebar, icon and label side by side. */
@@ -179,6 +201,11 @@
 		.badge {
 			position: static;
 			margin-inline-start: auto;
+		}
+		.dot {
+			inset-block-start: 50%;
+			inset-inline-end: var(--space-3);
+			transform: translateY(-50%);
 		}
 	}
 </style>

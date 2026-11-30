@@ -94,7 +94,7 @@
           ]
         },
         {
-          "regex": "^/(?:[^./]*|[^./]*\\.html|(?:about|admin|blog|community|complete\\-profile|cookies|edit_profile|features|game\\-hub|games|home|inbox|invite|journey|language|leaderboard|learn\\-more|library|login|offline|onboarding|people|placement\\-test|playlist|practice|premium|pricing|privacy|profile|profile\\-details|progress|quiz|r|settings|speak|terms|vocabulary|web\\-login|welcome)/[^.]*(?:\\.html)?)$",
+          "regex": "^/(?:[^./]*|[^./]*\\.html|(?:about|admin|blog|community|complete\\-profile|cookies|edit_profile|features|game\\-hub|games|home|inbox|invite|journey|language|leaderboard|learn\\-more|library|login|notifications|offline|onboarding|people|placement\\-test|playlist|practice|premium|pricing|privacy|profile|profile\\-details|progress|quiz|r|settings|speak|terms|vocabulary|web\\-login|welcome)/[^.]*(?:\\.html)?)$",
           "headers": [
             {
               "key": "Cache-Control",

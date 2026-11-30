@@ -16,7 +16,7 @@
 
 	// Port of the router redirect. The code (and the session) loads only on the routes that need it, so a lesson
 	// page keeps its small first load.
-	const GUARDED = /^\/(login|web-login|welcome|onboarding|home|library|vocabulary|profile|profile-details|edit_profile|complete-profile|settings|premium|invite|progress|placement-test|playlist|quiz|leaderboard|journey|community|people|inbox|practice|speak|games|game-hub|admin|r)(\/|$)/;
+	const GUARDED = /^\/(login|web-login|welcome|onboarding|home|library|vocabulary|profile|profile-details|edit_profile|complete-profile|settings|premium|invite|progress|placement-test|playlist|quiz|leaderboard|journey|community|people|inbox|notifications|practice|speak|games|game-hub|admin|r)(\/|$)/;
 	let guard = $state<typeof import('$lib/features/auth/guard') | null>(null);
 	$effect(() => {
 		if (!GUARDED.test(page.url.pathname)) return;

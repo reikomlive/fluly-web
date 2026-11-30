@@ -169,6 +169,15 @@ export interface Backend {
 	queryLeaderboard(q: LeaderboardQuery, cursor: unknown | null): Promise<{ items: PublicUserCard[]; next: unknown | null }>;
 	/** UserService.followUser / unfollowUser: one batch, `following` on my document and `followers` on the target's. */
 	setFollow(me: string, target: string, follow: boolean): Promise<void>;
+	/**
+	 * NotificationService / the Activity and System screens: `users/{uid}/notifications` where type in `types`, newest first, at most `limit`
+	 * (Timestamps as {seconds, nanoseconds}). Needs the (type, timestamp) index the Flutter app already uses.
+	 */
+	watchNotifications(uid: string, types: string[], limit: number, cb: (docs: VocabularyDocRaw[]) => void, onError?: (e: unknown) => void): () => void;
+	/** getUnreadCountByTypeStream: the number of unread notifications of those types, counted up to 101 (the UI shows 99+). */
+	watchUnreadNotificationCount(uid: string, types: string[], cb: (count: number) => void, onError?: (e: unknown) => void): () => void;
+	/** `markAsRead` for each id: one batch of updates `{isRead: true}`. Rejects on a rules error. */
+	markNotificationsRead(uid: string, ids: string[]): Promise<void>;
 	/** UserService.blockUser: one batch on `users/{me}`: blockedUsers arrayUnion([target]), following and friends arrayRemove([target]). */
 	blockUser(me: string, target: string): Promise<void>;
 	/** UserService.unblockUser: `users/{me}` update {blockedUsers: arrayRemove([target])}. */

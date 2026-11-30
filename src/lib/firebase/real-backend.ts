@@ -711,6 +711,30 @@ export function createRealBackend(): Backend {
 			await batch.commit();
 		},
 
+		watchNotifications(uid, types, limit, cb, onError) {
+			return watchQuery(
+				(f, db) => f.query(f.collection(db, 'users', uid, 'notifications'), f.where('type', 'in', types), f.orderBy('timestamp', 'desc'), f.limit(limit)),
+				cb,
+				onError
+			);
+		},
+
+		watchUnreadNotificationCount(uid, types, cb, onError) {
+			return watchQuery(
+				(f, db) => f.query(f.collection(db, 'users', uid, 'notifications'), f.where('type', 'in', types), f.where('isRead', '==', false), f.limit(101)),
+				(docs) => cb(docs.length),
+				onError
+			);
+		},
+
+		async markNotificationsRead(uid, ids) {
+			if (ids.length === 0) return;
+			const [db, f] = await Promise.all([getDb(), import('firebase/firestore')]);
+			const batch = f.writeBatch(db);
+			for (const id of ids) batch.update(f.doc(db, 'users', uid, 'notifications', id), { isRead: true });
+			await batch.commit();
+		},
+
 		async blockUser(me, target) {
 			const [db, f] = await Promise.all([getDb(), import('firebase/firestore')]);
 			const batch = f.writeBatch(db);

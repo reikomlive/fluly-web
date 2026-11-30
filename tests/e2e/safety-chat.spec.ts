@@ -12,6 +12,7 @@ const seed = (extra: Record<string, unknown> = {}, doc: Record<string, unknown> 
 	sessionUid: 'u1', users: { u1: { email: 'a@b.c', profile: { ...profile, doc } } }, allUsers: { bob: { displayName: 'Bob', blockedUsers: [] } },
 	chats: [chat], chatMessages: { bob_u1: many }, ...extra
 });
+const settle = (page: Page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))); // scroll events fire on the next frame
 const atEnd = (page: Page) => page.getByTestId('ib-messages').evaluate((el) => el.scrollHeight - el.scrollTop - el.clientHeight < 4);
 
 test.describe('chat safety', () => {
@@ -80,6 +81,7 @@ test.describe('the message list follows the newest message', () => {
 		await expect(page.getByTestId('ib-msg')).toHaveCount(61);
 		await expect.poll(() => atEnd(page)).toBe(true);
 		await page.getByTestId('ib-messages').evaluate((el) => (el.scrollTop = 0));
+		await settle(page);
 		await page.evaluate(() => (window as any).__flulyFake.receiveMessage('bob_u1', 'bob', 'Another one'));
 		await expect(page.getByTestId('ib-msg')).toHaveCount(62);
 		expect(await atEnd(page)).toBe(false);

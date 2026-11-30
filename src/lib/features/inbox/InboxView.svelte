@@ -11,6 +11,7 @@
 	import { session } from '$lib/state/session.svelte';
 	import Button from '$lib/ui/Button.svelte';
 	import SignInDialog from '../auth/SignInDialog.svelte';
+	import NotificationTiles from '../notifications/NotificationTiles.svelte';
 	import SafetyMenu from '../safety/SafetyMenu.svelte';
 	import LiveStoriesBar from './LiveStoriesBar.svelte';
 	import SharedLessonCard from './SharedLessonCard.svelte';
@@ -209,6 +210,7 @@
 			<label class="sr" for="ib-search">{t('Search messages...')}</label>
 			<LiveStoriesBar />
 			<input id="ib-search" type="search" bind:value={search} placeholder={t('Search messages...')} data-testid="ib-search" />
+			<NotificationTiles uid={me} />
 			{#if !loaded}
 				<p class="muted" role="status">{t('Loading...')}</p>
 			{:else if list.length === 0}
