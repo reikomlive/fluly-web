@@ -1,6 +1,7 @@
 <script lang="ts">
 	import Seo from '$lib/marketing/Seo.svelte';
 	import Cta from '$lib/marketing/Cta.svelte';
+	import GuideLessons from '$lib/marketing/GuideLessons.svelte';
 	const title = "5 Mistakes English Speakers Make Learning Portuguese";
 	const description = "Avoid the most common traps when learning Portuguese. Learn why direct translation, phonetic assumptions, and overthinking grammar are holding you back.";
 	const publishDate = new Date('2026-06-13');
@@ -24,7 +25,8 @@
     </div>
   </article>
 
-  <Cta />
+  <GuideLessons />
+<Cta />
 
 <style>
   .post-header {

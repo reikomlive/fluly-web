@@ -1,6 +1,7 @@
 <script lang="ts">
 	import Seo from '$lib/marketing/Seo.svelte';
 	import Cta from '$lib/marketing/Cta.svelte';
+	import GuideLessons from '$lib/marketing/GuideLessons.svelte';
 	const title = "Learn German Through Immersion";
 	const description = "Discover how to acquire German naturally through immersion. Understand why case endings, compound nouns, and verb position feel hard - and why authentic media fixes all three.";
 	const publishDate = new Date('2026-06-13');
@@ -71,7 +72,8 @@
     </div>
   </article>
 
-  <Cta />
+  <GuideLessons />
+<Cta />
 
 <style>
   .post-header {

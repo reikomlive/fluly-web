@@ -76,6 +76,7 @@ export type BlogStringKey =
 	| 'navBlog'
 	| 'navLanguages'
 	| 'navCommunity'
+	| 'footerLessons'
 	| 'navPricing'
 	| 'navAbout'
 	| 'footerTagline'

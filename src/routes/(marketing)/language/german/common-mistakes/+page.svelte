@@ -1,6 +1,7 @@
 <script lang="ts">
 	import Seo from '$lib/marketing/Seo.svelte';
 	import Cta from '$lib/marketing/Cta.svelte';
+	import GuideLessons from '$lib/marketing/GuideLessons.svelte';
 	const title = "5 Mistakes English Speakers Make Learning German";
 	const description = "The real, specific traps that stall English speakers learning German - from fighting verb-final word order to freezing over the Sie/du decision - and what to do instead.";
 	const publishDate = new Date('2026-06-13');
@@ -72,7 +73,8 @@
     </div>
   </article>
 
-  <Cta />
+  <GuideLessons />
+<Cta />
 
 <style>
   .post-header {

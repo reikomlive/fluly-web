@@ -40,7 +40,7 @@
 				</button>
 			{/if}
 		</div>
-		<p class="meta">{view.difficulty} &middot; {view.genre}</p>
+		<p class="meta">{view.difficulty} &middot; {view.genre}{#if view.seo?.directory} &middot; <a href={view.seo.directory} data-sveltekit-reload data-testid="lesson-directory">{view.seo.languageName} lessons</a>{/if}</p>
 	</header>
 
 	{#if framed}
@@ -128,6 +128,10 @@
 		margin: 0 0 var(--space-4);
 		color: var(--c-muted);
 		text-transform: capitalize;
+	}
+	.meta a {
+		color: var(--c-link);
+		text-transform: none;
 	}
 	.media {
 		position: relative;

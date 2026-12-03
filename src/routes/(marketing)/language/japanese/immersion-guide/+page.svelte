@@ -1,6 +1,7 @@
 <script lang="ts">
 	import Seo from '$lib/marketing/Seo.svelte';
 	import Cta from '$lib/marketing/Cta.svelte';
+	import GuideLessons from '$lib/marketing/GuideLessons.svelte';
 	const title = "The Best Way to Immerse Yourself in Japanese";
 	const description = "A practical guide on building a daily Japanese immersion routine. Progress from beginner audio to native-speed media.";
 	const publishDate = new Date('2026-06-13');
@@ -74,7 +75,8 @@
     </div>
   </article>
 
-  <Cta />
+  <GuideLessons />
+<Cta />
 
 <style>
   .post-header {

@@ -1,6 +1,7 @@
 <script lang="ts">
 	import Seo from '$lib/marketing/Seo.svelte';
 	import Cta from '$lib/marketing/Cta.svelte';
+	import GuideLessons from '$lib/marketing/GuideLessons.svelte';
 	const title = "The Best Way to Immerse Yourself in Spanish";
 	const description = "A practical, day-by-day guide to building a Spanish immersion routine. Navigate regional accents, telenovelas, reggaeton, and graded readers from beginner to intermediate.";
 	const publishDate = new Date('2026-06-13');
@@ -84,7 +85,8 @@
     </div>
   </article>
 
-  <Cta />
+  <GuideLessons />
+<Cta />
 
 <style>
   .post-header {

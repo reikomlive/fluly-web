@@ -1,6 +1,7 @@
 <script lang="ts">
 	import Seo from '$lib/marketing/Seo.svelte';
 	import Cta from '$lib/marketing/Cta.svelte';
+	import GuideLessons from '$lib/marketing/GuideLessons.svelte';
 	const title = "The Best Way to Immerse Yourself in Arabic";
 	const description = "An actionable guide on building a daily Arabic immersion routine. Progress from beginner audio to native-speed media effectively.";
 	const publishDate = new Date('2026-06-13');
@@ -68,7 +69,8 @@
     </div>
   </article>
 
-  <Cta />
+  <GuideLessons />
+<Cta />
 
 <style>
   .post-header {

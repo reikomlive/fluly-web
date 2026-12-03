@@ -1,6 +1,7 @@
 <script lang="ts">
 	import Seo from '$lib/marketing/Seo.svelte';
 	import Cta from '$lib/marketing/Cta.svelte';
+	import GuideLessons from '$lib/marketing/GuideLessons.svelte';
 	const title = "Mistakes English Speakers Make Learning Arabic";
 	const description = "Avoid the common traps when learning Arabic. Understand why ignoring dialects, phonetic assumptions, and direct translation hold you back.";
 	const publishDate = new Date('2026-06-13');
@@ -24,7 +25,8 @@
     </div>
   </article>
 
-  <Cta />
+  <GuideLessons />
+<Cta />
 
 <style>
   .post-header {

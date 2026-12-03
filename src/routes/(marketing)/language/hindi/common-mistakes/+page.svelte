@@ -1,6 +1,7 @@
 <script lang="ts">
 	import Seo from '$lib/marketing/Seo.svelte';
 	import Cta from '$lib/marketing/Cta.svelte';
+	import GuideLessons from '$lib/marketing/GuideLessons.svelte';
 	const title = "5 Mistakes English Speakers Make Learning Hindi";
 	const description = "Stop letting direct translation and pronunciation errors hold you back. Learn how to fix the most common Hindi mistakes through immersion.";
 	const publishDate = new Date('2026-06-13');
@@ -24,7 +25,8 @@
     </div>
   </article>
 
-  <Cta />
+  <GuideLessons />
+<Cta />
 
 <style>
   .post-header {

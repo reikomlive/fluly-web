@@ -1,6 +1,7 @@
 <script lang="ts">
 	import Seo from '$lib/marketing/Seo.svelte';
 	import Cta from '$lib/marketing/Cta.svelte';
+	import GuideLessons from '$lib/marketing/GuideLessons.svelte';
 	const title = "Learn Spanish Through Immersion";
 	const description = "Discover how to naturally acquire Spanish through immersion. Master the subjunctive, ser vs estar, and navigate regional variation from Spain to Latin America.";
 	const publishDate = new Date('2026-06-13');
@@ -72,7 +73,8 @@
     </div>
   </article>
 
-  <Cta />
+  <GuideLessons />
+<Cta />
 
 <style>
   .post-header {

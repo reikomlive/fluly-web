@@ -1,6 +1,7 @@
 <script lang="ts">
 	import Seo from '$lib/marketing/Seo.svelte';
 	import Cta from '$lib/marketing/Cta.svelte';
+	import GuideLessons from '$lib/marketing/GuideLessons.svelte';
 	const title = "Best Hindi Resources for Immersion Learners";
 	const description = "Our curated list of the best podcasts, YouTube channels, and shows for Hindi acquisition.";
 	const publishDate = new Date('2026-06-13');
@@ -81,7 +82,8 @@
     </div>
   </article>
 
-  <Cta />
+  <GuideLessons />
+<Cta />
 
 <style>
   .post-header {

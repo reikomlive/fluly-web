@@ -1,6 +1,7 @@
 <script lang="ts">
 	import Seo from '$lib/marketing/Seo.svelte';
 	import Cta from '$lib/marketing/Cta.svelte';
+	import GuideLessons from '$lib/marketing/GuideLessons.svelte';
 	const title = "The Best Way to Immerse Yourself in German";
 	const description = "A practical, phase-by-phase guide to building a daily German immersion routine - from beginner podcasts to navigating High German and regional dialects with confidence.";
 	const publishDate = new Date('2026-06-13');
@@ -79,7 +80,8 @@
     </div>
   </article>
 
-  <Cta />
+  <GuideLessons />
+<Cta />
 
 <style>
   .post-header {

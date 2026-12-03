@@ -14,6 +14,7 @@ import rehypeSlug from 'rehype-slug';
 import rehypeStringify from 'rehype-stringify';
 import { getCatalogIds, getCatalogLesson, hasCatalogLesson } from './catalog';
 import { cardImage } from '../domain/card';
+import type { Lesson } from '../domain/lesson';
 import { SOURCE_LOCALE, blogPath, isTranslatedLocale } from '../blog-i18n';
 import { blogSourceHash } from './blog-source';
 
@@ -54,6 +55,11 @@ const languageNames = new Intl.DisplayNames(['en'], { type: 'language' });
 function blogLesson(id: string, post: string): BlogLesson {
 	const l = getCatalogLesson(id);
 	if (!l) throw new Error(`content/blog/${post}: lesson "${id}" is not in the catalog (frontmatter "lessons")`);
+	return lessonCard(l);
+}
+
+/** A catalog lesson as a card (blog posts, language guides, the lesson directory). */
+export function lessonCard(l: Lesson): BlogLesson {
 	const meta = (l.metadata ?? {}) as Record<string, unknown>;
 	const seconds = typeof meta.durationSeconds === 'number' ? meta.durationSeconds : null;
 	const cefr = typeof meta.cefrRange === 'string' && meta.cefrRange ? meta.cefrRange : null;

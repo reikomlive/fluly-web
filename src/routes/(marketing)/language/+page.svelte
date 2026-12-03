@@ -13,6 +13,7 @@
         <h1>{title}</h1>
         <p style="color: #94A3B8; font-size: 1.2rem; margin-top: 1rem;">
           Select a language below to access tailored immersion guides, resources, and common pitfalls to avoid. More languages are added regularly!
+          Or jump straight in: <a href="/lessons" style="color: #A89DFF; font-weight: 600;">browse free lessons in every language</a>.
         </p>
       </div>
     </header>

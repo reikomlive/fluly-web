@@ -26,21 +26,23 @@
 	// A lesson with no text at all is a thin page: noindex too.
 	const index = $derived(indexable && view.chunks.length > 0);
 	const canonical = $derived(`${origin}/lesson/${encodeURIComponent(view.id)}`);
-	const title = $derived(`${view.title} | Fluly`);
+	const title = $derived(`${view.seo?.title ?? view.title} | Fluly`);
+	const description = $derived(view.seo?.description ?? view.description);
 </script>
 
 <svelte:head>
 	<title>{title}</title>
-	<meta name="description" content={view.description} />
+	<meta name="description" content={description} />
 	{#if index}<link rel="canonical" href={canonical} />{:else}<meta name="robots" content="noindex" />{/if}
 	<meta property="og:type" content="article" />
 	<meta property="og:site_name" content="Fluly" />
 	<meta property="og:title" content={title} />
-	<meta property="og:description" content={view.description} />
+	<meta property="og:description" content={description} />
 	<meta property="og:url" content={canonical} />
 	<meta property="og:image" content={view.imageUrl ?? `${origin}/images/fluly_home_lessons.webp`} />
 	<meta name="twitter:card" content="summary_large_image" />
 	<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+	{#if index && view.seo}{@html `<script type="application/ld+json">${view.seo.jsonLd}</` + `script>`}{/if}
 </svelte:head>
 
 {#key base.id}

@@ -1,6 +1,7 @@
 <script lang="ts">
 	import Seo from '$lib/marketing/Seo.svelte';
 	import Cta from '$lib/marketing/Cta.svelte';
+	import GuideLessons from '$lib/marketing/GuideLessons.svelte';
 	const title = "Learn Japanese Through Immersion";
 	const description = "Find out how to naturally acquire Japanese by immersing yourself in the language. Overcome kanji anxiety, pitch accent confusion, and grammar hurdles with real context.";
 	const publishDate = new Date('2026-06-13');
@@ -71,7 +72,8 @@
     </div>
   </article>
 
-  <Cta />
+  <GuideLessons />
+<Cta />
 
 <style>
   .post-header {

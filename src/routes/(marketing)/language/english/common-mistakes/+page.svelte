@@ -1,6 +1,7 @@
 <script lang="ts">
 	import Seo from '$lib/marketing/Seo.svelte';
 	import Cta from '$lib/marketing/Cta.svelte';
+	import GuideLessons from '$lib/marketing/GuideLessons.svelte';
 	const title = "5 Mistakes Learners Make Studying English";
 	const description = "Avoid the most common traps when learning English. Read why direct translation, spelling assumptions, and grammar anxiety hold you back.";
 	const publishDate = new Date('2026-06-13');
@@ -24,7 +25,8 @@
     </div>
   </article>
 
-  <Cta />
+  <GuideLessons />
+<Cta />
 
 <style>
   .post-header {

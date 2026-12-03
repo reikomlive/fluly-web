@@ -3,13 +3,14 @@
 	import Cta from '$lib/marketing/Cta.svelte';
 	let { data } = $props();
 	const { title, language, whatsappLink, description } = $derived(data.post);
-	const seoTitle = $derived(`${title} - Learn ${language} on WhatsApp | Fluly Community`);
+	// The frontmatter title is already the full search title ("Learn French on WhatsApp | Active French Learning Community").
+	const seoTitle = $derived(title);
 	const seoDescription = $derived(
 		description || `Join the active ${language} learning community on WhatsApp. Practice with native speakers and real language learners.`
 	);
 </script>
 
-<Seo title={seoTitle} description={seoDescription} />
+<Seo title={seoTitle} description={seoDescription} breadcrumbs={[{ name: 'Groups', path: '/community' }, { name: title.split('|')[0].trim(), path: `/community/${data.post.id}` }]} />
 <article class="community-post">
     <header class="post-header glow-purple">
       <div class="container post-container">

@@ -1,6 +1,7 @@
 <script lang="ts">
 	import Seo from '$lib/marketing/Seo.svelte';
 	import Cta from '$lib/marketing/Cta.svelte';
+	import GuideLessons from '$lib/marketing/GuideLessons.svelte';
 	const title = "5 Mistakes English Speakers Make Learning Spanish";
 	const description = "Avoid the real, specific traps that slow English speakers down in Spanish  from ser vs estar confusion to dodging the subjunctive and mispronouncing the rolled r.";
 	const publishDate = new Date('2026-06-13');
@@ -72,7 +73,8 @@
     </div>
   </article>
 
-  <Cta />
+  <GuideLessons />
+<Cta />
 
 <style>
   .post-header {

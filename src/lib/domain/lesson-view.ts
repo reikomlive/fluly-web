@@ -29,6 +29,18 @@ export interface LessonView {
 	/** Only for a lesson with no transcript: an SRT/VTT file the reader loads to make timed sentences (reader_screen_web.dart:296-304). */
 	subtitleUrl?: string | null;
 	description: string;
+	/** Bundled lessons only: search data computed at build time ($lib/server/lesson-seo). */
+	seo?: LessonSeo;
+}
+
+export interface LessonSeo {
+	title: string;
+	description: string;
+	languageName: string;
+	/** /lessons/<language> (or /lessons), null when the lesson is not in the directory. */
+	directory: string | null;
+	/** schema.org JSON-LD, already escaped for a script element. */
+	jsonLd: string;
 }
 
 export function toLessonView(lesson: Lesson): LessonView {

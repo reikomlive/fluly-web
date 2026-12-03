@@ -1,4 +1,5 @@
 import { getAllBlogPosts, getCommunityPosts } from './content';
+import { lessonDirectory } from './lesson-directory';
 import { BLOG_LOCALES, blogAlternates, blogPath, type Alternate } from '../blog-i18n';
 
 const SITE = 'https://fluly.io';
@@ -14,7 +15,7 @@ export async function marketingPaths(): Promise<Array<{ path: string; lastmod: s
 	const communities = await getCommunityPosts();
 	const out: Array<{ path: string; lastmod: string; alternates?: Alternate[] }> = [
 		'/', '/about', '/pricing', '/learn-more', '/features', '/blog', '/community',
-		'/privacy', '/terms', '/cookies', '/language'
+		'/privacy', '/terms', '/cookies', '/language', '/lessons'
 	].map((path) => ({ path, lastmod: today }));
 	for (const l of LANGUAGES) for (const p of LANGUAGE_PAGES) out.push({ path: `/language/${l}${p}`, lastmod: today });
 	// Every language version of the blog, each with hreflang links to its siblings (Google reads them from the sitemap too).
@@ -25,6 +26,8 @@ export async function marketingPaths(): Promise<Array<{ path: string; lastmod: s
 	for (const code of blogLocales) if (code !== 'en') out.push({ path: blogPath(code), lastmod: today, alternates: blogAlternates(SITE, blogLocales) });
 	for (const p of all) out.push({ path: blogPath(p.locale, p.id), lastmod: p.date.toISOString(), alternates: p.locales.length > 1 ? blogAlternates(SITE, p.locales, p.id) : undefined });
 	for (const c of communities) out.push({ path: `/community/${c.id}`, lastmod: today });
+	// The lesson directory: one page per language with enough lessons (the lessons themselves are in sitemap-lessons.xml).
+	for (const l of lessonDirectory()) if (l.hasPage) out.push({ path: `/lessons/${l.slug}`, lastmod: today });
 	return out;
 }
 

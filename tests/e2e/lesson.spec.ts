@@ -32,7 +32,8 @@ test.describe('no JavaScript', () => {
 
 	test('head: title, description, canonical on fluly.io, Open Graph', async ({ page }) => {
 		await page.goto('/lesson/fx_story_en');
-		await expect(page).toHaveTitle('The Tall Man | Fluly');
+		// Bundled lessons carry a descriptive search title: the lesson, its language, kind and level.
+		await expect(page).toHaveTitle(/^The Tall Man: English (reading|audio|video) lesson( \([^)]+\))? \| Fluly$/);
 		await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /Hello world/);
 		await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://fluly.io/lesson/fx_story_en');
 		for (const p of ['og:title', 'og:description', 'og:image', 'og:url'])

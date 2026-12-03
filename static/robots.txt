@@ -1,5 +1,21 @@
+# Fluly: free language lessons and the Fluly web app. Search engines and AI assistants are welcome to read the public pages.
 User-agent: *
 Allow: /
 
+# AI search and assistant crawlers (named so there is no doubt they may read and cite the site).
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: GPTBot
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: ClaudeBot
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+User-agent: Bingbot
+Allow: /
+
+Sitemap: https://fluly.io/sitemap-index.xml
 Sitemap: https://fluly.io/sitemap.xml
 Sitemap: https://fluly.io/sitemap-lessons.xml

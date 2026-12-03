@@ -1,6 +1,7 @@
 <script lang="ts">
 	import Seo from '$lib/marketing/Seo.svelte';
 	import Cta from '$lib/marketing/Cta.svelte';
+	import GuideLessons from '$lib/marketing/GuideLessons.svelte';
 	const title = "Learn Italian Through Immersion";
 	const description = "Acquire Italian naturally by immersing yourself in the language. Master fast speech, tricky verb conjugations, and grammar effortlessly.";
 	const publishDate = new Date('2026-06-13');
@@ -71,7 +72,8 @@
     </div>
   </article>
 
-  <Cta />
+  <GuideLessons />
+<Cta />
 
 <style>
   .post-header {

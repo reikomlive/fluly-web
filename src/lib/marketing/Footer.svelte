@@ -50,6 +50,7 @@
       <div class="footer-col">
         <h4 class="footer-heading">{bt('footerProduct')}</h4>
         <ul>
+          <li><a href="/lessons">{bt('footerLessons')}</a></li>
           <li><a href="/#features">{bt('navFeatures')}</a></li>
           
         

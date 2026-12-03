@@ -1,6 +1,7 @@
 <script lang="ts">
 	import Seo from '$lib/marketing/Seo.svelte';
 	import Cta from '$lib/marketing/Cta.svelte';
+	import GuideLessons from '$lib/marketing/GuideLessons.svelte';
 	const title = "5 Mistakes English Speakers Make Learning Russian";
 	const description = "Avoid the most common traps when learning Russian. Find out why direct translation, ignoring stress marks, and case anxiety hold you back.";
 	const publishDate = new Date('2026-06-13');
@@ -54,7 +55,8 @@
     </div>
   </article>
 
-  <Cta />
+  <GuideLessons />
+<Cta />
 
 <style>
   .post-header {
