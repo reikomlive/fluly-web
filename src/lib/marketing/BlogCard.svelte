@@ -2,16 +2,21 @@
 	interface Props {
 		title: string;
 		excerpt: string;
-		slug: string;
+		/** English article slug (links to /blog/<slug>); or pass `href` for another language. */
+		slug?: string;
+		href?: string;
 		date: string;
 		image?: string;
+		dateLocale?: string;
+		readLabel?: string;
 	}
-	let { title, excerpt, slug, date, image }: Props = $props();
-	const formatted = new Date(date).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+	let { title, excerpt, slug, href, date, image, dateLocale = 'en-US', readLabel = 'Read article' }: Props = $props();
+	const formatted = $derived(new Date(date).toLocaleDateString(dateLocale, { month: 'long', day: 'numeric', year: 'numeric' }));
+	const link = $derived(href ?? `/blog/${slug}`);
 </script>
 
 <article class="blog-card">
-	<a href={`/blog/${slug}`} class="card-link">
+	<a href={link} class="card-link">
 		<div class="card-image-placeholder">
 			{#if image}
 				<img src={image} alt={title} width="800" height="400" loading="lazy" decoding="async" class="card-image" />
@@ -23,7 +28,7 @@
 			<time datetime={date}>{formatted}</time>
 			<h3>{title}</h3>
 			<p>{excerpt}</p>
-			<span class="read-more">Read article &rarr;</span>
+			<span class="read-more">{readLabel} &rarr;</span>
 		</div>
 	</a>
 </article>

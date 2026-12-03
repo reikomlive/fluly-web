@@ -32,9 +32,13 @@
     "images": "node scripts/optimize-images.mjs",
     "tatoeba": "tsx scripts/build-tatoeba.ts",
     "lemmas": "tsx scripts/build-lemmas.ts",
-    "storybooks": "node scripts/stage-storybooks.mjs"
+    "storybooks": "node scripts/stage-storybooks.mjs",
+    "blog:status": "tsx scripts/blog-translations.ts status",
+    "blog:translate": "tsx scripts/blog-translations.ts translate",
+    "blog:mark": "tsx scripts/blog-translations.ts mark"
   },
   "devDependencies": {
+    "@anthropic-ai/sdk": "^1.16.0",
     "@axe-core/playwright": "4.14.1",
     "@lhci/cli": "0.16.1",
     "@playwright/test": "1.65.1",

@@ -1,0 +1,29 @@
+{
+	"name": "English",
+	"dir": "ltr",
+	"dateLocale": "en-US",
+	"strings": {
+		"blogSeoTitle": "Blog",
+		"blogSeoDescription": "Read the latest tips, tricks, and insights on how to learn languages effectively with Fluly.",
+		"blogHeading": "Language Learning Insights",
+		"blogIntro": "Expert tips, science-backed methods, and product updates from the Fluly team.",
+		"readArticle": "Read article",
+		"backToBlog": "Back to blog",
+		"readIn": "Read in",
+		"jumpToPractice": "Practise this in a real lesson",
+		"practiceEyebrow": "Put it into practice",
+		"practiceHeading": "Start a real lesson now",
+		"practiceLead": "Free lessons from native speakers. Tap any word for its meaning while you listen.",
+		"kindVideo": "Video",
+		"kindAudio": "Podcast",
+		"kindText": "Reading",
+		"minutes": "{n} min",
+		"startLesson": "Start lesson",
+		"liveTitle": "Join a live room",
+		"liveText": "Speak with other learners and native speakers in a small voice room.",
+		"browseTitle": "Browse all lessons",
+		"browseText": "Stories, videos and podcasts in more than 100 languages, sorted by level.",
+		"reviewTitle": "Review your words",
+		"reviewText": "Flashcards scheduled with spaced repetition, from the words you save in lessons."
+	}
+}

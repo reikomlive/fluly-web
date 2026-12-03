@@ -1,0 +1,29 @@
+{
+	"name": "Italiano",
+	"dir": "ltr",
+	"dateLocale": "it-IT",
+	"strings": {
+		"blogSeoTitle": "Blog",
+		"blogSeoDescription": "Gli ultimi consigli, trucchi e approfondimenti per imparare le lingue in modo efficace con Fluly.",
+		"blogHeading": "Idee per imparare le lingue",
+		"blogIntro": "Consigli degli esperti, metodi basati sulla scienza e novità dal team di Fluly.",
+		"readArticle": "Leggi l’articolo",
+		"backToBlog": "Torna al blog",
+		"readIn": "Leggi in",
+		"jumpToPractice": "Mettilo in pratica in una vera lezione",
+		"practiceEyebrow": "Mettilo in pratica",
+		"practiceHeading": "Inizia subito una vera lezione",
+		"practiceLead": "Lezioni gratuite con madrelingua. Tocca qualsiasi parola per vederne il significato mentre ascolti.",
+		"kindVideo": "Video",
+		"kindAudio": "Podcast",
+		"kindText": "Lettura",
+		"minutes": "{n} min",
+		"startLesson": "Inizia la lezione",
+		"liveTitle": "Entra in una stanza dal vivo",
+		"liveText": "Parla con altri studenti e con madrelingua in una piccola stanza vocale.",
+		"browseTitle": "Sfoglia tutte le lezioni",
+		"browseText": "Storie, video e podcast in oltre 100 lingue, ordinati per livello.",
+		"reviewTitle": "Ripassa le tue parole",
+		"reviewText": "Flashcard programmate con la ripetizione dilazionata, dalle parole che salvi nelle lezioni."
+	}
+}

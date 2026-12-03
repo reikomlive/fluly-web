@@ -3,16 +3,28 @@
 	// checked at build time), a live speaking room, and for the spaced-repetition post the flashcard review.
 	// Links into the app load a full document (the app has its own layout and shell).
 	import type { BlogLesson } from '$lib/server/content';
+	import { blogText, type BlogStringKey } from '$lib/blog-i18n';
 
-	let { lessons, review = false }: { lessons: BlogLesson[]; review?: boolean } = $props();
-	const KIND = { video: 'Video', audio: 'Podcast', text: 'Reading' } as const;
+	let { lessons, review = false, locale = 'en' }: { lessons: BlogLesson[]; review?: boolean; locale?: string } = $props();
+	const t = (k: BlogStringKey, vars?: Record<string, string | number>) => blogText(locale, k, vars);
+	const KIND = { video: 'kindVideo', audio: 'kindAudio', text: 'kindText' } as const;
+	// Language names in the reader's language (Spanish, Español, Espagnol...).
+	const names = $derived(new Intl.DisplayNames([locale], { type: 'language' }));
+	const langName = (code: string, fallback: string) => {
+		try {
+			const n = names.of(code);
+			return n ? n[0].toLocaleUpperCase(locale) + n.slice(1) : fallback;
+		} catch {
+			return fallback;
+		}
+	};
 </script>
 
 <section class="practice" id="practice" aria-labelledby="practice-h" data-testid="article-practice">
 	<div class="head">
-		<p class="eyebrow">Put it into practice</p>
-		<h2 id="practice-h">Start a real lesson now</h2>
-		<p class="lead">Free lessons from native speakers. Tap any word for its meaning while you listen.</p>
+		<p class="eyebrow">{t('practiceEyebrow')}</p>
+		<h2 id="practice-h">{t('practiceHeading')}</h2>
+		<p class="lead">{t('practiceLead')}</p>
 	</div>
 
 	<ul class="lessons" role="list">
@@ -21,12 +33,12 @@
 				<a class="lesson" href="/lesson/{encodeURIComponent(l.id)}" data-sveltekit-reload data-testid="article-lesson">
 					<span class="thumb">
 						{#if l.image}<img src={l.image} alt="" loading="lazy" decoding="async" width="320" height="180" referrerpolicy="no-referrer" />{/if}
-						<span class="kind">{KIND[l.kind]}{#if l.minutes}{` · ${l.minutes} min`}{/if}</span>
+						<span class="kind">{t(KIND[l.kind])}{#if l.minutes}{` · ${t('minutes', { n: l.minutes })}`}{/if}</span>
 					</span>
 					<span class="body">
-						<span class="meta"><span class="lang">{l.languageName}</span><span class="lvl">{l.level}</span></span>
+						<span class="meta"><span class="lang">{langName(l.language, l.languageName)}</span><span class="lvl">{l.level}</span></span>
 						<span class="title">{l.title}</span>
-						<span class="go">Start lesson <span aria-hidden="true">&rarr;</span></span>
+						<span class="go">{t('startLesson')} <span aria-hidden="true">&rarr;</span></span>
 					</span>
 				</a>
 			</li>
@@ -39,8 +51,8 @@
 				><svg viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z" /><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" /></svg></span
 			>
 			<span class="at">
-				<strong>Join a live room <span class="dot" aria-hidden="true"></span></strong>
-				<span>Speak with other learners and native speakers in a small voice room.</span>
+				<strong>{t('liveTitle')} <span class="dot" aria-hidden="true"></span></strong>
+				<span>{t('liveText')}</span>
 			</span>
 			<span class="arrow" aria-hidden="true">&rarr;</span>
 		</a>
@@ -48,8 +60,8 @@
 			<a class="action" href="/vocabulary" data-sveltekit-reload data-testid="article-review">
 				<span class="ai" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v4h-4" /></svg></span>
 				<span class="at">
-					<strong>Review your words</strong>
-					<span>Flashcards scheduled with spaced repetition, from the words you save in lessons.</span>
+					<strong>{t('reviewTitle')}</strong>
+					<span>{t('reviewText')}</span>
 				</span>
 				<span class="arrow" aria-hidden="true">&rarr;</span>
 			</a>
@@ -57,8 +69,8 @@
 			<a class="action" href="/home/browse" data-sveltekit-reload data-testid="article-browse">
 				<span class="ai" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h10" /></svg></span>
 				<span class="at">
-					<strong>Browse all lessons</strong>
-					<span>Stories, videos and podcasts in more than 100 languages, sorted by level.</span>
+					<strong>{t('browseTitle')}</strong>
+					<span>{t('browseText')}</span>
 				</span>
 				<span class="arrow" aria-hidden="true">&rarr;</span>
 			</a>

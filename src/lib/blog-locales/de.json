@@ -1,0 +1,29 @@
+{
+	"name": "Deutsch",
+	"dir": "ltr",
+	"dateLocale": "de-DE",
+	"strings": {
+		"blogSeoTitle": "Blog",
+		"blogSeoDescription": "Aktuelle Tipps, Tricks und Erkenntnisse, wie du mit Fluly Sprachen effektiv lernst.",
+		"blogHeading": "Wissen rund ums Sprachenlernen",
+		"blogIntro": "Expertentipps, wissenschaftlich fundierte Methoden und Neuigkeiten vom Fluly-Team.",
+		"readArticle": "Artikel lesen",
+		"backToBlog": "Zurück zum Blog",
+		"readIn": "Lesen auf",
+		"jumpToPractice": "Übe das in einer echten Lektion",
+		"practiceEyebrow": "In die Praxis umsetzen",
+		"practiceHeading": "Starte jetzt eine echte Lektion",
+		"practiceLead": "Kostenlose Lektionen von Muttersprachlern. Tippe beim Zuhören auf ein Wort, um seine Bedeutung zu sehen.",
+		"kindVideo": "Video",
+		"kindAudio": "Podcast",
+		"kindText": "Lesen",
+		"minutes": "{n} Min.",
+		"startLesson": "Lektion starten",
+		"liveTitle": "Einem Live-Raum beitreten",
+		"liveText": "Sprich in einem kleinen Sprachraum mit anderen Lernenden und Muttersprachlern.",
+		"browseTitle": "Alle Lektionen ansehen",
+		"browseText": "Geschichten, Videos und Podcasts in über 100 Sprachen, nach Niveau sortiert.",
+		"reviewTitle": "Deine Wörter wiederholen",
+		"reviewText": "Karteikarten mit verteilter Wiederholung, aus den Wörtern, die du in Lektionen speicherst."
+	}
+}

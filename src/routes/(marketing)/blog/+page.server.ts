@@ -1,11 +1,3 @@
-import { getBlogPosts } from '$lib/server/content';
+import { blogIndexData } from '$lib/server/blog-pages';
 
-export const load = async () => ({
-	posts: (await getBlogPosts()).map((p) => ({
-		id: p.id,
-		title: p.title,
-		excerpt: p.excerpt,
-		date: p.date.toISOString(),
-		image: p.image
-	}))
-});
+export const load = () => blogIndexData('en');

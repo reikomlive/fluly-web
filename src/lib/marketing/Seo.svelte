@@ -10,6 +10,10 @@
 		publishDate?: Date;
 		excerpt?: string;
 		slug?: string;
+		/** The page language (BCP 47), for og:locale and the article's inLanguage. */
+		lang?: string;
+		/** hreflang links to the page in other languages (each version lists every version, itself included, and x-default). */
+		alternates?: Array<{ hreflang: string; href: string }>;
 	}
 
 	const SITE = 'https://fluly.io';
@@ -19,8 +23,12 @@
 		isBlogPost = false,
 		publishDate,
 		excerpt,
-		slug
+		slug,
+		lang = 'en',
+		alternates = []
 	}: Props = $props();
+	const OG_LOCALES: Record<string, string> = { en: 'en_US', de: 'de_DE', es: 'es_ES', fr: 'fr_FR', it: 'it_IT', pt: 'pt_BR' };
+	const ogLocale = $derived(OG_LOCALES[lang] ?? lang.replace('-', '_'));
 
 	const siteTitle = $derived(`${title} | Fluly`);
 	const blogPostUrl = $derived(
@@ -62,6 +70,7 @@
 					image: 'https://fluly.io/images/fluly-home-lessons.webp',
 					datePublished: publishDateISO,
 					url: blogPostUrl,
+					inLanguage: lang,
 					author: { '@type': 'Organization', name: 'Fluly', url: 'https://fluly.io' },
 					publisher: { '@type': 'Organization', name: 'Fluly', url: 'https://fluly.io' }
 				}
@@ -76,9 +85,12 @@
 	<title>{siteTitle}</title>
 	<meta name="description" content={description} />
 	<link rel="canonical" href={canonicalURL} />
+	{#each alternates as a (a.hreflang)}<link rel="alternate" hreflang={a.hreflang} href={a.href} />{/each}
 	<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 
 	<meta property="og:type" content="website" />
+	<meta property="og:locale" content={ogLocale} />
+	{#each alternates.filter((a) => a.hreflang !== lang && a.hreflang !== 'x-default') as a (a.hreflang)}<meta property="og:locale:alternate" content={OG_LOCALES[a.hreflang] ?? a.hreflang} />{/each}
 	<meta property="og:url" content={ogUrl} />
 	<meta property="og:title" content={siteTitle} />
 	<meta property="og:description" content={description} />

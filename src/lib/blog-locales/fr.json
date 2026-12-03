@@ -1,0 +1,29 @@
+{
+	"name": "Français",
+	"dir": "ltr",
+	"dateLocale": "fr-FR",
+	"strings": {
+		"blogSeoTitle": "Blog",
+		"blogSeoDescription": "Les derniers conseils, astuces et analyses pour apprendre les langues efficacement avec Fluly.",
+		"blogHeading": "Bien apprendre les langues",
+		"blogIntro": "Conseils d’experts, méthodes fondées sur la science et nouveautés de l’équipe Fluly.",
+		"readArticle": "Lire l’article",
+		"backToBlog": "Retour au blog",
+		"readIn": "Lire en",
+		"jumpToPractice": "Mettez-le en pratique dans une vraie leçon",
+		"practiceEyebrow": "Passez à la pratique",
+		"practiceHeading": "Commencez une vraie leçon maintenant",
+		"practiceLead": "Des leçons gratuites par des locuteurs natifs. Touchez n’importe quel mot pour voir sa signification pendant l’écoute.",
+		"kindVideo": "Vidéo",
+		"kindAudio": "Podcast",
+		"kindText": "Lecture",
+		"minutes": "{n} min",
+		"startLesson": "Commencer la leçon",
+		"liveTitle": "Rejoindre un salon en direct",
+		"liveText": "Parlez avec d’autres apprenants et des locuteurs natifs dans un petit salon vocal.",
+		"browseTitle": "Voir toutes les leçons",
+		"browseText": "Histoires, vidéos et podcasts dans plus de 100 langues, classés par niveau.",
+		"reviewTitle": "Révisez vos mots",
+		"reviewText": "Des cartes mémoire planifiées par répétition espacée, à partir des mots que vous enregistrez en leçon."
+	}
+}

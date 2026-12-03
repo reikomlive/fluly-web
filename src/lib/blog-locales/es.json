@@ -1,0 +1,29 @@
+{
+	"name": "Español",
+	"dir": "ltr",
+	"dateLocale": "es-ES",
+	"strings": {
+		"blogSeoTitle": "Blog",
+		"blogSeoDescription": "Los últimos consejos, trucos e ideas para aprender idiomas de forma eficaz con Fluly.",
+		"blogHeading": "Ideas para aprender idiomas",
+		"blogIntro": "Consejos de expertos, métodos respaldados por la ciencia y novedades del equipo de Fluly.",
+		"readArticle": "Leer artículo",
+		"backToBlog": "Volver al blog",
+		"readIn": "Leer en",
+		"jumpToPractice": "Practícalo en una lección real",
+		"practiceEyebrow": "Ponlo en práctica",
+		"practiceHeading": "Empieza una lección real ahora",
+		"practiceLead": "Lecciones gratuitas de hablantes nativos. Toca cualquier palabra para ver su significado mientras escuchas.",
+		"kindVideo": "Vídeo",
+		"kindAudio": "Pódcast",
+		"kindText": "Lectura",
+		"minutes": "{n} min",
+		"startLesson": "Empezar lección",
+		"liveTitle": "Únete a una sala en vivo",
+		"liveText": "Habla con otros estudiantes y con hablantes nativos en una pequeña sala de voz.",
+		"browseTitle": "Ver todas las lecciones",
+		"browseText": "Historias, vídeos y pódcasts en más de 100 idiomas, ordenados por nivel.",
+		"reviewTitle": "Repasa tus palabras",
+		"reviewText": "Tarjetas programadas con repetición espaciada, a partir de las palabras que guardas en las lecciones."
+	}
+}
