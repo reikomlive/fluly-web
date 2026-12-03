@@ -1,6 +1,7 @@
 <script lang="ts">
 	// The app home: today's lesson, continue, for you and the content rows, ranked with the ported
 	// recommendation engine. Browser-rendered, personalised for guests (shared preference keys) and signed-in people.
+	import SkeletonCards from '$lib/ui/SkeletonCards.svelte';
 	import { onMount } from 'svelte';
 	import { SECTIONS, toRec, type LessonCard, type Section } from '$lib/domain/card';
 		import { getLangCode } from '$lib/domain/language';
@@ -164,7 +165,7 @@
 	{/if}
 
 	{#if !loaded}
-		<p class="status" role="status">{t('Loading...')}</p>
+		<SkeletonCards count={8} testid="home-skeleton" />
 	{:else if empty}
 		<p class="status" role="status" data-testid="no-content">{t('No lessons yet for this language. Try another language.')}</p>
 	{:else}

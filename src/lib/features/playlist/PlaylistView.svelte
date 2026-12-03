@@ -3,6 +3,7 @@
 	//   /playlist/<section>      a catalog section (guided, audio, stories, native, other) for the learner's language, "Load more" pages of 50
 	//   /playlist/<playlist id>  one of the signed-in person's playlists (users/{uid}/playlists/{id}.lessonIds, in stored order)
 	// Optional ?lang=<code> picks the catalog language and ?ids=a,b,c keeps only those lessons, in that order. Each lesson opens in the reader.
+	import SkeletonCards from '$lib/ui/SkeletonCards.svelte';
 	import { page } from '$app/state';
 	import { toCard, type LessonCard, type Section } from '$lib/domain/card';
 	import { parseLesson } from '$lib/domain/lesson';
@@ -202,7 +203,7 @@
 		<p class="muted" role="status" data-testid="pl-missing">{t('This playlist was not found.')}</p>
 		<a href="/library">{t('Library')}</a>
 	{:else if state_ === 'loading'}
-		<p class="muted" role="status">{t('Loading...')}</p>
+		<SkeletonCards count={4} testid="playlist-skeleton" />
 	{:else}
 		<p class="muted" data-testid="pl-count">{shown.length} {t('Lessons')}</p>
 		{#if shown.length > 0}

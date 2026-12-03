@@ -57,3 +57,20 @@ html:has(.lesson .media[data-media]:not([data-collapsed])) {
 @media (prefers-reduced-motion: reduce) {
 	.lesson .text[data-mode='sentence'] p[aria-current='true'] { animation: none; }
 }
+
+/* The opened video frame shimmers until the player draws over it. */
+.lesson .media[data-media] > * { position: relative; z-index: 1; }
+.lesson .media[data-media]:not([data-collapsed]):not(:has(iframe, video))::before {
+	content: '';
+	position: absolute;
+	inset: 0;
+	background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--c-surface) 55%, transparent), transparent);
+	transform: translateX(-100%);
+	animation: fluly-media-shine 1.4s ease-in-out infinite;
+}
+@keyframes fluly-media-shine {
+	to { transform: translateX(100%); }
+}
+@media (prefers-reduced-motion: reduce) {
+	.lesson .media[data-media]::before { animation: none; }
+}

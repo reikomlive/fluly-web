@@ -25,12 +25,16 @@
 	$effect(() => knownWords.watch(tileEl, card));
 	const known = $derived(knownWords.stats(card.id));
 	const minutes = $derived(card.durationSeconds ? Math.max(1, Math.round(card.durationSeconds / 60)) : null);
+	/** The picture has arrived (or failed): stop the shimmer and fade it in. */
+	function shown(e: Event): void {
+		(e.currentTarget as HTMLElement).parentElement?.setAttribute('data-ready', '');
+	}
 </script>
 
 <div class="wrap">
 <a class="tile" href={`/lesson/${encodeURIComponent(card.id)}`} bind:this={tileEl} data-testid="lesson-card">
 	<span class="thumb">
-		{#if cardImage(card)}<img src={cardImage(card)} alt="" loading="lazy" decoding="async" width="320" height="180" />{/if}
+		{#if cardImage(card)}<img src={cardImage(card)} alt="" loading="lazy" decoding="async" width="320" height="180" onload={shown} onerror={shown} />{/if}
 		<span class="badge-kind" aria-hidden="true">{kind}</span>
 	</span>
 	<span class="body">
@@ -130,6 +134,35 @@
 		aspect-ratio: 16 / 9;
 		background: var(--c-surface-subtle);
 		overflow: hidden;
+	}
+	/* Until the picture arrives: a soft shimmer (a transformed highlight, no repaint) and a fade-in once it is there. */
+	.thumb:has(img):not([data-ready])::before {
+		content: '';
+		position: absolute;
+		inset: 0;
+		background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--c-surface) 70%, transparent), transparent);
+		transform: translateX(-100%);
+		animation: thumb-shine 1.4s ease-in-out infinite;
+	}
+	.thumb img {
+		opacity: 0;
+		transition: opacity 220ms ease-out;
+	}
+	.thumb[data-ready] img {
+		opacity: 1;
+	}
+	@keyframes thumb-shine {
+		to {
+			transform: translateX(100%);
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.thumb::before {
+			animation: none !important;
+		}
+		.thumb img {
+			transition: none;
+		}
 	}
 	img {
 		inline-size: 100%;

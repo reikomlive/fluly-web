@@ -1,6 +1,7 @@
 <script lang="ts">
 	// Library (screens/library/library_screen.dart): only what the person saved or made: playlists, imported lessons, saved stories
 	// and favourite videos for the language. Discovering lessons happens on Home (and its "All lessons" page).
+	import SkeletonCards from '$lib/ui/SkeletonCards.svelte';
 	import { AVAILABLE_LANGUAGES } from '$lib/domain/language-data';
 	import { i18n } from '$lib/state/i18n.svelte';
 	import { session } from '$lib/state/session.svelte';
@@ -47,7 +48,7 @@
 			<Button variant="primary" onclick={() => (signInOpen = true)} data-testid="library-signin">{t('Create Account to Save lessons')}</Button>
 		</section>
 	{:else}
-		<p class="sub" role="status">{t('Loading...')}</p>
+		<SkeletonCards count={4} testid="library-skeleton" />
 	{/if}
 </section>
 {#if signInOpen}<SignInDialog onclose={() => (signInOpen = false)} />{/if}

@@ -2,6 +2,7 @@
 	// Browse (reached from Home): every lesson for the language by type. The bundled catalog by section (pages of 50, "Load more"
 	// keeps focus) and public Firestore lessons (limit 50 with a cursor). Home is where content is discovered; the Library holds
 	// only the person's own lessons, as in Flutter (library_screen.dart).
+	import SkeletonCards from '$lib/ui/SkeletonCards.svelte';
 	import { tick } from 'svelte';
 	import { page } from '$app/state';
 	import { SECTIONS, toCard, type CardManifest, type LessonCard, type Section } from '$lib/domain/card';
@@ -122,6 +123,7 @@
 		<div class="list" bind:this={listEl} role="tabpanel" aria-live="polite" data-testid="browse-list">
 			{#each current as c (c.id)}<LessonCardTile card={c} />{/each}
 		</div>
+		{#if busy}<SkeletonCards count={current.length === 0 ? 8 : 4} testid="browse-skeleton" />{/if}
 		{#if tab && current.length === 0 && !busy && !failed}
 			<p class="muted" data-testid="empty">{t('No lessons here yet.')}</p>
 		{/if}
@@ -131,7 +133,7 @@
 			<Button onclick={() => more(true)} disabled={busy} data-testid="load-more">{busy ? t('Loading...') : t('Load more')}</Button>
 		{/if}
 	{:else}
-		<p class="muted" role="status">{t('Loading...')}</p>
+		<SkeletonCards count={8} testid="browse-skeleton" />
 	{/if}
 </section>
 

@@ -1,5 +1,6 @@
 <script lang="ts">
 	// My Library (screens/library/library_screen.dart): the signed-in person's own lessons in three sections, above the catalog.
+	import SkeletonCards from '$lib/ui/SkeletonCards.svelte';
 	import { ownCardsFromDocs, sectionOwn } from '$lib/domain/own-lessons';
 	import type { LessonCard } from '$lib/domain/card';
 	import { getBackend } from '$lib/firebase/backend';
@@ -50,7 +51,7 @@
 
 <div class="own" data-testid="own-library">
 	{#if status === 'loading'}
-		<p class="muted" role="status">{t('Loading...')}</p>
+		<SkeletonCards count={4} testid="library-skeleton" />
 	{:else if status === 'failed'}
 		<p role="alert" class="err" data-testid="own-failed">{t('Failed to load lessons')}</p>
 	{:else}
