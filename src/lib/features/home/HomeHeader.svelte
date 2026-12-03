@@ -1,6 +1,6 @@
 <script lang="ts">
 	// The home header (CommonAppBar): the language circle, the level button with the count towards the next vocabulary milestone,
-	// search and the menu. Guests see "Start learning" and a Sign in chip instead of the counter.
+	// search and the menu. Guests see "Start learning" instead of the counter; their Sign in is the guest banner below.
 	import { AVAILABLE_LANGUAGES } from '$lib/domain/language-data';
 	import { levelButtonParts, levelDetails } from '$lib/domain/home-header';
 	import { i18n } from '$lib/state/i18n.svelte';
@@ -45,9 +45,6 @@
 		</span>
 	</button>
 	<span class="grow"></span>
-	{#if !learner.signedIn}
-		<button type="button" class="signin" onclick={onsignin} data-testid="header-signin">{t('Sign in')}</button>
-	{/if}
 	<button type="button" class="icon" class:on={searching} onclick={onsearch} aria-pressed={searching} aria-label={t('Search library')} title={t('Search library')} data-testid="home-search">
 		<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zm10 2-4.3-4.3" /></svg>
 	</button>
@@ -180,40 +177,14 @@
 		stroke-width: 2;
 		stroke-linecap: round;
 	}
-	.signin {
-		min-block-size: 2.5rem;
-		padding-inline: var(--space-4);
-		font: inherit;
-		font-weight: 700;
-		font-size: 0.9rem;
-		color: var(--c-accent-text);
-		background: var(--c-accent-grad);
-		border: 0;
-		border-radius: 999px;
-		box-shadow: var(--c-glow);
-		cursor: pointer;
-		transition:
-			filter var(--duration-fast) var(--ease-out),
-			transform var(--duration-fast) var(--ease-out);
-	}
-	.signin:hover {
-		filter: brightness(1.08);
-	}
-	.signin:active {
-		transform: scale(0.97);
-	}
 	.circle:focus-visible,
 	.icon:focus-visible,
-	.level:focus-visible,
-	.signin:focus-visible {
+	.level:focus-visible {
 		outline: 2px solid var(--c-focus);
 		outline-offset: 2px;
 	}
-	/* Phones: the guest banner below already has Sign in, and the level name gives way before anything overflows. */
+	/* Phones: the level name gives way before anything overflows. */
 	@media (max-width: 40rem) {
-		.signin {
-			display: none;
-		}
 		.bar {
 			gap: var(--space-2);
 		}
@@ -226,8 +197,7 @@
 	@media (prefers-reduced-motion: reduce) {
 		.circle,
 		.icon,
-		.level,
-		.signin {
+		.level {
 			transition: none;
 		}
 	}

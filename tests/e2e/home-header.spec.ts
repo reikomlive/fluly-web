@@ -35,13 +35,15 @@ test.describe('home header', () => {
 		await expect(page.getByTestId('header-signin')).toHaveCount(0);
 	});
 
-	test('guest: "Start learning" and a Sign in chip that opens the sign-in dialog', async ({ page }) => {
+	test('guest: "Start learning"; one Sign in (the banner), none in the header', async ({ page }) => {
 		await seedFake(page, { sessionUid: null, users: {} });
 		await guest(page);
 		await mockLang(page, 'fr', [card('a1_story', 'fr')]);
 		await page.goto('/home');
 		await expect(page.getByTestId('words-goal')).toHaveText('Start learning');
-		await page.getByTestId('header-signin').click();
+		await expect(page.getByTestId('header-signin')).toHaveCount(0);
+		await expect(page.getByRole('button', { name: 'Sign in' })).toHaveCount(1);
+		await page.getByTestId('guest-banner').getByRole('button', { name: 'Sign in' }).click();
 		await expect(page.locator('dialog[open]')).toBeVisible();
 	});
 
