@@ -14,6 +14,7 @@ test.describe('the blog in many languages', () => {
 		await expect(page.locator('link[rel="alternate"][hreflang="de"]')).toHaveAttribute('href', new RegExp(`/de/blog/${slug}$`));
 		// Header, footer and call to action are in French too.
 		await expect(page.locator('.site-header')).toContainText('Tarifs');
+		await expect(page.locator('.site-header a[href="/community"]')).toHaveText('Groupes');
 		await expect(page.locator('.site-footer')).toContainText('Politique de confidentialité');
 		await expect(page.locator('.site-header a', { hasText: 'Blog' })).toHaveAttribute('href', '/fr/blog');
 	});
@@ -37,6 +38,7 @@ test.describe('the blog in many languages', () => {
 		await page.goto('/blog');
 		await expect(page.locator('html')).toHaveAttribute('lang', 'en');
 		await expect(page.locator('.site-header')).toContainText('Pricing');
+		await expect(page.locator('.site-header a[href="/community"]')).toHaveText('Groups');
 	});
 
 	test('an unknown language is not a page', async ({ page }) => {

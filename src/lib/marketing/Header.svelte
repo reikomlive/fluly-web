@@ -6,7 +6,7 @@
   // code), the current tab is styled from one data attribute, and one delegated click handler runs the mobile menu.
   // Translated blog pages pass their language's labels (headerLabels in $lib/blog-i18n); the app and English pages use these.
   interface Labels { locale: string; learn: string; features: string; blog: string; blogHref: string; languages: string; community: string; pricing: string; about: string }
-  const EN: Labels = { locale: 'en', learn: 'Learn', features: 'Features', blog: 'Blog', blogHref: '/blog', languages: 'Languages', community: 'Community', pricing: 'Pricing', about: 'About' };
+  const EN: Labels = { locale: 'en', learn: 'Learn', features: 'Features', blog: 'Blog', blogHref: '/blog', languages: 'Languages', community: 'Groups', pricing: 'Pricing', about: 'About' };
   let { inApp = false, current = '', labels = EN }: { inApp?: boolean; current?: string; labels?: Labels } = $props();
   // The language guide menu: names in the page's language (Intl, no strings to ship).
   const GUIDES = [['english', 'en', '🇬🇧'], ['french', 'fr', '🇫🇷'], ['spanish', 'es', '🇪🇸'], ['german', 'de', '🇩🇪'], ['italian', 'it', '🇮🇹'], ['portuguese', 'pt', '🇧🇷'], ['russian', 'ru', '🇷🇺'], ['chinese', 'zh', '🇨🇳'], ['japanese', 'ja', '🇯🇵'], ['korean', 'ko', '🇰🇷'], ['arabic', 'ar', '🇸🇦'], ['hindi', 'hi', '🇮🇳'], ['swahili', 'sw', '🇰🇪']] as const;
