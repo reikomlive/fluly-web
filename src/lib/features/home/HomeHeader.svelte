@@ -26,8 +26,9 @@
 	// On Learn screens the row lives in the site header (Header.svelte's #learn-header-slot), so the app shows one top bar.
 	// The row is moved there; its wrapper stays here, so Svelte's own clean-up is unaffected, and the row is removed with it.
 	let docked = $state(false);
-	function dock(node: HTMLElement) {
-		const slot = document.getElementById('learn-header-slot');
+	/** `slot`: learn-header-start (in front of the tab links) or learn-header-slot (the end of the header). */
+	function dock(node: HTMLElement, slotId: string) {
+		const slot = document.getElementById(slotId);
 		if (!slot) return;
 		slot.appendChild(node);
 		docked = true;
@@ -45,7 +46,7 @@
 </script>
 
 <div class="dock-host">
-<div class="bar" class:docked use:dock role="group" aria-label={t('Learning')} data-testid="home-header">
+<div class="bar" class:docked use:dock={'learn-header-start'} role="group" aria-label={t('Learning')} data-testid="home-header">
 	<button type="button" class="circle" onclick={() => (languageOpen = true)} aria-label={t('Change language')} title={t('Change language')} data-testid="change-language">
 		<span data-testid="language-code">{learner.language.toUpperCase()}</span>
 	</button>
@@ -60,7 +61,9 @@
 			{:else}&nbsp;{/if}
 		</span>
 	</button>
+</div>
 	<span class="grow"></span>
+	<div class="bar" class:docked use:dock={'learn-header-slot'} data-testid="home-header-tools">
 	<button type="button" class="icon" class:on={searching} onclick={onsearch} aria-pressed={searching} aria-label={t('Search library')} title={t('Search library')} data-testid="home-search">
 		<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zm10 2-4.3-4.3" /></svg>
 	</button>
@@ -82,7 +85,11 @@
 {/if}
 
 <style>
-	.dock-host:empty {
+	.dock-host {
+		display: flex;
+		align-items: center;
+	}
+	.dock-host:not(:has(.bar)) {
 		display: none;
 	}
 	/* In the dark site header: light text, glassy circles, a little smaller. */
@@ -130,6 +137,11 @@
 		color: #fff;
 		background: rgba(255, 255, 255, 0.08);
 		border-color: rgba(255, 255, 255, 0.18);
+	}
+	@media (min-width: 48.0625rem) and (max-width: 73.75rem) {
+		.docked .name {
+			display: none;
+		}
 	}
 	@media (max-width: 30rem) {
 		.docked .name {

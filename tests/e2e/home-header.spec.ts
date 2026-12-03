@@ -228,13 +228,20 @@ test.describe('menu', () => {
 		for (const [w, h] of [[1280, 800], [360, 740]] as const) {
 			await page.setViewportSize({ width: w, height: h });
 			await page.goto('/home');
-			const row = page.locator('header.site-header [data-testid="home-header"]');
-			await expect(row).toBeVisible();
-			for (const id of ['change-language', 'level-button', 'home-search', 'home-menu']) await expect(row.getByTestId(id)).toBeVisible();
+			const bar = page.locator('header.site-header');
+			for (const id of ['change-language', 'level-button', 'home-search', 'home-menu']) await expect(bar.getByTestId(id)).toBeVisible();
+			const x = async (id: string) => (await bar.getByTestId(id).boundingBox())!.x;
+			if (w === 1280) {
+				// Fluly, the selector, the tab links, then search and the menu
+				const learn = (await bar.getByRole('link', { name: 'Learn' }).boundingBox())!.x;
+				expect(await x('level-button')).toBeLessThan(learn);
+				expect(learn).toBeLessThan(await x('home-search'));
+			}
+			expect(await x('change-language')).toBeLessThan(await x('home-search'));
 			expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 		}
 		await page.getByTestId('tab-library').click();
 		await expect(page).toHaveURL(/\/library$/);
-		await expect(page.locator('[data-testid="home-header"]')).toHaveCount(0);
+		await expect(page.locator('[data-testid="home-header"], [data-testid="home-header-tools"]')).toHaveCount(0);
 	});
 });

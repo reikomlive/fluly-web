@@ -22,6 +22,7 @@
 <header class="site-header" class:in-app={inApp} class:menu-open={open} data-current={current}>
   <div class="header-content">
     <a href="/" class="logo" data-sveltekit-reload>Fluly</a>
+    {#if inApp}<div class="app-slot app-slot-start" id="learn-header-start"></div>{/if}
     <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
     <nav class="main-nav" class:active={open} id="mobileMenu" aria-label="Site" data-sveltekit-reload onclick={navClick}>
       <ul>
@@ -138,6 +139,51 @@
       margin-inline: 0.5rem;
     }
   }
+  /* Home's language and level selector sits in front of the tab links (logo, selector, links, then search and menu at the end). */
+  @media (min-width: 769px) {
+    .site-header.in-app .header-content:has(.app-slot-start:not(:empty)) {
+      display: flex;
+      gap: 1.75rem;
+    }
+    .site-header.in-app .header-content:has(.app-slot-start:not(:empty)) .app-slot:not(.app-slot-start) {
+      margin-inline-start: auto;
+    }
+    .site-header.in-app .app-slot-start {
+      margin-inline-start: -0.5rem;
+    }
+    .site-header.in-app .header-content:has(.app-slot-start:not(:empty)) .logo {
+      flex: none;
+      white-space: nowrap;
+    }
+  }
+  @media (min-width: 769px) and (max-width: 900px) {
+    .site-header.in-app .header-content:has(.app-slot-start:not(:empty)) {
+      gap: 0.6rem;
+      padding-inline: 0.875rem;
+    }
+    .site-header.in-app .header-content:has(.app-slot-start:not(:empty)) .main-nav ul {
+      gap: 0.75rem !important;
+    }
+    .site-header.in-app .header-content:has(.app-slot-start:not(:empty)) .main-nav a {
+      font-size: 0.875rem;
+    }
+  }
+  /* Medium screens: tighter spacing so the selector, the links and the tools share one line. */
+  @media (min-width: 769px) and (max-width: 1180px) {
+    .site-header.in-app .header-content:has(.app-slot-start:not(:empty)) {
+      gap: 1rem;
+    }
+    .site-header.in-app .header-content:has(.app-slot-start:not(:empty)) .main-nav ul {
+      gap: 1.1rem;
+    }
+  }
+  @media (max-width: 768px) {
+    .site-header.in-app .app-slot-start {
+      flex: none;
+      margin-inline: 0.5rem 0;
+    }
+  }
+
   /* The Home menu's popover opens from the header: lift the header over the app's bars while it is open. */
   .site-header.in-app:has(.app-slot [aria-expanded='true']) {
     z-index: 50;
