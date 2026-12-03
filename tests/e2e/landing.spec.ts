@@ -40,6 +40,17 @@ test.describe('landing page at /', () => {
 		await expect(page).toHaveURL(/\/home$/);
 	});
 
+	test('signed in: "Fluly home" in the learn area opens the landing page instead of bouncing back to /home', async ({ page }) => {
+		await seedFake(page, { sessionUid: 'u1', users: { u1: { email: 'ana@example.com', profile: done } } });
+		await page.addInitScript(() => localStorage.setItem('fluly_web.signed_in', '1'));
+		await page.goto('/home');
+		await page.getByTestId('tab-site').click();
+		await expect(page).toHaveURL(/\/$/);
+		await page.waitForTimeout(400);
+		await expect(page).toHaveURL(/\/$/);
+		await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+	});
+
 	test('/?tab=library becomes /home?tab=library (old Flutter link) even without a hint', async ({ page }) => {
 		await seedFake(page, { sessionUid: 'u1', users: { u1: { email: 'ana@example.com', profile: done } } });
 		const seen: string[] = [];

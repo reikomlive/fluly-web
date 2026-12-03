@@ -8,9 +8,11 @@
 </script>
 
 <svelte:head>
-	<!-- Signed-in people skip the landing page. Reads only the non-sensitive hint written at sign-in and removed at
-	     sign-out (no uid, no token) and runs before first paint. Old app links /?tab=X also move to /home?tab=X. -->
-	{@html `<script>(function(){try{var q=location.search,t=/[?&]tab=/.test(q);if(t||localStorage.getItem('fluly_web.signed_in')==='1'){location.replace('/home'+(t?q:''));}}catch(e){}})();<` + `/script>`}
+	<!-- Signed-in people who arrive from outside (a typed address, a bookmark, another site) skip the landing page. A link
+	     inside Fluly ("Fluly home", the logo, "Go to Fluly") has a same-site referrer and shows the page they asked for.
+	     Reads only the non-sensitive hint written at sign-in and removed at sign-out (no uid, no token) and runs before
+	     first paint. Old app links /?tab=X always move to /home?tab=X. -->
+	{@html `<script>(function(){try{var q=location.search,t=/[?&]tab=/.test(q),o=document.referrer.indexOf(location.origin+'/')===0;if(t||(!o&&localStorage.getItem('fluly_web.signed_in')==='1')){location.replace('/home'+(t?q:''));}}catch(e){}})();<` + `/script>`}
 </svelte:head>
 
 <Seo title="Learn any Language Fast & Free | Immersion Method" />
