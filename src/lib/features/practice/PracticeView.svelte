@@ -90,15 +90,16 @@
 			words = learningWords(items, language, 3);
 			dialogWords = [...new Set(learningWords(items, language, 4))].slice(0, 40);
 			try {
-				const [help, community] = await Promise.all([
+				const [help, community, mine] = await Promise.all([
 					backend.getPracticePosts({ kind: 'help', language: native }, null),
-					backend.getPracticePosts({ kind: 'community', language, words }, null)
+					backend.getPracticePosts({ kind: 'community', language, words }, null),
+					myPosts(backend)
 				]);
 				cursorHelp = help.next;
 				cursorCommunity = community.next;
 				moreHelp = help.next !== null;
 				moreCommunity = community.next !== null;
-				posts = mergePosts(help.items.map((d) => parsePracticePost(d.id, d.data)), community.items.map((d) => parsePracticePost(d.id, d.data)));
+				posts = mergePosts(help.items.map((d) => parsePracticePost(d.id, d.data)), community.items.map((d) => parsePracticePost(d.id, d.data)), mine);
 			} catch {
 				failed = true;
 			}
@@ -156,12 +157,23 @@
 		busy = false;
 	}
 
+	// The community list only has posts using one of the learner's words, so a person's own new post can be missing from it: their latest posts
+	// in the language they are learning are always added.
+	async function myPosts(backend: Awaited<ReturnType<typeof getBackend>>): Promise<PracticePost[]> {
+		try {
+			const r = await backend.getPracticePosts({ kind: 'mine', uid: me }, null);
+			return r.items.map((d) => parsePracticePost(d.id, d.data)).filter((p) => p.language === language);
+		} catch {
+			return [];
+		}
+	}
+
 	async function refresh() {
 		const backend = await getBackend();
-		const [help, community] = await Promise.all([backend.getPracticePosts({ kind: 'help', language: native }, null), backend.getPracticePosts({ kind: 'community', language, words }, null)]);
+		const [help, community, mine] = await Promise.all([backend.getPracticePosts({ kind: 'help', language: native }, null), backend.getPracticePosts({ kind: 'community', language, words }, null), myPosts(backend)]);
 		cursorHelp = help.next;
 		cursorCommunity = community.next;
-		posts = mergePosts(help.items.map((d) => parsePracticePost(d.id, d.data)), community.items.map((d) => parsePracticePost(d.id, d.data)));
+		posts = mergePosts(help.items.map((d) => parsePracticePost(d.id, d.data)), community.items.map((d) => parsePracticePost(d.id, d.data)), mine);
 	}
 
 	let stopCorrections = () => {};

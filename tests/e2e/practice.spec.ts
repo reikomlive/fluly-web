@@ -27,7 +27,18 @@ test.describe('/practice', () => {
 		await expect(page.getByTestId('pr-delete')).toHaveCount(1);
 		await expect(page.getByTestId('pr-correct')).toHaveCount(2);
 		const log = (await fake(page)).practiceLog.filter((x: any) => x.op === 'getPracticePosts').map((x: any) => x.args.q.kind);
-		expect(log).toEqual(['help', 'community']);
+		expect(log).toEqual(['help', 'community', 'mine']);
+	});
+	test('my new post shows after publishing, even when it uses none of my words', async ({ page }) => {
+		const w = { word: 'pomme', translation: 'apple', language: 'fr', status: 1, lastReviewed: { seconds: 1, nanoseconds: 0 }, createdAt: { seconds: 1, nanoseconds: 0 } };
+		await seedFake(page, base({ vocab: { u1: { p: w } }, practicePosts: [post('help1', { language: 'en', createdAt: ts(50) })] }));
+		await page.goto('/practice');
+		await expect(page.getByTestId('pr-post')).toHaveCount(1);
+		await page.getByTestId('pr-new').click();
+		await page.getByTestId('pr-text').fill('Bonjour tout le monde');
+		await page.getByTestId('pr-publish').click();
+		await expect(page.getByTestId('pr-message')).toHaveText('Post published successfully!');
+		await expect(page.getByTestId('pr-post').locator('.content').first()).toHaveText('Bonjour tout le monde');
 	});
 	test('load more pages 10 at a time', async ({ page }) => {
 		const many = Array.from({ length: 14 }, (_, i) => post(`h${i}`, { language: 'en', createdAt: ts(1000 - i) }));
