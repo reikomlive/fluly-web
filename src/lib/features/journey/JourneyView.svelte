@@ -107,7 +107,10 @@
 			<p data-testid="jr-greeting">{greeting(session.profile?.displayName ?? '', new Date().getHours())}</p>
 			<p class="small" data-testid="jr-streak-label">{streakStatusLabel(num('streakDays'), practicedToday, new Date())}</p>
 			<p class="pills"><span class="pill" data-testid="jr-streak">🔥 {num('streakDays')}</span> <span class="pill" data-testid="jr-xp">⚡ {num('xp')} XP</span></p>
-			<p class="cta"><a class="btn" href="/progress">{t('See Full Stats')}</a> <a class="btn" href="/leaderboard">{t('Leaderboard')}</a></p>
+			<p class="cta">
+				<a class="hero-btn solid" href="/progress" data-testid="jr-stats"><span aria-hidden="true">📊</span>{t('See Full Stats')}</a>
+				<a class="hero-btn glass" href="/leaderboard" data-testid="jr-leaderboard"><span aria-hidden="true">🏆</span>{t('Leaderboard')}</a>
+			</p>
 		</header>
 
 		<details class="quests" data-testid="jr-quests">
@@ -193,16 +196,50 @@
 		background: rgb(255 255 255 / 0.18);
 		border-radius: 999px;
 	}
-	.btn {
+	/* The hero's own buttons: not the app's .btn, whose surface background would turn them white on white. */
+	.cta {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-2);
+		margin-block-start: var(--space-2);
+	}
+	.hero-btn {
 		display: inline-flex;
+		gap: 0.5rem;
 		align-items: center;
 		min-block-size: 2.75rem;
-		padding: 0 var(--space-4);
-		font-weight: 700;
-		color: #fff;
+		padding: 0 1.15rem;
+		font-weight: 800;
 		text-decoration: none;
-		border: 1px solid rgb(255 255 255 / 0.6);
-		border-radius: var(--radius);
+		border-radius: 999px;
+		transition: transform var(--duration-fast) var(--ease-out), background var(--duration-fast) var(--ease-out), box-shadow var(--duration-base) var(--ease-out);
+	}
+	.hero-btn:hover {
+		transform: translateY(-1px);
+	}
+	.hero-btn:active {
+		transform: scale(0.98);
+	}
+	.hero-btn:focus-visible {
+		outline: 3px solid #fcd34d;
+		outline-offset: 2px;
+	}
+	.hero-btn.solid {
+		color: #3b2a8f;
+		background: #fff;
+		box-shadow: 0 6px 18px rgb(17 16 42 / 0.3);
+	}
+	.hero-btn.solid:hover {
+		box-shadow: 0 10px 24px rgb(17 16 42 / 0.38);
+	}
+	.hero-btn.glass {
+		color: #fff;
+		background: rgb(255 255 255 / 0.14);
+		border: 1px solid rgb(255 255 255 / 0.45);
+		backdrop-filter: blur(4px);
+	}
+	.hero-btn.glass:hover {
+		background: rgb(255 255 255 / 0.24);
 	}
 	.warn {
 		padding: var(--space-3);
