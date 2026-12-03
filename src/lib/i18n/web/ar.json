@@ -714,5 +714,7 @@
  "{name}'s Board": "سبورة {name}",
  "{percent}% confidence": "ثقة {percent}%",
  "{percent}% known": "{percent}٪ معروف",
- "{percent}% to the next vocabulary milestone ({goal})": "{percent}% للوصول إلى محطة المفردات التالية ({goal})"
+ "{percent}% to the next vocabulary milestone ({goal})": "{percent}% للوصول إلى محطة المفردات التالية ({goal})",
+ "Translate Sentence": "ترجمة الجملة",
+ "Hide Translation": "إخفاء الترجمة"
 }

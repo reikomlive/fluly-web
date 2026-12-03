@@ -714,5 +714,7 @@
  "{name}'s Board": "Bảng của {name}",
  "{percent}% confidence": "Độ tin cậy {percent}%",
  "{percent}% known": "Đã biết {percent}%",
- "{percent}% to the next vocabulary milestone ({goal})": "{percent}% đến cột mốc từ vựng tiếp theo ({goal})"
+ "{percent}% to the next vocabulary milestone ({goal})": "{percent}% đến cột mốc từ vựng tiếp theo ({goal})",
+ "Translate Sentence": "Dịch câu",
+ "Hide Translation": "Ẩn bản dịch"
 }

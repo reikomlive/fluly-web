@@ -412,6 +412,56 @@ test.describe('playback', () => {
 		await expect(page.locator('#lesson-text p:visible')).toHaveCount(3);
 	});
 
+	test('sentence mode: Translate Sentence shows MyMemory and Google under the sentence, hides again, and resets on the next sentence', async ({ page }) => {
+		const asked: string[] = [];
+		await page.route('https://translate.googleapis.com/**', (r) => {
+			asked.push(new URL(r.request().url()).searchParams.get('q') ?? '');
+			return r.fulfill({ json: [[['google says', 'x', null, null, 1]], null, 'en'] });
+		});
+		await page.route('https://api.mymemory.translated.net/**', (r) => r.fulfill({ json: { responseData: { translatedText: 'mymemory says' } } }));
+		await page.goto('/lesson/fx_audio_en');
+		await ready(page);
+		await page.getByLabel('Sentence mode').check();
+		const panel = page.getByTestId('sentence-translation');
+		const toggle = panel.getByTestId('sentence-tr-toggle');
+		await expect(toggle).toHaveText('Translate Sentence');
+		// right under the visible sentence card
+		const card = await page.locator('#lesson-text p:visible').boundingBox();
+		const box = await toggle.boundingBox();
+		expect(box!.y).toBeGreaterThan(card!.y + card!.height - 1);
+		await toggle.click();
+		await expect(panel.getByTestId('sentence-tr-mymemory')).toHaveText('mymemory says');
+		await expect(panel.getByTestId('sentence-tr-google')).toHaveText('google says');
+		expect(asked[0]).toBe(await page.locator('#lesson-text p:visible').innerText());
+		await expect(toggle).toHaveText('Hide Translation');
+		await toggle.click();
+		await expect(panel.getByTestId('sentence-tr-google')).toHaveCount(0);
+		await toggle.click();
+		await expect(panel.getByTestId('sentence-tr-google')).toBeVisible();
+		await page.getByRole('button', { name: 'Next sentence' }).click();
+		await expect(panel.getByTestId('sentence-tr-google')).toHaveCount(0);
+		await expect(toggle).toHaveText('Translate Sentence');
+		await page.getByLabel('Sentence mode').uncheck();
+		await expect(panel).toHaveCount(0);
+	});
+
+	test('sentence mode: when no service answers, Retry Translation asks again', async ({ page }) => {
+		let fail = true;
+		await page.route('https://translate.googleapis.com/**', (r) => (fail ? r.fulfill({ status: 500 }) : r.fulfill({ json: [[['back again', 'x', null, null, 1]], null, 'en'] })));
+		await page.route('https://api.mymemory.translated.net/**', (r) => (fail ? r.fulfill({ status: 500 }) : r.fulfill({ json: { responseData: { translatedText: 'back again' } } })));
+		await page.goto('/lesson/fx_audio_en');
+		await ready(page);
+		await page.getByLabel('Sentence mode').check();
+		await page.getByTestId('sentence-tr-toggle').click();
+		const retry = page.getByTestId('sentence-tr-retry');
+		await expect(retry).toHaveText('Retry Translation');
+		fail = false;
+		await retry.click();
+		// the same answer from both services shows once
+		await expect(page.getByTestId('sentence-tr-google')).toHaveText('back again');
+		await expect(page.getByTestId('sentence-tr-mymemory')).toHaveCount(0);
+	});
+
 	test('YouTube lessons load the IFrame API only after Play (thumbnail facade before)', async ({ page }) => {
 		const hits: string[] = [];
 		await page.route('https://www.youtube.com/iframe_api', (r) => {

@@ -714,5 +714,7 @@
  "{name}'s Board": "Tablica: {name}",
  "{percent}% confidence": "Pewność {percent}%",
  "{percent}% known": "{percent}% znane",
- "{percent}% to the next vocabulary milestone ({goal})": "{percent}% do następnego kamienia milowego słownictwa ({goal})"
+ "{percent}% to the next vocabulary milestone ({goal})": "{percent}% do następnego kamienia milowego słownictwa ({goal})",
+ "Translate Sentence": "Przetłumacz zdanie",
+ "Hide Translation": "Ukryj tłumaczenie"
 }

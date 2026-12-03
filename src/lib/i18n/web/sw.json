@@ -714,5 +714,7 @@
  "{name}'s Board": "Ubao wa {name}",
  "{percent}% confidence": "Uhakika wa {percent}%",
  "{percent}% known": "{percent}% inajulikana",
- "{percent}% to the next vocabulary milestone ({goal})": "{percent}% kuelekea hatua inayofuata ya msamiati ({goal})"
+ "{percent}% to the next vocabulary milestone ({goal})": "{percent}% kuelekea hatua inayofuata ya msamiati ({goal})",
+ "Translate Sentence": "Tafsiri sentensi",
+ "Hide Translation": "Ficha tafsiri"
 }

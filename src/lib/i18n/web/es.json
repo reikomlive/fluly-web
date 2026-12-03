@@ -714,5 +714,7 @@
  "{name}'s Board": "Pizarra de {name}",
  "{percent}% confidence": "{percent} % de confianza",
  "{percent}% known": "{percent} % conocido",
- "{percent}% to the next vocabulary milestone ({goal})": "{percent} % hacia el siguiente hito de vocabulario ({goal})"
+ "{percent}% to the next vocabulary milestone ({goal})": "{percent} % hacia el siguiente hito de vocabulario ({goal})",
+ "Translate Sentence": "Traducir oración",
+ "Hide Translation": "Ocultar traducción"
 }

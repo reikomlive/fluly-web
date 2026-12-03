@@ -714,5 +714,7 @@
  "{name}'s Board": "{name}-এর বোর্ড",
  "{percent}% confidence": "{percent}% আত্মবিশ্বাস",
  "{percent}% known": "{percent}% জানা",
- "{percent}% to the next vocabulary milestone ({goal})": "পরবর্তী শব্দভান্ডার মাইলফলকের ({goal}) {percent}%"
+ "{percent}% to the next vocabulary milestone ({goal})": "পরবর্তী শব্দভান্ডার মাইলফলকের ({goal}) {percent}%",
+ "Translate Sentence": "বাক্য অনুবাদ করুন",
+ "Hide Translation": "অনুবাদ লুকান"
 }

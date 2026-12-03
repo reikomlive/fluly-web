@@ -714,5 +714,7 @@
  "{name}'s Board": "{name}のボード",
  "{percent}% confidence": "信頼度 {percent}%",
  "{percent}% known": "{percent}% 既知",
- "{percent}% to the next vocabulary milestone ({goal})": "次の語彙マイルストーン（{goal}）まで {percent}%"
+ "{percent}% to the next vocabulary milestone ({goal})": "次の語彙マイルストーン（{goal}）まで {percent}%",
+ "Translate Sentence": "文を翻訳",
+ "Hide Translation": "翻訳を隠す"
 }

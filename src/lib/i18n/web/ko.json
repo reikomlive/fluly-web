@@ -714,5 +714,7 @@
  "{name}'s Board": "{name}님의 보드",
  "{percent}% confidence": "신뢰도 {percent}%",
  "{percent}% known": "{percent}% 아는 단어",
- "{percent}% to the next vocabulary milestone ({goal})": "다음 어휘 목표({goal})까지 {percent}%"
+ "{percent}% to the next vocabulary milestone ({goal})": "다음 어휘 목표({goal})까지 {percent}%",
+ "Translate Sentence": "문장 번역",
+ "Hide Translation": "번역 숨기기"
 }

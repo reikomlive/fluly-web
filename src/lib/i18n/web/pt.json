@@ -714,5 +714,7 @@
  "{name}'s Board": "Quadro de {name}",
  "{percent}% confidence": "{percent}% de confiança",
  "{percent}% known": "{percent}% conhecido",
- "{percent}% to the next vocabulary milestone ({goal})": "{percent}% até o próximo marco de vocabulário ({goal})"
+ "{percent}% to the next vocabulary milestone ({goal})": "{percent}% até o próximo marco de vocabulário ({goal})",
+ "Translate Sentence": "Traduzir frase",
+ "Hide Translation": "Ocultar tradução"
 }

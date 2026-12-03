@@ -714,5 +714,7 @@
  "{name}'s Board": "Bord van {name}",
  "{percent}% confidence": "{percent}% zekerheid",
  "{percent}% known": "{percent}% bekend",
- "{percent}% to the next vocabulary milestone ({goal})": "{percent}% naar de volgende woordenschatmijlpaal ({goal})"
+ "{percent}% to the next vocabulary milestone ({goal})": "{percent}% naar de volgende woordenschatmijlpaal ({goal})",
+ "Translate Sentence": "Zin vertalen",
+ "Hide Translation": "Vertaling verbergen"
 }

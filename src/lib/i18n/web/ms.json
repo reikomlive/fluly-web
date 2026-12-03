@@ -714,5 +714,7 @@
  "{name}'s Board": "Papan {name}",
  "{percent}% confidence": "Keyakinan {percent}%",
  "{percent}% known": "{percent}% diketahui",
- "{percent}% to the next vocabulary milestone ({goal})": "{percent}% ke pencapaian perbendaharaan kata seterusnya ({goal})"
+ "{percent}% to the next vocabulary milestone ({goal})": "{percent}% ke pencapaian perbendaharaan kata seterusnya ({goal})",
+ "Translate Sentence": "Terjemah ayat",
+ "Hide Translation": "Sembunyikan terjemahan"
 }

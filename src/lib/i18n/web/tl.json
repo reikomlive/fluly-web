@@ -718,5 +718,7 @@
  "{name}'s Board": "Board ni {name}",
  "{percent}% confidence": "{percent}% kumpiyansa",
  "{percent}% known": "{percent}% alam",
- "{percent}% to the next vocabulary milestone ({goal})": "{percent}% patungo sa susunod na milestone ng bokabularyo ({goal})"
+ "{percent}% to the next vocabulary milestone ({goal})": "{percent}% patungo sa susunod na milestone ng bokabularyo ({goal})",
+ "Translate Sentence": "Isalin ang pangungusap",
+ "Hide Translation": "Itago ang salin"
 }

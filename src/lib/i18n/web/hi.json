@@ -714,5 +714,7 @@
  "{name}'s Board": "{name} का बोर्ड",
  "{percent}% confidence": "{percent}% विश्वसनीयता",
  "{percent}% known": "{percent}% ज्ञात",
- "{percent}% to the next vocabulary milestone ({goal})": "अगले शब्दावली पड़ाव ({goal}) तक {percent}%"
+ "{percent}% to the next vocabulary milestone ({goal})": "अगले शब्दावली पड़ाव ({goal}) तक {percent}%",
+ "Translate Sentence": "वाक्य का अनुवाद करें",
+ "Hide Translation": "अनुवाद छिपाएँ"
 }

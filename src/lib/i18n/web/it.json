@@ -714,5 +714,7 @@
  "{name}'s Board": "Lavagna di {name}",
  "{percent}% confidence": "Affidabilità {percent}%",
  "{percent}% known": "{percent}% conosciuto",
- "{percent}% to the next vocabulary milestone ({goal})": "{percent}% verso il prossimo traguardo di vocabolario ({goal})"
+ "{percent}% to the next vocabulary milestone ({goal})": "{percent}% verso il prossimo traguardo di vocabolario ({goal})",
+ "Translate Sentence": "Traduci la frase",
+ "Hide Translation": "Nascondi traduzione"
 }

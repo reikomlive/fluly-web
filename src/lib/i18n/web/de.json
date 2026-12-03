@@ -714,5 +714,7 @@
  "{name}'s Board": "Tafel von {name}",
  "{percent}% confidence": "{percent} % Sicherheit",
  "{percent}% known": "{percent} % bekannt",
- "{percent}% to the next vocabulary milestone ({goal})": "{percent} % bis zum nächsten Wortschatz-Meilenstein ({goal})"
+ "{percent}% to the next vocabulary milestone ({goal})": "{percent} % bis zum nächsten Wortschatz-Meilenstein ({goal})",
+ "Translate Sentence": "Satz übersetzen",
+ "Hide Translation": "Übersetzung ausblenden"
 }

@@ -714,5 +714,7 @@
  "{name}'s Board": "{name} 的白板",
  "{percent}% confidence": "可信度 {percent}%",
  "{percent}% known": "已掌握 {percent}%",
- "{percent}% to the next vocabulary milestone ({goal})": "距离下一个词汇里程碑（{goal}）已完成 {percent}%"
+ "{percent}% to the next vocabulary milestone ({goal})": "距离下一个词汇里程碑（{goal}）已完成 {percent}%",
+ "Translate Sentence": "翻译句子",
+ "Hide Translation": "隐藏翻译"
 }

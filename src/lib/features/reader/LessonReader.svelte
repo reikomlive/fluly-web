@@ -13,6 +13,7 @@
 	import Button from '$lib/ui/Button.svelte';
 	import Icon from '$lib/ui/Icon.svelte';
 	import { ReaderController } from './reader.svelte';
+	import SentenceTranslation from './SentenceTranslation.svelte';
 	import { WordHighlighter } from './highlights';
 	import { hitWord, rangeFor, wordTokens } from './word-hit';
 	import { shouldShowReaderTutorial } from '$lib/domain/tutorial';
@@ -414,6 +415,10 @@
 		};
 	});
 </script>
+
+{#if preferences.sentenceMode && pb.activeIndex >= 0 && view.chunks[pb.activeIndex]}
+	<SentenceTranslation text={view.chunks[pb.activeIndex]} index={pb.activeIndex} source={reader.lang} target={reader.nativeLanguage} />
+{/if}
 
 <nav class="bar" class:min={barMin} aria-label={t('Lesson controls')} data-testid="lesson-bar" bind:this={barEl}>
 	{#if barMin}

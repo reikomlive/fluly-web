@@ -714,5 +714,7 @@
  "{name}'s Board": "Доска: {name}",
  "{percent}% confidence": "Достоверность {percent}%",
  "{percent}% known": "{percent}% знакомо",
- "{percent}% to the next vocabulary milestone ({goal})": "{percent}% до следующей вехи словарного запаса ({goal})"
+ "{percent}% to the next vocabulary milestone ({goal})": "{percent}% до следующей вехи словарного запаса ({goal})",
+ "Translate Sentence": "Перевести предложение",
+ "Hide Translation": "Скрыть перевод"
 }
