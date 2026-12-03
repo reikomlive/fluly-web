@@ -23,13 +23,29 @@
 	let languageOpen = $state(false);
 	let levelOpen = $state(false);
 
+	// On Learn screens the row lives in the site header (Header.svelte's #learn-header-slot), so the app shows one top bar.
+	// The row is moved there; its wrapper stays here, so Svelte's own clean-up is unaffected, and the row is removed with it.
+	let docked = $state(false);
+	function dock(node: HTMLElement) {
+		const slot = document.getElementById('learn-header-slot');
+		if (!slot) return;
+		slot.appendChild(node);
+		docked = true;
+		return {
+			destroy() {
+				node.remove();
+			}
+		};
+	}
+
 	async function pick(code: string) {
 		languageOpen = false;
 		if (code !== learner.language) await changeLanguage(code);
 	}
 </script>
 
-<header class="bar" data-testid="home-header">
+<div class="dock-host">
+<div class="bar" class:docked use:dock role="group" aria-label={t('Learning')} data-testid="home-header">
 	<button type="button" class="circle" onclick={() => (languageOpen = true)} aria-label={t('Change language')} title={t('Change language')} data-testid="change-language">
 		<span data-testid="language-code">{learner.language.toUpperCase()}</span>
 	</button>
@@ -49,7 +65,8 @@
 		<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zm10 2-4.3-4.3" /></svg>
 	</button>
 	<HomeMenu premium={session.profile?.isPremium === true} />
-</header>
+</div>
+</div>
 
 {#if languageOpen}
 	<LanguageDialog
@@ -65,6 +82,74 @@
 {/if}
 
 <style>
+	.dock-host:empty {
+		display: none;
+	}
+	/* In the dark site header: light text, glassy circles, a little smaller. */
+	.bar.docked {
+		gap: var(--space-2);
+		min-block-size: 0;
+		color: #fff;
+	}
+	.docked .grow {
+		display: none;
+	}
+	.docked .circle,
+	.docked .icon {
+		inline-size: 2.375rem;
+		block-size: 2.375rem;
+		color: #fff;
+		background: rgba(255, 255, 255, 0.08);
+		border-color: rgba(255, 255, 255, 0.18);
+		box-shadow: none;
+	}
+	.docked .circle:hover,
+	.docked .icon:hover,
+	.docked .icon.on {
+		color: #fff;
+		background: rgba(168, 157, 255, 0.28);
+		border-color: rgba(168, 157, 255, 0.7);
+	}
+	.docked .level {
+		color: #fff;
+		padding-block: 0.15rem;
+	}
+	.docked .level:hover {
+		background: rgba(255, 255, 255, 0.08);
+	}
+	.docked .top {
+		font-size: 0.9375rem;
+	}
+	.docked .sub {
+		color: #a5b4fc;
+		font-size: 0.75rem;
+	}
+	.docked :global([data-testid='home-menu']:not(.gold)) {
+		inline-size: 2.375rem;
+		block-size: 2.375rem;
+		color: #fff;
+		background: rgba(255, 255, 255, 0.08);
+		border-color: rgba(255, 255, 255, 0.18);
+	}
+	@media (max-width: 30rem) {
+		.docked .name {
+			display: none;
+		}
+		.docked .level {
+			padding-inline: 0.35rem;
+		}
+	}
+	@media (max-width: 22.5rem) {
+		.bar.docked {
+			gap: 0.25rem;
+		}
+		.docked .circle,
+		.docked .icon,
+		.docked :global([data-testid='home-menu']:not(.gold)) {
+			inline-size: 2.125rem;
+			block-size: 2.125rem;
+		}
+	}
 	.bar {
 		display: flex;
 		align-items: center;

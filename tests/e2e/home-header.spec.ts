@@ -221,4 +221,20 @@ test.describe('menu', () => {
 		const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
 		expect(r.violations.map((v) => `${v.id} ${v.nodes.map((n) => n.target).join(' ')}`)).toEqual([]);
 	});
+
+	test('the row (language, level, search, menu) sits in the site header, one top bar, on desktop and phone; it is gone on other screens', async ({ page }) => {
+		await seedFake(page, signedIn());
+		await mockLang(page, 'fr', [card('alpha', 'fr')]);
+		for (const [w, h] of [[1280, 800], [360, 740]] as const) {
+			await page.setViewportSize({ width: w, height: h });
+			await page.goto('/home');
+			const row = page.locator('header.site-header [data-testid="home-header"]');
+			await expect(row).toBeVisible();
+			for (const id of ['change-language', 'level-button', 'home-search', 'home-menu']) await expect(row.getByTestId(id)).toBeVisible();
+			expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+		}
+		await page.getByTestId('tab-library').click();
+		await expect(page).toHaveURL(/\/library$/);
+		await expect(page.locator('[data-testid="home-header"]')).toHaveCount(0);
+	});
 });

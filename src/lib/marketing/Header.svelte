@@ -53,6 +53,8 @@
         <li><a href="/about">About</a></li>
       </ul>
     </nav>
+    <!-- In Learn, Home moves its own row (language, level, search, menu) in here, so the app reads as one bar (HomeHeader). -->
+    {#if inApp}<div class="app-slot" id="learn-header-slot"></div>{/if}
     <button class="mobile-menu-toggle" id="menuToggle" aria-label="Menu" aria-expanded={open} onclick={() => (open = !open)}>
       <span class="hamburger-line"></span>
       <span class="hamburger-line"></span>
@@ -113,6 +115,32 @@
     .site-header.in-app .header-content {
       flex: 1;
     }
+  }
+
+  .app-slot {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+  }
+  .app-slot:empty {
+    display: none;
+  }
+  @media (min-width: 769px) {
+    .app-slot {
+      grid-column: 3;
+      justify-self: end;
+    }
+  }
+  @media (max-width: 768px) {
+    .app-slot {
+      flex: 1;
+      justify-content: flex-end;
+      margin-inline: 0.5rem;
+    }
+  }
+  /* The Home menu's popover opens from the header: lift the header over the app's bars while it is open. */
+  .site-header.in-app:has(.app-slot [aria-expanded='true']) {
+    z-index: 50;
   }
 
   /* ── Layout (self-contained: same box as the marketing .container, so it renders the same without global.css) ── */
