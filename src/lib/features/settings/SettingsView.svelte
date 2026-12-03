@@ -1,5 +1,5 @@
 <script lang="ts">
-	// /settings: appearance, interface language, accessibility, sign out and delete account (SettingsScreen).
+	// /settings: learning experience, appearance, interface language, accessibility, support and data, sign out and delete account (SettingsScreen).
 	// Everything is stored in the shared Flutter preference keys (domain/settings.ts), so the Flutter Web app on the same origin sees it too.
 	import { onMount } from 'svelte';
 	import { AVAILABLE_LANGUAGES } from '$lib/domain/language-data';
@@ -15,6 +15,13 @@
 	import { session, writeSignedInHint } from '$lib/state/session.svelte';
 	import { browserPrefs } from '$lib/storage/prefs';
 	import Button from '$lib/ui/Button.svelte';
+	import Modal from '$lib/ui/Modal.svelte';
+	import Avatar from '$lib/ui/Avatar.svelte';
+	import { goto } from '$app/navigation';
+	import { languageFlag } from '$lib/domain/flags';
+	import type { PublicUserCard } from '$lib/domain/social';
+	import { changeLanguage, writeProfile } from '../home/home-actions';
+	import { unblockPerson } from '../safety/safety';
 
 	const t = i18n.t;
 	let s = $state<Settings | null>(null);
@@ -25,6 +32,99 @@
 	let deleting = $state(false);
 
 	onMount(() => (s = loadSettings(browserPrefs())));
+
+	// Learning Experience (SettingsDialogs: native / target language, correction style)
+	const STYLES = [
+		{ code: 'gentle', label: 'Gentle', description: 'Correct major mistakes and keep conversation flowing.' },
+		{ code: 'moderate', label: 'Moderate', description: 'Correct mistakes that affect clarity or sound unnatural.' },
+		{ code: 'strict', label: 'Strict', description: 'Point out grammar and word choice errors directly.' },
+		{ code: 'every-mistake', label: 'Perfectionist', description: 'Include stylistic suggestions for native-level precision.' }
+	] as const;
+	const native = $derived((session.profile?.nativeLanguage ?? 'en').toLowerCase());
+	const learning = $derived((session.profile?.currentLanguage ?? '').toLowerCase());
+	const correction = $derived.by(() => {
+		const v = String(session.profile?.doc?.correctionStyle ?? '').toLowerCase();
+		return v === 'informal' ? 'moderate' : STYLES.some((x) => x.code === v) ? v : 'gentle';
+	});
+	const setNative = (code: string) => writeProfile({ nativeLanguage: code });
+	const setCorrection = (code: string) => writeProfile({ correctionStyle: code });
+
+	function retakeOnboarding() {
+		resetOnboarding(browserPrefs());
+		session.touchPreferences();
+		void goto('/onboarding');
+	}
+
+	// Support & Data
+	let blockedOpen = $state(false);
+	let blocked = $state<PublicUserCard[] | null>(null);
+	const blockedIds = $derived(Array.isArray(session.profile?.doc?.blockedUsers) ? (session.profile.doc.blockedUsers as unknown[]).filter((x): x is string => typeof x === 'string') : []);
+	async function openBlocked() {
+		blockedOpen = true;
+		blocked = null;
+		const ids = blockedIds;
+		const cards = ids.length ? await (await getBackend()).getPublicUsers(ids).catch(() => []) : [];
+		blocked = ids.map((id) => cards.find((c) => c.id === id) ?? ({ id, displayName: '', photoUrl: null } as PublicUserCard));
+	}
+	async function unblock(id: string) {
+		if (await unblockPerson(id)) blocked = (blocked ?? []).filter((c) => c.id !== id);
+	}
+
+	let bugOpen = $state(false);
+	let bugTitle = $state('');
+	let bugDesc = $state('');
+	let bugSeverity = $state<'low' | 'medium' | 'high' | 'critical'>('low');
+	let bugBusy = $state(false);
+	let bugMsg = $state('');
+	let bugFailed = $state(false);
+	async function sendBug(e: SubmitEvent) {
+		e.preventDefault();
+		const uid = session.user?.uid;
+		if (!uid || bugBusy || !bugTitle.trim() || !bugDesc.trim()) return;
+		bugBusy = true;
+		bugFailed = false;
+		try {
+			await (await getBackend()).submitBugReport({ title: bugTitle.trim(), description: bugDesc.trim(), severity: bugSeverity, userId: uid, userEmail: session.user?.email ?? null });
+			bugMsg = t('Thank you! Report sent.');
+			bugTitle = '';
+			bugDesc = '';
+			bugSeverity = 'low';
+		} catch {
+			bugFailed = true;
+			bugMsg = t('Something went wrong. Please try again.');
+		}
+		bugBusy = false;
+	}
+
+	let exporting = $state(false);
+	let exportFailed = $state(false);
+	async function exportData() {
+		const uid = session.user?.uid;
+		if (!uid || exporting) return;
+		exporting = true;
+		exportFailed = false;
+		try {
+			const d = await (await getBackend()).exportUserData(uid);
+			const data = {
+				generated_at: new Date().toISOString(),
+				app: 'Fluly',
+				profile: d.profile,
+				vocabulary_count: d.vocabulary.length,
+				vocabulary: d.vocabulary,
+				mastery_evidence_count: d.masteryEvidence.length,
+				mastery_evidence: d.masteryEvidence
+			};
+			const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
+			const a = Object.assign(document.createElement('a'), { href: url, download: 'fluly_export.json' });
+			document.body.append(a);
+			a.click();
+			a.remove();
+			setTimeout(() => URL.revokeObjectURL(url), 1000);
+		} catch {
+			exportFailed = true;
+		}
+		exporting = false;
+	}
 	const refresh = () => {
 		s = loadSettings(browserPrefs());
 		applyAppearance();
@@ -63,6 +163,31 @@
 <section class="set" aria-labelledby="st-h">
 	<h1 id="st-h">{t('Settings')}</h1>
 	{#if s}
+		{#if session.status === 'signed-in' && session.profile}
+			<section aria-labelledby="lx">
+				<h2 id="lx">{t('Learning Experience')}</h2>
+				<label>{t('Native Language')} <span class="hint">{t('Used for translations')}</span>
+					<select value={native} onchange={(e) => setNative(e.currentTarget.value)} data-testid="set-native">
+						{#each AVAILABLE_LANGUAGES as [code, name] (code)}<option value={code}>{languageFlag(code)} {t(name)}</option>{/each}
+					</select>
+				</label>
+				<label>{t('Learning Language')} <span class="hint">{t('Set your target language')}</span>
+					<select value={learning} onchange={(e) => changeLanguage(e.currentTarget.value)} data-testid="set-learning">
+						{#each AVAILABLE_LANGUAGES.filter(([c]) => c !== native || c === learning) as [code, name] (code)}<option value={code}>{languageFlag(code)} {t(name)}</option>{/each}
+					</select>
+				</label>
+				<fieldset class="styles" data-testid="set-correction">
+					<legend>{t('Correction style')}</legend>
+					{#each STYLES as st (st.code)}
+						<label class="style" class:on={correction === st.code}>
+							<input type="radio" name="correction" value={st.code} checked={correction === st.code} onchange={() => setCorrection(st.code)} />
+							<span><b>{t(st.label)}</b><small>{t(st.description)}</small></span>
+						</label>
+					{/each}
+				</fieldset>
+			</section>
+		{/if}
+
 		<section aria-labelledby="ap">
 			<h2 id="ap">{t('Appearance & App')}</h2>
 			<label>{t('App Theme')}
@@ -90,6 +215,10 @@
 				<span class="hint">{t('Step-by-step guide')}</span>
 				{#if tutorialReset}<p role="status" data-testid="set-tutorial-done">{t('Tutorial reset. Go to Home to start it.')}</p>{/if}
 			</div>
+			<div>
+				<Button onclick={retakeOnboarding} data-testid="set-onboarding">{t('Retake Onboarding')}</Button>
+				<span class="hint">{t('Reset preferences')}</span>
+			</div>
 		</section>
 
 		<section aria-labelledby="ac">
@@ -112,6 +241,18 @@
 				{t('Reduce motion')}
 			</label>
 		</section>
+
+		{#if session.status === 'signed-in'}
+			<section aria-labelledby="sd">
+				<h2 id="sd">{t('Support & Data')}</h2>
+				<div class="tiles">
+					<button type="button" class="tile" onclick={openBlocked} data-testid="set-blocked"><span aria-hidden="true">🚫</span>{t('Blocked people')}<span class="count">{blockedIds.length || ''}</span></button>
+					<button type="button" class="tile" onclick={() => ((bugOpen = true), (bugMsg = ''))} data-testid="set-bug"><span aria-hidden="true">🐞</span>{t('Report a Bug')}</button>
+					<button type="button" class="tile" onclick={exportData} disabled={exporting} data-testid="set-export"><span aria-hidden="true">⬇️</span><span class="two">{t('Export Data')}<small>{exporting ? t('Generating export file... please wait.') : t('Download your profile')}</small></span></button>
+				</div>
+				{#if exportFailed}<p role="alert" class="err" data-testid="set-export-error">{t('Something went wrong. Please try again.')}</p>{/if}
+			</section>
+		{/if}
 
 		<section aria-labelledby="acct">
 			<h2 id="acct">{t('Account')}</h2>
@@ -137,7 +278,147 @@
 	{/if}
 </section>
 
+{#if blockedOpen}
+	<Modal title={t('Blocked people')} onclose={() => (blockedOpen = false)} testid="set-blocked-list" dismissible>
+		{#if blocked === null}
+			<p class="muted" role="status">{t('Loading...')}</p>
+		{:else if blocked.length === 0}
+			<p class="muted" data-testid="set-blocked-empty">{t("You haven't blocked anyone.")}</p>
+		{:else}
+			<ul class="people">
+				{#each blocked as b (b.id)}
+					<li>
+						<Avatar name={b.displayName || '?'} src={b.photoUrl} size={40} />
+						<span class="name">{b.displayName || t('Fluly user')}</span>
+						<Button onclick={() => unblock(b.id)} data-testid={`set-unblock-${b.id}`}>{t('Unblock')}</Button>
+					</li>
+				{/each}
+			</ul>
+		{/if}
+	</Modal>
+{/if}
+
+{#if bugOpen}
+	<Modal title={t('Report a Problem')} onclose={() => (bugOpen = false)} testid="set-bug-dialog" dismissible>
+		<form class="bug" onsubmit={sendBug}>
+			<label>{t('Subject')}<input bind:value={bugTitle} maxlength="200" required data-testid="set-bug-title" /></label>
+			<label>{t('Description')}<textarea bind:value={bugDesc} rows="5" maxlength="5000" required data-testid="set-bug-desc"></textarea></label>
+			<label>{t('Impact Severity')}
+				<select bind:value={bugSeverity} data-testid="set-bug-severity">
+					{#each ['low', 'medium', 'high', 'critical'] as const as sv (sv)}<option value={sv}>{t(sv.toUpperCase())}</option>{/each}
+				</select>
+			</label>
+			{#if bugMsg}<p role={bugFailed ? 'alert' : 'status'} class:err={bugFailed} data-testid="set-bug-message">{bugMsg}</p>{/if}
+			<div class="row">
+				<Button variant="quiet" onclick={() => (bugOpen = false)}>{t('Cancel')}</Button>
+				<Button type="submit" variant="primary" disabled={bugBusy || !bugTitle.trim() || !bugDesc.trim()} data-testid="set-bug-send">{t('Submit')}</Button>
+			</div>
+		</form>
+	</Modal>
+{/if}
+
 <style>
+	.styles {
+		display: grid;
+		gap: var(--space-2);
+		margin: 0;
+		padding: 0;
+		border: 0;
+	}
+	legend {
+		margin-block-end: var(--space-1);
+		padding: 0;
+	}
+	.style {
+		display: flex;
+		gap: var(--space-3);
+		align-items: flex-start;
+		padding: var(--space-3);
+		cursor: pointer;
+		border: 1.5px solid var(--c-border);
+		border-radius: var(--radius);
+	}
+	.style.on {
+		background: var(--c-accent-soft);
+		border-color: var(--c-accent);
+	}
+	.style input {
+		margin-block-start: 0.2rem;
+		accent-color: var(--c-accent);
+	}
+	.style span,
+	.two {
+		display: grid;
+		gap: 0.1rem;
+	}
+	.style small,
+	.two small {
+		font-size: 0.8125rem;
+		color: var(--c-muted);
+	}
+	.tiles {
+		display: grid;
+		gap: var(--space-2);
+	}
+	.tile {
+		display: flex;
+		gap: var(--space-3);
+		align-items: center;
+		min-block-size: 3rem;
+		padding: var(--space-2) var(--space-3);
+		font: inherit;
+		font-weight: 600;
+		color: inherit;
+		text-align: start;
+		cursor: pointer;
+		background: var(--c-surface-subtle);
+		border: 0;
+		border-radius: var(--radius);
+	}
+	.tile:hover:not(:disabled) {
+		background: var(--c-accent-soft);
+	}
+	.tile:focus-visible {
+		outline: 3px solid var(--c-focus);
+		outline-offset: 2px;
+	}
+	.tile:disabled {
+		cursor: progress;
+		opacity: 0.7;
+	}
+	.count {
+		margin-inline-start: auto;
+		color: var(--c-muted);
+	}
+	.people {
+		display: grid;
+		gap: var(--space-2);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	.people li {
+		display: flex;
+		gap: var(--space-3);
+		align-items: center;
+	}
+	.name {
+		flex: 1;
+		font-weight: 600;
+	}
+	.bug {
+		display: grid;
+		gap: var(--space-3);
+	}
+	textarea {
+		padding: var(--space-2) var(--space-3);
+		font: inherit;
+		color: inherit;
+		resize: vertical;
+		background: var(--c-surface);
+		border: 1px solid var(--c-border);
+		border-radius: var(--radius);
+	}
 	.hint {
 		margin-inline-start: var(--space-2);
 		color: var(--c-muted);

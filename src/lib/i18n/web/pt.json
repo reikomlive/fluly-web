@@ -729,5 +729,17 @@
  "Learn from content you already enjoy.": "Aprenda com conteúdos que você já curte.",
  "Study at your own pace.": "Estude no seu ritmo.",
  "Cancel anytime": "Cancele quando quiser",
- "Contact for manual payment": "Contato para pagamento manual"
+ "Contact for manual payment": "Contato para pagamento manual",
+ "Thank you! Report sent.": "Obrigado! Relatório enviado.",
+ "Retake Onboarding": "Refazer a configuração inicial",
+ "Reset preferences": "Redefinir preferências",
+ "Download your profile": "Baixe seu perfil",
+ "Gentle": "Suave",
+ "Moderate": "Moderado",
+ "Strict": "Rigoroso",
+ "Perfectionist": "Perfeccionista",
+ "Correct major mistakes and keep conversation flowing.": "Corrige os erros mais graves e mantém a conversa fluindo.",
+ "Correct mistakes that affect clarity or sound unnatural.": "Corrige erros que afetam a clareza ou soam pouco naturais.",
+ "Point out grammar and word choice errors directly.": "Aponta diretamente erros de gramática e de escolha de palavras.",
+ "Include stylistic suggestions for native-level precision.": "Inclui sugestões de estilo para uma precisão de nativo."
 }

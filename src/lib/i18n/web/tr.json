@@ -729,5 +729,17 @@
  "Learn from content you already enjoy.": "Zaten sevdiğin içeriklerle öğren.",
  "Study at your own pace.": "Kendi hızında çalış.",
  "Cancel anytime": "İstediğin zaman iptal et",
- "Contact for manual payment": "Manuel ödeme için iletişime geç"
+ "Contact for manual payment": "Manuel ödeme için iletişime geç",
+ "Thank you! Report sent.": "Teşekkürler! Rapor gönderildi.",
+ "Retake Onboarding": "İlk kurulumu tekrarla",
+ "Reset preferences": "Tercihleri sıfırla",
+ "Download your profile": "Profilini indir",
+ "Gentle": "Nazik",
+ "Moderate": "Orta",
+ "Strict": "Katı",
+ "Perfectionist": "Mükemmeliyetçi",
+ "Correct major mistakes and keep conversation flowing.": "Büyük hataları düzelt ve sohbetin akışını koru.",
+ "Correct mistakes that affect clarity or sound unnatural.": "Anlaşılırlığı etkileyen veya doğal durmayan hataları düzelt.",
+ "Point out grammar and word choice errors directly.": "Dil bilgisi ve kelime seçimi hatalarını doğrudan belirt.",
+ "Include stylistic suggestions for native-level precision.": "Anadil düzeyinde kesinlik için üslup önerileri de ekle."
 }

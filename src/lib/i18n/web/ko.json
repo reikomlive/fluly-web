@@ -729,5 +729,17 @@
  "Learn from content you already enjoy.": "이미 즐기는 콘텐츠로 배우세요.",
  "Study at your own pace.": "내 속도에 맞춰 공부하세요.",
  "Cancel anytime": "언제든지 해지 가능",
- "Contact for manual payment": "수동 결제 문의"
+ "Contact for manual payment": "수동 결제 문의",
+ "Thank you! Report sent.": "감사합니다! 신고가 전송되었습니다.",
+ "Retake Onboarding": "온보딩 다시 하기",
+ "Reset preferences": "환경설정 초기화",
+ "Download your profile": "프로필 다운로드",
+ "Gentle": "부드럽게",
+ "Moderate": "보통",
+ "Strict": "엄격하게",
+ "Perfectionist": "완벽주의",
+ "Correct major mistakes and keep conversation flowing.": "큰 실수만 고치고 대화 흐름을 유지합니다.",
+ "Correct mistakes that affect clarity or sound unnatural.": "의미 전달을 방해하거나 어색한 실수를 고칩니다.",
+ "Point out grammar and word choice errors directly.": "문법과 단어 선택 오류를 바로 지적합니다.",
+ "Include stylistic suggestions for native-level precision.": "원어민 수준의 정확성을 위해 문체 제안도 포함합니다."
 }

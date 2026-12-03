@@ -195,6 +195,7 @@ export interface FakeState {
 	notificationReads: Array<{ uid: string; ids: string[] }>;
 	notificationQueries: Array<{ uid: string; types: string[]; limit: number | null }>;
 	safetyWrites: Array<{ kind: 'block' | 'unblock' | 'report'; me: string; target: string; reason?: string }>;
+	bugReports: Array<Record<string, unknown>>;
 	leaderboardQueries: Array<{ q: unknown; cursor: unknown }>;
 	placementSaves: Array<{ uid: string; code: string; profile: Record<string, unknown>; attempt: Record<string, unknown> }>;
 	placementPriors: Array<{ uid: string; code: string; doc: Record<string, unknown> }>;
@@ -361,6 +362,7 @@ export function createFakeBackend(): Backend {
 		streakFail: seed.streakFail ?? false,
 		followWrites: [],
 		safetyWrites: [],
+		bugReports: [],
 		notificationReads: [],
 		notificationQueries: [],
 		communityLog: [],
@@ -714,6 +716,18 @@ export function createFakeBackend(): Backend {
 		async reportUser(me, target, reason) {
 			state.safetyWrites.push({ kind: 'report', me, target, reason });
 			if (seed.safetyFail) throw Object.assign(new Error('Missing or insufficient permissions.'), { code: 'permission-denied' });
+		},
+		async submitBugReport(r) {
+			if (seed.safetyFail) throw Object.assign(new Error('Missing or insufficient permissions.'), { code: 'permission-denied' });
+			state.bugReports.push({ ...structuredClone(r), status: 'open' });
+		},
+		async exportUserData(uid) {
+			const profile = seed.userDocs?.[uid] ?? (users[uid]?.profile as Profile | undefined)?.doc ?? {};
+			return {
+				profile: structuredClone(profile),
+				vocabulary: Object.values(vocab[uid] ?? {}).map((d) => structuredClone(d)),
+				masteryEvidence: (seed.masteryDocs?.[uid] ?? []).map((d) => ({ id: d.id, ...structuredClone(d.data) }))
+			};
 		},
 		async recordMasteryEvidence(uid, ev, firstAttemptOnly) {
 			if (firstAttemptOnly && state.masteryEvidence.some((e) => e.uid === uid && e.id === ev.id)) return false;

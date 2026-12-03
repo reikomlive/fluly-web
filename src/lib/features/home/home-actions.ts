@@ -8,7 +8,7 @@ import { getBackend } from '$lib/firebase/backend';
 import { session } from '$lib/state/session.svelte';
 import { browserPrefs } from '$lib/storage/prefs';
 
-async function writeProfile(updates: Record<string, unknown>): Promise<void> {
+export async function writeProfile(updates: Record<string, unknown>): Promise<void> {
 	const user = session.user;
 	const profile = session.profile;
 	if (!user || !profile) return;

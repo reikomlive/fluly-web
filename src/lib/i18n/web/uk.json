@@ -729,5 +729,17 @@
  "Learn from content you already enjoy.": "Навчайтеся на тому, що вам уже подобається.",
  "Study at your own pace.": "Навчайтеся у своєму темпі.",
  "Cancel anytime": "Скасування будь-коли",
- "Contact for manual payment": "Зв'язатися для ручної оплати"
+ "Contact for manual payment": "Зв'язатися для ручної оплати",
+ "Thank you! Report sent.": "Дякуємо! Звіт надіслано.",
+ "Retake Onboarding": "Пройти налаштування знову",
+ "Reset preferences": "Скинути вподобання",
+ "Download your profile": "Завантажити профіль",
+ "Gentle": "М’який",
+ "Moderate": "Помірний",
+ "Strict": "Суворий",
+ "Perfectionist": "Перфекціоніст",
+ "Correct major mistakes and keep conversation flowing.": "Виправляти великі помилки й не переривати розмову.",
+ "Correct mistakes that affect clarity or sound unnatural.": "Виправляти помилки, що заважають розумінню або звучать неприродно.",
+ "Point out grammar and word choice errors directly.": "Прямо вказувати на помилки в граматиці й доборі слів.",
+ "Include stylistic suggestions for native-level precision.": "Додавати стилістичні поради для точності на рівні носія."
 }

@@ -96,6 +96,42 @@ test.describe('/settings', () => {
 		await expect(page.getByTestId('set-signout')).toBeVisible();
 	});
 
+	test('learning experience: native language, learning language and correction style update users/{uid} like the app', async ({ page }) => {
+		await seedFake(page, seed());
+		await page.goto('/settings');
+		await page.getByTestId('set-native').selectOption('de');
+		await expect.poll(async () => (await fake(page)).profileUpdates.map((u: any) => u.fields.nativeLanguage).filter(Boolean)).toEqual(['de']);
+		await page.getByTestId('set-correction').getByText('Strict', { exact: true }).click();
+		await expect.poll(async () => (await fake(page)).profileUpdates.map((u: any) => u.fields.correctionStyle).filter(Boolean)).toEqual(['strict']);
+		await page.getByTestId('set-learning').selectOption('es');
+		await expect.poll(async () => (await fake(page)).profileUpdates.some((u: any) => u.fields.currentLanguage === 'es')).toBe(true);
+	});
+
+	test('support and data: blocked people can be unblocked, a bug report is saved to bug_reports, the export downloads JSON', async ({ page }) => {
+		await seedFake(page, { sessionUid: 'u1', users: { u1: { email: 'a@b.c', profile: { ...profile, doc: { blockedUsers: ['b1'] } } } }, allUsers: { b1: { displayName: 'Bo' } } });
+		await page.goto('/settings');
+		await page.getByTestId('set-blocked').click();
+		await expect(page.getByTestId('set-blocked-list')).toContainText('Bo');
+		await page.getByTestId('set-unblock-b1').click();
+		await expect(page.getByTestId('set-blocked-empty')).toBeVisible();
+		await expect.poll(async () => (await fake(page)).safetyWrites).toEqual([{ kind: 'unblock', me: 'u1', target: 'b1' }]);
+		await page.getByTestId('set-blocked-list-x').click();
+
+		await page.getByTestId('set-bug').click();
+		await page.getByTestId('set-bug-title').fill('Audio stops');
+		await page.getByTestId('set-bug-desc').fill('It stops after a minute.');
+		await page.getByTestId('set-bug-severity').selectOption('high');
+		await page.getByTestId('set-bug-send').click();
+		await expect(page.getByTestId('set-bug-message')).toHaveText('Thank you! Report sent.');
+		expect((await fake(page)).bugReports).toEqual([{ title: 'Audio stops', description: 'It stops after a minute.', severity: 'high', userId: 'u1', userEmail: 'a@b.c', status: 'open' }]);
+		await page.getByTestId('set-bug-dialog-x').click();
+
+		const download = page.waitForEvent('download');
+		await page.getByTestId('set-export').click();
+		const file = await download;
+		expect(file.suggestedFilename()).toBe('fluly_export.json');
+	});
+
 	test('accessibility: axe finds no WCAG A/AA violations on /settings', async ({ page }) => {
 		const { default: AxeBuilder } = await import('@axe-core/playwright');
 		await seedFake(page, seed());

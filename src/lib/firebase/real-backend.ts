@@ -804,6 +804,33 @@ export function createRealBackend(): Backend {
 			await f.addDoc(f.collection(db, 'reports'), { targetId: target, type: 'user', reporterId: me, reason, timestamp: f.serverTimestamp(), status: 'pending' });
 		},
 
+		async submitBugReport(r) {
+			const [db, f] = await Promise.all([getDb(), import('firebase/firestore')]);
+			await f.addDoc(f.collection(db, 'bug_reports'), { ...r, status: 'open', createdAt: f.serverTimestamp() });
+		},
+
+		async exportUserData(uid) {
+			const [db, f] = await Promise.all([getDb(), import('firebase/firestore')]);
+			const iso = (v: unknown): unknown => {
+				if (v instanceof f.Timestamp) return v.toDate().toISOString();
+				if (v instanceof f.GeoPoint) return { lat: v.latitude, lng: v.longitude };
+				if (v instanceof f.DocumentReference) return v.path;
+				if (Array.isArray(v)) return v.map(iso);
+				if (typeof v === 'object' && v !== null) return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, iso(x)]));
+				return v;
+			};
+			const [user, vocab, mastery] = await Promise.all([
+				f.getDoc(f.doc(db, 'users', uid)),
+				f.getDocs(f.collection(db, 'users', uid, 'vocabulary')),
+				f.getDocs(f.collection(db, 'users', uid, 'masteryEvidence'))
+			]);
+			return {
+				profile: (iso(user.data() ?? {}) as Record<string, unknown>),
+				vocabulary: vocab.docs.map((d) => iso(d.data()) as Record<string, unknown>),
+				masteryEvidence: mastery.docs.map((d) => ({ id: d.id, ...(iso(d.data()) as Record<string, unknown>) }))
+			};
+		},
+
 		async recordMasteryEvidence(uid, ev, firstAttemptOnly) {
 			try {
 				const [db, f] = await Promise.all([getDb(), import('firebase/firestore')]);

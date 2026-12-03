@@ -729,5 +729,17 @@
  "Learn from content you already enjoy.": "好きなコンテンツで学べます。",
  "Study at your own pace.": "自分のペースで学習できます。",
  "Cancel anytime": "いつでも解約可能",
- "Contact for manual payment": "手動での支払いについて問い合わせる"
+ "Contact for manual payment": "手動での支払いについて問い合わせる",
+ "Thank you! Report sent.": "ありがとうございます！報告を送信しました。",
+ "Retake Onboarding": "初期設定をやり直す",
+ "Reset preferences": "設定をリセット",
+ "Download your profile": "プロフィールをダウンロード",
+ "Gentle": "やさしく",
+ "Moderate": "ほどほど",
+ "Strict": "きびしく",
+ "Perfectionist": "完璧主義",
+ "Correct major mistakes and keep conversation flowing.": "大きな間違いだけを直し、会話の流れを保ちます。",
+ "Correct mistakes that affect clarity or sound unnatural.": "わかりにくさや不自然さにつながる間違いを直します。",
+ "Point out grammar and word choice errors directly.": "文法や言葉選びの誤りをはっきり指摘します。",
+ "Include stylistic suggestions for native-level precision.": "ネイティブ並みの正確さを目指し、表現の提案もします。"
 }

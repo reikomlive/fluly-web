@@ -729,5 +729,17 @@
  "Learn from content you already enjoy.": "تعلّم من محتوى تستمتع به بالفعل.",
  "Study at your own pace.": "ادرس بالوتيرة التي تناسبك.",
  "Cancel anytime": "يمكنك الإلغاء في أي وقت",
- "Contact for manual payment": "تواصل معنا للدفع اليدوي"
+ "Contact for manual payment": "تواصل معنا للدفع اليدوي",
+ "Thank you! Report sent.": "شكرًا! تم إرسال البلاغ.",
+ "Retake Onboarding": "إعادة الإعداد الأولي",
+ "Reset preferences": "إعادة ضبط التفضيلات",
+ "Download your profile": "نزّل ملفك الشخصي",
+ "Gentle": "لطيف",
+ "Moderate": "معتدل",
+ "Strict": "صارم",
+ "Perfectionist": "مثالي",
+ "Correct major mistakes and keep conversation flowing.": "صحّح الأخطاء الكبيرة وحافظ على سلاسة المحادثة.",
+ "Correct mistakes that affect clarity or sound unnatural.": "صحّح الأخطاء التي تؤثر في الوضوح أو تبدو غير طبيعية.",
+ "Point out grammar and word choice errors directly.": "أشِر مباشرةً إلى أخطاء القواعد واختيار الكلمات.",
+ "Include stylistic suggestions for native-level precision.": "أضِف اقتراحات أسلوبية لدقة تشبه دقة المتحدث الأصلي."
 }

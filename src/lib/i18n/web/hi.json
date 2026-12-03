@@ -729,5 +729,17 @@
  "Learn from content you already enjoy.": "उसी कंटेंट से सीखें जो आपको पहले से पसंद है।",
  "Study at your own pace.": "अपनी रफ़्तार से पढ़ें।",
  "Cancel anytime": "कभी भी रद्द करें",
- "Contact for manual payment": "मैनुअल भुगतान के लिए संपर्क करें"
+ "Contact for manual payment": "मैनुअल भुगतान के लिए संपर्क करें",
+ "Thank you! Report sent.": "धन्यवाद! रिपोर्ट भेज दी गई।",
+ "Retake Onboarding": "ऑनबोर्डिंग दोबारा करें",
+ "Reset preferences": "प्राथमिकताएं रीसेट करें",
+ "Download your profile": "अपनी प्रोफ़ाइल डाउनलोड करें",
+ "Gentle": "नरम",
+ "Moderate": "मध्यम",
+ "Strict": "सख़्त",
+ "Perfectionist": "परफ़ेक्शनिस्ट",
+ "Correct major mistakes and keep conversation flowing.": "बड़ी ग़लतियाँ सुधारें और बातचीत चलती रहने दें।",
+ "Correct mistakes that affect clarity or sound unnatural.": "वे ग़लतियाँ सुधारें जो स्पष्टता पर असर डालें या अस्वाभाविक लगें।",
+ "Point out grammar and word choice errors directly.": "व्याकरण और शब्द-चयन की ग़लतियाँ सीधे बताएँ।",
+ "Include stylistic suggestions for native-level precision.": "मूल वक्ता जैसी सटीकता के लिए शैली संबंधी सुझाव भी दें।"
 }

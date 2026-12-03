@@ -205,6 +205,10 @@ export interface Backend {
 	unblockUser(me: string, target: string): Promise<void>;
 	/** UserService.reportUser: `reports` add {targetId, type: 'user', reporterId, reason, timestamp: server time, status: 'pending'}. */
 	reportUser(me: string, target: string, reason: string): Promise<void>;
+	/** SettingsDialogs.showReportBugDialog: `bug_reports` add {title, description, severity, status: 'open', userId, userEmail, createdAt: server time}. */
+	submitBugReport(r: { title: string; description: string; severity: 'low' | 'medium' | 'high' | 'critical'; userId: string; userEmail: string | null }): Promise<void>;
+	/** ProfileDataExporter: users/{uid} with its vocabulary and masteryEvidence subcollections, timestamps as ISO strings. */
+	exportUserData(uid: string): Promise<{ profile: Record<string, unknown>; vocabulary: Record<string, unknown>[]; masteryEvidence: Record<string, unknown>[] }>;
 	/** MasteryService.record: `users/{uid}/masteryEvidence/{id}` (merge; with `firstAttemptOnly` only when it does not exist yet, in a transaction). Never rejects, like Flutter. */
 	recordMasteryEvidence(uid: string, ev: { id: string; data: Record<string, unknown> }, firstAttemptOnly: boolean): Promise<boolean>;
 	/** MasteryService.watchEvidence: `users/{uid}/masteryEvidence` where language == code, at most 400 (Timestamps as {seconds}). */

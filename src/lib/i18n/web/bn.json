@@ -729,5 +729,17 @@
  "Learn from content you already enjoy.": "যে কনটেন্ট আপনি ভালোবাসেন তা থেকেই শিখুন।",
  "Study at your own pace.": "নিজের গতিতে পড়ুন।",
  "Cancel anytime": "যেকোনো সময় বাতিল করুন",
- "Contact for manual payment": "ম্যানুয়াল পেমেন্টের জন্য যোগাযোগ করুন"
+ "Contact for manual payment": "ম্যানুয়াল পেমেন্টের জন্য যোগাযোগ করুন",
+ "Thank you! Report sent.": "ধন্যবাদ! রিপোর্ট পাঠানো হয়েছে।",
+ "Retake Onboarding": "অনবোর্ডিং আবার করুন",
+ "Reset preferences": "পছন্দগুলো রিসেট করুন",
+ "Download your profile": "আপনার প্রোফাইল ডাউনলোড করুন",
+ "Gentle": "নরম",
+ "Moderate": "মাঝারি",
+ "Strict": "কঠোর",
+ "Perfectionist": "নিখুঁতবাদী",
+ "Correct major mistakes and keep conversation flowing.": "বড় ভুলগুলো ঠিক করুন এবং কথোপকথন চালু রাখুন।",
+ "Correct mistakes that affect clarity or sound unnatural.": "যে ভুলগুলো স্পষ্টতায় প্রভাব ফেলে বা অস্বাভাবিক শোনায় সেগুলো ঠিক করুন।",
+ "Point out grammar and word choice errors directly.": "ব্যাকরণ ও শব্দচয়নের ভুল সরাসরি দেখিয়ে দিন।",
+ "Include stylistic suggestions for native-level precision.": "মাতৃভাষীর মতো নির্ভুলতার জন্য শৈলীগত পরামর্শও দিন।"
 }

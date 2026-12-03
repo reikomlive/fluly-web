@@ -729,5 +729,17 @@
  "Learn from content you already enjoy.": "用你本就喜欢的内容学习。",
  "Study at your own pace.": "按自己的节奏学习。",
  "Cancel anytime": "随时取消",
- "Contact for manual payment": "联系人工付款"
+ "Contact for manual payment": "联系人工付款",
+ "Thank you! Report sent.": "谢谢！报告已发送。",
+ "Retake Onboarding": "重新进行初始设置",
+ "Reset preferences": "重置偏好",
+ "Download your profile": "下载你的个人资料",
+ "Gentle": "温和",
+ "Moderate": "适中",
+ "Strict": "严格",
+ "Perfectionist": "完美主义",
+ "Correct major mistakes and keep conversation flowing.": "只纠正重大错误，保持对话流畅。",
+ "Correct mistakes that affect clarity or sound unnatural.": "纠正影响表达清晰或听起来不自然的错误。",
+ "Point out grammar and word choice errors directly.": "直接指出语法和用词错误。",
+ "Include stylistic suggestions for native-level precision.": "提供文体建议，追求母语者般的精准。"
 }
