@@ -1,6 +1,7 @@
 <script lang="ts">
 	// The home's menu (showMenuBottomSheet): Leaderboard, Premium (gold), My Profile and App Settings, plus Progress and Journey.
 	// A popover under the button on wide screens, a bottom sheet on phones. The button is gold for Premium people.
+	// Phones: the site header's own menu button is hidden on Home (two ☰ side by side), so this menu also carries the website links.
 	import { tick } from 'svelte';
 	import { i18n } from '$lib/state/i18n.svelte';
 	import Modal from '$lib/ui/Modal.svelte';
@@ -15,6 +16,15 @@
 		['settings', 'App Settings', '/settings', 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm7.4-3a7.4 7.4 0 0 0-.1-1.4l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2.4-1.4L14.2 3h-4l-.4 2.8a7 7 0 0 0-2.4 1.4l-2.4-1-2 3.4 2 1.6a7.4 7.4 0 0 0 0 2.8l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2.4 1.4l.4 2.8h4l.4-2.8a7 7 0 0 0 2.4-1.4l2.4 1 2-3.4-2-1.6c.1-.5.1-.9.1-1.4z', false],
 		['progress', 'Progress', '/progress', 'M3 17l6-6 4 4 8-8M15 7h6v6', false],
 		['journey', 'Journey', '/journey', 'M5 21V4m0 0 5 2 5-2 4 2v8l-4-2-5 2-5-2', false]
+	] as const;
+	// The site header's links (Header.svelte; English there too in the app). Full page loads: the marketing pages carry no app code.
+	const SITE = [
+		['features', 'Features', '/features'],
+		['blog', 'Blog', '/blog'],
+		['languages', 'Languages', '/language'],
+		['groups', 'Groups', '/community'],
+		['pricing', 'Pricing', '/pricing'],
+		['about', 'About', '/about']
 	] as const;
 
 	let open = $state(false);
@@ -76,9 +86,30 @@
 			</li>
 		{/each}
 	</ul>
+	<ul class="site" aria-label="Fluly" data-testid="menu-site">
+		{#each SITE as [id, label, href] (id)}
+			<li><a {href} data-sveltekit-reload onclick={() => close(false)} data-testid={`menu-site-${id}`}><span>{label}</span></a></li>
+		{/each}
+	</ul>
 {/snippet}
 
 <style>
+	/* Website links: only where the site header has no menu of its own here (phones). */
+	.site {
+		display: none;
+	}
+	@media (max-width: 768px) {
+		.site {
+			display: grid;
+			margin-block-start: var(--space-2);
+			padding-block-start: var(--space-2);
+			border-block-start: 1px solid var(--c-border);
+		}
+		.site a {
+			font-weight: 500;
+			color: var(--c-muted);
+		}
+	}
 	.menu {
 		position: relative;
 	}

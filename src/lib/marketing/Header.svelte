@@ -462,6 +462,10 @@
     .mobile-menu-toggle {
       display: flex;
     }
+    /* Home has its own menu button, which also lists these links: one ☰ is enough. */
+    :global(:root:has([data-testid='home-menu'])) .mobile-menu-toggle {
+      display: none;
+    }
 
     /* Mobile dropdown: render inline */
     .nav-dropdown-menu {

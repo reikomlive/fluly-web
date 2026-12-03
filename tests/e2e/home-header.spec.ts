@@ -220,6 +220,29 @@ test.describe('menu', () => {
 		for (const [id, href] of LINKS) await expect(sheet.getByTestId(`menu-${id}`)).toHaveAttribute('href', href);
 	});
 
+	test('phone: one menu button on Home; it also carries the website links', async ({ page }) => {
+		await page.setViewportSize({ width: 390, height: 800 });
+		await seedFake(page, signedIn());
+		await mockLang(page, 'fr', [card('fr_story', 'fr')]);
+		await page.goto('/home');
+		await expect(page.locator('#menuToggle')).toBeHidden();
+		await page.getByTestId('home-menu').click();
+		const sheet = page.getByTestId('home-menu-sheet');
+		await expect(sheet.getByTestId('menu-site-groups')).toHaveAttribute('href', '/community');
+		await expect(sheet.getByTestId('menu-site-blog')).toBeVisible();
+		// other app pages keep the site menu button
+		await page.goto('/library');
+		await expect(page.locator('#menuToggle')).toBeVisible();
+	});
+
+	test('desktop: the website links stay in the header, not in the menu', async ({ page }) => {
+		await seedFake(page, signedIn());
+		await mockLang(page, 'fr', [card('fr_story', 'fr')]);
+		await page.goto('/home');
+		await page.getByTestId('home-menu').click();
+		await expect(page.getByTestId('home-menu-pop').getByTestId('menu-site-blog')).toBeHidden();
+	});
+
 	test('the menu button turns gold for Premium', async ({ page }) => {
 		await seedFake(page, signedIn({ users: { u1: { email: 'a@b.c', profile: { ...profile, isPremium: true } } } }));
 		await mockLang(page, 'fr', [card('fr_story', 'fr')]);
