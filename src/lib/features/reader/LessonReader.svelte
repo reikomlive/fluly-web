@@ -140,7 +140,15 @@
 
 	// The video frame: pinned at the top, collapsible from the bar. Hiding it pauses, showing it plays (onReadingViewTap).
 	let mediaEl = $state<HTMLElement | null>(null);
-	let videoHidden = $state(false);
+	let videoHidden = $state(true);
+	function showVideo(): void {
+		videoHidden = false;
+		mediaEl?.removeAttribute('data-collapsed');
+	}
+	// Anything that starts playback (Play, a sentence tap, the space key) opens the video.
+	$effect(() => {
+		if (pb.playing && untrack(() => videoHidden)) showVideo();
+	});
 	function toggleVideo(): void {
 		if (!mediaEl) return;
 		videoHidden = !videoHidden;

@@ -100,9 +100,14 @@ test.describe('video lessons', () => {
 		await page.setViewportSize({ width: 390, height: 520 });
 		await page.goto('/lesson/yt_AAAAAAAAAAA');
 		await ready(page);
-		await page.getByTestId('play').click();
-		await expect(page.getByTestId('play')).toHaveAccessibleName('Pause');
 		const media = page.locator('.lesson [data-media]');
+		// closed at first: no thumbnail, as the app opens in reading view
+		await expect(media).toHaveAttribute('data-collapsed', '');
+		await expect(media.locator('img')).not.toBeVisible();
+		await expect(page.getByTestId('video-toggle')).toHaveAccessibleName('Show video');
+		await page.getByTestId('play').click(); // Play opens it
+		await expect(page.getByTestId('play')).toHaveAccessibleName('Pause');
+		await expect(media).not.toHaveAttribute('data-collapsed', '');
 		// scroll past the frame while the lesson text is still on screen: the frame stays at the top edge
 		await page.evaluate(() => scrollTo(0, (document.querySelector('.lesson [data-media]') as HTMLElement).offsetTop + 60));
 		await expect.poll(async () => Math.round((await media.boundingBox())!.y)).toBe(0);
@@ -116,6 +121,17 @@ test.describe('video lessons', () => {
 		await toggle.click();
 		await expect(media).not.toHaveAttribute('data-collapsed', '');
 		await expect(page.getByTestId('play')).toHaveAccessibleName('Pause'); // showing plays
+	});
+
+	test('the video button alone opens the closed video and plays it', async ({ page }) => {
+		await stubYouTube(page);
+		await seedFake(page, { sessionUid: null, users: {} });
+		await page.goto('/lesson/yt_AAAAAAAAAAA');
+		await ready(page);
+		await page.getByTestId('video-toggle').click();
+		await expect(page.locator('.lesson [data-media]')).not.toHaveAttribute('data-collapsed', '');
+		await expect(page.getByTestId('play')).toHaveAccessibleName('Pause');
+		await expect(page.getByTestId('video-toggle')).toHaveAccessibleName('Hide video');
 	});
 
 	test('a text-only lesson has no video button', async ({ page }) => {

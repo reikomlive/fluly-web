@@ -44,9 +44,10 @@
 	</header>
 
 	{#if framed}
-		<div class="media" data-media>
+		<!-- Starts closed, as Flutter's reader opens in reading view (isReadingView = true): the video appears on Play or the video button. -->
+		<div class="media" data-media data-collapsed>
 			{#if view.imageUrl}
-				<img src={view.imageUrl} alt="" width="640" height="360" decoding="async" fetchpriority="low" />
+				<img src={view.imageUrl} alt="" width="640" height="360" decoding="async" loading="lazy" fetchpriority="low" />
 			{/if}
 		</div>
 	{/if}
