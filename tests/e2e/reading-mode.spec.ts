@@ -80,3 +80,48 @@ test('primary buttons stay purple with white text on hover (they used to turn wh
 	expect(style.color).toBe('rgb(255, 255, 255)');
 	expect(style.image).toContain('gradient');
 });
+
+test.describe('video lessons', () => {
+	async function stubYouTube(page: import('@playwright/test').Page) {
+		await page.route('https://www.youtube.com/iframe_api', (r) =>
+			r.fulfill({
+				contentType: 'text/javascript',
+				body: `window.YT={Player:class{constructor(el,o){this.s=2;this.o=o;el.setAttribute('data-yt',o.videoId);setTimeout(()=>o.events.onReady(),0)}
+				playVideo(){this.s=1}pauseVideo(){this.s=2}seekTo(){}getCurrentTime(){return 0.5}getDuration(){return 4}getPlayerState(){return this.s}setPlaybackRate(){}destroy(){}}};
+				window.onYouTubeIframeAPIReady&&window.onYouTubeIframeAPIReady();`
+			})
+		);
+		await page.route('https://i.ytimg.com/**', (r) => r.fulfill({ status: 204 }));
+	}
+
+	test('the video stays pinned at the top while the text scrolls, and the bar collapses and shows it', async ({ page }) => {
+		await stubYouTube(page);
+		await seedFake(page, { sessionUid: null, users: {} });
+		await page.setViewportSize({ width: 390, height: 520 });
+		await page.goto('/lesson/yt_AAAAAAAAAAA');
+		await ready(page);
+		await page.getByTestId('play').click();
+		await expect(page.getByTestId('play')).toHaveAccessibleName('Pause');
+		const media = page.locator('.lesson [data-media]');
+		// scroll past the frame while the lesson text is still on screen: the frame stays at the top edge
+		await page.evaluate(() => scrollTo(0, (document.querySelector('.lesson [data-media]') as HTMLElement).offsetTop + 60));
+		await expect.poll(async () => Math.round((await media.boundingBox())!.y)).toBe(0);
+		const toggle = page.getByTestId('video-toggle');
+		await expect(toggle).toHaveAccessibleName('Hide video');
+		await toggle.click();
+		await expect(media).toHaveAttribute('data-collapsed', '');
+		await expect.poll(async () => (await media.boundingBox())?.height ?? 0).toBeLessThan(2);
+		await expect(page.getByTestId('play')).toHaveAccessibleName('Play'); // hiding pauses (onReadingViewTap)
+		await expect(toggle).toHaveAccessibleName('Show video');
+		await toggle.click();
+		await expect(media).not.toHaveAttribute('data-collapsed', '');
+		await expect(page.getByTestId('play')).toHaveAccessibleName('Pause'); // showing plays
+	});
+
+	test('a text-only lesson has no video button', async ({ page }) => {
+		await seedFake(page, { sessionUid: null, users: {} });
+		await page.goto('/lesson/fx_audio_en');
+		await ready(page);
+		await expect(page.getByTestId('video-toggle')).toHaveCount(0);
+	});
+});

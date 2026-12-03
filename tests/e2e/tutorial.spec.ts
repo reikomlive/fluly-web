@@ -57,7 +57,7 @@ test.describe('first-time tutorial (shared Flutter flags)', () => {
 		await expect(page.getByTestId('home-guide')).toBeVisible();
 	});
 
-	test('Reader step: two coach marks on a text lesson, a spotlight on each, Done marks everything seen', async ({ page }) => {
+	test('Reader step: three coach marks on a text lesson (word, phrase, reading view), Done marks everything seen', async ({ page }) => {
 		await flags(page, true, true, false);
 		await page.goto('/lesson/fx_story_en');
 		await ready(page);
@@ -76,7 +76,10 @@ test.describe('first-time tutorial (shared Flutter flags)', () => {
 		expect(Math.abs((word?.x ?? 0) - (first.x - 5))).toBeLessThan(2); // the spotlight sits on "Hello"
 		await page.getByTestId('coach-next').click();
 		await expect(page.getByRole('heading', { name: 'Drag to translate a phrase' })).toBeVisible();
-		await expect(page.getByTestId('coach-next')).toHaveText('Done'); // no reading view switch on a text lesson
+		await page.getByTestId('coach-next').click();
+		// Flutter's bar has the mode switch on every lesson (TutorialKeys.modeSwitch), so text lessons get this step too
+		await expect(page.getByRole('heading', { name: 'Change your reading view' })).toBeVisible();
+		await expect(page.getByTestId('coach-next')).toHaveText('Done');
 		await page.getByTestId('coach-next').click();
 		await expect(page.getByTestId('reader-tutorial')).toHaveCount(0);
 		expect(await lsJson(page, 'first_time_tutorial_active_v1')).toBe(false);

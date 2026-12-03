@@ -328,12 +328,13 @@ export class PlaybackController {
 			this.setActive(i);
 			const finished = await (this.tts as Tts).speak(this.view.chunks[i], this.view.lang, this.rate);
 			if (!finished || this.currentRun !== myRun) return;
+			if (this.sentenceMode) break; // sentence mode reads only the sentence on screen
 			i += 1;
 		}
 		if (this.currentRun === myRun) {
 			this.ttsRunning = false;
 			this.playing = false;
-			this.activeIndex = -1;
+			if (!this.sentenceMode) this.activeIndex = -1;
 		}
 	}
 	private currentRun: symbol | null = null;

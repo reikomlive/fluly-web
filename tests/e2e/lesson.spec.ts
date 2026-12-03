@@ -383,17 +383,33 @@ test.describe('playback', () => {
 		expect(Number(resume[2])).toBeGreaterThan(900);
 	});
 
-	test('sentence mode pauses at the end of the active sentence', async ({ page }) => {
+	test('sentence mode shows one sentence at a time; Play plays only that sentence; next and swipe move on', async ({ page }) => {
 		await page.goto('/lesson/fx_audio_en');
 		await ready(page);
 		await page.getByLabel('Sentence mode').check();
-		await page.getByTestId('play').click();
-		await expect(page.locator('p[aria-current="true"]')).toHaveAttribute('data-i', '1', { timeout: 10_000 });
-		await page.getByTestId('play').click(); // pause inside sentence 1
-		await expect(page.getByTestId('play')).toHaveAccessibleName('Play');
-		await page.getByTestId('play').click(); // plays only sentence 1 (1.0 to 2.0 s)
-		await expect(page.getByTestId('play')).toHaveAccessibleName('Play', { timeout: 3000 });
-		await expect(page.locator('p[aria-current="true"]')).toHaveAttribute('data-i', '1');
+		const shown = page.locator('#lesson-text p:visible');
+		await expect(shown).toHaveCount(1);
+		await expect(shown).toHaveAttribute('data-i', '0');
+		await expect(page.getByTestId('sentence-count')).toHaveText('1 / 3');
+		await page.getByTestId('play').click(); // plays only sentence 0 (0.0 to 1.0 s), then stops
+		await expect(page.getByTestId('play')).toHaveAccessibleName('Pause');
+		await expect(page.getByTestId('play')).toHaveAccessibleName('Play', { timeout: 4000 });
+		await expect(shown).toHaveAttribute('data-i', '0');
+		await page.getByRole('button', { name: 'Next sentence' }).click();
+		await expect(shown).toHaveAttribute('data-i', '1');
+		await expect(page.getByTestId('sentence-count')).toHaveText('2 / 3');
+		// a quick swipe to the left moves to the next sentence
+		// (sent in one go inside the page: under a loaded test run, separate mouse moves can outlast the 300 ms swipe window)
+		await shown.evaluate((p) => {
+			const r = p.getBoundingClientRect();
+			const y = r.top + r.height / 2;
+			const at = (type: string, x: number) => new PointerEvent(type, { bubbles: true, clientX: x, clientY: y, button: 0, pointerType: 'touch' });
+			p.dispatchEvent(at('pointerdown', r.left + r.width * 0.8));
+			p.dispatchEvent(at('pointerup', r.left + r.width * 0.2));
+		});
+		await expect(shown).toHaveAttribute('data-i', '2');
+		await page.getByLabel('Sentence mode').uncheck();
+		await expect(page.locator('#lesson-text p:visible')).toHaveCount(3);
 	});
 
 	test('YouTube lessons load the IFrame API only after Play (thumbnail facade before)', async ({ page }) => {

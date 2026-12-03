@@ -10,3 +10,50 @@
 
 .lesson-video { inline-size: 100%; block-size: 100%; background: #000; }
 .media iframe { inline-size: 100%; block-size: 100%; border: 0; }
+
+/* The video stays at the top while the text scrolls under it (reader_screen.dart _buildVideoBody: media header above the
+   scrolling text). The bar's video button collapses it (isReadingView). Scrolling to the active sentence keeps clear of it. */
+.lesson .media[data-media] {
+	position: sticky;
+	inset-block-start: 0;
+	z-index: 4;
+	max-block-size: 46vh;
+	transition: max-block-size 250ms ease-in-out, margin 250ms ease-in-out, opacity 200ms ease-in-out;
+}
+.lesson .media[data-media][data-collapsed] {
+	max-block-size: 0;
+	margin-block-end: 0;
+	opacity: 0;
+	visibility: hidden;
+	box-shadow: none;
+}
+html:has(.lesson .media[data-media]:not([data-collapsed])) {
+	scroll-padding-block-start: calc(var(--lesson-media-h, 0px) + 0.75rem);
+}
+@media (prefers-reduced-motion: reduce) {
+	.lesson .media[data-media] { transition: none; }
+}
+
+/* Sentence mode (SentenceModeView): one sentence at a time, large, in a card. */
+.lesson .text[data-mode='sentence'] p:not([aria-current='true']) { display: none; }
+.lesson .text[data-mode='sentence'] p[aria-current='true'] {
+	display: grid;
+	place-items: center;
+	min-block-size: 30vh;
+	margin: var(--space-2) 0 var(--space-4);
+	padding: var(--space-6) var(--space-4);
+	font-size: 1.4em;
+	line-height: 1.6;
+	text-align: center;
+	background: var(--c-surface);
+	border: 1px solid var(--c-border);
+	border-radius: var(--radius-xl, 1.5rem);
+	box-shadow: var(--c-shadow);
+	animation: fluly-sentence-in 180ms ease-out;
+}
+@keyframes fluly-sentence-in {
+	from { opacity: 0; transform: translateY(6px); }
+}
+@media (prefers-reduced-motion: reduce) {
+	.lesson .text[data-mode='sentence'] p[aria-current='true'] { animation: none; }
+}

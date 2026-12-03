@@ -110,6 +110,45 @@
 		pb.sentenceMode = preferences.sentenceMode;
 	});
 
+	// Sentence mode (SentenceModeView): the text shows only the active sentence, starting at the first one.
+	$effect(() => {
+		const on = preferences.sentenceMode;
+		const el = document.getElementById('lesson-text');
+		if (!el) return;
+		if (on) {
+			el.dataset.mode = 'sentence';
+			if (untrack(() => pb.activeIndex) < 0 && view.chunks.length > 0) pb.setActive(0);
+		} else delete el.dataset.mode;
+	});
+	// A quick horizontal swipe on the sentence moves to the next or previous one (the Listener in _buildSentenceModeBody).
+	let swipe: { x: number; y: number; t: number } | null = null;
+	function onSwipeStart(e: PointerEvent): void {
+		swipe = preferences.sentenceMode ? { x: e.clientX, y: e.clientY, t: performance.now() } : null;
+	}
+	/** True when the pointer-up ends a swipe (then it is not a tap, a word or a phrase). */
+	function endSwipe(e: PointerEvent): boolean {
+		if (!swipe) return false;
+		const dx = e.clientX - swipe.x;
+		const dy = e.clientY - swipe.y;
+		const quick = performance.now() - swipe.t < 300;
+		swipe = null;
+		if (!quick || Math.abs(dx) <= 50 || Math.abs(dy) >= 40) return false;
+		getSelection()?.removeAllRanges();
+		pb.step((dx < 0) !== (view.dir === 'rtl') ? 1 : -1);
+		return true;
+	}
+
+	// The video frame: pinned at the top, collapsible from the bar. Hiding it pauses, showing it plays (onReadingViewTap).
+	let mediaEl = $state<HTMLElement | null>(null);
+	let videoHidden = $state(false);
+	function toggleVideo(): void {
+		if (!mediaEl) return;
+		videoHidden = !videoHidden;
+		mediaEl.toggleAttribute('data-collapsed', videoHidden);
+		if (videoHidden && pb.playing) void pb.toggle();
+		else if (!videoHidden && !pb.playing) void pb.toggle();
+	}
+
 	function selectionPhrase(): { text: string; rect: DOMRect; sentence: number } | null {
 		const sel = getSelection();
 		if (!sel || sel.isCollapsed || sel.rangeCount === 0 || !textEl) return null;
@@ -123,6 +162,7 @@
 
 	function onPointerUp(e: PointerEvent): void {
 		if (!textEl || e.button > 0) return;
+		if (endSwipe(e)) return;
 		const phrase = selectionPhrase();
 		if (phrase) {
 			void loadCard();
@@ -245,6 +285,9 @@
 		textEl = document.getElementById('lesson-text');
 		// The bar grows a row when there is a seek slider: the card, the toast and the end of the text keep clear of it.
 		const root = document.documentElement;
+		mediaEl = document.querySelector<HTMLElement>('.lesson [data-media]');
+		const mediaObserver = mediaEl ? new ResizeObserver(() => root.style.setProperty('--lesson-media-h', `${mediaEl?.offsetHeight ?? 0}px`)) : null;
+		if (mediaEl) mediaObserver?.observe(mediaEl);
 		// The bar floats 0.75rem above the bottom edge: content clears the bar and that gap.
 		const sizeBar = () => root.style.setProperty('--lesson-bar-h', `${barEl.offsetHeight + 12}px`);
 		const barObserver = new ResizeObserver(sizeBar);
@@ -277,6 +320,7 @@
 		if (view.subtitleUrl && view.starts === null) void loadSubtitles(view.subtitleUrl);
 
 		textEl?.addEventListener('pointerup', onPointerUp);
+		textEl?.addEventListener('pointerdown', onSwipeStart);
 		textEl?.addEventListener('keydown', onTextKey);
 		document.addEventListener('keydown', onDocKey);
 		const onHide = () => reader.persistProgress(true);
@@ -288,6 +332,9 @@
 		// Pre-warm playback code on hover/focus so the first Play is instant.
 		return () => {
 			textEl?.removeEventListener('pointerup', onPointerUp);
+			textEl?.removeEventListener('pointerdown', onSwipeStart);
+			mediaObserver?.disconnect();
+			root.style.removeProperty('--lesson-media-h');
 			textEl?.removeEventListener('keydown', onTextKey);
 			document.removeEventListener('keydown', onDocKey);
 			removeEventListener('pagehide', onHide);
@@ -373,6 +420,9 @@
 				<span class="label">{pb.loading ? t('Loading...') : pb.playing ? t('Pause') : t('Play')}</span>
 			</Button>
 			<Button variant="quiet" onclick={() => pb.step(-1)} aria-label={t('Previous sentence')}><Icon name="prev" flip /></Button>
+			{#if preferences.sentenceMode}
+				<span class="count" data-testid="sentence-count">{Math.max(0, pb.activeIndex) + 1} / {view.chunks.length}</span>
+			{/if}
 			<Button variant="quiet" onclick={() => pb.step(1)} aria-label={t('Next sentence')}><Icon name="next" flip /></Button>
 			{#if pb.hasMedia}
 				<select
@@ -383,17 +433,31 @@
 				>
 					{#each RATES as r (r)}<option value={String(r)}>{r}x</option>{/each}
 				</select>
-				{#if pb.hasTimedText}
-					<label class="mode" data-tutorial="mode">
-						<input
-							type="checkbox"
-							checked={preferences.sentenceMode}
-							onchange={(e) => persistSentenceMode(e.currentTarget.checked)}
-						/>
-						{t('Sentence mode')}
-					</label>
-				{/if}
 			{/if}
+		{/if}
+		{#if view.chunks.length > 1}
+			<label class="mode" class:on={preferences.sentenceMode} data-tutorial="mode">
+				<input
+					type="checkbox"
+					checked={preferences.sentenceMode}
+					onchange={(e) => persistSentenceMode(e.currentTarget.checked)}
+					aria-label={t('Sentence mode')}
+					data-testid="sentence-mode"
+				/>
+				<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="10" rx="2.5" /><path d="M7 12h10" /></svg>
+				<span class="label">{t('Sentence mode')}</span>
+			</label>
+		{/if}
+		{#if mediaEl}
+			<Button variant="quiet" onclick={toggleVideo} aria-pressed={!videoHidden} aria-label={videoHidden ? t('Show video') : t('Hide video')} data-testid="video-toggle">
+				{#if videoHidden}
+					<svg class="line" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="14" height="14" rx="2.5" /><path d="m16.5 10 5-3v10l-5-3" /></svg>
+				{:else}
+					<svg class="line" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10" /></svg>
+				{/if}
+			</Button>
+		{/if}
+		{#if canPlay}
 			{#if pb.youtubeFallback && pb.youtubeId}
 				<a href={`https://www.youtube.com/watch?v=${pb.youtubeId}`} target="_blank" rel="noopener noreferrer">{t('Open on YouTube')}</a>
 			{/if}
@@ -586,8 +650,50 @@
 	.mode:hover {
 		background: var(--c-accent-soft);
 	}
+	/* A pill switch: the checkbox stays for keyboard and screen readers, the pill shows the state. */
 	.mode input {
-		accent-color: var(--c-accent);
+		position: absolute;
+		opacity: 0;
+		inline-size: 1px;
+		block-size: 1px;
+	}
+	.mode {
+		position: relative;
+		border: 1px solid var(--c-border);
+	}
+	.mode svg {
+		inline-size: 1.05rem;
+		block-size: 1.05rem;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 2;
+		stroke-linecap: round;
+	}
+	.mode.on {
+		color: var(--c-accent-text);
+		background: var(--c-accent-grad, var(--c-accent));
+		border-color: transparent;
+	}
+	.mode:has(input:focus-visible) {
+		outline: 2px solid var(--c-focus);
+		outline-offset: 2px;
+	}
+	.count {
+		min-inline-size: 3.2rem;
+		font-size: 0.8125rem;
+		font-weight: 700;
+		font-variant-numeric: tabular-nums;
+		text-align: center;
+		color: var(--c-muted);
+	}
+	.line {
+		inline-size: 1.15rem;
+		block-size: 1.15rem;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 2;
+		stroke-linecap: round;
+		stroke-linejoin: round;
 	}
 	.time {
 		min-inline-size: 2.6rem;
