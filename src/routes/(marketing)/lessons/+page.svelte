@@ -73,8 +73,8 @@
 
 <style>
 	.dir {
-		color: #e5e7eb;
-		background: var(--color-deep-indigo, #1e1b4b);
+		color: var(--m-text);
+		background: var(--m-bg);
 		padding-block-end: 4rem;
 	}
 	.wrap {
@@ -85,15 +85,15 @@
 	.hero {
 		padding: 8rem 0 3.5rem;
 		text-align: center;
-		background: linear-gradient(160deg, #2d2a6e 0%, #1e1b4b 100%);
-		border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+		background: linear-gradient(160deg, var(--m-bg-raised) 0%, var(--m-bg) 100%);
+		border-bottom: 1px solid rgb(var(--m-ink) / 0.06);
 		margin-block-end: 3rem;
 	}
 	.eyebrow {
 		display: inline-block;
 		margin: 0 0 1.25rem;
 		padding: 0.35rem 1rem;
-		color: var(--color-highlight-purple, #a89dff);
+		color: var(--m-accent-2);
 		font-size: 0.75rem;
 		font-weight: 700;
 		letter-spacing: 0.1em;
@@ -105,20 +105,20 @@
 	h1 {
 		max-width: 820px;
 		margin: 0 auto 1.25rem;
-		color: #fff;
+		color: var(--m-heading);
 		font-size: clamp(2rem, 5vw, 3rem);
 		line-height: 1.1;
 	}
 	.lead {
 		max-width: 680px;
 		margin: 0 auto;
-		color: #94a3b8;
+		color: var(--m-muted);
 		font-size: 1.15rem;
 		line-height: 1.7;
 	}
 	h2 {
 		margin: 0 0 1.25rem;
-		color: #fff;
+		color: var(--m-heading);
 		font-size: 1.5rem;
 	}
 	.grid {
@@ -139,8 +139,7 @@
 		background: rgba(91, 82, 240, 0.06);
 		border: 1px solid rgba(91, 82, 240, 0.18);
 		border-radius: 14px;
-		transition:
-			background 0.2s ease,
+		transition: background 0.2s ease,
 			border-color 0.2s ease;
 	}
 	.card:hover {
@@ -153,17 +152,17 @@
 		outline-offset: 2px;
 	}
 	.name {
-		color: #fff;
+		color: var(--m-heading);
 		font-size: 1.15rem;
 		font-weight: 700;
 	}
 	.count {
-		color: var(--color-accent-gold, #fcd34d);
+		color: var(--m-gold-text);
 		font-weight: 600;
 		font-size: 0.9rem;
 	}
 	.levels {
-		color: #94a3b8;
+		color: var(--m-muted);
 		font-size: 0.85rem;
 	}
 	.more {
@@ -174,14 +173,14 @@
 		gap: 0.6rem;
 		margin: 0;
 		padding: 0;
-		color: #94a3b8;
+		color: var(--m-muted);
 		list-style: none;
 		line-height: 1.6;
 	}
 	.more-list strong {
-		color: #e5e7eb;
+		color: var(--m-text);
 	}
 	.more-list a {
-		color: var(--color-highlight-purple, #a89dff);
+		color: var(--m-accent-2);
 	}
 </style>

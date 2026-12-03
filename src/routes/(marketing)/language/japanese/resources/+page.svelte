@@ -21,7 +21,7 @@
     <div class="container post-container">
       <div class="post-content">
         
-        <p>Finding the right media is the hardest part of <a href="/blog/immersion-language-learning" style="color: #a78bfa; text-decoration: underline;">immersion language learning</a>. If you pick content that is too easy, you get bored. If you pick content that is too hard, you give up. The goal is comprehensible input. You need content where you understand the general context but still encounter challenging vocabulary.</p>
+        <p>Finding the right media is the hardest part of <a href="/blog/immersion-language-learning" style="color: var(--m-accent); text-decoration: underline;">immersion language learning</a>. If you pick content that is too easy, you get bored. If you pick content that is too hard, you give up. The goal is comprehensible input. You need content where you understand the general context but still encounter challenging vocabulary.</p>
 
         <p>We have curated the best Japanese resources for immersion learners. Whether you need a slow podcast for your morning commute or unscripted television to test your advanced listening skills, these resources accelerate your journey to fluency.</p>
 
@@ -57,7 +57,7 @@
 
         <h2>Shows & Films</h2>
 
-        <p>When watching Japanese media, use Japanese subtitles rather than English ones to maximize your learning. Read our <a href="/language/japanese/immersion-guide" style="color: #a78bfa; text-decoration: underline;">Japanese immersion guide</a> to structure your viewing habits.</p>
+        <p>When watching Japanese media, use Japanese subtitles rather than English ones to maximize your learning. Read our <a href="/language/japanese/immersion-guide" style="color: var(--m-accent); text-decoration: underline;">Japanese immersion guide</a> to structure your viewing habits.</p>
 
         <ul>
           <li><strong>Terrace House (Netflix):</strong> Unscripted reality television. You hear exactly how normal people talk, date, and argue. The casual language and slang used here are invaluable.</li>
@@ -88,8 +88,8 @@
 <style>
   .post-header {
     padding: 6rem 0 4rem;
-    background-color: #11102A;
-    border-bottom: 1px solid var(--color-detail-indigo);
+    background-color: var(--m-bg-deep);
+    border-bottom: 1px solid var(--m-bg-raised);
     margin-bottom: 4rem;
   }
   
@@ -106,7 +106,7 @@
   }
   
   .back-link:hover {
-    color: var(--color-highlight-purple);
+    color: var(--m-accent-2);
   }
   
   .post-header time {
@@ -124,7 +124,7 @@
   
   .post-content {
     font-size: 1.125rem;
-    color: #E2E8F0;
+    color: var(--m-text);
     line-height: 1.8;
   }
   
@@ -132,7 +132,7 @@
     font-size: 2rem;
     margin-top: 3rem;
     margin-bottom: 1.5rem;
-    color: #FFFFFF;
+    color: var(--m-heading);
   }
   
   .post-content p {
@@ -149,7 +149,7 @@
   }
 
   .post-content strong {
-    color: #A78BFA;
+    color: var(--m-accent);
     font-weight: 600;
   }
 

@@ -21,7 +21,7 @@
     <div class="container post-container">
       <div class="post-content">
         
-        <p>If you have read our <a href="/blog/immersion-language-learning" style="color: #a78bfa; text-decoration: underline;">guide on immersion language learning</a>, you know surrounding yourself with the language is the key to fluency. What does that actually look like in your day-to-day life? How do you transition from a beginner who barely understands a word into someone who comfortably watches Arabic shows without breaking a sweat?</p>
+        <p>If you have read our <a href="/blog/immersion-language-learning" style="color: var(--m-accent); text-decoration: underline;">guide on immersion language learning</a>, you know surrounding yourself with the language is the key to fluency. What does that actually look like in your day-to-day life? How do you transition from a beginner who barely understands a word into someone who comfortably watches Arabic shows without breaking a sweat?</p>
 
         <p>Building an Arabic immersion environment does not require moving to the Middle East. It requires intentionally swapping out the media you consume with Arabic alternatives. You must structure your time so your brain is consistently exposed to the rhythm, vocabulary, and grammar of the language. Here is a practical roadmap to building your perfect Arabic immersion routine.</p>
 
@@ -30,7 +30,7 @@
         <p>When you are starting out, throwing yourself into native-speed Arabic news will lead to frustration. The goal is comprehensible input. You need content that is easy enough to pick up the meaning from context, but challenging enough to teach you new words.</p>
 
         <h3>Active Listening</h3>
-        <p>At this stage, you need audio specifically graded for learners. The speakers enunciate clearly and speak slightly slower than native speed. Allocate 15 to 30 minutes a day to active listening. Sit down, eliminate distractions, and try to follow the narrative. Do not worry about translating every word. Focus on the overall meaning. We list our favorite beginner podcasts in our <a href="/language/arabic/resources" style="color: #a78bfa; text-decoration: underline;">Arabic resources guide</a>.</p>
+        <p>At this stage, you need audio specifically graded for learners. The speakers enunciate clearly and speak slightly slower than native speed. Allocate 15 to 30 minutes a day to active listening. Sit down, eliminate distractions, and try to follow the narrative. Do not worry about translating every word. Focus on the overall meaning. We list our favorite beginner podcasts in our <a href="/language/arabic/resources" style="color: var(--m-accent); text-decoration: underline;">Arabic resources guide</a>.</p>
 
         <h3>Visual Context</h3>
         <p>Visual context is powerful for beginners. Find an Arabic show or YouTube channel. It is fine to watch with Arabic audio and English subtitles to get your bearings initially. Transition to Arabic audio with Arabic subtitles quickly. Reading the words while hearing them spoken trains your ear to parse the boundaries between Arabic words.</p>
@@ -61,7 +61,7 @@
 
         <h2>Avoiding the Traps</h2>
 
-        <p>It is easy to build bad habits if you try to speak too early without enough input. Read our breakdown of the <a href="/language/arabic/common-mistakes" style="color: #a78bfa; text-decoration: underline;">biggest mistakes English speakers make when learning Arabic</a> to ensure your immersion efforts succeed.</p>
+        <p>It is easy to build bad habits if you try to speak too early without enough input. Read our breakdown of the <a href="/language/arabic/common-mistakes" style="color: var(--m-accent); text-decoration: underline;">biggest mistakes English speakers make when learning Arabic</a> to ensure your immersion efforts succeed.</p>
 
         <p>The journey to fluency requires patience. Choose content that fascinates you and let the language wash over you every day. The results follow naturally.</p>
 
@@ -75,8 +75,8 @@
 <style>
   .post-header {
     padding: 6rem 0 4rem;
-    background-color: #11102A;
-    border-bottom: 1px solid var(--color-detail-indigo);
+    background-color: var(--m-bg-deep);
+    border-bottom: 1px solid var(--m-bg-raised);
     margin-bottom: 4rem;
   }
   
@@ -93,7 +93,7 @@
   }
   
   .back-link:hover {
-    color: var(--color-highlight-purple);
+    color: var(--m-accent-2);
   }
   
   .post-header time {
@@ -111,7 +111,7 @@
   
   .post-content {
     font-size: 1.125rem;
-    color: #E2E8F0;
+    color: var(--m-text);
     line-height: 1.8;
   }
   
@@ -119,14 +119,14 @@
     font-size: 2rem;
     margin-top: 3rem;
     margin-bottom: 1.5rem;
-    color: #FFFFFF;
+    color: var(--m-heading);
   }
   
   .post-content h3 {
     font-size: 1.5rem;
     margin-top: 2.5rem;
     margin-bottom: 1rem;
-    color: #FFFFFF;
+    color: var(--m-heading);
   }
   
   .post-content p {

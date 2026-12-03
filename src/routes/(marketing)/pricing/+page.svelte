@@ -282,8 +282,8 @@
 
 <style>
   .pricing-container {
-    background-color: var(--color-deep-indigo, #1E1B4B);
-    color: #e5e7eb;
+    background-color: var(--m-bg);
+    color: var(--m-text);
   }
 
   .container {
@@ -298,7 +298,7 @@
     font-weight: 700;
     letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: var(--color-accent-gold, #FCD34D);
+    color: var(--m-gold-text);
     margin-bottom: 1rem;
   }
 
@@ -308,8 +308,8 @@
   .pricing-hero {
     padding: 8rem 1.5rem 5rem;
     text-align: center;
-    background: linear-gradient(160deg, #2D2A6E 0%, #1E1B4B 100%);
-    border-bottom: 1px solid rgba(255,255,255,0.06);
+    background: linear-gradient(160deg, var(--m-bg-raised) 0%, var(--m-bg) 100%);
+    border-bottom: 1px solid rgb(var(--m-ink) / 0.06);
   }
 
   .hero-badge {
@@ -318,7 +318,7 @@
     font-weight: 700;
     letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: var(--color-highlight-purple, #A89DFF);
+    color: var(--m-accent-2);
     background: rgba(91,82,240,0.12);
     border: 1px solid rgba(91,82,240,0.22);
     border-radius: 9999px;
@@ -331,12 +331,12 @@
     font-weight: 800;
     line-height: 1.1;
     letter-spacing: -0.02em;
-    color: #ffffff;
+    color: var(--m-heading);
     margin-bottom: 1.25rem;
   }
 
   .text-gradient {
-    background: linear-gradient(135deg, var(--color-brand-purple, #5B52F0), var(--color-accent-gold, #FCD34D));
+    background: linear-gradient(135deg, var(--color-brand-purple, #5B52F0), var(--m-gold-text));
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
@@ -344,7 +344,7 @@
 
   .hero-subtitle {
     font-size: 1.1rem;
-    color: #94A3B8;
+    color: var(--m-muted);
     max-width: 560px;
     margin: 0 auto;
     line-height: 1.7;
@@ -366,8 +366,8 @@
 
   .plan-card {
     position: relative;
-    background: rgba(255,255,255,0.03);
-    border: 1px solid rgba(255,255,255,0.08);
+    background: rgb(var(--m-ink) / 0.03);
+    border: 1px solid rgb(var(--m-ink) / 0.08);
     border-radius: 20px;
     padding: 2rem;
     display: flex;
@@ -432,7 +432,7 @@
   .plan-amount {
     font-size: 2.5rem;
     font-weight: 800;
-    color: #ffffff;
+    color: var(--m-heading);
     line-height: 1;
   }
 
@@ -444,7 +444,7 @@
 
   .plan-per-month {
     font-size: 0.85rem;
-    color: var(--color-accent-gold, #FCD34D);
+    color: var(--m-gold-text);
     margin: 0.25rem 0 0;
     font-weight: 600;
   }
@@ -474,7 +474,7 @@
   }
 
   .plan-feature--included {
-    color: #e2e8f0;
+    color: var(--m-text);
   }
 
   .plan-feature--excluded {
@@ -547,15 +547,15 @@
   /* -------------------------------------------------- */
   .benefits-section {
     padding: 5rem 1.5rem;
-    background: rgba(45,42,110,0.3);
-    border-top: 1px solid rgba(255,255,255,0.05);
-    border-bottom: 1px solid rgba(255,255,255,0.05);
+    background: rgb(var(--m-panel) / 0.3);
+    border-top: 1px solid rgb(var(--m-ink) / 0.05);
+    border-bottom: 1px solid rgb(var(--m-ink) / 0.05);
   }
 
   .benefits-section h2 {
     font-size: 2rem;
     font-weight: 800;
-    color: #ffffff;
+    color: var(--m-heading);
     margin-bottom: 3rem;
   }
 
@@ -566,8 +566,8 @@
   }
 
   .benefit-card {
-    background: rgba(255,255,255,0.03);
-    border: 1px solid rgba(255,255,255,0.07);
+    background: rgb(var(--m-ink) / 0.03);
+    border: 1px solid rgb(var(--m-ink) / 0.07);
     border-radius: 16px;
     padding: 1.75rem;
     transition: all 0.3s ease;
@@ -584,7 +584,7 @@
   .benefit-card h3 {
     font-size: 1rem;
     font-weight: 700;
-    color: #e2e8f0;
+    color: var(--m-text);
     margin-bottom: 0.5rem;
   }
 
@@ -621,14 +621,14 @@
   .cta-text h2 {
     font-size: 1.75rem;
     font-weight: 800;
-    color: #ffffff;
+    color: var(--m-heading);
     margin-bottom: 0.75rem;
     line-height: 1.2;
   }
 
   .cta-text p {
     font-size: 1rem;
-    color: #94A3B8;
+    color: var(--m-muted);
     line-height: 1.6;
     margin-bottom: 1.5rem;
   }

@@ -21,7 +21,7 @@
     <div class="container post-container">
       <div class="post-content">
 
-        <p>The abundance of Spanish content is both a gift and a trap. With thousands of shows, hundreds of podcasts, and an ocean of music available, the paralysis of choice is real. This guide cuts through the noise. Every resource here has been selected because it serves the core principle of <a href="/blog/immersion-language-learning" style="color: #a78bfa; text-decoration: underline;">immersion language learning</a>: comprehensible, authentic input that is engaging enough to actually use every day.</p>
+        <p>The abundance of Spanish content is both a gift and a trap. With thousands of shows, hundreds of podcasts, and an ocean of music available, the paralysis of choice is real. This guide cuts through the noise. Every resource here has been selected because it serves the core principle of <a href="/blog/immersion-language-learning" style="color: var(--m-accent); text-decoration: underline;">immersion language learning</a>: comprehensible, authentic input that is engaging enough to actually use every day.</p>
 
         <p>Resources are organized by category and flagged by approximate level. Where a resource's availability or active status may have changed since writing, we note it - always worth a quick check before committing your time.</p>
 
@@ -43,7 +43,7 @@
 
         <h2>Shows and Films by Region</h2>
 
-        <p>Vary your regional exposure deliberately. Starting with one accent is smart; staying locked in one is a ceiling. Use <a href="/language/spanish/immersion-guide" style="color: #a78bfa; text-decoration: underline;">our immersion guide</a> for how to build in regional variety over time.</p>
+        <p>Vary your regional exposure deliberately. Starting with one accent is smart; staying locked in one is a ceiling. Use <a href="/language/spanish/immersion-guide" style="color: var(--m-accent); text-decoration: underline;">our immersion guide</a> for how to build in regional variety over time.</p>
 
         <ul>
           <li><strong>La Casa de las Flores (Mexico, Netflix - Beginner to Intermediate):</strong> A darkly comic telenovela-satire about a wealthy Mexican family. Dialogue is clear, pace is manageable, and the cultural context is rich. Excellent first show for immersion beginners anchoring in Mexican Spanish.</li>
@@ -104,8 +104,8 @@
 <style>
   .post-header {
     padding: 6rem 0 4rem;
-    background-color: #11102A;
-    border-bottom: 1px solid var(--color-detail-indigo);
+    background-color: var(--m-bg-deep);
+    border-bottom: 1px solid var(--m-bg-raised);
     margin-bottom: 4rem;
   }
   
@@ -122,7 +122,7 @@
   }
   
   .back-link:hover {
-    color: var(--color-highlight-purple);
+    color: var(--m-accent-2);
   }
   
   .post-header time {
@@ -140,7 +140,7 @@
   
   .post-content {
     font-size: 1.125rem;
-    color: #E2E8F0;
+    color: var(--m-text);
     line-height: 1.8;
   }
   
@@ -148,7 +148,7 @@
     font-size: 2rem;
     margin-top: 3rem;
     margin-bottom: 1.5rem;
-    color: #FFFFFF;
+    color: var(--m-heading);
   }
   
   .post-content p {
@@ -165,7 +165,7 @@
   }
 
   .post-content strong {
-    color: #A78BFA;
+    color: var(--m-accent);
     font-weight: 600;
   }
 
@@ -175,13 +175,13 @@
     border-radius: 10px;
     padding: 1.25rem 1.5rem;
     margin: 2rem 0;
-    color: #FCD34D;
+    color: var(--m-gold-text);
     font-size: 1rem;
     line-height: 1.6;
   }
 
   .resource-note strong {
-    color: #FCD34D !important;
+    color: var(--m-gold-text) !important;
   }
 
   @media (max-width: 768px) {

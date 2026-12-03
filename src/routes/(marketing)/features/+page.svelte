@@ -155,8 +155,8 @@
 
 <style>
   .features-container {
-    background-color: #0a0520;
-    color: #e5e7eb;
+    background-color: var(--m-bg-deep);
+    color: var(--m-text);
   }
 
   .container {
@@ -169,7 +169,7 @@
   .features-hero {
     padding: 6rem 1.5rem;
     text-align: center;
-    background: linear-gradient(135deg, #2d2a5f 0%, #1a0f3d 100%);
+    background: linear-gradient(135deg, var(--m-bg-raised) 0%, var(--m-bg-deep) 100%);
     border-bottom: 1px solid rgba(168, 157, 255, 0.1);
   }
 
@@ -177,7 +177,7 @@
     font-size: 3rem;
     font-weight: 700;
     margin-bottom: 1.5rem;
-    background: linear-gradient(135deg, #a78bfa, #7c3aed);
+    background: linear-gradient(135deg, var(--m-accent), #7c3aed);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
@@ -187,7 +187,7 @@
     font-size: 1.25rem;
     max-width: 700px;
     margin: 0 auto;
-    color: #d1d5db;
+    color: var(--m-text);
     line-height: 1.8;
   }
 
@@ -195,14 +195,14 @@
   .why-section {
     padding: 5rem 1.5rem;
     text-align: center;
-    background: linear-gradient(135deg, rgba(45, 42, 95, 0.3) 0%, rgba(26, 15, 61, 0.3) 100%);
+    background: linear-gradient(135deg, rgb(var(--m-panel) / 0.3) 0%, rgb(var(--m-panel) / 0.3) 100%);
     border-bottom: 1px solid rgba(168, 157, 255, 0.1);
   }
 
   .why-section h2 {
     font-size: 2.5rem;
     margin-bottom: 2rem;
-    color: #a78bfa;
+    color: var(--m-accent);
   }
 
   .section-subtitle {
@@ -210,7 +210,7 @@
     max-width: 800px;
     margin: 0 auto;
     line-height: 1.8;
-    color: #d1d5db;
+    color: var(--m-text);
   }
 
   /* Key Features Section */
@@ -222,7 +222,7 @@
     font-size: 2.5rem;
     text-align: center;
     margin-bottom: 3rem;
-    color: #a78bfa;
+    color: var(--m-accent);
   }
 
   .features-grid {
@@ -251,12 +251,12 @@
 
   .feature-card h3 {
     font-size: 1.3rem;
-    color: #c4b5fd;
+    color: var(--m-accent-3);
     margin: 0;
   }
 
   .feature-card p {
-    color: #d1d5db;
+    color: var(--m-text);
     line-height: 1.7;
     margin: 0;
   }
@@ -264,7 +264,7 @@
   /* Supported Modes */
   .supported-modes {
     padding: 5rem 1.5rem;
-    background: linear-gradient(135deg, rgba(45, 42, 95, 0.3) 0%, rgba(26, 15, 61, 0.3) 100%);
+    background: linear-gradient(135deg, rgb(var(--m-panel) / 0.3) 0%, rgb(var(--m-panel) / 0.3) 100%);
     border-top: 1px solid rgba(168, 157, 255, 0.1);
   }
 
@@ -272,7 +272,7 @@
     font-size: 2.5rem;
     text-align: center;
     margin-bottom: 3rem;
-    color: #a78bfa;
+    color: var(--m-accent);
   }
 
   .modes-grid {
@@ -297,12 +297,12 @@
 
   .mode-card h3 {
     font-size: 1.2rem;
-    color: #c4b5fd;
+    color: var(--m-accent-3);
     margin-bottom: 1rem;
   }
 
   .mode-card p {
-    color: #d1d5db;
+    color: var(--m-text);
     line-height: 1.7;
     margin: 0;
   }
@@ -316,7 +316,7 @@
     font-size: 2.5rem;
     text-align: center;
     margin-bottom: 3rem;
-    color: #a78bfa;
+    color: var(--m-accent);
   }
 
   .steps-grid {
@@ -349,12 +349,12 @@
 
   .step h3 {
     font-size: 1.2rem;
-    color: #c4b5fd;
+    color: var(--m-accent-3);
     margin-bottom: 1rem;
   }
 
   .step p {
-    color: #d1d5db;
+    color: var(--m-text);
     line-height: 1.7;
     margin: 0;
   }
@@ -363,14 +363,14 @@
   .features-cta {
     padding: 5rem 1.5rem;
     text-align: center;
-    background: linear-gradient(135deg, #2d2a5f 0%, #1a0f3d 100%);
+    background: linear-gradient(135deg, var(--m-bg-raised) 0%, var(--m-bg-deep) 100%);
     border-top: 1px solid rgba(168, 157, 255, 0.1);
   }
 
   .features-cta h2 {
     font-size: 2.5rem;
     margin-bottom: 1rem;
-    background: linear-gradient(135deg, #a78bfa, #7c3aed);
+    background: linear-gradient(135deg, var(--m-accent), #7c3aed);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
@@ -378,7 +378,7 @@
 
   .features-cta p {
     font-size: 1.1rem;
-    color: #d1d5db;
+    color: var(--m-text);
     margin-bottom: 2rem;
   }
 

@@ -95,8 +95,8 @@
 <style>
   /* ── Footer base ── */
   .site-footer {
-    background: #0F0E24;
-    color: #94A3B8;
+    background: var(--m-bg-deep);
+    color: var(--m-muted);
     padding: 4.5rem 1.5rem 2rem;
   }
 
@@ -116,7 +116,7 @@
   .footer-logo {
     font-size: 1.45rem;
     font-weight: 800;
-    color: #ffffff;
+    color: var(--m-heading);
     text-decoration: none;
     display: inline-block;
     margin-bottom: 0.75rem;
@@ -149,7 +149,7 @@
   }
 
   .social-icon:hover {
-    color: #A89DFF;
+    color: var(--m-accent-2);
   }
 
   /* ── Link columns ── */
@@ -158,7 +158,7 @@
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.1em;
-    color: #94A3B8;
+    color: var(--m-muted);
     margin: 0 0 1.25rem;
   }
 
@@ -179,7 +179,7 @@
   }
 
   .footer-col a:hover {
-    color: #A89DFF;
+    color: var(--m-accent-2);
   }
 
   /* ── Divider ── */

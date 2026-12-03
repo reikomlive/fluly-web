@@ -21,7 +21,7 @@
     <div class="container post-container">
       <div class="post-content">
         
-        <p>Our <a href="/blog/immersion-language-learning" style="color: #a78bfa; text-decoration: underline;">guide on immersion language learning</a> explains that surrounding yourself with the language leads to fluency. You need to know what that looks like in your daily life. You need to understand how to transition from a total beginner who struggles with the Cyrillic alphabet to someone who comfortably watches Russian cinema.</p>
+        <p>Our <a href="/blog/immersion-language-learning" style="color: var(--m-accent); text-decoration: underline;">guide on immersion language learning</a> explains that surrounding yourself with the language leads to fluency. You need to know what that looks like in your daily life. You need to understand how to transition from a total beginner who struggles with the Cyrillic alphabet to someone who comfortably watches Russian cinema.</p>
 
         <p>Building a Russian immersion environment requires swapping the media you consume with Russian alternatives. You must structure your time so your brain constantly encounters the rhythm, vocabulary, and grammar of the language. Here is a practical roadmap to building your Russian immersion routine.</p>
 
@@ -30,7 +30,7 @@
         <p>Jumping directly into fast-paced Russian news broadcasts leads to frustration. Your goal is comprehensible input. You need content that is easy enough to understand from context but challenging enough to teach you new vocabulary.</p>
 
         <h3>Active Listening: Slower Podcasts</h3>
-        <p>You need audio graded for learners. Speakers enunciate clearly, avoid slang, and speak slower than native speed. Dedicate 15 to 30 minutes a day to active listening. Eliminate distractions and try to follow the narrative. Focus on the overall meaning rather than translating every word. We have listed excellent beginner podcasts in our <a href="/language/russian/resources" style="color: #a78bfa; text-decoration: underline;">Russian resources guide</a>.</p>
+        <p>You need audio graded for learners. Speakers enunciate clearly, avoid slang, and speak slower than native speed. Dedicate 15 to 30 minutes a day to active listening. Eliminate distractions and try to follow the narrative. Focus on the overall meaning rather than translating every word. We have listed excellent beginner podcasts in our <a href="/language/russian/resources" style="color: var(--m-accent); text-decoration: underline;">Russian resources guide</a>.</p>
 
         <h3>Watching: Dual Subtitles</h3>
         <p>Visual context helps beginners. Find a Russian show or YouTube channel. Watch with Russian audio and English subtitles initially. Transition to Russian audio with Russian subtitles quickly. Reading the Cyrillic text while hearing it spoken trains your ear to parse the sounds of the language.</p>
@@ -67,7 +67,7 @@
 
         <h2>Avoiding the Traps</h2>
 
-        <p>Immersion is powerful, but you can build bad habits. Speaking too early without enough input or applying English grammar rules to Russian structures hinders your progress. Read our breakdown of the <a href="/language/russian/common-mistakes" style="color: #a78bfa; text-decoration: underline;">5 biggest mistakes English speakers make when learning Russian</a> to stay on track.</p>
+        <p>Immersion is powerful, but you can build bad habits. Speaking too early without enough input or applying English grammar rules to Russian structures hinders your progress. Read our breakdown of the <a href="/language/russian/common-mistakes" style="color: var(--m-accent); text-decoration: underline;">5 biggest mistakes English speakers make when learning Russian</a> to stay on track.</p>
 
         <p>The journey to fluency requires patience. Choose content that fascinates you and let the language surround you every day.</p>
 
@@ -81,8 +81,8 @@
 <style>
   .post-header {
     padding: 6rem 0 4rem;
-    background-color: #11102A;
-    border-bottom: 1px solid var(--color-detail-indigo);
+    background-color: var(--m-bg-deep);
+    border-bottom: 1px solid var(--m-bg-raised);
     margin-bottom: 4rem;
   }
   
@@ -99,7 +99,7 @@
   }
   
   .back-link:hover {
-    color: var(--color-highlight-purple);
+    color: var(--m-accent-2);
   }
   
   .post-header time {
@@ -117,7 +117,7 @@
   
   .post-content {
     font-size: 1.125rem;
-    color: #E2E8F0;
+    color: var(--m-text);
     line-height: 1.8;
   }
   
@@ -125,14 +125,14 @@
     font-size: 2rem;
     margin-top: 3rem;
     margin-bottom: 1.5rem;
-    color: #FFFFFF;
+    color: var(--m-heading);
   }
   
   .post-content h3 {
     font-size: 1.5rem;
     margin-top: 2.5rem;
     margin-bottom: 1rem;
-    color: #FFFFFF;
+    color: var(--m-heading);
   }
   
   .post-content p {

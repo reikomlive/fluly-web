@@ -66,14 +66,13 @@
 		<section aria-labelledby="ap">
 			<h2 id="ap">{t('Appearance & App')}</h2>
 			<label>{t('App Theme')}
-				<select value={s.appThemeStyle ?? ''} onchange={(e) => (setAppThemeStyle(browserPrefs(), e.currentTarget.value as AppThemeStyle, s?.readerTheme ?? null), refresh())} data-testid="set-theme">
-					{#if s.appThemeStyle === null}<option value="" disabled>{t('System default')}</option>{/if}
+				<!-- Nothing chosen yet shows as Light: light is the default theme. -->
+				<select value={s.appThemeStyle ?? 'standardLight'} onchange={(e) => (setAppThemeStyle(browserPrefs(), e.currentTarget.value as AppThemeStyle, s?.readerTheme ?? null), refresh())} data-testid="set-theme">
 					{#each APP_THEME_STYLES as st (st)}<option value={st}>{t(STYLE_LABELS[st])}</option>{/each}
 				</select>
 			</label>
 			<label>{t('Reader theme')}
-				<select value={s.readerTheme ?? ''} onchange={(e) => (setReaderTheme(browserPrefs(), e.currentTarget.value as ReaderTheme), refresh())} data-testid="set-reader">
-					{#if s.readerTheme === null}<option value="" disabled>{t('System default')}</option>{/if}
+				<select value={s.readerTheme ?? 'light'} onchange={(e) => (setReaderTheme(browserPrefs(), e.currentTarget.value as ReaderTheme), refresh())} data-testid="set-reader">
 					{#each READER_THEMES as r (r)}<option value={r}>{t(READER_LABELS[r])}</option>{/each}
 				</select>
 			</label>

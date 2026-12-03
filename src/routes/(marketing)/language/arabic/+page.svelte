@@ -23,7 +23,7 @@
         
         <p>If you have tried to learn Arabic from a traditional textbook, you likely hit a wall the first time you spoke to a native speaker in Cairo or Beirut. You spent months memorizing verb conjugations for Modern Standard Arabic and drilling vocabulary lists. When the time came to use the language in the real world, the words spoken back to you sounded completely alien.</p>
 
-        <p>You are not alone. Arabic is famous for the massive gap between how it is written and how it is actually spoken across different regions. This is exactly why the traditional classroom model fails many learners. You should <a href="/blog/immersion-language-learning" style="color: #a78bfa; text-decoration: underline;">learn languages through immersion</a> instead.</p>
+        <p>You are not alone. Arabic is famous for the massive gap between how it is written and how it is actually spoken across different regions. This is exactly why the traditional classroom model fails many learners. You should <a href="/blog/immersion-language-learning" style="color: var(--m-accent); text-decoration: underline;">learn languages through immersion</a> instead.</p>
 
         <h2>Why Textbooks Fail Arabic Learners</h2>
 
@@ -78,8 +78,8 @@
 <style>
   .post-header {
     padding: 6rem 0 4rem;
-    background-color: #11102A;
-    border-bottom: 1px solid var(--color-detail-indigo);
+    background-color: var(--m-bg-deep);
+    border-bottom: 1px solid var(--m-bg-raised);
     margin-bottom: 4rem;
   }
   
@@ -96,7 +96,7 @@
   }
   
   .back-link:hover {
-    color: var(--color-highlight-purple);
+    color: var(--m-accent-2);
   }
   
   .post-header time {
@@ -114,7 +114,7 @@
   
   .post-content {
     font-size: 1.125rem;
-    color: #E2E8F0;
+    color: var(--m-text);
     line-height: 1.8;
   }
   
@@ -122,14 +122,14 @@
     font-size: 2rem;
     margin-top: 3rem;
     margin-bottom: 1.5rem;
-    color: #FFFFFF;
+    color: var(--m-heading);
   }
   
   .post-content h3 {
     font-size: 1.5rem;
     margin-top: 2.5rem;
     margin-bottom: 1rem;
-    color: #FFFFFF;
+    color: var(--m-heading);
   }
   
   .post-content p {
@@ -163,13 +163,13 @@
   .guide-card h3 {
     margin-top: 0 !important;
     margin-bottom: 0.5rem !important;
-    color: #A78BFA !important;
+    color: var(--m-accent) !important;
     font-size: 1.4rem !important;
   }
 
   .guide-card p {
     margin-bottom: 0 !important;
-    color: #94A3B8;
+    color: var(--m-muted);
     font-size: 1rem;
   }
 

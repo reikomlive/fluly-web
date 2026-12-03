@@ -21,7 +21,7 @@
     <div class="container post-container">
       <div class="post-content">
         
-        <p>Finding the right media is the hardest part of <a href="/blog/immersion-language-learning" style="color: #a78bfa; text-decoration: underline;">immersion language learning</a>. If you pick content that is too easy, you get bored and stop paying attention. If you pick content that is too hard, you get overwhelmed and give up. The sweet spot is "comprehensible input". This is content where you understand the general context but still encounter new, challenging vocabulary.</p>
+        <p>Finding the right media is the hardest part of <a href="/blog/immersion-language-learning" style="color: var(--m-accent); text-decoration: underline;">immersion language learning</a>. If you pick content that is too easy, you get bored and stop paying attention. If you pick content that is too hard, you get overwhelmed and give up. The sweet spot is "comprehensible input". This is content where you understand the general context but still encounter new, challenging vocabulary.</p>
 
         <p>To save you hundreds of hours of searching, we have curated the absolute best Korean resources for immersion learners. Whether you need a slow podcast for your morning commute or a fast-paced variety show to test your advanced listening skills, these resources will accelerate your journey to fluency.</p>
 
@@ -57,7 +57,7 @@
 
         <h2>Shows & Films</h2>
 
-        <p>When watching Korean cinema or television, always try to use Korean subtitles rather than English ones to maximize your learning. If you need help structuring your viewing habits, refer back to our <a href="/language/korean/immersion-guide" style="color: #a78bfa; text-decoration: underline;">Korean immersion guide</a>.</p>
+        <p>When watching Korean cinema or television, always try to use Korean subtitles rather than English ones to maximize your learning. If you need help structuring your viewing habits, refer back to our <a href="/language/korean/immersion-guide" style="color: var(--m-accent); text-decoration: underline;">Korean immersion guide</a>.</p>
 
         <ul>
           <li><strong>Reply 1988 (Netflix):</strong> A masterpiece of Korean television. It is dense with cultural references, family dynamics, and regional dialects (saturi). It is an incredible resource for intermediate to advanced learners.</li>
@@ -89,8 +89,8 @@
 <style>
   .post-header {
     padding: 6rem 0 4rem;
-    background-color: #11102A;
-    border-bottom: 1px solid var(--color-detail-indigo);
+    background-color: var(--m-bg-deep);
+    border-bottom: 1px solid var(--m-bg-raised);
     margin-bottom: 4rem;
   }
   
@@ -107,7 +107,7 @@
   }
   
   .back-link:hover {
-    color: var(--color-highlight-purple);
+    color: var(--m-accent-2);
   }
   
   .post-header time {
@@ -125,7 +125,7 @@
   
   .post-content {
     font-size: 1.125rem;
-    color: #E2E8F0;
+    color: var(--m-text);
     line-height: 1.8;
   }
   
@@ -133,7 +133,7 @@
     font-size: 2rem;
     margin-top: 3rem;
     margin-bottom: 1.5rem;
-    color: #FFFFFF;
+    color: var(--m-heading);
   }
   
   .post-content p {
@@ -150,7 +150,7 @@
   }
 
   .post-content strong {
-    color: #A78BFA;
+    color: var(--m-accent);
     font-weight: 600;
   }
 

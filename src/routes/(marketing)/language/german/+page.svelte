@@ -23,7 +23,7 @@
 
         <p>German has a specific reputation among language learners: famously logical, famously well-organized - and famously brutal if you try to learn it the wrong way. The case system alone is enough to break the spirit of someone who spent three months drilling noun tables, only to discover they still cannot parse a single sentence from a German podcast.</p>
 
-        <p>That experience - fluency in rules, deafness to the actual language - is the failure mode of the grammar-first approach. It is why <a href="/blog/immersion-language-learning" style="color: #a78bfa; text-decoration: underline;">immersion language learning</a> changes everything for German. Not because grammar does not matter, but because hearing grammar used correctly ten thousand times in context is the only thing that makes it stick.</p>
+        <p>That experience - fluency in rules, deafness to the actual language - is the failure mode of the grammar-first approach. It is why <a href="/blog/immersion-language-learning" style="color: var(--m-accent); text-decoration: underline;">immersion language learning</a> changes everything for German. Not because grammar does not matter, but because hearing grammar used correctly ten thousand times in context is the only thing that makes it stick.</p>
 
         <h2>What Makes German Genuinely Distinctive</h2>
 
@@ -78,8 +78,8 @@
 <style>
   .post-header {
     padding: 6rem 0 4rem;
-    background-color: #11102A;
-    border-bottom: 1px solid var(--color-detail-indigo);
+    background-color: var(--m-bg-deep);
+    border-bottom: 1px solid var(--m-bg-raised);
     margin-bottom: 4rem;
   }
   
@@ -96,7 +96,7 @@
   }
   
   .back-link:hover {
-    color: var(--color-highlight-purple);
+    color: var(--m-accent-2);
   }
   
   .post-header time {
@@ -114,7 +114,7 @@
   
   .post-content {
     font-size: 1.125rem;
-    color: #E2E8F0;
+    color: var(--m-text);
     line-height: 1.8;
   }
   
@@ -122,14 +122,14 @@
     font-size: 2rem;
     margin-top: 3rem;
     margin-bottom: 1.5rem;
-    color: #FFFFFF;
+    color: var(--m-heading);
   }
   
   .post-content h3 {
     font-size: 1.5rem;
     margin-top: 2.5rem;
     margin-bottom: 1rem;
-    color: #FFFFFF;
+    color: var(--m-heading);
   }
   
   .post-content p {
@@ -163,13 +163,13 @@
   .guide-card h3 {
     margin-top: 0 !important;
     margin-bottom: 0.5rem !important;
-    color: #A78BFA !important;
+    color: var(--m-accent) !important;
     font-size: 1.4rem !important;
   }
 
   .guide-card p {
     margin-bottom: 0 !important;
-    color: #94A3B8;
+    color: var(--m-muted);
     font-size: 1rem;
   }
 

@@ -21,7 +21,7 @@
     <div class="container post-container">
       <div class="post-content">
         
-        <p>Finding the right media is the hardest part of <a href="/blog/immersion-language-learning" style="color: #a78bfa; text-decoration: underline;">immersion language learning</a>. If you pick content that is too easy, you get bored and stop paying attention. If you pick content that is too hard, you get overwhelmed and give up. The sweet spot is comprehensible input. This is content where you understand the general context but still encounter new, challenging vocabulary.</p>
+        <p>Finding the right media is the hardest part of <a href="/blog/immersion-language-learning" style="color: var(--m-accent); text-decoration: underline;">immersion language learning</a>. If you pick content that is too easy, you get bored and stop paying attention. If you pick content that is too hard, you get overwhelmed and give up. The sweet spot is comprehensible input. This is content where you understand the general context but still encounter new, challenging vocabulary.</p>
 
         <p>To save you hundreds of hours of searching, we curated the absolute best English resources for immersion learners. Whether you need a slow podcast for your morning commute or a gritty Netflix drama to test your advanced listening skills, these resources will accelerate your journey to fluency.</p>
 
@@ -58,7 +58,7 @@
 
         <h2>Shows & Films</h2>
 
-        <p>When watching English cinema or television, always try to use English subtitles rather than subtitles in your native language. Refer back to our <a href="/language/english/immersion-guide" style="color: #a78bfa; text-decoration: underline;">English immersion guide</a> for structuring your viewing habits.</p>
+        <p>When watching English cinema or television, always try to use English subtitles rather than subtitles in your native language. Refer back to our <a href="/language/english/immersion-guide" style="color: var(--m-accent); text-decoration: underline;">English immersion guide</a> for structuring your viewing habits.</p>
 
         <ul>
           <li><strong>Friends (All Levels):</strong> A classic sitcom. The situations are relatable, the visual context is strong, and the dialogue uses everyday conversational English.</li>
@@ -89,8 +89,8 @@
 <style>
   .post-header {
     padding: 6rem 0 4rem;
-    background-color: #11102A;
-    border-bottom: 1px solid var(--color-detail-indigo);
+    background-color: var(--m-bg-deep);
+    border-bottom: 1px solid var(--m-bg-raised);
     margin-bottom: 4rem;
   }
   
@@ -107,7 +107,7 @@
   }
   
   .back-link:hover {
-    color: var(--color-highlight-purple);
+    color: var(--m-accent-2);
   }
   
   .post-header time {
@@ -125,7 +125,7 @@
   
   .post-content {
     font-size: 1.125rem;
-    color: #E2E8F0;
+    color: var(--m-text);
     line-height: 1.8;
   }
   
@@ -133,7 +133,7 @@
     font-size: 2rem;
     margin-top: 3rem;
     margin-bottom: 1.5rem;
-    color: #FFFFFF;
+    color: var(--m-heading);
   }
   
   .post-content p {
@@ -150,7 +150,7 @@
   }
 
   .post-content strong {
-    color: #A78BFA;
+    color: var(--m-accent);
     font-weight: 600;
   }
 

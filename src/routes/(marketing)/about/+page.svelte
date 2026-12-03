@@ -286,7 +286,7 @@
 
 .ai-clarity__heading {
   font-weight: 700;
-  color: var(--color-highlight-purple, #A89DFF);
+  color: var(--m-accent-2);
   margin-bottom: 0.75rem;
 }
 
@@ -300,12 +300,12 @@
 
 .ai-clarity__list li {
   font-size: 0.95rem;
-  color: #94A3B8;
+  color: var(--m-muted);
   line-height: 1.6;
 }
   .about-container {
-    background-color: var(--color-deep-indigo, #1E1B4B);
-    color: #e5e7eb;
+    background-color: var(--m-bg);
+    color: var(--m-text);
   }
 
   .container {
@@ -320,7 +320,7 @@
     font-weight: 700;
     letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: var(--color-accent-gold, #FCD34D);
+    color: var(--m-gold-text);
     margin-bottom: 1rem;
   }
 
@@ -330,8 +330,8 @@
   .about-hero {
     padding: 8rem 1.5rem 5rem;
     text-align: center;
-    background: linear-gradient(160deg, #2D2A6E 0%, #1E1B4B 100%);
-    border-bottom: 1px solid rgba(255,255,255,0.06);
+    background: linear-gradient(160deg, var(--m-bg-raised) 0%, var(--m-bg) 100%);
+    border-bottom: 1px solid rgb(var(--m-ink) / 0.06);
   }
 
   .hero-badge {
@@ -340,7 +340,7 @@
     font-weight: 700;
     letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: var(--color-highlight-purple, #A89DFF);
+    color: var(--m-accent-2);
     background: rgba(91,82,240,0.12);
     border: 1px solid rgba(91,82,240,0.22);
     border-radius: 9999px;
@@ -354,7 +354,7 @@
     line-height: 1.1;
     letter-spacing: -0.02em;
     margin-bottom: 1.5rem;
-    color: #ffffff;
+    color: var(--m-heading);
     max-width: 800px;
     margin-left: auto;
     margin-right: auto;
@@ -364,7 +364,7 @@
     font-size: 1.2rem;
     max-width: 680px;
     margin: 0 auto;
-    color: #94A3B8;
+    color: var(--m-muted);
     line-height: 1.8;
   }
 
@@ -404,7 +404,7 @@
   .founder-quote {
     font-size: 1.1rem;
     line-height: 1.75;
-    color: #e2e8f0;
+    color: var(--m-text);
     font-style: italic;
     margin: 0 0 0.75rem;
   }
@@ -412,7 +412,7 @@
   .founder-name {
     font-size: 0.85rem;
     font-weight: 600;
-    color: var(--color-accent-gold, #FCD34D);
+    color: var(--m-gold-text);
     margin: 0;
   }
 
@@ -421,9 +421,9 @@
   /* -------------------------------------------------- */
   .problem-section {
     padding: 5rem 1.5rem;
-    background: rgba(45,42,110,0.3);
-    border-top: 1px solid rgba(255,255,255,0.05);
-    border-bottom: 1px solid rgba(255,255,255,0.05);
+    background: rgb(var(--m-panel) / 0.3);
+    border-top: 1px solid rgb(var(--m-ink) / 0.05);
+    border-bottom: 1px solid rgb(var(--m-ink) / 0.05);
   }
 
   .two-col {
@@ -436,7 +436,7 @@
   .two-col__text h2 {
     font-size: 2rem;
     font-weight: 800;
-    color: #ffffff;
+    color: var(--m-heading);
     line-height: 1.2;
     margin-bottom: 1.5rem;
   }
@@ -444,19 +444,19 @@
   .two-col__text p {
     font-size: 1rem;
     line-height: 1.8;
-    color: #94A3B8;
+    color: var(--m-muted);
     margin-bottom: 1rem;
   }
 
   .two-col__text strong {
-    color: var(--color-highlight-purple, #A89DFF);
+    color: var(--m-accent-2);
   }
 
   .comparison-card {
     display: flex;
     gap: 1rem;
-    background: rgba(255,255,255,0.03);
-    border: 1px solid rgba(255,255,255,0.07);
+    background: rgb(var(--m-ink) / 0.03);
+    border: 1px solid rgb(var(--m-ink) / 0.07);
     border-radius: 16px;
     overflow: hidden;
   }
@@ -467,7 +467,7 @@
   }
 
   .comparison-col--bad {
-    border-right: 1px solid rgba(255,255,255,0.06);
+    border-right: 1px solid rgb(var(--m-ink) / 0.06);
   }
 
   .comparison-label {
@@ -490,12 +490,12 @@
 
   .comparison-col li {
     font-size: 0.9rem;
-    color: #94A3B8;
+    color: var(--m-muted);
     line-height: 1.4;
   }
 
   .comparison-col--good li {
-    color: #e2e8f0;
+    color: var(--m-text);
   }
 
   /* -------------------------------------------------- */
@@ -509,13 +509,13 @@
   .method-section h2 {
     font-size: 2rem;
     font-weight: 800;
-    color: #ffffff;
+    color: var(--m-heading);
     margin-bottom: 1rem;
   }
 
   .section-subtitle {
     font-size: 1rem;
-    color: #94A3B8;
+    color: var(--m-muted);
     max-width: 600px;
     margin: 0 auto 3rem;
     line-height: 1.7;
@@ -552,13 +552,13 @@
   .method-step h3 {
     font-size: 1.1rem;
     font-weight: 700;
-    color: var(--color-highlight-purple, #A89DFF);
+    color: var(--m-accent-2);
     margin-bottom: 0.75rem;
   }
 
   .method-step p {
     font-size: 0.9rem;
-    color: #94A3B8;
+    color: var(--m-muted);
     line-height: 1.6;
     margin: 0;
   }
@@ -568,15 +568,15 @@
   /* -------------------------------------------------- */
   .features-section {
     padding: 5rem 1.5rem;
-    background: rgba(45,42,110,0.3);
-    border-top: 1px solid rgba(255,255,255,0.05);
-    border-bottom: 1px solid rgba(255,255,255,0.05);
+    background: rgb(var(--m-panel) / 0.3);
+    border-top: 1px solid rgb(var(--m-ink) / 0.05);
+    border-bottom: 1px solid rgb(var(--m-ink) / 0.05);
   }
 
   .features-section h2 {
     font-size: 2rem;
     font-weight: 800;
-    color: #ffffff;
+    color: var(--m-heading);
     margin-bottom: 3rem;
   }
 
@@ -587,8 +587,8 @@
   }
 
   .feature-card {
-    background: rgba(255,255,255,0.03);
-    border: 1px solid rgba(255,255,255,0.07);
+    background: rgb(var(--m-ink) / 0.03);
+    border: 1px solid rgb(var(--m-ink) / 0.07);
     border-radius: 14px;
     padding: 1.5rem;
     transition: all 0.3s ease;
@@ -605,7 +605,7 @@
   .feature-card h3 {
     font-size: 0.95rem;
     font-weight: 700;
-    color: #e2e8f0;
+    color: var(--m-text);
     margin-bottom: 0.5rem;
   }
 
@@ -638,14 +638,14 @@
   .mascot-text h2 {
     font-size: 2rem;
     font-weight: 800;
-    color: #ffffff;
+    color: var(--m-heading);
     margin-bottom: 1rem;
   }
 
   .mascot-text p {
     font-size: 1rem;
     line-height: 1.8;
-    color: #94A3B8;
+    color: var(--m-muted);
     margin-bottom: 1rem;
   }
 
@@ -655,20 +655,20 @@
   .about-cta {
     padding: 6rem 1.5rem;
     text-align: center;
-    background: linear-gradient(160deg, #2D2A6E 0%, #1E1B4B 100%);
-    border-top: 1px solid rgba(255,255,255,0.06);
+    background: linear-gradient(160deg, var(--m-bg-raised) 0%, var(--m-bg) 100%);
+    border-top: 1px solid rgb(var(--m-ink) / 0.06);
   }
 
   .about-cta h2 {
     font-size: 2.5rem;
     font-weight: 800;
-    color: #ffffff;
+    color: var(--m-heading);
     margin-bottom: 1rem;
   }
 
   .cta-subtitle {
     font-size: 1rem;
-    color: #94A3B8;
+    color: var(--m-muted);
     margin-bottom: 2rem;
   }
 

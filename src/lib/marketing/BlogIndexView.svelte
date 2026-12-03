@@ -42,7 +42,7 @@
   .blog-header {
     padding: 6rem 0 4rem;
     text-align: center;
-    border-bottom: 1px solid var(--color-detail-indigo);
+    border-bottom: 1px solid var(--m-bg-raised);
   }
   
   .blog-header h1 {
@@ -52,13 +52,13 @@
   
   .blog-header p {
     font-size: 1.25rem;
-    color: #CBD5E1;
+    color: var(--m-text);
     max-width: 600px;
     margin: 0 auto;
   }
   
   .blog-list {
-    background-color: var(--color-deep-indigo);
+    background-color: var(--m-bg);
   }
   
   .blog-grid {

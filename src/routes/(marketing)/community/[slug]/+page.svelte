@@ -43,8 +43,8 @@
 <style>
   .post-header {
     padding: 6rem 0 4rem;
-    background-color: #11102A;
-    border-bottom: 1px solid var(--color-detail-indigo);
+    background-color: var(--m-bg-deep);
+    border-bottom: 1px solid var(--m-bg-raised);
     margin-bottom: 4rem;
   }
   
@@ -88,18 +88,18 @@
   .post-content :global(h3) {
     margin-top: 2rem;
     margin-bottom: 1rem;
-    color: #ffffff;
+    color: var(--m-heading);
   }
 
   .post-content :global(p) {
-    color: #e5e7eb;
+    color: var(--m-text);
     line-height: 1.7;
     margin-bottom: 1rem;
   }
 
   .post-content :global(ul),
   .post-content :global(ol) {
-    color: #e5e7eb;
+    color: var(--m-text);
     line-height: 1.7;
     margin-bottom: 1rem;
   }
@@ -119,12 +119,12 @@
 
   .whatsapp-section h3 {
     margin-bottom: 0.5rem;
-    color: #ffffff;
+    color: var(--m-heading);
   }
 
   .whatsapp-section p {
     margin-bottom: 1.5rem;
-    color: #e5e7eb;
+    color: var(--m-text);
   }
 
   .whatsapp-button {

@@ -85,8 +85,8 @@
 
 <style>
 	.dir {
-		color: #e5e7eb;
-		background: var(--color-deep-indigo, #1e1b4b);
+		color: var(--m-text);
+		background: var(--m-bg);
 		padding-block-end: 4rem;
 	}
 	.wrap {
@@ -96,28 +96,28 @@
 	}
 	.hero {
 		padding: 7.5rem 0 2.5rem;
-		background: linear-gradient(160deg, #2d2a6e 0%, #1e1b4b 100%);
-		border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+		background: linear-gradient(160deg, var(--m-bg-raised) 0%, var(--m-bg) 100%);
+		border-bottom: 1px solid rgb(var(--m-ink) / 0.06);
 		margin-block-end: 2rem;
 	}
 	.crumbs {
 		margin-block-end: 1rem;
-		color: #94a3b8;
+		color: var(--m-muted);
 		font-size: 0.9rem;
 	}
 	.crumbs a {
-		color: var(--color-highlight-purple, #a89dff);
+		color: var(--m-accent-2);
 	}
 	h1 {
 		margin: 0 0 1rem;
-		color: #fff;
+		color: var(--m-heading);
 		font-size: clamp(2rem, 5vw, 2.75rem);
 		line-height: 1.1;
 	}
 	.lead {
 		max-width: 680px;
 		margin: 0 0 1.5rem;
-		color: #94a3b8;
+		color: var(--m-muted);
 		font-size: 1.1rem;
 		line-height: 1.7;
 	}
@@ -129,7 +129,7 @@
 		margin: 0 0 1.5rem;
 	}
 	.links a {
-		color: var(--color-highlight-purple, #a89dff);
+		color: var(--m-accent-2);
 		font-weight: 600;
 	}
 	.links .primary {
@@ -146,25 +146,25 @@
 	}
 	.jump a {
 		padding: 0.35rem 0.85rem;
-		color: #e2e8f0;
+		color: var(--m-text);
 		font-size: 0.9rem;
 		text-decoration: none;
-		border: 1px solid rgba(255, 255, 255, 0.16);
+		border: 1px solid rgb(var(--m-ink) / 0.16);
 		border-radius: 999px;
 	}
 	.jump span {
-		color: var(--color-accent-gold, #fcd34d);
+		color: var(--m-gold-text);
 	}
 	.level {
 		margin-block-end: 2.5rem;
 	}
 	h2 {
 		margin: 0 0 1rem;
-		color: #fff;
+		color: var(--m-heading);
 		font-size: 1.35rem;
 	}
 	h2 span {
-		color: #94a3b8;
+		color: var(--m-muted);
 		font-weight: 500;
 	}
 	.list {
@@ -180,19 +180,19 @@
 		gap: 0.15rem 0.75rem;
 		align-items: baseline;
 		padding: 0.55rem 0;
-		border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+		border-bottom: 1px solid rgb(var(--m-ink) / 0.06);
 	}
 	.list a {
-		color: #e5e7eb;
+		color: var(--m-text);
 		font-weight: 600;
 		text-decoration: none;
 	}
 	.list a:hover {
-		color: #fff;
+		color: var(--m-heading);
 		text-decoration: underline;
 	}
 	.meta {
-		color: #94a3b8;
+		color: var(--m-muted);
 		font-size: 0.85rem;
 	}
 	a:focus-visible {
@@ -200,7 +200,7 @@
 		outline-offset: 2px;
 	}
 	.back a {
-		color: var(--color-highlight-purple, #a89dff);
+		color: var(--m-accent-2);
 		font-weight: 600;
 	}
 </style>

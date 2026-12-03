@@ -90,12 +90,10 @@
 		display: grid;
 		gap: var(--space-1);
 	}
-	@media (prefers-color-scheme: dark) {
-		:global(:root:not([data-theme='light'])) .chart {
+	:global(:root[data-theme='dark']) .chart {
 			--s0: #338ced;
 			--s1: #e76624;
 		}
-	}
 	:global(:root[data-theme='dark']) .chart {
 		--s0: #338ced;
 		--s1: #e76624;

@@ -38,7 +38,7 @@
 
 <style>
   .blog-preview {
-    background-color: #151336;
+    background-color: var(--m-bg-deep);
   }
   
   .section-header {
@@ -59,7 +59,7 @@
   }
   
   .view-all:hover {
-    color: var(--color-highlight-purple);
+    color: var(--m-accent-2);
   }
   
   .blog-grid {

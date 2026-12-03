@@ -94,13 +94,7 @@
 		outline: 2px solid var(--c-focus);
 		outline-offset: 2px;
 	}
-	@media (prefers-color-scheme: dark) {
-		:global(:root:not([data-theme='light'])) .week {
-			--done: #68ddbb;
-			--pending: #41434f;
-			--label: #adb0c4;
-		}
-	}
+	
 	:global(:root[data-theme='dark']) .week {
 		--done: #68ddbb;
 		--pending: #41434f;

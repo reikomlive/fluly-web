@@ -67,7 +67,7 @@
 
         <h2>Avoiding the Traps</h2>
 
-        <p>Immersion is powerful, but you can build bad habits if you try to speak too early or apply English grammar rules to Hindi sentences. To ensure your efforts succeed, read our guide on the <a href="/language/hindi/common-mistakes" style="color: #a78bfa; text-decoration: underline;">5 biggest mistakes English speakers make when learning Hindi</a>.</p>
+        <p>Immersion is powerful, but you can build bad habits if you try to speak too early or apply English grammar rules to Hindi sentences. To ensure your efforts succeed, read our guide on the <a href="/language/hindi/common-mistakes" style="color: var(--m-accent); text-decoration: underline;">5 biggest mistakes English speakers make when learning Hindi</a>.</p>
 
         <p>The journey from beginner to fluent takes time. Be patient, choose content that interests you, and let the language wash over you daily. The results will follow.</p>
 
@@ -81,8 +81,8 @@
 <style>
   .post-header {
     padding: 6rem 0 4rem;
-    background-color: #11102A;
-    border-bottom: 1px solid var(--color-detail-indigo);
+    background-color: var(--m-bg-deep);
+    border-bottom: 1px solid var(--m-bg-raised);
     margin-bottom: 4rem;
   }
   
@@ -99,7 +99,7 @@
   }
   
   .back-link:hover {
-    color: var(--color-highlight-purple);
+    color: var(--m-accent-2);
   }
   
   .post-header time {
@@ -117,7 +117,7 @@
   
   .post-content {
     font-size: 1.125rem;
-    color: #E2E8F0;
+    color: var(--m-text);
     line-height: 1.8;
   }
   
@@ -125,14 +125,14 @@
     font-size: 2rem;
     margin-top: 3rem;
     margin-bottom: 1.5rem;
-    color: #FFFFFF;
+    color: var(--m-heading);
   }
   
   .post-content h3 {
     font-size: 1.5rem;
     margin-top: 2.5rem;
     margin-bottom: 1rem;
-    color: #FFFFFF;
+    color: var(--m-heading);
   }
   
   .post-content p {

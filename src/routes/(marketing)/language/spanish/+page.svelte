@@ -23,7 +23,7 @@
         
         <p>Spanish is the second most-spoken language in the world by native speakers, stretching from the streets of Madrid to the highlands of Bolivia to the barrios of Los Angeles. It is also one of the most studied languages on the planet - and yet the number of English speakers who reach genuine conversational fluency remains surprisingly small. The textbooks are not the problem. The method is.</p>
 
-        <p>Rote drilling gets you conjugation tables. Immersion gets you a language. If you want to understand why that distinction matters, read our <a href="/blog/immersion-language-learning" style="color: #a78bfa; text-decoration: underline;">full guide to immersion language learning</a>. Then come back here, because Spanish specifically has qualities that make immersion not just effective, but arguably the <em>only</em> approach that fully prepares you for the wild variation of the real-world language.</p>
+        <p>Rote drilling gets you conjugation tables. Immersion gets you a language. If you want to understand why that distinction matters, read our <a href="/blog/immersion-language-learning" style="color: var(--m-accent); text-decoration: underline;">full guide to immersion language learning</a>. Then come back here, because Spanish specifically has qualities that make immersion not just effective, but arguably the <em>only</em> approach that fully prepares you for the wild variation of the real-world language.</p>
 
         <h2>What Makes Spanish Genuinely Challenging</h2>
 
@@ -79,8 +79,8 @@
 <style>
   .post-header {
     padding: 6rem 0 4rem;
-    background-color: #11102A;
-    border-bottom: 1px solid var(--color-detail-indigo);
+    background-color: var(--m-bg-deep);
+    border-bottom: 1px solid var(--m-bg-raised);
     margin-bottom: 4rem;
   }
   
@@ -97,7 +97,7 @@
   }
   
   .back-link:hover {
-    color: var(--color-highlight-purple);
+    color: var(--m-accent-2);
   }
   
   .post-header time {
@@ -115,7 +115,7 @@
   
   .post-content {
     font-size: 1.125rem;
-    color: #E2E8F0;
+    color: var(--m-text);
     line-height: 1.8;
   }
   
@@ -123,14 +123,14 @@
     font-size: 2rem;
     margin-top: 3rem;
     margin-bottom: 1.5rem;
-    color: #FFFFFF;
+    color: var(--m-heading);
   }
   
   .post-content h3 {
     font-size: 1.5rem;
     margin-top: 2.5rem;
     margin-bottom: 1rem;
-    color: #FFFFFF;
+    color: var(--m-heading);
   }
   
   .post-content p {
@@ -164,13 +164,13 @@
   .guide-card h3 {
     margin-top: 0 !important;
     margin-bottom: 0.5rem !important;
-    color: #A78BFA !important;
+    color: var(--m-accent) !important;
     font-size: 1.4rem !important;
   }
 
   .guide-card p {
     margin-bottom: 0 !important;
-    color: #94A3B8;
+    color: var(--m-muted);
     font-size: 1rem;
   }
 

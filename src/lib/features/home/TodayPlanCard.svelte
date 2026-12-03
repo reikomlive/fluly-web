@@ -188,12 +188,7 @@
 		color: #168469;
 		background: rgb(22 132 105 / 0.12);
 	}
-	@media (prefers-color-scheme: dark) {
-		:global(:root:not([data-theme='light'])) .steps li.done {
-			color: #68ddbb;
-			background: rgb(104 221 187 / 0.14);
-		}
-	}
+	
 	:global(:root[data-theme='dark']) .steps li.done {
 		color: #68ddbb;
 		background: rgb(104 221 187 / 0.14);

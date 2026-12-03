@@ -23,7 +23,7 @@
 
         <p>German has a reputation for complexity - long compound nouns, four grammatical cases, verb-final word order in subordinate clauses - and that reputation is not entirely undeserved. But the good news is that the German-language learning community is exceptionally well-resourced. There is a deep catalogue of thoughtfully made content specifically for adult self-learners, at every level from complete beginner to upper intermediate.</p>
 
-        <p>The resources below are all verified and active as of mid-2026. Each one is selected because it delivers what <a href="/blog/immersion-language-learning" style="color: #a78bfa; text-decoration: underline;">immersion language learning</a> actually requires: comprehensible, authentic input you will want to return to every day - not sanitized drill content that puts you to sleep by lesson three.</p>
+        <p>The resources below are all verified and active as of mid-2026. Each one is selected because it delivers what <a href="/blog/immersion-language-learning" style="color: var(--m-accent); text-decoration: underline;">immersion language learning</a> actually requires: comprehensible, authentic input you will want to return to every day - not sanitized drill content that puts you to sleep by lesson three.</p>
 
         <h2>Podcasts</h2>
 
@@ -95,7 +95,7 @@
 
         <hr style="margin: 3rem 0; border-color: rgba(168, 157, 255, 0.1);" />
 
-        <p>For guidance on how to sequence these resources into a daily routine - including when to drop subtitles, how to structure your listening week, and the key differences between German regional varieties - see our <a href="/language/german/immersion-guide" style="color: #a78bfa; text-decoration: underline;">German immersion guide</a>. Or head back to the <a href="/language/german" style="color: #a78bfa; text-decoration: underline;">German hub</a> for an overview of the full learning path.</p>
+        <p>For guidance on how to sequence these resources into a daily routine - including when to drop subtitles, how to structure your listening week, and the key differences between German regional varieties - see our <a href="/language/german/immersion-guide" style="color: var(--m-accent); text-decoration: underline;">German immersion guide</a>. Or head back to the <a href="/language/german" style="color: var(--m-accent); text-decoration: underline;">German hub</a> for an overview of the full learning path.</p>
 
         <p><em>Note: If any resource listed here has changed significantly or is no longer available, please reach out so we can keep this page current and useful.</em></p>
 
@@ -109,8 +109,8 @@
 <style>
   .post-header {
     padding: 6rem 0 4rem;
-    background-color: #11102A;
-    border-bottom: 1px solid var(--color-detail-indigo);
+    background-color: var(--m-bg-deep);
+    border-bottom: 1px solid var(--m-bg-raised);
     margin-bottom: 4rem;
   }
   
@@ -127,7 +127,7 @@
   }
   
   .back-link:hover {
-    color: var(--color-highlight-purple);
+    color: var(--m-accent-2);
   }
   
   .post-header time {
@@ -145,7 +145,7 @@
   
   .post-content {
     font-size: 1.125rem;
-    color: #E2E8F0;
+    color: var(--m-text);
     line-height: 1.8;
   }
   
@@ -153,7 +153,7 @@
     font-size: 2rem;
     margin-top: 3rem;
     margin-bottom: 1.5rem;
-    color: #FFFFFF;
+    color: var(--m-heading);
   }
   
   .post-content p {
@@ -170,7 +170,7 @@
   }
 
   .post-content strong {
-    color: #A78BFA;
+    color: var(--m-accent);
     font-weight: 600;
   }
 

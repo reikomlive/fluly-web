@@ -35,11 +35,11 @@
 
 <style>
   .blog-card {
-    background-color: var(--color-detail-indigo);
+    background-color: var(--m-bg-raised);
     border-radius: 16px;
     overflow: hidden;
     transition: transform 0.3s ease, box-shadow 0.3s ease;
-    border: 1px solid rgba(255, 255, 255, 0.05);
+    border: 1px solid rgb(var(--m-ink) / 0.05);
     height: 100%;
     display: flex;
     flex-direction: column;
@@ -93,12 +93,12 @@
   h3 {
     font-size: 1.25rem;
     margin-bottom: 1rem;
-    color: white;
+    color: var(--m-heading);
   }
   
   p {
     font-size: 1rem;
-    color: #94A3B8;
+    color: var(--m-muted);
     margin-bottom: 1.5rem;
     flex-grow: 1;
     display: -webkit-box;

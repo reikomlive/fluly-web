@@ -21,7 +21,7 @@
     <div class="container post-container">
       <div class="post-content">
         
-        <p>Finding the right media is the hardest part of <a href="/blog/immersion-language-learning" style="color: #a78bfa; text-decoration: underline;">immersion language learning</a>. If you pick content that is too easy, you get bored. If you pick content that is too hard, you get overwhelmed. The sweet spot is comprehensible input. You understand the general context but encounter new vocabulary.</p>
+        <p>Finding the right media is the hardest part of <a href="/blog/immersion-language-learning" style="color: var(--m-accent); text-decoration: underline;">immersion language learning</a>. If you pick content that is too easy, you get bored. If you pick content that is too hard, you get overwhelmed. The sweet spot is comprehensible input. You understand the general context but encounter new vocabulary.</p>
 
         <p>We curated the best Arabic resources for immersion learners. Whether you need a slow podcast for your commute or a gripping drama to test your listening skills, these resources accelerate your journey to fluency.</p>
 
@@ -51,7 +51,7 @@
 
         <h2>Shows and Films</h2>
 
-        <p>When watching Arabic media, use Arabic subtitles rather than English ones. Refer to our <a href="/language/arabic/immersion-guide" style="color: #a78bfa; text-decoration: underline;">Arabic immersion guide</a> for tips on structuring your viewing.</p>
+        <p>When watching Arabic media, use Arabic subtitles rather than English ones. Refer to our <a href="/language/arabic/immersion-guide" style="color: var(--m-accent); text-decoration: underline;">Arabic immersion guide</a> for tips on structuring your viewing.</p>
 
         <p><strong>Al Rawabi School for Girls (Netflix):</strong> A Jordanian drama series that provides excellent exposure to the Levantine dialect. The dialogue is natural and representative of how younger generations speak.</p>
         <p><strong>Paranormal (Netflix):</strong> An Egyptian supernatural thriller. It offers a great mix of formal and colloquial Egyptian Arabic. The production quality is top-notch.</p>
@@ -78,8 +78,8 @@
 <style>
   .post-header {
     padding: 6rem 0 4rem;
-    background-color: #11102A;
-    border-bottom: 1px solid var(--color-detail-indigo);
+    background-color: var(--m-bg-deep);
+    border-bottom: 1px solid var(--m-bg-raised);
     margin-bottom: 4rem;
   }
   
@@ -96,7 +96,7 @@
   }
   
   .back-link:hover {
-    color: var(--color-highlight-purple);
+    color: var(--m-accent-2);
   }
   
   .post-header time {
@@ -114,7 +114,7 @@
   
   .post-content {
     font-size: 1.125rem;
-    color: #E2E8F0;
+    color: var(--m-text);
     line-height: 1.8;
   }
   
@@ -122,7 +122,7 @@
     font-size: 2rem;
     margin-top: 3rem;
     margin-bottom: 1.5rem;
-    color: #FFFFFF;
+    color: var(--m-heading);
   }
   
   .post-content p {
@@ -139,7 +139,7 @@
   }
 
   .post-content strong {
-    color: #A78BFA;
+    color: var(--m-accent);
     font-weight: 600;
   }
 

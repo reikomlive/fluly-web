@@ -52,7 +52,7 @@
         </div>
         <h3 class="card-title">Adaptive Learning</h3>
         <p class="card-description">
-          Smart <a href="/blog/importance-of-spaced-repetition" style="color: #A78BFA; text-decoration: underline;">spaced repetition</a> powered by AI surfaces the right words at the right time, so nothing slips through the cracks.
+          Smart <a href="/blog/importance-of-spaced-repetition" style="color: var(--m-accent); text-decoration: underline;">spaced repetition</a> powered by AI surfaces the right words at the right time, so nothing slips through the cracks.
         </p>
       </div>
 
@@ -83,9 +83,9 @@
     padding: 6rem 1.5rem;
     background: linear-gradient(
       180deg,
-      #1E1B4B 0%,
-      #252260 50%,
-      #1E1B4B 100%
+      var(--m-bg) 0%,
+      var(--m-bg-raised) 50%,
+      var(--m-bg) 100%
     );
     overflow: hidden;
   }
@@ -105,7 +105,7 @@
     font-weight: 700;
     letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: #A89DFF;
+    color: var(--m-accent-2);
     background: rgba(91, 82, 240, 0.15);
     border: 1px solid rgba(91, 82, 240, 0.25);
     padding: 0.35rem 1rem;
@@ -118,7 +118,7 @@
     font-size: 2.75rem;
     font-weight: 800;
     line-height: 1.15;
-    color: #ffffff;
+    color: var(--m-heading);
     text-align: center;
     max-width: 600px;
     margin: 0 auto 1rem;
@@ -128,7 +128,7 @@
   /* ── Subtitle ── */
   .features-subtitle {
     font-size: 1.1rem;
-    color: #94A3B8;
+    color: var(--m-muted);
     text-align: center;
     max-width: 520px;
     margin: 0 auto 3.5rem;
@@ -145,10 +145,10 @@
 
   /* ── Card ── */
   .feature-card {
-    background: rgba(45, 42, 110, 0.4);
+    background: rgb(var(--m-panel) / 0.4);
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
-    border: 1px solid rgba(255, 255, 255, 0.06);
+    border: 1px solid rgb(var(--m-ink) / 0.06);
     border-radius: 20px;
     padding: 2.25rem;
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
@@ -182,14 +182,14 @@
   .card-title {
     font-size: 1.2rem;
     font-weight: 700;
-    color: #ffffff;
+    color: var(--m-heading);
     margin: 0 0 0.5rem;
     line-height: 1.3;
   }
 
   .card-description {
     font-size: 0.95rem;
-    color: #94A3B8;
+    color: var(--m-muted);
     line-height: 1.6;
     margin: 0;
   }

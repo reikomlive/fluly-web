@@ -21,7 +21,7 @@
     <div class="container post-container">
       <div class="post-content">
         
-        <p>If you have read our <a href="/blog/immersion-language-learning" style="color: #a78bfa; text-decoration: underline;">guide on immersion language learning</a>, you already know that surrounding yourself with the language is the key to fluency. Building an English immersion environment does not require moving to London or New York. It requires swapping out the media you already consume with English alternatives.</p>
+        <p>If you have read our <a href="/blog/immersion-language-learning" style="color: var(--m-accent); text-decoration: underline;">guide on immersion language learning</a>, you already know that surrounding yourself with the language is the key to fluency. Building an English immersion environment does not require moving to London or New York. It requires swapping out the media you already consume with English alternatives.</p>
 
         <p>You must structure your time so your brain is consistently exposed to the rhythm, vocabulary, and grammar of the language. Here is a practical roadmap to building your perfect English immersion routine.</p>
 
@@ -30,7 +30,7 @@
         <p>Throwing yourself into native-speed English news will only lead to frustration. The goal is comprehensible input. You need content that is easy enough to pick up meaning from context, but challenging enough to teach you new words.</p>
 
         <h3>Active Listening: Slower Podcasts</h3>
-        <p>You need audio graded for learners. The speakers enunciate clearly, avoid heavy slang, and speak slower than native speed. Allocate 15 to 30 minutes a day to active listening. Sit down, eliminate distractions, and follow the narrative. Do not worry about translating every word. Focus on the overall meaning. We listed our favorite beginner podcasts in our <a href="/language/english/resources" style="color: #a78bfa; text-decoration: underline;">English resources guide</a>.</p>
+        <p>You need audio graded for learners. The speakers enunciate clearly, avoid heavy slang, and speak slower than native speed. Allocate 15 to 30 minutes a day to active listening. Sit down, eliminate distractions, and follow the narrative. Do not worry about translating every word. Focus on the overall meaning. We listed our favorite beginner podcasts in our <a href="/language/english/resources" style="color: var(--m-accent); text-decoration: underline;">English resources guide</a>.</p>
 
         <h3>Watching: Dual Subtitles</h3>
         <p>Visual context is incredibly powerful for beginners. Find an English show or YouTube channel. It is fine to watch with English audio and subtitles in your native language initially, but transition to English audio with English subtitles quickly. Reading the words while hearing them spoken is the fastest way to train your ear to parse connected speech.</p>
@@ -67,7 +67,7 @@
 
         <h2>Avoiding the Traps</h2>
 
-        <p>While immersion is powerful, it is easy to build bad habits. To ensure your immersion efforts succeed, read our breakdown of the <a href="/language/english/common-mistakes" style="color: #a78bfa; text-decoration: underline;">5 biggest mistakes learners make when studying English</a>.</p>
+        <p>While immersion is powerful, it is easy to build bad habits. To ensure your immersion efforts succeed, read our breakdown of the <a href="/language/english/common-mistakes" style="color: var(--m-accent); text-decoration: underline;">5 biggest mistakes learners make when studying English</a>.</p>
 
         <p>The journey from beginner to fluent requires consistency. Choose content that genuinely fascinates you and let the language wash over you every day. The results will follow naturally.</p>
 
@@ -81,8 +81,8 @@
 <style>
   .post-header {
     padding: 6rem 0 4rem;
-    background-color: #11102A;
-    border-bottom: 1px solid var(--color-detail-indigo);
+    background-color: var(--m-bg-deep);
+    border-bottom: 1px solid var(--m-bg-raised);
     margin-bottom: 4rem;
   }
   
@@ -99,7 +99,7 @@
   }
   
   .back-link:hover {
-    color: var(--color-highlight-purple);
+    color: var(--m-accent-2);
   }
   
   .post-header time {
@@ -117,7 +117,7 @@
   
   .post-content {
     font-size: 1.125rem;
-    color: #E2E8F0;
+    color: var(--m-text);
     line-height: 1.8;
   }
   
@@ -125,14 +125,14 @@
     font-size: 2rem;
     margin-top: 3rem;
     margin-bottom: 1.5rem;
-    color: #FFFFFF;
+    color: var(--m-heading);
   }
   
   .post-content h3 {
     font-size: 1.5rem;
     margin-top: 2.5rem;
     margin-bottom: 1rem;
-    color: #FFFFFF;
+    color: var(--m-heading);
   }
   
   .post-content p {

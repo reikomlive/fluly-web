@@ -63,8 +63,8 @@
 <style>
   .post-header {
     padding: 6rem 0 4rem;
-    background-color: #11102A;
-    border-bottom: 1px solid var(--color-detail-indigo);
+    background-color: var(--m-bg-deep);
+    border-bottom: 1px solid var(--m-bg-raised);
     margin-bottom: 4rem;
   }
   
@@ -81,7 +81,7 @@
   }
   
   .back-link:hover {
-    color: var(--color-highlight-purple);
+    color: var(--m-accent-2);
   }
   
   .jump {
@@ -91,7 +91,7 @@
     padding: 0.5rem 1rem;
     font-size: 0.95rem;
     font-weight: 600;
-    color: #fff;
+    color: var(--m-heading);
     background: rgba(124, 92, 255, 0.25);
     border: 1px solid rgba(124, 92, 255, 0.5);
     border-radius: 999px;
@@ -116,7 +116,7 @@
   
   .post-content {
     font-size: 1.125rem;
-    color: #E2E8F0;
+    color: var(--m-text);
     line-height: 1.8;
   }
   
@@ -125,14 +125,14 @@
     font-size: 2rem;
     margin-top: 3rem;
     margin-bottom: 1.5rem;
-    color: #FFFFFF;
+    color: var(--m-heading);
   }
   
   .post-content :global(h3) {
     font-size: 1.5rem;
     margin-top: 2.5rem;
     margin-bottom: 1rem;
-    color: #FFFFFF;
+    color: var(--m-heading);
   }
   
   .post-content :global(p) {
@@ -153,7 +153,7 @@
     width: 100%;
     border-radius: 12px;
     margin: 2rem 0;
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    border: 1px solid rgb(var(--m-ink) / 0.08);
   }
 
   .post-content :global(figure) {

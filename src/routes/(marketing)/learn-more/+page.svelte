@@ -22,7 +22,7 @@
           <div class="intro-card">
             <h2>What is Fluly?</h2>
             <p>
-              Fluly is the ultimate immersion tool that turns your favorite content into language lessons. Whether you want to polish up your French, understand anime in Japanese, or connect with your roots - with over 300+ languages, Fluly makes it effortless. Learn more about <a href="/blog/what-is-the-immersion-method" style="color: #a78bfa; text-decoration: underline;">what the immersion method is</a>.
+              Fluly is the ultimate immersion tool that turns your favorite content into language lessons. Whether you want to polish up your French, understand anime in Japanese, or connect with your roots - with over 300+ languages, Fluly makes it effortless. Learn more about <a href="/blog/what-is-the-immersion-method" style="color: var(--m-accent); text-decoration: underline;">what the immersion method is</a>.
             </p>
             <p>
               This app isn't only for language learning nerds. Use it simply to consume media in other languages, or even your own native language. <strong>The goal is to enjoy the process.</strong>
@@ -32,7 +32,7 @@
           <div class="intro-card">
             <h2>How It Works</h2>
             <p>
-              Language learning is like planting a seed. You don't force a tree to grow - you give it the right conditions and let nature do the rest. Fluly works the same way and is the ultimate tool for <a href="/blog/immersion-language-learning" style="color: #a78bfa; text-decoration: underline;">immersion language learning</a>.
+              Language learning is like planting a seed. You don't force a tree to grow - you give it the right conditions and let nature do the rest. Fluly works the same way and is the ultimate tool for <a href="/blog/immersion-language-learning" style="color: var(--m-accent); text-decoration: underline;">immersion language learning</a>.
             </p>
             <p>
               Immerse yourself in real movies, books, and games. Practice speaking with real people. Review vocabulary with smart flashcards. <strong>Every lesson is a drop of water. Every conversation, a ray of sun.</strong>
@@ -55,7 +55,7 @@
       <div class="container">
         <h2>Why Fluly?</h2>
         <p class="section-subtitle">
-          Most apps force you to use their content. We let you use <strong>YOURS.</strong> Import the movies, videos, and books you actually enjoy, and let our tools handle the rest. Read more on <a href="/blog/why-fluly-beats-traditional-apps" style="color: #a78bfa; text-decoration: underline;">why Fluly beats traditional apps</a>.
+          Most apps force you to use their content. We let you use <strong>YOURS.</strong> Import the movies, videos, and books you actually enjoy, and let our tools handle the rest. Read more on <a href="/blog/why-fluly-beats-traditional-apps" style="color: var(--m-accent); text-decoration: underline;">why Fluly beats traditional apps</a>.
         </p>
       </div>
     </section>
@@ -157,8 +157,8 @@
 
 <style>
   .learn-more-container {
-    background-color: #0a0520;
-    color: #e5e7eb;
+    background-color: var(--m-bg-deep);
+    color: var(--m-text);
   }
 
   .container {
@@ -171,7 +171,7 @@
   .hero-section {
     padding: 6rem 1.5rem;
     text-align: center;
-    background: linear-gradient(135deg, #2d2a5f 0%, #1a0f3d 100%);
+    background: linear-gradient(135deg, var(--m-bg-raised) 0%, var(--m-bg-deep) 100%);
     border-bottom: 1px solid rgba(168, 157, 255, 0.1);
   }
 
@@ -179,7 +179,7 @@
     font-size: 3rem;
     font-weight: 700;
     margin-bottom: 1.5rem;
-    background: linear-gradient(135deg, #a78bfa, #7c3aed);
+    background: linear-gradient(135deg, var(--m-accent), #7c3aed);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
@@ -189,7 +189,7 @@
     font-size: 1.25rem;
     max-width: 700px;
     margin: 0 auto;
-    color: #d1d5db;
+    color: var(--m-text);
     line-height: 1.8;
   }
 
@@ -221,12 +221,12 @@
   .intro-card h2 {
     font-size: 1.75rem;
     margin-bottom: 1.5rem;
-    color: #c4b5fd;
+    color: var(--m-accent-3);
   }
 
   .intro-card p {
     line-height: 1.8;
-    color: #d1d5db;
+    color: var(--m-text);
     margin-bottom: 1rem;
   }
 
@@ -245,26 +245,26 @@
   .mascot-section h3 {
     font-size: 2rem;
     margin-bottom: 1rem;
-    color: #c4b5fd;
+    color: var(--m-accent-3);
   }
 
   .mascot-section p {
     font-size: 1.1rem;
     line-height: 1.8;
-    color: #d1d5db;
+    color: var(--m-text);
     margin-bottom: 1.5rem;
   }
 
   .cta-text {
     font-size: 1.3rem;
     font-weight: 600;
-    color: #a78bfa;
+    color: var(--m-accent);
   }
 
   /* Why Section */
   .why-section {
     padding: 5rem 1.5rem;
-    background: linear-gradient(135deg, rgba(45, 42, 95, 0.3) 0%, rgba(26, 15, 61, 0.3) 100%);
+    background: linear-gradient(135deg, rgb(var(--m-panel) / 0.3) 0%, rgb(var(--m-panel) / 0.3) 100%);
     text-align: center;
     border-bottom: 1px solid rgba(168, 157, 255, 0.1);
   }
@@ -272,7 +272,7 @@
   .why-section h2 {
     font-size: 2.5rem;
     margin-bottom: 2rem;
-    color: #a78bfa;
+    color: var(--m-accent);
   }
 
   .section-subtitle {
@@ -280,7 +280,7 @@
     max-width: 800px;
     margin: 0 auto;
     line-height: 1.8;
-    color: #d1d5db;
+    color: var(--m-text);
   }
 
   /* Features Section */
@@ -292,7 +292,7 @@
     font-size: 2.5rem;
     text-align: center;
     margin-bottom: 3rem;
-    color: #a78bfa;
+    color: var(--m-accent);
   }
 
   .features-grid {
@@ -318,26 +318,26 @@
   .feature-card h3 {
     font-size: 1.3rem;
     margin-bottom: 1rem;
-    color: #c4b5fd;
+    color: var(--m-accent-3);
   }
 
   .feature-card p {
     line-height: 1.7;
-    color: #d1d5db;
+    color: var(--m-text);
     margin: 0;
   }
 
   /* Modes Section */
   .modes-section {
     padding: 5rem 1.5rem;
-    background: linear-gradient(135deg, rgba(45, 42, 95, 0.3) 0%, rgba(26, 15, 61, 0.3) 100%);
+    background: linear-gradient(135deg, rgb(var(--m-panel) / 0.3) 0%, rgb(var(--m-panel) / 0.3) 100%);
   }
 
   .modes-section h2 {
     font-size: 2.5rem;
     text-align: center;
     margin-bottom: 3rem;
-    color: #a78bfa;
+    color: var(--m-accent);
   }
 
   .modes-list {
@@ -370,7 +370,7 @@
 
   .mode-item p {
     line-height: 1.6;
-    color: #d1d5db;
+    color: var(--m-text);
     margin: 0;
   }
 
@@ -392,7 +392,7 @@
   .note-box p {
     font-size: 1.1rem;
     line-height: 1.8;
-    color: #d1d5db;
+    color: var(--m-text);
     margin-bottom: 1.5rem;
   }
 
@@ -401,7 +401,7 @@
   }
 
   .highlight {
-    color: #a78bfa;
+    color: var(--m-accent);
     font-weight: 600;
     font-size: 1.2rem;
   }
@@ -410,14 +410,14 @@
   .final-cta {
     padding: 5rem 1.5rem;
     text-align: center;
-    background: linear-gradient(135deg, #2d2a5f 0%, #1a0f3d 100%);
+    background: linear-gradient(135deg, var(--m-bg-raised) 0%, var(--m-bg-deep) 100%);
     border-top: 1px solid rgba(168, 157, 255, 0.1);
   }
 
   .final-cta h2 {
     font-size: 2.5rem;
     margin-bottom: 2rem;
-    background: linear-gradient(135deg, #a78bfa, #7c3aed);
+    background: linear-gradient(135deg, var(--m-accent), #7c3aed);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
@@ -453,7 +453,7 @@
 
   .btn-outline {
     background: transparent;
-    color: #a78bfa;
+    color: var(--m-accent);
     border: 2px solid #a78bfa;
   }
 
@@ -467,13 +467,13 @@
   }
 
   .terms a {
-    color: #a78bfa;
+    color: var(--m-accent);
     text-decoration: none;
     transition: color 0.3s ease;
   }
 
   .terms a:hover {
-    color: #c4b5fd;
+    color: var(--m-accent-3);
     text-decoration: underline;
   }
 

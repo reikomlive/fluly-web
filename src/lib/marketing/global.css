@@ -15,11 +15,11 @@
   --color-brand-gold: #D97706;
   --color-accent-gold: #FCD34D;
 
-  /* Neutral palette */
-  --color-text-primary: #FFFFFF;
-  --color-text-body: #CBD5E1;
-  --color-text-muted: #94A3B8;
-  --color-surface: rgba(45, 42, 110, 0.35);
+  /* Neutral palette (follow the theme: see the --m-* tokens below) */
+  --color-text-primary: var(--m-heading);
+  --color-text-body: var(--m-text);
+  --color-text-muted: var(--m-muted);
+  --color-surface: rgb(var(--m-panel) / 0.35);
 
   /* Typography */
   --font-family-base: 'Inter', system-ui, -apple-system, BlinkMacSystemFont,
@@ -59,6 +59,41 @@
   --duration-slow: 400ms;
 }
 
+/* ----- Theme -----
+   The public pages follow the app theme (Settings: data-theme on <html>, set before first paint by the script in app.html).
+   Light is the default; dark is the original Fluly brand look. The site header stays the dark brand bar in both. */
+:root {
+  color-scheme: light;
+  --m-bg: #f6f5ff;
+  --m-bg-deep: #eeecff;
+  --m-bg-raised: #ffffff;
+  /* rgb triplets, used as rgb(var(--x) / alpha) */
+  --m-ink: 30 27 75;
+  --m-panel: 255 255 255;
+  --m-heading: #1e1b4b;
+  --m-text: #334155;
+  --m-muted: #5b6478;
+  --m-accent: #6d4fd8;
+  --m-accent-2: #5b52f0;
+  --m-accent-3: #6d28d9;
+  --m-gold-text: #b45309;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --m-bg: #1e1b4b;
+  --m-bg-deep: #11102a;
+  --m-bg-raised: #2d2a6e;
+  --m-ink: 255 255 255;
+  --m-panel: 45 42 110;
+  --m-heading: #ffffff;
+  --m-text: #e2e8f0;
+  --m-muted: #94a3b8;
+  --m-accent: #a78bfa;
+  --m-accent-2: #a89dff;
+  --m-accent-3: #c4b5fd;
+  --m-gold-text: #fcd34d;
+}
+
 /* ----- Reset ----- */
 *,
 *::before,
@@ -77,7 +112,7 @@ html {
 body {
   font-family: var(--font-family-base);
   font-size: var(--text-base);
-  background-color: var(--color-deep-indigo);
+  background-color: var(--m-bg);
   color: var(--color-text-body);
   line-height: 1.65;
   -webkit-font-smoothing: antialiased;
@@ -116,13 +151,13 @@ body::before {
 }
 
 ::-webkit-scrollbar-track {
-  background: var(--color-deep-indigo);
+  background: var(--m-bg);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--color-detail-indigo);
+  background: var(--m-bg-raised);
   border-radius: var(--radius-full);
-  border: 2px solid var(--color-deep-indigo);
+  border: 2px solid var(--m-bg);
 }
 
 ::-webkit-scrollbar-thumb:hover {
@@ -186,7 +221,7 @@ a {
 }
 
 a:hover {
-  color: var(--color-highlight-purple);
+  color: var(--m-accent-2);
 }
 
 img {
@@ -214,7 +249,7 @@ section {
   text-transform: uppercase;
   letter-spacing: 0.15em;
   font-weight: 600;
-  color: var(--color-accent-gold);
+  color: var(--m-gold-text);
   font-size: 0.8rem;
   margin-bottom: var(--space-md);
   line-height: 1;
@@ -238,8 +273,7 @@ section {
   text-decoration: none;
   cursor: pointer;
   border: none;
-  transition:
-    transform var(--duration-fast) var(--ease-out),
+  transition: transform var(--duration-fast) var(--ease-out),
     box-shadow var(--duration-base) var(--ease-out),
     background var(--duration-base) var(--ease-out),
     background-color var(--duration-base) var(--ease-out);
@@ -262,8 +296,7 @@ section {
 
 .btn-primary:hover {
   background: linear-gradient(135deg, var(--color-light-purple), var(--color-highlight-purple));
-  box-shadow:
-    0 6px 24px rgba(91, 82, 240, 0.45),
+  box-shadow: 0 6px 24px rgba(91, 82, 240, 0.45),
     0 0 40px rgba(124, 111, 255, 0.15);
   color: #FFFFFF;
 }

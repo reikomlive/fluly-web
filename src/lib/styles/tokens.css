@@ -1,5 +1,5 @@
 :root {
-	color-scheme: light dark;
+	color-scheme: light;
 	--font-ui: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', 'Noto Sans Arabic', 'Noto Sans CJK SC',
 		'PingFang SC', 'Hiragino Sans', 'Microsoft YaHei', sans-serif;
 	--font-reading: Georgia, 'Noto Serif', 'Noto Naskh Arabic', 'Songti SC', 'Hiragino Mincho ProN', serif;
@@ -55,42 +55,7 @@
 	--c-glow: 0 4px 14px rgba(91, 82, 240, 0.28);
 }
 
-@media (prefers-color-scheme: dark) {
-	:root {
-		/* Fluly Branded Dark (matches landing page & Flutter brandedDark) */
-		--c-bg: #1e1b4b;
-		--c-surface: #26235c;
-		--c-surface-elevated: #2d2a6e;
-		--c-surface-subtle: rgba(45, 42, 110, 0.55);
-		--c-text: #ffffff;
-		--c-muted: #cbd5e1;
-		--c-border: rgba(168, 157, 255, 0.22);
-		--c-border-strong: rgba(168, 157, 255, 0.42);
-		--c-accent: #5b52f0;
-		--c-accent-light: #7c6fff;
-		--c-accent-text: #ffffff;
-		--c-accent-soft: rgba(124, 111, 255, 0.18);
-		--c-accent-grad: linear-gradient(135deg, #5b52f0, #7c6fff);
-		--c-link: #a89dff;
-		--c-gold: #fcd34d;
-		--c-gold-bright: #fcd34d;
-		--c-gold-soft: rgba(252, 211, 77, 0.16);
-		--c-focus: #a89dff;
-		--c-active: #4a3f12;
-		--c-word-0: rgba(33, 150, 243, 0.3);
-		--c-word-1: rgba(255, 249, 196, 0.8);
-		--c-word-2: rgba(255, 245, 157, 0.8);
-		--c-word-3: rgba(255, 204, 128, 0.8);
-		--c-word-4: rgba(255, 183, 77, 0.8);
-		--c-word-text: #212121;
-		--c-error: #fca5a5;
-		--c-known: #86efac;
-		--c-new: #93c5fd;
-		--c-shadow: 0 6px 20px rgba(10, 8, 30, 0.35);
-		--c-shadow-hover: 0 12px 32px rgba(91, 82, 240, 0.32);
-		--c-glow: 0 4px 16px rgba(91, 82, 240, 0.4);
-	}
-}
+/* No theme chosen in Settings: light (the default), whatever the system is set to. */
 
 /* Explicit choice from Settings (data-theme / data-theme-style) wins over the system preference. */
 :root[data-theme='light'] {

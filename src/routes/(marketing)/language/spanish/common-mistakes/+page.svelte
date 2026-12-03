@@ -31,7 +31,7 @@
 
         <p><strong>Why it Happens:</strong> English has a single verb - "to be" - that covers all of these scenarios without distinction. Your brain files both <em>ser</em> and <em>estar</em> as "the 'to be' verb" and then tries to apply an after-the-fact sorting rule. But the rule ("permanent vs temporary") is a simplification that breaks down in dozens of common situations. <em>Estar muerto</em> (to be dead) uses <em>estar</em> despite death being rather permanent. <em>Ser joven</em> (to be young) uses <em>ser</em> despite youth being extremely temporary.</p>
 
-        <p><strong>The Fix:</strong> Stop memorizing the rule. Start absorbing the verbs in context. Through <a href="/blog/immersion-language-learning" style="color: #a78bfa; text-decoration: underline;">immersion language learning</a>, you will hear <em>ser</em> and <em>estar</em> used correctly thousands of times in natural sentences. Over time, your brain does not apply a rule - it simply hears <em>soy en la tienda</em> and knows it sounds wrong the same way a native English speaker knows "I am in the store" without reciting a grammar rule. This is muscle memory for language, and immersion is the only thing that builds it.</p>
+        <p><strong>The Fix:</strong> Stop memorizing the rule. Start absorbing the verbs in context. Through <a href="/blog/immersion-language-learning" style="color: var(--m-accent); text-decoration: underline;">immersion language learning</a>, you will hear <em>ser</em> and <em>estar</em> used correctly thousands of times in natural sentences. Over time, your brain does not apply a rule - it simply hears <em>soy en la tienda</em> and knows it sounds wrong the same way a native English speaker knows "I am in the store" without reciting a grammar rule. This is muscle memory for language, and immersion is the only thing that builds it.</p>
 
         <h2>2. Avoiding the Subjunctive Entirely</h2>
 
@@ -63,11 +63,11 @@
 
         <p><strong>Why it Happens:</strong> Most learning resources pick a single "standard" Spanish for consistency. This is pedagogically understandable but produces a rigid listener who has only ever calibrated to one frequency. When the language arrives differently - with dropped syllables, regional vocabulary (<em>güey</em> in Mexico, <em>tío/tía</em> in Spain, <em>boludo</em> in Argentina, <em>pana</em> in Venezuela), or different address forms - the brain cannot adapt quickly.</p>
 
-        <p><strong>The Fix:</strong> Deliberately widen your input variety once you reach intermediate level. After your first three to six months, actively seek out content from regions different from your anchor dialect. Our <a href="/language/spanish/immersion-guide" style="color: #a78bfa; text-decoration: underline;">Spanish immersion guide</a> walks through exactly when and how to make this switch. The goal is not to speak every accent but to understand them - which is precisely what broad immersion exposure builds, and what no single textbook can.</p>
+        <p><strong>The Fix:</strong> Deliberately widen your input variety once you reach intermediate level. After your first three to six months, actively seek out content from regions different from your anchor dialect. Our <a href="/language/spanish/immersion-guide" style="color: var(--m-accent); text-decoration: underline;">Spanish immersion guide</a> walks through exactly when and how to make this switch. The goal is not to speak every accent but to understand them - which is precisely what broad immersion exposure builds, and what no single textbook can.</p>
 
         <hr style="margin: 3rem 0; border-color: rgba(168, 157, 255, 0.1);" />
 
-        <p>Avoiding these five mistakes is mostly a matter of where you spend your learning hours. Textbooks produce learners who know the rules but cannot hear the language. Immersion produces learners who feel the language before they can name the rules. If you are ready to fill your routine with the right material, explore our curated list of the <a href="/language/spanish/resources" style="color: #a78bfa; text-decoration: underline;">best Spanish resources for immersion learners</a>.</p>
+        <p>Avoiding these five mistakes is mostly a matter of where you spend your learning hours. Textbooks produce learners who know the rules but cannot hear the language. Immersion produces learners who feel the language before they can name the rules. If you are ready to fill your routine with the right material, explore our curated list of the <a href="/language/spanish/resources" style="color: var(--m-accent); text-decoration: underline;">best Spanish resources for immersion learners</a>.</p>
 
       </div>
     </div>
@@ -79,8 +79,8 @@
 <style>
   .post-header {
     padding: 6rem 0 4rem;
-    background-color: #11102A;
-    border-bottom: 1px solid var(--color-detail-indigo);
+    background-color: var(--m-bg-deep);
+    border-bottom: 1px solid var(--m-bg-raised);
     margin-bottom: 4rem;
   }
   
@@ -97,7 +97,7 @@
   }
   
   .back-link:hover {
-    color: var(--color-highlight-purple);
+    color: var(--m-accent-2);
   }
   
   .post-header time {
@@ -115,7 +115,7 @@
   
   .post-content {
     font-size: 1.125rem;
-    color: #E2E8F0;
+    color: var(--m-text);
     line-height: 1.8;
   }
   
@@ -123,14 +123,14 @@
     font-size: 2rem;
     margin-top: 3rem;
     margin-bottom: 1.5rem;
-    color: #FFFFFF;
+    color: var(--m-heading);
   }
   
   .post-content h3 {
     font-size: 1.5rem;
     margin-top: 2.5rem;
     margin-bottom: 1rem;
-    color: #FFFFFF;
+    color: var(--m-heading);
   }
   
   .post-content p {
@@ -138,7 +138,7 @@
   }
 
   .post-content strong {
-    color: #A78BFA;
+    color: var(--m-accent);
     font-weight: 600;
   }
 

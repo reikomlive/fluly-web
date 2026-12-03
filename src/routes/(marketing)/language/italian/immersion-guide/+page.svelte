@@ -21,7 +21,7 @@
     <div class="container post-container">
       <div class="post-content">
         
-        <p>If you have read our <a href="/blog/immersion-language-learning" style="color: #a78bfa; text-decoration: underline;">guide on immersion language learning</a>, you already know that surrounding yourself with the language is the key to fluency. What does that actually look like in your day-to-day life? Building a daily routine requires moving from slow, clear audio to complex, native-speed dialogue.</p>
+        <p>If you have read our <a href="/blog/immersion-language-learning" style="color: var(--m-accent); text-decoration: underline;">guide on immersion language learning</a>, you already know that surrounding yourself with the language is the key to fluency. What does that actually look like in your day-to-day life? Building a daily routine requires moving from slow, clear audio to complex, native-speed dialogue.</p>
 
         <p>Building an Italian immersion environment does not require moving to Rome. It requires intentionally swapping out the media you already consume with Italian alternatives, and structuring your time so your brain is consistently exposed to the rhythm, vocabulary, and grammar of the language. Here is a practical roadmap to building your perfect Italian immersion routine.</p>
 
@@ -30,7 +30,7 @@
         <p>When you start, throwing yourself into native-speed Italian news will only lead to frustration. The goal is comprehensible input. You need content that is easy enough to pick up the meaning from context, but challenging enough to teach you new words.</p>
 
         <h3>Active Listening: Slower Podcasts</h3>
-        <p>You need audio specifically graded for learners. The speakers enunciate clearly and speak slightly slower than native speed. Allocate 15 to 30 minutes a day to active listening. Sit down, eliminate distractions, and follow the narrative. Do not worry about translating every single word; focus on the overall meaning. We list our favorite beginner podcasts in our <a href="/language/italian/resources" style="color: #a78bfa; text-decoration: underline;">Italian resources guide</a>.</p>
+        <p>You need audio specifically graded for learners. The speakers enunciate clearly and speak slightly slower than native speed. Allocate 15 to 30 minutes a day to active listening. Sit down, eliminate distractions, and follow the narrative. Do not worry about translating every single word; focus on the overall meaning. We list our favorite beginner podcasts in our <a href="/language/italian/resources" style="color: var(--m-accent); text-decoration: underline;">Italian resources guide</a>.</p>
 
         <h3>Watching: Dual Subtitles</h3>
         <p>Visual context is incredibly powerful for beginners. Find an Italian show or YouTube channel. It is fine to watch with Italian audio and English subtitles to get your bearings, but you must transition to Italian audio with Italian subtitles as quickly as possible. Reading the words while hearing them spoken trains your ear to parse the boundaries between words.</p>
@@ -67,7 +67,7 @@
 
         <h2>Avoiding the Traps</h2>
 
-        <p>Immersion is powerful, but you can build bad habits if you try to speak too early without enough input. Read our breakdown of the <a href="/language/italian/common-mistakes" style="color: #a78bfa; text-decoration: underline;">5 biggest mistakes English speakers make when learning Italian</a> to make sure your efforts are productive.</p>
+        <p>Immersion is powerful, but you can build bad habits if you try to speak too early without enough input. Read our breakdown of the <a href="/language/italian/common-mistakes" style="color: var(--m-accent); text-decoration: underline;">5 biggest mistakes English speakers make when learning Italian</a> to make sure your efforts are productive.</p>
 
         <p>The journey from beginner to fluent is a marathon. Be patient with yourself, choose content that fascinates you, and let the language wash over you every single day.</p>
 
@@ -81,8 +81,8 @@
 <style>
   .post-header {
     padding: 6rem 0 4rem;
-    background-color: #11102A;
-    border-bottom: 1px solid var(--color-detail-indigo);
+    background-color: var(--m-bg-deep);
+    border-bottom: 1px solid var(--m-bg-raised);
     margin-bottom: 4rem;
   }
   
@@ -99,7 +99,7 @@
   }
   
   .back-link:hover {
-    color: var(--color-highlight-purple);
+    color: var(--m-accent-2);
   }
   
   .post-header time {
@@ -117,7 +117,7 @@
   
   .post-content {
     font-size: 1.125rem;
-    color: #E2E8F0;
+    color: var(--m-text);
     line-height: 1.8;
   }
   
@@ -125,14 +125,14 @@
     font-size: 2rem;
     margin-top: 3rem;
     margin-bottom: 1.5rem;
-    color: #FFFFFF;
+    color: var(--m-heading);
   }
   
   .post-content h3 {
     font-size: 1.5rem;
     margin-top: 2.5rem;
     margin-bottom: 1rem;
-    color: #FFFFFF;
+    color: var(--m-heading);
   }
   
   .post-content p {

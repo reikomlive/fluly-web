@@ -21,7 +21,7 @@
     <div class="container post-container">
       <div class="post-content">
         
-        <p>Finding the right media makes or breaks <a href="/blog/immersion-language-learning" style="color: #a78bfa; text-decoration: underline;">immersion language learning</a>. Easy content makes you lose focus. Overly difficult content causes you to quit. The ideal material is comprehensible input. You understand the context but still encounter new vocabulary.</p>
+        <p>Finding the right media makes or breaks <a href="/blog/immersion-language-learning" style="color: var(--m-accent); text-decoration: underline;">immersion language learning</a>. Easy content makes you lose focus. Overly difficult content causes you to quit. The ideal material is comprehensible input. You understand the context but still encounter new vocabulary.</p>
 
         <p>We curated the best Russian resources for immersion learners to save you time. These tools guide your journey to fluency.</p>
 
@@ -58,7 +58,7 @@
 
         <h2>Shows & Films</h2>
 
-        <p>Watch Russian cinema and television with Russian subtitles to maximize your learning. Refer to our <a href="/language/russian/immersion-guide" style="color: #a78bfa; text-decoration: underline;">Russian immersion guide</a> for viewing strategies.</p>
+        <p>Watch Russian cinema and television with Russian subtitles to maximize your learning. Refer to our <a href="/language/russian/immersion-guide" style="color: var(--m-accent); text-decoration: underline;">Russian immersion guide</a> for viewing strategies.</p>
 
         <ul>
           <li><strong>To the Lake / Эпидемия (Netflix):</strong> A gripping post-apocalyptic thriller. The dialogue is tense and realistic. It is a great introduction to modern Russian television.</li>
@@ -89,8 +89,8 @@
 <style>
   .post-header {
     padding: 6rem 0 4rem;
-    background-color: #11102A;
-    border-bottom: 1px solid var(--color-detail-indigo);
+    background-color: var(--m-bg-deep);
+    border-bottom: 1px solid var(--m-bg-raised);
     margin-bottom: 4rem;
   }
   
@@ -107,7 +107,7 @@
   }
   
   .back-link:hover {
-    color: var(--color-highlight-purple);
+    color: var(--m-accent-2);
   }
   
   .post-header time {
@@ -125,7 +125,7 @@
   
   .post-content {
     font-size: 1.125rem;
-    color: #E2E8F0;
+    color: var(--m-text);
     line-height: 1.8;
   }
   
@@ -133,7 +133,7 @@
     font-size: 2rem;
     margin-top: 3rem;
     margin-bottom: 1.5rem;
-    color: #FFFFFF;
+    color: var(--m-heading);
   }
   
   .post-content p {
@@ -150,7 +150,7 @@
   }
 
   .post-content strong {
-    color: #A78BFA;
+    color: var(--m-accent);
     font-weight: 600;
   }
 

@@ -9,8 +9,8 @@
       <span class="badge">The #1 way to learn languages faster</span>
       <h1>Learn a New Language <span class="text-gradient">Faster</span> and for <span class="text-gradient">Free</span></h1>
       <p class="hero-subtitle">
-        Free language learning app using the <a href="/blog/what-is-the-immersion-method" style="color: #A78BFA; text-decoration: underline;">immersion method</a>.
-      Learn French, Spanish, Japanese and 300+ more languages naturally through <a href="/blog/immersion-language-learning" style="color: #A78BFA; text-decoration: underline;">immersion language learning</a>.</p>
+        Free language learning app using the <a href="/blog/what-is-the-immersion-method" style="color: var(--m-accent); text-decoration: underline;">immersion method</a>.
+      Learn French, Spanish, Japanese and 300+ more languages naturally through <a href="/blog/immersion-language-learning" style="color: var(--m-accent); text-decoration: underline;">immersion language learning</a>.</p>
       <p class="hero-subtitle">
       Learn With real movies, books, games, and podcasts.
         No textbook drills. Free on iOS and Android.
@@ -183,7 +183,7 @@
     font-weight: 600;
     letter-spacing: 0.04em;
     text-transform: uppercase;
-    color: var(--color-highlight-purple);
+    color: var(--m-accent-2);
     background: rgba(91,82,240,0.12);
     border: 1px solid rgba(91,82,240,0.22);
     border-radius: 9999px;
@@ -196,7 +196,7 @@
     font-weight: 800;
     letter-spacing: -0.025em;
     margin-bottom: 1.25rem;
-    color: #ffffff;
+    color: var(--m-heading);
   }
 
   .text-gradient {
@@ -209,7 +209,7 @@
   .hero-subtitle {
     font-size: 1.15rem;
     line-height: 1.7;
-    color: #94A3B8;
+    color: var(--m-muted);
     max-width: 480px;
     margin-bottom: 2.25rem;
   }
@@ -274,8 +274,8 @@
   /* -------------------------------------------------- */
   .card {
     border-radius: 20px;
-    background: var(--color-detail-indigo);
-    border: 1px solid rgba(255,255,255,0.08);
+    background: var(--m-bg-raised);
+    border: 1px solid rgb(var(--m-ink) / 0.08);
     box-shadow: 0 20px 50px -12px rgba(0,0,0,0.45);
   }
 
@@ -291,7 +291,7 @@
     align-items: center;
     gap: 0.5rem;
     padding: 1rem 1.25rem;
-    border-bottom: 1px solid rgba(255,255,255,0.06);
+    border-bottom: 1px solid rgb(var(--m-ink) / 0.06);
   }
 
   .card__header-dot {
@@ -304,7 +304,7 @@
   .card__header-title {
     font-size: 0.85rem;
     font-weight: 700;
-    color: #e2e8f0;
+    color: var(--m-text);
   }
 
   .card__body {
@@ -325,7 +325,7 @@
   .card__lesson-title {
     font-size: 0.85rem;
     font-weight: 600;
-    color: #e2e8f0;
+    color: var(--m-text);
     margin: 0;
   }
 
@@ -345,7 +345,7 @@
     flex: 1;
     height: 6px;
     border-radius: 3px;
-    background: rgba(255,255,255,0.08);
+    background: rgb(var(--m-ink) / 0.08);
     overflow: hidden;
   }
 
@@ -359,7 +359,7 @@
   .card__progress-label {
     font-size: 0.72rem;
     font-weight: 700;
-    color: var(--color-accent-gold);
+    color: var(--m-gold-text);
     flex-shrink: 0;
   }
 
@@ -378,7 +378,7 @@
   .card--back .card__row {
     height: 12px;
     border-radius: 6px;
-    background: rgba(255,255,255,0.06);
+    background: rgb(var(--m-ink) / 0.06);
   }
 
   .card--back .card__row--short { width: 60%; }
@@ -403,7 +403,7 @@
     font-size: 0.65rem;
     text-transform: uppercase;
     letter-spacing: 0.04em;
-    color: #94A3B8;
+    color: var(--m-muted);
     margin: 0;
     font-weight: 600;
   }
@@ -411,7 +411,7 @@
   .card--badge__value {
     font-size: 1.05rem;
     font-weight: 800;
-    color: var(--color-accent-gold);
+    color: var(--m-gold-text);
     line-height: 1.1;
     margin: 0;
   }
@@ -450,7 +450,7 @@
     width: 260px;
     border-radius: 22px;
     box-shadow: 0 24px 48px -12px rgba(0,0,0,0.65);
-    border: 1px solid rgba(255,255,255,0.08);
+    border: 1px solid rgb(var(--m-ink) / 0.08);
     display: block;
   }
 

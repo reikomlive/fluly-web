@@ -82,8 +82,8 @@
 	.practice {
 		margin: 4rem 0 2rem;
 		padding: 2rem;
-		background: linear-gradient(160deg, rgba(124, 92, 255, 0.14), rgba(17, 16, 42, 0.6));
-		border: 1px solid rgba(255, 255, 255, 0.08);
+		background: linear-gradient(160deg, rgba(124, 92, 255, 0.14), rgb(var(--m-panel) / 0.6));
+		border: 1px solid rgb(var(--m-ink) / 0.08);
 		border-radius: 20px;
 	}
 	.eyebrow {
@@ -97,11 +97,11 @@
 	.practice h2 {
 		margin: 0;
 		font-size: 1.75rem;
-		color: #fff;
+		color: var(--m-heading);
 	}
 	.lead {
 		margin: 0.5rem 0 0;
-		color: #cbd5e1;
+		color: var(--m-text);
 		font-size: 1rem;
 	}
 	.lessons {
@@ -122,11 +122,10 @@
 		overflow: hidden;
 		color: inherit;
 		text-decoration: none;
-		background: var(--color-detail-indigo);
-		border: 1px solid rgba(255, 255, 255, 0.06);
+		background: var(--m-bg-raised);
+		border: 1px solid rgb(var(--m-ink) / 0.06);
 		border-radius: 14px;
-		transition:
-			transform 0.2s ease,
+		transition: transform 0.2s ease,
 			border-color 0.2s ease;
 	}
 	.lesson:hover {
@@ -163,7 +162,7 @@
 		padding: 0.15rem 0.5rem;
 		font-size: 0.75rem;
 		font-weight: 700;
-		color: #fff;
+		color: #fff; /* on the picture: white on a dark tag in both themes */
 		background: rgba(10, 9, 30, 0.78);
 		border-radius: 999px;
 	}
@@ -186,8 +185,8 @@
 	}
 	.lvl {
 		padding: 0 0.45rem;
-		color: #e2e8f0;
-		background: rgba(255, 255, 255, 0.08);
+		color: var(--m-text);
+		background: rgb(var(--m-ink) / 0.08);
 		border-radius: 999px;
 	}
 	.title {
@@ -199,7 +198,7 @@
 		font-size: 0.95rem;
 		font-weight: 600;
 		line-height: 1.35;
-		color: #fff;
+		color: var(--m-heading);
 	}
 	.go {
 		margin-block-start: auto;
@@ -219,10 +218,10 @@
 		gap: 0.9rem;
 		align-items: center;
 		padding: 1rem 1.1rem;
-		color: #e2e8f0;
+		color: var(--m-text);
 		text-decoration: none;
-		background: rgba(255, 255, 255, 0.04);
-		border: 1px solid rgba(255, 255, 255, 0.08);
+		background: rgb(var(--m-ink) / 0.04);
+		border: 1px solid rgb(var(--m-ink) / 0.08);
 		border-radius: 14px;
 		transition: border-color 0.2s ease;
 	}
@@ -263,7 +262,7 @@
 		gap: 0.45rem;
 		align-items: center;
 		font-size: 1rem;
-		color: #fff;
+		color: var(--m-heading);
 	}
 	.dot {
 		inline-size: 0.5rem;

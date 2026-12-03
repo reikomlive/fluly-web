@@ -57,7 +57,7 @@
 
         <h2>Shows & Films</h2>
 
-        <p>When watching Hindi media, use Hindi subtitles to maximize your learning. If you need help structuring your routine, refer to our <a href="/language/hindi/immersion-guide" style="color: #a78bfa; text-decoration: underline;">Hindi immersion guide</a>.</p>
+        <p>When watching Hindi media, use Hindi subtitles to maximize your learning. If you need help structuring your routine, refer to our <a href="/language/hindi/immersion-guide" style="color: var(--m-accent); text-decoration: underline;">Hindi immersion guide</a>.</p>
 
         <ul>
           <li><strong>Sacred Games (Netflix):</strong> A gritty, intense crime thriller set in Mumbai. The dialogue is complex and uses heavy slang. This is perfect for advanced learners.</li>
@@ -88,8 +88,8 @@
 <style>
   .post-header {
     padding: 6rem 0 4rem;
-    background-color: #11102A;
-    border-bottom: 1px solid var(--color-detail-indigo);
+    background-color: var(--m-bg-deep);
+    border-bottom: 1px solid var(--m-bg-raised);
     margin-bottom: 4rem;
   }
   
@@ -106,7 +106,7 @@
   }
   
   .back-link:hover {
-    color: var(--color-highlight-purple);
+    color: var(--m-accent-2);
   }
   
   .post-header time {
@@ -124,7 +124,7 @@
   
   .post-content {
     font-size: 1.125rem;
-    color: #E2E8F0;
+    color: var(--m-text);
     line-height: 1.8;
   }
   
@@ -132,7 +132,7 @@
     font-size: 2rem;
     margin-top: 3rem;
     margin-bottom: 1.5rem;
-    color: #FFFFFF;
+    color: var(--m-heading);
   }
   
   .post-content p {
@@ -149,7 +149,7 @@
   }
 
   .post-content strong {
-    color: #A78BFA;
+    color: var(--m-accent);
     font-weight: 600;
   }
 

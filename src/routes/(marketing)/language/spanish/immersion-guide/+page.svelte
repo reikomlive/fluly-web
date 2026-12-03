@@ -21,7 +21,7 @@
     <div class="container post-container">
       <div class="post-content">
         
-        <p>You already know from our <a href="/blog/immersion-language-learning" style="color: #a78bfa; text-decoration: underline;">guide to immersion language learning</a> that surrounding yourself with the language is the fastest route to fluency. But knowing the theory and building the daily habit are two different things. What exactly do you watch? What do you listen to? And with a language as regionally diverse as Spanish, where on earth do you even start?</p>
+        <p>You already know from our <a href="/blog/immersion-language-learning" style="color: var(--m-accent); text-decoration: underline;">guide to immersion language learning</a> that surrounding yourself with the language is the fastest route to fluency. But knowing the theory and building the daily habit are two different things. What exactly do you watch? What do you listen to? And with a language as regionally diverse as Spanish, where on earth do you even start?</p>
 
         <p>This guide answers those questions with a concrete, phase-by-phase routine - no vague advice, no "just speak more." Whether you are in your first month of exposure or stuck at intermediate plateau, here is how to structure your Spanish immersion to make every hour count.</p>
 
@@ -40,7 +40,7 @@
         <p>At this stage, raw native-speed content will sound like an avalanche. The goal is to build your first thousand words and get comfortable with the rhythm and sound of Spanish without overwhelming yourself into quitting.</p>
 
         <h3>Comprehensible-Input Video: Dreaming Spanish</h3>
-        <p>Dreaming Spanish is the single best starting point for beginner Spanish immersers. Pablo Romani and his contributors produce thousands of hours of video specifically designed to be understood through context, not translation. The Super Beginner and Beginner channels use minimal vocabulary, clear pronunciation, and rich visual context. Aim for 20–30 minutes of active viewing daily - put the phone down, watch attentively, and let your brain wrestle with meaning. (You will find more resources in our <a href="/language/spanish/resources" style="color: #a78bfa; text-decoration: underline;">Spanish resources guide</a>.)</p>
+        <p>Dreaming Spanish is the single best starting point for beginner Spanish immersers. Pablo Romani and his contributors produce thousands of hours of video specifically designed to be understood through context, not translation. The Super Beginner and Beginner channels use minimal vocabulary, clear pronunciation, and rich visual context. Aim for 20–30 minutes of active viewing daily - put the phone down, watch attentively, and let your brain wrestle with meaning. (You will find more resources in our <a href="/language/spanish/resources" style="color: var(--m-accent); text-decoration: underline;">Spanish resources guide</a>.)</p>
 
         <h3>Music: Reggaeton and Latin Pop for Phonetic Training</h3>
         <p>Music is underrated as a learning tool, especially for Spanish. Reggaeton and Latin pop have a structural advantage: the genre's rhythmic repetition, simple rhyme schemes, and relentless hooks mean you hear the same phrases dozens of times per song. Artists like Bad Bunny, J Balvin, and Rosalía produce music with extremely clear pronunciation (even at high tempo), making them far more useful for ear training than jazz or folk music where lyrics blur. Do not worry about understanding every word; focus on identifying sounds and catching familiar vocabulary. Passive listening during commutes, cooking, or exercise builds your phonetic foundation without any additional time investment.</p>
@@ -79,7 +79,7 @@
 
         <p>At this level, you also seek out the fastest, messiest regional accents you can find: Chilean <em>cachai</em> slang, Puerto Rican rapid-fire consonant-dropping, Caribbean Spanish with its swallowed syllables. This is not linguistic chaos; it is the final calibration of your ear.</p>
 
-        <p>To avoid the habits that slow this journey, read our breakdown of the <a href="/language/spanish/common-mistakes" style="color: #a78bfa; text-decoration: underline;">5 biggest mistakes English speakers make when learning Spanish</a> before your first immersion week is over.</p>
+        <p>To avoid the habits that slow this journey, read our breakdown of the <a href="/language/spanish/common-mistakes" style="color: var(--m-accent); text-decoration: underline;">5 biggest mistakes English speakers make when learning Spanish</a> before your first immersion week is over.</p>
 
       </div>
     </div>
@@ -91,8 +91,8 @@
 <style>
   .post-header {
     padding: 6rem 0 4rem;
-    background-color: #11102A;
-    border-bottom: 1px solid var(--color-detail-indigo);
+    background-color: var(--m-bg-deep);
+    border-bottom: 1px solid var(--m-bg-raised);
     margin-bottom: 4rem;
   }
   
@@ -109,7 +109,7 @@
   }
   
   .back-link:hover {
-    color: var(--color-highlight-purple);
+    color: var(--m-accent-2);
   }
   
   .post-header time {
@@ -127,7 +127,7 @@
   
   .post-content {
     font-size: 1.125rem;
-    color: #E2E8F0;
+    color: var(--m-text);
     line-height: 1.8;
   }
   
@@ -135,14 +135,14 @@
     font-size: 2rem;
     margin-top: 3rem;
     margin-bottom: 1.5rem;
-    color: #FFFFFF;
+    color: var(--m-heading);
   }
   
   .post-content h3 {
     font-size: 1.5rem;
     margin-top: 2.5rem;
     margin-bottom: 1rem;
-    color: #FFFFFF;
+    color: var(--m-heading);
   }
   
   .post-content p {
@@ -159,7 +159,7 @@
   }
 
   .post-content strong {
-    color: #A78BFA;
+    color: var(--m-accent);
     font-weight: 600;
   }
 

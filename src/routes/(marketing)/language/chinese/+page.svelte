@@ -23,7 +23,7 @@
         
         <p>If you have ever tried to learn Chinese from a traditional textbook, you probably hit a wall the first time you tried to speak to a native speaker in Beijing or Taipei. You spent months memorizing stroke orders, painstakingly drilling vocabulary lists, and trying to decipher the complex rules of measure words. But when the time came to actually use the language in the real world, the sounds blurred together into an incomprehensible stream.</p>
 
-        <p>You are not alone. Chinese is notorious for the massive gap between how it is written and how it is actually spoken on the streets. This is exactly why the traditional classroom model fails so many eager learners, and why you should <a href="/blog/immersion-language-learning" style="color: #a78bfa; text-decoration: underline;">learn languages through immersion</a> instead.</p>
+        <p>You are not alone. Chinese is notorious for the massive gap between how it is written and how it is actually spoken on the streets. This is exactly why the traditional classroom model fails so many eager learners, and why you should <a href="/blog/immersion-language-learning" style="color: var(--m-accent); text-decoration: underline;">learn languages through immersion</a> instead.</p>
 
         <h2>Why Textbooks Fail Chinese Learners</h2>
 
@@ -78,8 +78,8 @@
 <style>
   .post-header {
     padding: 6rem 0 4rem;
-    background-color: #11102A;
-    border-bottom: 1px solid var(--color-detail-indigo);
+    background-color: var(--m-bg-deep);
+    border-bottom: 1px solid var(--m-bg-raised);
     margin-bottom: 4rem;
   }
   
@@ -96,7 +96,7 @@
   }
   
   .back-link:hover {
-    color: var(--color-highlight-purple);
+    color: var(--m-accent-2);
   }
   
   .post-header time {
@@ -114,7 +114,7 @@
   
   .post-content {
     font-size: 1.125rem;
-    color: #E2E8F0;
+    color: var(--m-text);
     line-height: 1.8;
   }
   
@@ -122,14 +122,14 @@
     font-size: 2rem;
     margin-top: 3rem;
     margin-bottom: 1.5rem;
-    color: #FFFFFF;
+    color: var(--m-heading);
   }
   
   .post-content h3 {
     font-size: 1.5rem;
     margin-top: 2.5rem;
     margin-bottom: 1rem;
-    color: #FFFFFF;
+    color: var(--m-heading);
   }
   
   .post-content p {
@@ -163,13 +163,13 @@
   .guide-card h3 {
     margin-top: 0 !important;
     margin-bottom: 0.5rem !important;
-    color: #A78BFA !important;
+    color: var(--m-accent) !important;
     font-size: 1.4rem !important;
   }
 
   .guide-card p {
     margin-bottom: 0 !important;
-    color: #94A3B8;
+    color: var(--m-muted);
     font-size: 1rem;
   }
 

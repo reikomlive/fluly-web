@@ -21,7 +21,7 @@
     <div class="container post-container">
       <div class="post-content">
 
-        <p>You have read our <a href="/blog/immersion-language-learning" style="color: #a78bfa; text-decoration: underline;">guide to immersion language learning</a> and you understand the principle. Surround yourself with comprehensible German, let your brain pattern-match, and fluency follows. But what does that actually look like at 7am on a Tuesday when you have 20 minutes before work? What do you watch? What do you listen to? And what do you do with those terrifying long subordinate clauses where the verb does not arrive until the very end?</p>
+        <p>You have read our <a href="/blog/immersion-language-learning" style="color: var(--m-accent); text-decoration: underline;">guide to immersion language learning</a> and you understand the principle. Surround yourself with comprehensible German, let your brain pattern-match, and fluency follows. But what does that actually look like at 7am on a Tuesday when you have 20 minutes before work? What do you watch? What do you listen to? And what do you do with those terrifying long subordinate clauses where the verb does not arrive until the very end?</p>
 
         <p>This guide answers all of it - concretely, phase by phase, with a weekly routine you can start this week.</p>
 
@@ -74,7 +74,7 @@
 
         <p>At this level, deliberately seek out the varieties you have been avoiding. Austrian news. Swiss radio. Bavarian content. You will notice that your calibrated ear adjusts within an episode or two, not within months - because you now understand what the language is doing even when the accent or vocabulary is unfamiliar.</p>
 
-        <p>To avoid the habits that slow this journey, read our guide to the <a href="/language/german/common-mistakes" style="color: #a78bfa; text-decoration: underline;">5 biggest mistakes English speakers make learning German</a> before your first immersion week is over. And when you are ready to find the right content for each phase, our <a href="/language/german/resources" style="color: #a78bfa; text-decoration: underline;">German resources guide</a> has everything organized by level and category.</p>
+        <p>To avoid the habits that slow this journey, read our guide to the <a href="/language/german/common-mistakes" style="color: var(--m-accent); text-decoration: underline;">5 biggest mistakes English speakers make learning German</a> before your first immersion week is over. And when you are ready to find the right content for each phase, our <a href="/language/german/resources" style="color: var(--m-accent); text-decoration: underline;">German resources guide</a> has everything organized by level and category.</p>
 
       </div>
     </div>
@@ -86,8 +86,8 @@
 <style>
   .post-header {
     padding: 6rem 0 4rem;
-    background-color: #11102A;
-    border-bottom: 1px solid var(--color-detail-indigo);
+    background-color: var(--m-bg-deep);
+    border-bottom: 1px solid var(--m-bg-raised);
     margin-bottom: 4rem;
   }
   
@@ -104,7 +104,7 @@
   }
   
   .back-link:hover {
-    color: var(--color-highlight-purple);
+    color: var(--m-accent-2);
   }
   
   .post-header time {
@@ -122,7 +122,7 @@
   
   .post-content {
     font-size: 1.125rem;
-    color: #E2E8F0;
+    color: var(--m-text);
     line-height: 1.8;
   }
   
@@ -130,14 +130,14 @@
     font-size: 2rem;
     margin-top: 3rem;
     margin-bottom: 1.5rem;
-    color: #FFFFFF;
+    color: var(--m-heading);
   }
   
   .post-content h3 {
     font-size: 1.5rem;
     margin-top: 2.5rem;
     margin-bottom: 1rem;
-    color: #FFFFFF;
+    color: var(--m-heading);
   }
   
   .post-content p {
@@ -154,7 +154,7 @@
   }
 
   .post-content strong {
-    color: #A78BFA;
+    color: var(--m-accent);
     font-weight: 600;
   }
 

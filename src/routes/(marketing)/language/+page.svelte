@@ -11,9 +11,9 @@
     <header class="post-header glow-purple">
       <div class="container post-container">
         <h1>{title}</h1>
-        <p style="color: #94A3B8; font-size: 1.2rem; margin-top: 1rem;">
+        <p style="color: var(--m-muted); font-size: 1.2rem; margin-top: 1rem;">
           Select a language below to access tailored immersion guides, resources, and common pitfalls to avoid. More languages are added regularly!
-          Or jump straight in: <a href="/lessons" style="color: #A89DFF; font-weight: 600;">browse free lessons in every language</a>.
+          Or jump straight in: <a href="/lessons" style="color: var(--m-accent-2); font-weight: 600;">browse free lessons in every language</a>.
         </p>
       </div>
     </header>
@@ -96,8 +96,8 @@
 <style>
   .post-header {
     padding: 6rem 0 4rem;
-    background-color: #11102A;
-    border-bottom: 1px solid var(--color-detail-indigo);
+    background-color: var(--m-bg-deep);
+    border-bottom: 1px solid var(--m-bg-raised);
     margin-bottom: 4rem;
     text-align: center;
   }
@@ -148,13 +148,13 @@
 
   .language-card h2 {
     font-size: 1.5rem;
-    color: #FFFFFF;
+    color: var(--m-heading);
     margin-bottom: 0.5rem;
     margin-top: 0;
   }
 
   .language-card p {
-    color: #94A3B8;
+    color: var(--m-muted);
     margin: 0;
     font-size: 0.95rem;
     line-height: 1.4;

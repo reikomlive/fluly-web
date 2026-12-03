@@ -21,7 +21,7 @@
     <div class="container post-container">
       <div class="post-content">
         
-        <p>If you have read our <a href="/blog/immersion-language-learning" style="color: #a78bfa; text-decoration: underline;">guide on immersion language learning</a>, you already know that surrounding yourself with the language is the key to fluency. What does that actually look like in your daily life? Here is how you transition from a total beginner into someone who comfortably watches Japanese media without breaking a sweat.</p>
+        <p>If you have read our <a href="/blog/immersion-language-learning" style="color: var(--m-accent); text-decoration: underline;">guide on immersion language learning</a>, you already know that surrounding yourself with the language is the key to fluency. What does that actually look like in your daily life? Here is how you transition from a total beginner into someone who comfortably watches Japanese media without breaking a sweat.</p>
 
         <p>Building a Japanese immersion environment does not require moving to Tokyo. It requires intentionally swapping out the media you already consume with Japanese alternatives. You need to structure your time so that your brain is consistently exposed to the rhythm, vocabulary, and grammar of the language. Here is a practical roadmap to building your perfect Japanese immersion routine.</p>
 
@@ -30,7 +30,7 @@
         <p>When you start out, throwing yourself into native-speed Japanese news will only lead to frustration. The goal is comprehensible input. You need content that is easy enough that you can pick up the meaning from context, but challenging enough to teach you new words.</p>
 
         <h3>Active Listening: Comprehensible Channels</h3>
-        <p>At this stage, you need audio specifically graded for learners. The speakers will enunciate clearly and speak slightly slower than native speed. Allocate 15 to 30 minutes a day to active listening. Sit down, eliminate distractions, and try to follow the narrative. Focus on the overall meaning instead of translating every single word. We have listed our favorite beginner podcasts in our <a href="/language/japanese/resources" style="color: #a78bfa; text-decoration: underline;">Japanese resources guide</a>.</p>
+        <p>At this stage, you need audio specifically graded for learners. The speakers will enunciate clearly and speak slightly slower than native speed. Allocate 15 to 30 minutes a day to active listening. Sit down, eliminate distractions, and try to follow the narrative. Focus on the overall meaning instead of translating every single word. We have listed our favorite beginner podcasts in our <a href="/language/japanese/resources" style="color: var(--m-accent); text-decoration: underline;">Japanese resources guide</a>.</p>
 
         <h3>Watching: Dual Subtitles</h3>
         <p>Visual context is incredibly powerful for beginners. Find a Japanese show or YouTube channel. Watch with Japanese audio and English subtitles to get your bearings. You must transition to Japanese audio with Japanese subtitles as quickly as possible. Reading the characters while hearing them spoken trains your ear to parse word boundaries and internalize kanji readings.</p>
@@ -67,7 +67,7 @@
 
         <h2>Avoiding the Traps</h2>
 
-        <p>It is easy to build bad habits if you try to speak too early without enough input or if you apply English grammar rules to Japanese sentences. Make sure your immersion efforts stay on track by reading our breakdown of the <a href="/language/japanese/common-mistakes" style="color: #a78bfa; text-decoration: underline;">5 biggest mistakes English speakers make when learning Japanese</a>.</p>
+        <p>It is easy to build bad habits if you try to speak too early without enough input or if you apply English grammar rules to Japanese sentences. Make sure your immersion efforts stay on track by reading our breakdown of the <a href="/language/japanese/common-mistakes" style="color: var(--m-accent); text-decoration: underline;">5 biggest mistakes English speakers make when learning Japanese</a>.</p>
 
         <p>The journey from beginner to fluent requires consistency. Choose content that genuinely fascinates you and let the language wash over you every single day. The results follow naturally.</p>
 
@@ -81,8 +81,8 @@
 <style>
   .post-header {
     padding: 6rem 0 4rem;
-    background-color: #11102A;
-    border-bottom: 1px solid var(--color-detail-indigo);
+    background-color: var(--m-bg-deep);
+    border-bottom: 1px solid var(--m-bg-raised);
     margin-bottom: 4rem;
   }
   
@@ -99,7 +99,7 @@
   }
   
   .back-link:hover {
-    color: var(--color-highlight-purple);
+    color: var(--m-accent-2);
   }
   
   .post-header time {
@@ -117,7 +117,7 @@
   
   .post-content {
     font-size: 1.125rem;
-    color: #E2E8F0;
+    color: var(--m-text);
     line-height: 1.8;
   }
   
@@ -125,14 +125,14 @@
     font-size: 2rem;
     margin-top: 3rem;
     margin-bottom: 1.5rem;
-    color: #FFFFFF;
+    color: var(--m-heading);
   }
   
   .post-content h3 {
     font-size: 1.5rem;
     margin-top: 2.5rem;
     margin-bottom: 1rem;
-    color: #FFFFFF;
+    color: var(--m-heading);
   }
   
   .post-content p {

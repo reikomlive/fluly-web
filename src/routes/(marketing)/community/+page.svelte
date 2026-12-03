@@ -58,8 +58,8 @@
 
 <style>
   .community-container {
-    background-color: var(--color-deep-indigo, #1E1B4B);
-    color: #e5e7eb;
+    background-color: var(--m-bg);
+    color: var(--m-text);
   }
 
   .container {
@@ -74,8 +74,8 @@
   .communities-hero {
     padding: 8rem 1.5rem 5rem;
     text-align: center;
-    background: linear-gradient(160deg, #2D2A6E 0%, #1E1B4B 100%);
-    border-bottom: 1px solid rgba(255,255,255,0.06);
+    background: linear-gradient(160deg, var(--m-bg-raised) 0%, var(--m-bg) 100%);
+    border-bottom: 1px solid rgb(var(--m-ink) / 0.06);
   }
 
   .hero-badge {
@@ -84,7 +84,7 @@
     font-weight: 700;
     letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: var(--color-highlight-purple, #A89DFF);
+    color: var(--m-accent-2);
     background: rgba(91,82,240,0.12);
     border: 1px solid rgba(91,82,240,0.22);
     border-radius: 9999px;
@@ -98,7 +98,7 @@
     line-height: 1.1;
     letter-spacing: -0.02em;
     margin-bottom: 1.5rem;
-    color: #ffffff;
+    color: var(--m-heading);
     max-width: 800px;
     margin-left: auto;
     margin-right: auto;
@@ -108,7 +108,7 @@
     font-size: 1.2rem;
     max-width: 680px;
     margin: 0 auto;
-    color: #94A3B8;
+    color: var(--m-muted);
     line-height: 1.8;
   }
 
@@ -156,14 +156,14 @@
   .community-card h3 {
     font-size: 1.5rem;
     font-weight: 700;
-    color: #ffffff;
+    color: var(--m-heading);
     margin: 0;
   }
 
   .language-tag {
     display: inline-block;
     background: rgba(252, 211, 77, 0.15);
-    color: var(--color-accent-gold, #FCD34D);
+    color: var(--m-gold-text);
     padding: 0.25rem 0.75rem;
     border-radius: 999px;
     font-size: 0.75rem;
@@ -174,7 +174,7 @@
   }
 
   .community-card__description {
-    color: #94A3B8;
+    color: var(--m-muted);
     line-height: 1.6;
     margin: 0;
     flex-grow: 1;
@@ -196,7 +196,7 @@
   .no-communities {
     text-align: center;
     padding: 3rem;
-    color: #94A3B8;
+    color: var(--m-muted);
     font-size: 1.1rem;
   }
 

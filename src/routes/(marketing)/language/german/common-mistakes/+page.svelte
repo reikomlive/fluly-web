@@ -31,7 +31,7 @@
 
         <p><strong>Why it Happens:</strong> English word order is Subject-Verb-Object, and this structure is so deeply ingrained that English speakers unconsciously expect it in every language. When German withholds the verb until the end of a clause, the brain interprets this as incomplete information and stalls - because in English, a sentence without its verb early on is an unfinished sentence.</p>
 
-        <p><strong>The Fix:</strong> You cannot think your way out of this. No amount of rule-memorization will stop the stall; only exposure will. Through <a href="/blog/immersion-language-learning" style="color: #a78bfa; text-decoration: underline;">immersion language learning</a>, your brain gradually learns to hold a sentence open - to keep a mental buffer active - and wait for the verb at the end. This rewiring is slow and happens below conscious awareness. What accelerates it is quantity: the more hours you spend listening to real German (not just reading it), the faster your brain recalibrates its sentence-processing expectations. Podcasts and shows are far more effective for this than grammar exercises, because they train your real-time listening processor rather than your analytical mind.</p>
+        <p><strong>The Fix:</strong> You cannot think your way out of this. No amount of rule-memorization will stop the stall; only exposure will. Through <a href="/blog/immersion-language-learning" style="color: var(--m-accent); text-decoration: underline;">immersion language learning</a>, your brain gradually learns to hold a sentence open - to keep a mental buffer active - and wait for the verb at the end. This rewiring is slow and happens below conscious awareness. What accelerates it is quantity: the more hours you spend listening to real German (not just reading it), the faster your brain recalibrates its sentence-processing expectations. Podcasts and shows are far more effective for this than grammar exercises, because they train your real-time listening processor rather than your analytical mind.</p>
 
         <h2>2. Memorising Case Endings Without Absorbing the Logic</h2>
 
@@ -39,7 +39,7 @@
 
         <p><strong>Why it Happens:</strong> English abandoned its case system over a thousand years ago. The only surviving remnant is the pronoun distinction between "he" (nominative) and "him" (accusative/dative) - and most English speakers could not name that distinction even though they use it flawlessly. Because there is no case system in English to map onto, German cases feel like arbitrary metadata rather than a meaningful grammatical mechanism. Memorising a table does not make the mechanism feel meaningful; it only gives you a lookup tool that is far too slow for real speech.</p>
 
-        <p><strong>The Fix:</strong> Learn cases through massive exposure to correct usage in context, supplemented by just enough structural awareness to know what you are hearing. When you read or listen to German and notice that a sentence uses <em>dem</em> instead of <em>der</em>, your brain is building a case-sensitivity it can apply automatically - the same way you learned that "a apple" sounds wrong in English without ever studying the rule. The <a href="/language/german/immersion-guide" style="color: #a78bfa; text-decoration: underline;">immersion guide</a> walks through the phases of this process in detail.</p>
+        <p><strong>The Fix:</strong> Learn cases through massive exposure to correct usage in context, supplemented by just enough structural awareness to know what you are hearing. When you read or listen to German and notice that a sentence uses <em>dem</em> instead of <em>der</em>, your brain is building a case-sensitivity it can apply automatically - the same way you learned that "a apple" sounds wrong in English without ever studying the rule. The <a href="/language/german/immersion-guide" style="color: var(--m-accent); text-decoration: underline;">immersion guide</a> walks through the phases of this process in detail.</p>
 
         <h2>3. Pronouncing Umlauts as Their Nearest English Vowel</h2>
 
@@ -67,7 +67,7 @@
 
         <hr style="margin: 3rem 0; border-color: rgba(168, 157, 255, 0.1);" />
 
-        <p>Avoiding these mistakes is largely a matter of changing your input environment. Grammar drills produce learners who know the rules but cannot use the language. Immersion produces learners who feel the language before they can name the rules. When you are ready to build that environment, our curated list of the <a href="/language/german/resources" style="color: #a78bfa; text-decoration: underline;">best German resources for immersion learners</a> has everything you need, organized by level and category.</p>
+        <p>Avoiding these mistakes is largely a matter of changing your input environment. Grammar drills produce learners who know the rules but cannot use the language. Immersion produces learners who feel the language before they can name the rules. When you are ready to build that environment, our curated list of the <a href="/language/german/resources" style="color: var(--m-accent); text-decoration: underline;">best German resources for immersion learners</a> has everything you need, organized by level and category.</p>
 
       </div>
     </div>
@@ -79,8 +79,8 @@
 <style>
   .post-header {
     padding: 6rem 0 4rem;
-    background-color: #11102A;
-    border-bottom: 1px solid var(--color-detail-indigo);
+    background-color: var(--m-bg-deep);
+    border-bottom: 1px solid var(--m-bg-raised);
     margin-bottom: 4rem;
   }
   
@@ -97,7 +97,7 @@
   }
   
   .back-link:hover {
-    color: var(--color-highlight-purple);
+    color: var(--m-accent-2);
   }
   
   .post-header time {
@@ -115,7 +115,7 @@
   
   .post-content {
     font-size: 1.125rem;
-    color: #E2E8F0;
+    color: var(--m-text);
     line-height: 1.8;
   }
   
@@ -123,14 +123,14 @@
     font-size: 2rem;
     margin-top: 3rem;
     margin-bottom: 1.5rem;
-    color: #FFFFFF;
+    color: var(--m-heading);
   }
   
   .post-content h3 {
     font-size: 1.5rem;
     margin-top: 2.5rem;
     margin-bottom: 1rem;
-    color: #FFFFFF;
+    color: var(--m-heading);
   }
   
   .post-content p {
@@ -138,7 +138,7 @@
   }
 
   .post-content strong {
-    color: #A78BFA;
+    color: var(--m-accent);
     font-weight: 600;
   }
 

@@ -81,8 +81,8 @@
 
 <style>
   .policy-container {
-    background-color: #0a0520;
-    color: #e5e7eb;
+    background-color: var(--m-bg-deep);
+    color: var(--m-text);
   }
 
   .container {
@@ -95,7 +95,7 @@
   .policy-hero {
     padding: 4rem 1.5rem;
     text-align: center;
-    background: linear-gradient(135deg, #2d2a5f 0%, #1a0f3d 100%);
+    background: linear-gradient(135deg, var(--m-bg-raised) 0%, var(--m-bg-deep) 100%);
     border-bottom: 1px solid rgba(168, 157, 255, 0.1);
   }
 
@@ -103,7 +103,7 @@
     font-size: 2.5rem;
     font-weight: 700;
     margin-bottom: 0.5rem;
-    background: linear-gradient(135deg, #a78bfa, #7c3aed);
+    background: linear-gradient(135deg, var(--m-accent), #7c3aed);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
@@ -111,7 +111,7 @@
 
   .last-updated {
     font-size: 0.95rem;
-    color: #9ca3af;
+    color: var(--m-muted);
     margin: 0;
   }
 
@@ -126,7 +126,7 @@
 
   .policy-text h2 {
     font-size: 1.5rem;
-    color: #a78bfa;
+    color: var(--m-accent);
     margin: 2.5rem 0 1rem;
     margin-top: 3rem;
   }
@@ -137,12 +137,12 @@
 
   .policy-text h3 {
     font-size: 1.1rem;
-    color: #c4b5fd;
+    color: var(--m-accent-3);
     margin: 1.5rem 0 0.75rem;
   }
 
   .policy-text p {
-    color: #d1d5db;
+    color: var(--m-text);
     margin-bottom: 1rem;
   }
 
@@ -153,7 +153,7 @@
   }
 
   .policy-list li {
-    color: #d1d5db;
+    color: var(--m-text);
     margin-bottom: 0.75rem;
     padding-left: 1.5rem;
     position: relative;
@@ -163,17 +163,17 @@
     content: '•';
     position: absolute;
     left: 0;
-    color: #a78bfa;
+    color: var(--m-accent);
   }
 
   .policy-text a {
-    color: #a78bfa;
+    color: var(--m-accent);
     text-decoration: none;
     transition: color 0.3s ease;
   }
 
   .policy-text a:hover {
-    color: #c4b5fd;
+    color: var(--m-accent-3);
     text-decoration: underline;
   }
 

@@ -21,7 +21,7 @@
     <div class="container post-container">
       <div class="post-content">
         
-        <p>Finding the right media is the hardest part of <a href="/blog/immersion-language-learning" style="color: #a78bfa; text-decoration: underline;">immersion language learning</a>. If you pick content that is too easy, you get bored and stop paying attention. If you pick content that is too hard, you get overwhelmed and give up. The sweet spot is comprehensible input. You need content where you understand the general context but still encounter new vocabulary.</p>
+        <p>Finding the right media is the hardest part of <a href="/blog/immersion-language-learning" style="color: var(--m-accent); text-decoration: underline;">immersion language learning</a>. If you pick content that is too easy, you get bored and stop paying attention. If you pick content that is too hard, you get overwhelmed and give up. The sweet spot is comprehensible input. You need content where you understand the general context but still encounter new vocabulary.</p>
 
         <p>We have curated the best Portuguese resources for immersion learners. Whether you are focusing on Brazilian or European Portuguese, these resources will accelerate your journey to fluency.</p>
 
@@ -58,7 +58,7 @@
 
         <h2>Shows & Films</h2>
 
-        <p>When watching cinema or television, use Portuguese subtitles to maximize your learning. If you need help structuring your viewing habits, refer back to our <a href="/language/portuguese/immersion-guide" style="color: #a78bfa; text-decoration: underline;">Portuguese immersion guide</a>.</p>
+        <p>When watching cinema or television, use Portuguese subtitles to maximize your learning. If you need help structuring your viewing habits, refer back to our <a href="/language/portuguese/immersion-guide" style="color: var(--m-accent); text-decoration: underline;">Portuguese immersion guide</a>.</p>
 
         <ul>
           <li><strong>3% (Netflix - Brazilian):</strong> A dystopian thriller set in Brazil. The plot is engaging and the dialogue ranges from clear and deliberate to fast and chaotic.</li>
@@ -89,8 +89,8 @@
 <style>
   .post-header {
     padding: 6rem 0 4rem;
-    background-color: #11102A;
-    border-bottom: 1px solid var(--color-detail-indigo);
+    background-color: var(--m-bg-deep);
+    border-bottom: 1px solid var(--m-bg-raised);
     margin-bottom: 4rem;
   }
   
@@ -107,7 +107,7 @@
   }
   
   .back-link:hover {
-    color: var(--color-highlight-purple);
+    color: var(--m-accent-2);
   }
   
   .post-header time {
@@ -125,7 +125,7 @@
   
   .post-content {
     font-size: 1.125rem;
-    color: #E2E8F0;
+    color: var(--m-text);
     line-height: 1.8;
   }
   
@@ -133,7 +133,7 @@
     font-size: 2rem;
     margin-top: 3rem;
     margin-bottom: 1.5rem;
-    color: #FFFFFF;
+    color: var(--m-heading);
   }
   
   .post-content p {
@@ -150,7 +150,7 @@
   }
 
   .post-content strong {
-    color: #A78BFA;
+    color: var(--m-accent);
     font-weight: 600;
   }
 
