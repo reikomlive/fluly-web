@@ -157,11 +157,25 @@
 		{/if}
 	{/if}
 
-	{#if learner && !learner.signedIn}
-		<aside class="banner" data-testid="guest-banner">
-			<p>{t('Sign in to keep your words and progress on every device.')}</p>
-			<Button variant="primary" onclick={() => (signInOpen = true)}>{t('Sign in')}</Button>
-		</aside>
+	<!-- One row: Filters (and Reset) at the start, the guest's sign-in card at the end, to save vertical space. -->
+	{#if (loaded && !empty) || (learner && !learner.signedIn)}
+		<div class="toolbar">
+			{#if loaded && !empty}
+				<div class="filterbar">
+					<Button onclick={() => (filterOpen = true)} data-testid="hf-open">
+						<svg class="fi" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4" /></svg>
+						{t('Filters')}{#if isFiltering(filters)} &middot; {t('{count} lessons', { count: filtered.length })}{/if}
+					</Button>
+					{#if isFiltering(filters) || filters.sort !== 'Newest'}<Button variant="quiet" onclick={() => (filters = { ...DEFAULT_FILTERS })} data-testid="hf-reset">{t('Reset')}</Button>{/if}
+				</div>
+			{/if}
+			{#if learner && !learner.signedIn}
+				<aside class="banner" data-testid="guest-banner">
+					<p>{t('Sign in to keep your words and progress on every device.')}</p>
+					<Button variant="primary" onclick={() => (signInOpen = true)}>{t('Sign in')}</Button>
+				</aside>
+			{/if}
+		</div>
 	{/if}
 
 	{#if !loaded}
@@ -169,10 +183,6 @@
 	{:else if empty}
 		<p class="status" role="status" data-testid="no-content">{t('No lessons yet for this language. Try another language.')}</p>
 	{:else}
-		<div class="filterbar">
-			<Button onclick={() => (filterOpen = true)} data-testid="hf-open">{t('Filters')}{#if isFiltering(filters)} &middot; {t('{count} lessons', { count: filtered.length })}{/if}</Button>
-			{#if isFiltering(filters) || filters.sort !== 'Newest'}<Button variant="quiet" onclick={() => (filters = { ...DEFAULT_FILTERS })} data-testid="hf-reset">{t('Reset')}</Button>{/if}
-		</div>
 		{#if searching && query.trim() !== ''}
 			<section aria-label={t('Search library')} data-testid="search-results">
 				{#if found.length === 0}<p class="status" data-testid="search-none">{t('No lessons here yet.')}</p>{/if}
@@ -359,13 +369,33 @@
 	h2 {
 		margin: 0;
 	}
-	.banner {
+	.toolbar {
 		display: flex;
 		flex-wrap: wrap;
+		gap: var(--space-3) var(--space-4);
+		align-items: center;
+		justify-content: space-between;
+	}
+	.toolbar .filterbar {
+		flex: none;
+	}
+	.fi {
+		inline-size: 1.1rem;
+		block-size: 1.1rem;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 2.2;
+		stroke-linecap: round;
+	}
+	/* A compact card at the end of the row; on narrow screens it takes the full width under Filters. */
+	.banner {
+		display: flex;
+		flex: 0 1 34rem;
 		gap: var(--space-3);
 		align-items: center;
 		justify-content: space-between;
-		padding: var(--space-4);
+		margin-inline-start: auto;
+		padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
 		background: linear-gradient(135deg, var(--c-accent-soft), var(--c-gold-soft));
 		border: 1px solid var(--c-border-strong);
 		border-radius: var(--radius-lg);
@@ -373,7 +403,29 @@
 	}
 	.banner p {
 		margin: 0;
+		font-size: 0.9rem;
 		font-weight: 500;
+		line-height: 1.35;
+	}
+	.banner :global(.btn) {
+		flex: none;
+	}
+	/* Phones: only the Sign in button, at the end of the Filters row. */
+	@media (max-width: 40rem) {
+		.banner {
+			flex: none;
+			padding: 0;
+			background: none;
+			border: 0;
+			box-shadow: none;
+		}
+		.banner p {
+			position: absolute;
+			inline-size: 1px;
+			block-size: 1px;
+			overflow: hidden;
+			clip-path: inset(50%);
+		}
 	}
 	.grid {
 		display: grid;

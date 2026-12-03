@@ -21,8 +21,11 @@
 
 <header class="site-header" class:in-app={inApp} class:menu-open={open} data-current={current}>
   <div class="header-content">
-    <a href="/" class="logo" data-sveltekit-reload>Fluly</a>
-    {#if inApp}<div class="app-slot app-slot-start" id="learn-header-start"></div>{/if}
+    <!-- The logo and (on Home) the language and level selector form the start column, so the links stay centred. -->
+    <div class="brand">
+      <a href="/" class="logo" data-sveltekit-reload>Fluly</a>
+      {#if inApp}<div class="app-slot app-slot-start" id="learn-header-start"></div>{/if}
+    </div>
     <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
     <nav class="main-nav" class:active={open} id="mobileMenu" aria-label="Site" data-sveltekit-reload onclick={navClick}>
       <ul>
@@ -127,60 +130,90 @@
     display: none;
   }
   @media (min-width: 769px) {
-    .app-slot {
+    .app-slot:not(.app-slot-start) {
       grid-column: 3;
       justify-self: end;
     }
   }
   @media (max-width: 768px) {
-    .app-slot {
+    .app-slot:not(.app-slot-start) {
       flex: 1;
       justify-content: flex-end;
       margin-inline: 0.5rem;
     }
   }
-  /* Home's language and level selector sits in front of the tab links (logo, selector, links, then search and menu at the end). */
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    min-width: 0;
+  }
+  .brand .logo {
+    flex: none;
+    white-space: nowrap;
+  }
+  /* A hairline between the logo and the selector. */
+  .brand .app-slot-start:not(:empty) {
+    padding-inline-start: 1.25rem;
+    border-inline-start: 1px solid rgba(255, 255, 255, 0.12);
+  }
   @media (min-width: 769px) {
+    .brand {
+      justify-self: start;
+    }
+    /* Medium screens: the links tighten so the three columns still share one line. */
+    .site-header.in-app .header-content:has(.app-slot-start:not(:empty)) {
+      column-gap: 1.25rem;
+    }
+  }
+  @media (min-width: 769px) and (max-width: 1180px) {
+    .site-header.in-app .header-content:has(.app-slot-start:not(:empty)) .main-nav ul {
+      gap: 1.15rem;
+    }
+    .site-header.in-app .brand {
+      gap: 0.875rem;
+    }
+    .site-header.in-app .brand .app-slot-start:not(:empty) {
+      padding-inline-start: 0.875rem;
+    }
+  }
+  /* Too narrow to centre the links between two full side columns: one row, start to end. */
+  @media (min-width: 769px) and (max-width: 1000px) {
     .site-header.in-app .header-content:has(.app-slot-start:not(:empty)) {
       display: flex;
-      gap: 1.75rem;
+      gap: 1rem;
     }
     .site-header.in-app .header-content:has(.app-slot-start:not(:empty)) .app-slot:not(.app-slot-start) {
       margin-inline-start: auto;
     }
-    .site-header.in-app .app-slot-start {
-      margin-inline-start: -0.5rem;
-    }
-    .site-header.in-app .header-content:has(.app-slot-start:not(:empty)) .logo {
+    .site-header.in-app .brand {
       flex: none;
-      white-space: nowrap;
     }
   }
-  @media (min-width: 769px) and (max-width: 900px) {
+  @media (min-width: 769px) and (max-width: 940px) {
     .site-header.in-app .header-content:has(.app-slot-start:not(:empty)) {
-      gap: 0.6rem;
+      gap: 0.7rem;
       padding-inline: 0.875rem;
     }
     .site-header.in-app .header-content:has(.app-slot-start:not(:empty)) .main-nav ul {
-      gap: 0.75rem !important;
+      gap: 0.8rem;
     }
     .site-header.in-app .header-content:has(.app-slot-start:not(:empty)) .main-nav a {
       font-size: 0.875rem;
     }
-  }
-  /* Medium screens: tighter spacing so the selector, the links and the tools share one line. */
-  @media (min-width: 769px) and (max-width: 1180px) {
-    .site-header.in-app .header-content:has(.app-slot-start:not(:empty)) {
-      gap: 1rem;
+    .site-header.in-app .brand {
+      flex: 0 1 auto;
     }
-    .site-header.in-app .header-content:has(.app-slot-start:not(:empty)) .main-nav ul {
-      gap: 1.1rem;
+    .site-header.in-app .main-nav {
+      flex: none;
     }
   }
   @media (max-width: 768px) {
-    .site-header.in-app .app-slot-start {
-      flex: none;
-      margin-inline: 0.5rem 0;
+    .brand {
+      gap: 0.6rem;
+    }
+    .brand .app-slot-start:not(:empty) {
+      padding-inline-start: 0.6rem;
     }
   }
 
@@ -205,9 +238,6 @@
     .header-content {
       display: grid;
       grid-template-columns: 1fr auto 1fr;
-    }
-    .logo {
-      justify-self: start;
     }
     .main-nav {
       grid-column: 2;

@@ -236,6 +236,8 @@ test.describe('menu', () => {
 				const learn = (await bar.getByRole('link', { name: 'Learn' }).boundingBox())!.x;
 				expect(await x('level-button')).toBeLessThan(learn);
 				expect(learn).toBeLessThan(await x('home-search'));
+				const nav = (await bar.locator('.main-nav').boundingBox())!;
+				expect(Math.abs(nav.x + nav.width / 2 - 640)).toBeLessThan(2); // the links sit in the centre
 			}
 			expect(await x('change-language')).toBeLessThan(await x('home-search'));
 			expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
@@ -243,5 +245,19 @@ test.describe('menu', () => {
 		await page.getByTestId('tab-library').click();
 		await expect(page).toHaveURL(/\/library$/);
 		await expect(page.locator('[data-testid="home-header"], [data-testid="home-header-tools"]')).toHaveCount(0);
+	});
+
+	test('guests: Filters and Sign in share one row, on desktop and on a phone', async ({ page }) => {
+		await seedFake(page, { sessionUid: null, users: {} });
+		await guest(page);
+		await mockLang(page, 'fr', [card('a1_story', 'fr')]);
+		for (const [w, h] of [[1100, 700], [390, 700]] as const) {
+			await page.setViewportSize({ width: w, height: h });
+			await page.goto('/home');
+			const f = (await page.getByTestId('hf-open').boundingBox())!;
+			const b = (await page.getByTestId('guest-banner').getByRole('button', { name: 'Sign in' }).boundingBox())!;
+			expect(Math.abs(f.y + f.height / 2 - (b.y + b.height / 2))).toBeLessThan(12);
+			expect(b.x).toBeGreaterThan(f.x + f.width);
+		}
 	});
 });
