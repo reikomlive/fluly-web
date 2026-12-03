@@ -199,9 +199,12 @@
 
 <section class="ib" aria-labelledby="ib-h" class:chatting={!!chat}>
 	{#if session.status === 'guest'}
-		<h1 id="ib-h">{t('Inbox')}</h1>
-		<p class="muted" data-testid="ib-guest">{t('Please login to view inbox')}</p>
-		<Button variant="primary" onclick={() => (signIn = true)}>{t('Sign in')}</Button>
+		<div class="guest">
+			<span class="gi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z" /></svg></span>
+			<h1 id="ib-h">{t('Inbox')}</h1>
+			<p class="muted" data-testid="ib-guest">{t('Please login to view inbox')}</p>
+			<Button variant="primary" onclick={() => (signIn = true)} data-testid="ib-signin">{t('Sign in')}</Button>
+		</div>
 	{:else if session.status !== 'signed-in'}
 		<p class="muted" role="status">{t('Loading...')}</p>
 	{:else}
@@ -281,6 +284,51 @@
 		margin-inline: auto;
 		padding: var(--space-4);
 		min-block-size: 70vh;
+	}
+	/* Guests: one centred card across the whole layout, instead of the button filling a chat column. */
+	.guest {
+		grid-column: 1 / -1;
+		align-self: start;
+		justify-self: center;
+		display: grid;
+		justify-items: center;
+		gap: var(--space-3);
+		inline-size: min(26rem, 100%);
+		margin-block-start: var(--space-6);
+		padding: var(--space-8) var(--space-6);
+		text-align: center;
+		background: var(--c-surface);
+		border: 1px solid var(--c-border);
+		border-radius: var(--radius-lg);
+		box-shadow: var(--c-shadow);
+	}
+	.guest h1 {
+		margin: 0;
+		font-size: 1.5rem;
+	}
+	.guest p {
+		margin: 0;
+	}
+	.guest :global(.btn) {
+		margin-block-start: var(--space-2);
+		min-inline-size: 10rem;
+	}
+	.gi {
+		display: grid;
+		place-items: center;
+		inline-size: 3.25rem;
+		block-size: 3.25rem;
+		color: var(--c-accent);
+		background: var(--c-accent-soft);
+		border-radius: 50%;
+	}
+	.gi svg {
+		inline-size: 1.6rem;
+		block-size: 1.6rem;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 2;
+		stroke-linejoin: round;
 	}
 	@media (max-width: 800px) {
 		.ib {
