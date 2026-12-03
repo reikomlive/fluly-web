@@ -72,13 +72,12 @@
 		stroke-width: 2.4;
 		stroke-linecap: round;
 	}
-	/* Home: bottom centre of the screen like Flutter's FAB, above the now-playing bar. */
+	/* Home: the bottom corner on the reading side's end (right, left in RTL), out of the way of the lesson cards. */
 	.floating {
 		position: fixed;
 		z-index: 24;
 		inset-block-end: calc(1.25rem + env(safe-area-inset-bottom));
-		inset-inline-start: 50%;
-		translate: -50% 0;
+		inset-inline-end: calc(1.25rem + env(safe-area-inset-right));
 	}
 	/* Above the now-playing bar when it is showing. */
 	:global(:root:has([data-testid='now-playing'])) .floating {
@@ -89,14 +88,9 @@
 		display: none;
 	}
 	@media (min-width: 769px) {
-		/* Centred on the content column, not on the window (the sidebar takes the left). */
 		.floating {
-			inset-inline-start: calc(50% + 2.75rem);
-		}
-	}
-	@media (min-width: 1200px) {
-		.floating {
-			inset-inline-start: calc(50% + 7.5rem);
+			inset-block-end: calc(1.75rem + env(safe-area-inset-bottom));
+			inset-inline-end: 1.75rem;
 		}
 	}
 	@media (prefers-reduced-motion: reduce) {

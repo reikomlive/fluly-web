@@ -143,6 +143,16 @@ test.describe('lesson import', () => {
 		await expect(page).toHaveURL(/\/library$/);
 	});
 
+	for (const [name, size] of [['phone', { width: 390, height: 844 }], ['desktop', { width: 1280, height: 800 }]] as const)
+		test(`${name}: the Import pill sits in the bottom right corner, not over the middle of the cards`, async ({ page }) => {
+			await signedIn(page);
+			await page.setViewportSize(size);
+			await page.goto('/home');
+			const b = (await page.getByTestId('import-fab').boundingBox())!;
+			expect(size.width - (b.x + b.width)).toBeLessThan(40);
+			expect(size.height - (b.y + b.height)).toBeLessThan(48);
+		});
+
 	test('Home has the floating Import pill; axe is clean with the dialog open; nothing overflows at 360px', async ({ page }) => {
 		const { default: AxeBuilder } = await import('@axe-core/playwright');
 		await signedIn(page);
