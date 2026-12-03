@@ -1,0 +1,92 @@
+{
+  "target": "https://fluuuly--preview-c5679rnl.web.app",
+  "runs": 5,
+  "date": "2026-11-30T10:04:05.905Z",
+  "results": [
+    {
+      "name": "short storybook (en)",
+      "path": "/lesson/story_en_0001_a-very-tall-man",
+      "runs": 5,
+      "median": {
+        "lcp": 1037.563,
+        "cls": 0,
+        "tbt": 10,
+        "fcp": 1037.563,
+        "jsBytes": 53399,
+        "cssBytes": 5399,
+        "htmlBytes": 3131,
+        "totalBytes": 62896,
+        "perfScore": 1,
+        "a11yScore": 1
+      }
+    },
+    {
+      "name": "Arabic lesson (RTL)",
+      "path": "/lesson/yt_OgJDt2MDNi4",
+      "runs": 5,
+      "median": {
+        "lcp": 1385.528,
+        "cls": 0,
+        "tbt": 6,
+        "fcp": 1168.852,
+        "jsBytes": 53204,
+        "cssBytes": 5565,
+        "htmlBytes": 6106,
+        "totalBytes": 83262,
+        "perfScore": 1,
+        "a11yScore": 1
+      }
+    },
+    {
+      "name": "Chinese lesson (CJK)",
+      "path": "/lesson/yt_JZg90ozHzN4",
+      "runs": 5,
+      "median": {
+        "lcp": 1117.813,
+        "cls": 0,
+        "tbt": 0,
+        "fcp": 1117.813,
+        "jsBytes": 53078,
+        "cssBytes": 5697,
+        "htmlBytes": 8794,
+        "totalBytes": 68538,
+        "perfScore": 1,
+        "a11yScore": 1
+      }
+    },
+    {
+      "name": "longest German podcast transcript",
+      "path": "/lesson/pod_7f28bab40269018c464f63d2",
+      "runs": 5,
+      "median": {
+        "lcp": 1861.7,
+        "cls": 0,
+        "tbt": 0,
+        "fcp": 1861.7,
+        "jsBytes": 53251,
+        "cssBytes": 5530,
+        "htmlBytes": 46389,
+        "totalBytes": 106126,
+        "perfScore": 0.93,
+        "a11yScore": 1
+      }
+    },
+    {
+      "name": "YouTube course video",
+      "path": "/lesson/yt_qKQK-QZX4AY",
+      "runs": 5,
+      "median": {
+        "lcp": 1603.443,
+        "cls": 0,
+        "tbt": 0,
+        "fcp": 1451.589,
+        "jsBytes": 53197,
+        "cssBytes": 5692,
+        "htmlBytes": 10888,
+        "totalBytes": 79580,
+        "perfScore": 0.91,
+        "a11yScore": 1
+      }
+    }
+  ]
+}

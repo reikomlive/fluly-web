@@ -1,11 +1,28 @@
 <script lang="ts">
+	import type { Component } from 'svelte';
 	import { cardImage, type LessonCard } from '$lib/domain/card';
+	import { i18n } from '$lib/state/i18n.svelte';
+	import { session } from '$lib/state/session.svelte';
 
-	let { card }: { card: LessonCard } = $props();
+	let { card, onupdate, onremove }: { card: LessonCard; onupdate?: (id: string, patch: Partial<LessonCard>) => void; onremove?: (id: string) => void } = $props();
+	const t = i18n.t;
+	// The ⋮ menu (favorite, playlist, share, publish, delete) is loaded the first time it is opened.
+	let Options = $state<Component<any> | null>(null);
+	let menuOpen = $state(false);
+	let moreBtn: HTMLButtonElement;
+	async function openMenu() {
+		Options ??= (await import('../library/LessonOptions.svelte')).default;
+		menuOpen = true;
+	}
+	function closeMenu() {
+		menuOpen = false;
+		queueMicrotask(() => (moreBtn?.isConnected ? moreBtn : document.querySelector<HTMLElement>('[data-testid="lesson-card"]'))?.focus());
+	}
 	const kind = $derived(card.mediaKind === 'video' ? 'Video' : card.mediaKind === 'none' ? 'Reading' : 'Audio');
 	const minutes = $derived(card.durationSeconds ? Math.max(1, Math.round(card.durationSeconds / 60)) : null);
 </script>
 
+<div class="wrap">
 <a class="tile" href={`/lesson/${encodeURIComponent(card.id)}`} data-testid="lesson-card">
 	<span class="thumb">
 		{#if cardImage(card)}<img src={cardImage(card)} alt="" loading="lazy" decoding="async" width="320" height="180" />{/if}
@@ -19,8 +36,62 @@
 		</span>
 	</span>
 </a>
+<button type="button" class="more" bind:this={moreBtn} aria-label={t('Options for {name}', { name: card.title })} aria-haspopup="dialog" onclick={openMenu} data-testid="lesson-menu">
+	<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><circle cx="12" cy="5" r="1.8" /><circle cx="12" cy="12" r="1.8" /><circle cx="12" cy="19" r="1.8" /></svg>
+</button>
+</div>
+{#if menuOpen && Options}
+	<Options {card} uid={session.user?.uid ?? null} onclose={closeMenu} {onupdate} {onremove} />
+{/if}
 
 <style>
+	.wrap {
+		position: relative;
+		display: grid;
+		min-inline-size: 0;
+		transition: transform var(--duration-base) var(--ease-out);
+	}
+	.wrap:hover {
+		transform: translateY(-4px);
+	}
+	.wrap:active {
+		transform: translateY(-1px) scale(0.99);
+	}
+	.more {
+		position: absolute;
+		inset-block-start: var(--space-2);
+		inset-inline-end: var(--space-2);
+		display: grid;
+		place-items: center;
+		inline-size: 2.5rem;
+		block-size: 2.5rem;
+		color: #ffffff;
+		background: rgba(18, 16, 48, 0.72);
+		backdrop-filter: blur(6px);
+		border: 1px solid rgba(255, 255, 255, 0.2);
+		border-radius: 50%;
+		cursor: pointer;
+		transition: background var(--duration-fast) var(--ease-out), transform var(--duration-fast) var(--ease-out);
+	}
+	.more:hover {
+		background: rgba(18, 16, 48, 0.9);
+		transform: scale(1.06);
+	}
+	.more:focus-visible {
+		outline: 3px solid #ffffff;
+		outline-offset: 2px;
+		box-shadow: 0 0 0 5px var(--c-focus);
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.wrap,
+		.more {
+			transition: none;
+		}
+		.wrap:hover,
+		.wrap:active {
+			transform: none;
+		}
+	}
 	.tile {
 		display: grid;
 		grid-template-rows: auto 1fr;
@@ -38,12 +109,8 @@
 			border-color var(--duration-fast) var(--ease-out);
 	}
 	.tile:hover {
-		transform: translateY(-4px);
 		border-color: var(--c-border-strong);
 		box-shadow: var(--c-shadow-hover);
-	}
-	.tile:active {
-		transform: translateY(-1px) scale(0.99);
 	}
 	.thumb {
 		position: relative;

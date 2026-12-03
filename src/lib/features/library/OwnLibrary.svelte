@@ -21,6 +21,13 @@
 		empty = status === 'ready' && cards.length === 0;
 	});
 
+	function update(id: string, patch: Partial<LessonCard>) {
+		cards = cards.map((c) => (c.id === id ? { ...c, ...patch } : c));
+	}
+	function remove(id: string) {
+		cards = cards.filter((c) => c.id !== id);
+	}
+
 	let loadedFor = '';
 	$effect(() => {
 		const key = `${uid}:${language}:${refreshKey}`;
@@ -58,7 +65,7 @@
 					{g.title}
 				</h2>
 				<div class="grid">
-					{#each g.list as c (c.id)}<LessonCardTile card={c} />{/each}
+					{#each g.list as c (c.id)}<LessonCardTile card={c} onupdate={update} onremove={remove} />{/each}
 				</div>
 			</section>
 		{/each}

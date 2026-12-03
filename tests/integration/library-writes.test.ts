@@ -53,3 +53,87 @@ describe('playlist rename and delete (library_screen.dart)', () => {
 		expect(list[0]).toMatchObject({ id: 'new', lessonIds: ['x'], thumbnailUrl: 'https://img/x.jpg' });
 	});
 });
+
+const mine = (uid: string, id: string, extra: Record<string, unknown> = {}) => ({ id, userId: uid, title: `T ${id}`, language: 'fr', type: 'text', isFavorite: false, isPublic: false, createdAt: new Date(), ...extra }) as never;
+
+describe('lesson options menu writes (lesson_card_utils.dart)', () => {
+	it('the owner can favourite, unfavourite, publish and unpublish; nothing else on the document changes', async () => {
+		const b = await backend();
+		const { uid } = await signedInUser('lo1');
+		await adminSet('lessons/l1', mine(uid, 'l1', { content: 'Bonjour.' }));
+		await b.updateLessonFlags('l1', { isFavorite: true });
+		expect(await adminGet('lessons/l1')).toMatchObject({ isFavorite: true, isPublic: false, content: 'Bonjour.', userId: uid });
+		await b.updateLessonFlags('l1', { isPublic: true });
+		await b.updateLessonFlags('l1', { isFavorite: false });
+		expect(await adminGet('lessons/l1')).toMatchObject({ isFavorite: false, isPublic: true, content: 'Bonjour.', userId: uid });
+		await b.updateLessonFlags('l1', { isPublic: false });
+		expect((await adminGet('lessons/l1'))?.isPublic).toBe(false);
+	});
+
+	it('somebody else cannot change the flags of a lesson, public or not', async () => {
+		const b = await backend();
+		const { uid } = await signedInUser('lo2');
+		await adminSet('lessons/l2', mine(uid, 'l2', { isPublic: true }));
+		await signedInUser('lo3');
+		expect(await denied(b.updateLessonFlags('l2', { isFavorite: true }))).toBe('permission-denied');
+		expect(await denied(b.updateLessonFlags('l2', { isPublic: false }))).toBe('permission-denied');
+		expect(await adminGet('lessons/l2')).toMatchObject({ isFavorite: false, isPublic: true });
+	});
+
+	it('the owner can delete a lesson and nobody else can', async () => {
+		const b = await backend();
+		const { uid } = await signedInUser('lo4');
+		await adminSet('lessons/l3', mine(uid, 'l3'));
+		await adminSet('lessons/l4', mine(uid, 'l4'));
+		await signedInUser('lo5');
+		expect(await denied(b.deleteLesson('l3'))).toBe('permission-denied');
+		expect(await adminGet('lessons/l3')).not.toBeNull();
+		const me = await signedInUser('lo6');
+		await adminSet('lessons/l5', mine(me.uid, 'l5'));
+		await b.deleteLesson('l5');
+		expect(await adminGet('lessons/l5')).toBeNull();
+		expect(await adminGet('lessons/l4')).not.toBeNull();
+	});
+
+	it('Add to playlist: arrayUnion keeps the other ids, does not duplicate, sets the thumbnail and bumps updatedAt', async () => {
+		const b = await backend();
+		const { uid } = await signedInUser('lo7');
+		await adminSet(`users/${uid}/playlists/p1`, pl({ lessonIds: ['a'] }));
+		await b.addLessonToPlaylist(uid, 'p1', { id: 'b', imageUrl: 'https://img/b.jpg' });
+		await b.addLessonToPlaylist(uid, 'p1', { id: 'b', imageUrl: null });
+		const doc = await adminGet(`users/${uid}/playlists/p1`);
+		expect(doc).toMatchObject({ name: 'Morning', language: 'fr', lessonIds: ['a', 'b'], thumbnailUrl: '' });
+		expect(Number((doc?.updatedAt as { seconds: number }).seconds)).toBeGreaterThan(Date.parse('2026-02-03T00:00:00Z') / 1000);
+	});
+
+	it('Add to playlist is refused for somebody else\'s playlist', async () => {
+		const b = await backend();
+		const { uid } = await signedInUser('lo8');
+		await adminSet(`users/${uid}/playlists/p1`, pl());
+		await signedInUser('lo9');
+		expect(await denied(b.addLessonToPlaylist(uid, 'p1', { id: 'z', imageUrl: null }))).toBe('permission-denied');
+		expect((await adminGet(`users/${uid}/playlists/p1`))?.lessonIds).toEqual(['a', 'b']);
+	});
+
+	it('Create playlist writes id, name, language, both times, the lesson and the thumbnail', async () => {
+		const b = await backend();
+		const { uid } = await signedInUser('lo10');
+		const id = await b.createPlaylistWithLesson(uid, '  Weekend  ', { id: 'x1', language: 'es', imageUrl: 'https://img/x.jpg' });
+		const doc = await adminGet(`users/${uid}/playlists/${id}`);
+		expect(doc).toMatchObject({ id, name: 'Weekend', language: 'es', lessonIds: ['x1'], thumbnailUrl: 'https://img/x.jpg' });
+		expect(doc?.createdAt).toBeTruthy();
+		expect(doc?.updatedAt).toBeTruthy();
+	});
+
+	it('Save & Copy writes a private favourite copy owned by the caller, naming the original author, and does not copy twice', async () => {
+		const b = await backend();
+		const { uid } = await signedInUser('lo11');
+		const original = { id: 'orig', userId: 'author1', title: 'Shared', language: 'fr', type: 'text', content: 'Bonjour.', isPublic: true };
+		expect(await b.saveLessonToLibrary(original, uid, { favorite: true })).toBe(true);
+		expect(await b.saveLessonToLibrary(original, uid, { favorite: true })).toBe(false);
+		const copies = await b.listOwnLessons(uid, 'fr');
+		expect(copies).toHaveLength(1);
+		expect(copies[0].data).toMatchObject({ userId: uid, originalAuthorId: 'author1', isFavorite: true, isPublic: false, isLocal: false, title: 'Shared', content: 'Bonjour.' });
+		expect(copies[0].id).not.toBe('orig');
+	});
+});

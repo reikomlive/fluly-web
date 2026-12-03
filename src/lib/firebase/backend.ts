@@ -377,7 +377,17 @@ export interface Backend {
 	/** ReportRoomEvent: `reports` add {roomId, reporterId, reason, description, timestamp (server), status: 'pending'}, as RoomBloc writes it. Rejects on a refusal. */
 	reportRoom(r: { roomId: string; reporterId: string; reason: string; description: string }): Promise<void>;
 	/** saveLessonToLibrary: false (nothing written) when the person already has a copy by the same original author and title. */
-	saveLessonToLibrary(lesson: Record<string, unknown>, uid: string): Promise<boolean>;
+	saveLessonToLibrary(lesson: Record<string, unknown>, uid: string, opts?: { favorite?: boolean }): Promise<boolean>;
+	/** Options menu: `lessons/{id}` update of one or more of {isFavorite, isPublic} (LessonUpdateRequested). Rejects when the rules refuse it (only the owner may). */
+	updateLessonFlags(lessonId: string, fields: { isFavorite?: boolean; isPublic?: boolean }): Promise<void>;
+	/** Options menu: LessonService.deleteLesson, `lessons/{id}` delete. Rejects when the rules refuse it. */
+	deleteLesson(lessonId: string): Promise<void>;
+	/** addLessonsToExistingPlaylist: `users/{uid}/playlists/{id}` set (merge) {updatedAt: server time, lessonIds: arrayUnion([id]), thumbnailUrl}. */
+	addLessonToPlaylist(uid: string, playlistId: string, lesson: { id: string; imageUrl: string | null }): Promise<void>;
+	/** createPlaylistWithLessons: a new `users/{uid}/playlists/{newId}` {id, name, language, createdAt, updatedAt, lessonIds: [id], thumbnailUrl}; resolves to its id. */
+	createPlaylistWithLesson(uid: string, name: string, lesson: { id: string; language: string; imageUrl: string | null }): Promise<string>;
+	/** The import dialog's save (LessonRepository.saveOrUpdateLesson, `lessons/{doc.id}` set with merge); the rules need `userId` to be the caller. Same document as saveGeneratedLesson. */
+	saveImportedLesson(doc: Record<string, unknown>): Promise<void>;
 	/** The AI story creator's save (`saveOrUpdateLesson`): `lessons/{doc.id}` set with the whole document; the rules need `userId` to be the caller. */
 	saveGeneratedLesson(doc: Record<string, unknown>): Promise<void>;
 	/** Prefix search on titles (lessons) or content (forum posts) for a language, 20 results, as the search delegates do. */

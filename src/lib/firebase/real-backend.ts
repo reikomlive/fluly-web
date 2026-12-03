@@ -1535,14 +1535,53 @@ export function createRealBackend(): Backend {
 			}
 		},
 
-		async saveLessonToLibrary(lesson, uid) {
+		async saveLessonToLibrary(lesson, uid, opts) {
 			const [db, f] = await Promise.all([getDb(), import('firebase/firestore')]);
 			const original = (lesson.originalAuthorId as string | undefined) ?? (lesson.userId as string);
 			const existing = await f.getDocs(f.query(f.collection(db, 'lessons'), f.where('userId', '==', uid), f.where('originalAuthorId', '==', original), f.where('title', '==', lesson.title), f.limit(1)));
 			if (!existing.empty) return false;
 			const id = crypto.randomUUID();
-			await f.setDoc(f.doc(db, 'lessons', id), { ...lesson, id, userId: uid, originalAuthorId: original, isPublic: false, isFavorite: false, createdAt: f.Timestamp.now(), progress: 0, isLocal: false });
+			await f.setDoc(f.doc(db, 'lessons', id), { ...lesson, id, userId: uid, originalAuthorId: original, isPublic: false, isFavorite: opts?.favorite === true, createdAt: f.Timestamp.now(), progress: 0, isLocal: false });
 			return true;
+		},
+
+		async updateLessonFlags(lessonId, fields) {
+			const [db, f] = await Promise.all([getDb(), import('firebase/firestore')]);
+			await f.updateDoc(f.doc(db, 'lessons', lessonId), fields);
+		},
+
+		async deleteLesson(lessonId) {
+			const [db, f] = await Promise.all([getDb(), import('firebase/firestore')]);
+			await f.deleteDoc(f.doc(db, 'lessons', lessonId));
+		},
+
+		async addLessonToPlaylist(uid, playlistId, lesson) {
+			const [db, f] = await Promise.all([getDb(), import('firebase/firestore')]);
+			await f.setDoc(
+				f.doc(db, 'users', uid, 'playlists', playlistId),
+				{ updatedAt: f.serverTimestamp(), lessonIds: f.arrayUnion(lesson.id), thumbnailUrl: lesson.imageUrl ?? '' },
+				{ merge: true }
+			);
+		},
+
+		async createPlaylistWithLesson(uid, name, lesson) {
+			const [db, f] = await Promise.all([getDb(), import('firebase/firestore')]);
+			const ref = f.doc(f.collection(db, 'users', uid, 'playlists'));
+			await f.setDoc(ref, {
+				id: ref.id,
+				name: name.trim(),
+				language: lesson.language,
+				createdAt: f.serverTimestamp(),
+				updatedAt: f.serverTimestamp(),
+				lessonIds: [lesson.id],
+				thumbnailUrl: lesson.imageUrl ?? ''
+			});
+			return ref.id;
+		},
+
+		async saveImportedLesson(doc) {
+			const [db, f] = await Promise.all([getDb(), import('firebase/firestore')]);
+			await f.setDoc(f.doc(db, 'lessons', String(doc.id)), doc, { merge: true });
 		},
 
 		async saveGeneratedLesson(doc) {

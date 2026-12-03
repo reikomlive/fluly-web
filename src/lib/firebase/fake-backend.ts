@@ -125,6 +125,8 @@ export interface FakeSeed {
 	analyticsEnabled?: Record<string, boolean>;
 	/** `lessons/{id}` documents of signed-in people (any userId), by id; listOwnLessons filters them and saveGeneratedLesson adds to them. */
 	userLessons?: Record<string, Record<string, unknown>>;
+	/** updateLessonFlags, deleteLesson and saveImportedLesson reject with permission-denied. */
+	lessonWritesFail?: boolean;
 	/** listOwnLessons rejects (offline). */
 	ownLessonsFail?: boolean;
 	/** Public `lessons` documents, already in query order (newest first). */
@@ -163,6 +165,10 @@ export interface FakeState {
 	deleteAttempts: number;
 	/** Documents written by saveGeneratedLesson (the AI story creator). */
 	storyWrites: Array<Record<string, unknown>>;
+	/** Documents written by saveImportedLesson (the import dialog). */
+	importWrites: Array<Record<string, unknown>>;
+	/** The options menu's lesson writes (flags and deletes). */
+	lessonWrites: Array<{ op: 'update' | 'delete'; id: string; fields?: Record<string, unknown> }>;
 	streakFail: boolean;
 	masteryEvidence: Array<{ uid: string; id: string; data: Record<string, unknown>; firstAttemptOnly: boolean }>;
 	placementProfiles: Record<string, Record<string, unknown>>;
@@ -193,7 +199,7 @@ export interface FakeState {
 	/** writeInterestTopics calls (the topic documents they merged). */
 	interestWrites: Array<{ uid: string; languageKey: string; writes: Array<{ docId: string; topic: string; increments: Record<string, number> }> }>;
 	/** Playlist writes in the order they were made (the document is updated in seed.playlistDocs too). */
-	playlistWrites: Array<{ op: 'replaceOrder' | 'remove' | 'rename' | 'delete'; uid: string; playlistId: string; lessonIds?: string[]; lessonId?: string; name?: string }>;
+	playlistWrites: Array<{ op: 'replaceOrder' | 'remove' | 'rename' | 'delete' | 'add' | 'create'; uid: string; playlistId: string; lessonIds?: string[]; lessonId?: string; name?: string }>;
 	lessonCounterWrites: Array<{ uid: string; lessonsCompleted: number; todayLessonsCompleted: number; lastLessonDate: string }>;
 	activityLog: Array<{ uid: string; dateId: string; minutes: number; xp: number; lessonId: string }>;
 	/** What the streak transactions stored (Firestore paths relative to users/{uid}). */
@@ -384,7 +390,9 @@ export function createFakeBackend(): Backend {
 		authNames: [],
 		deletedAccounts: [],
 		deleteAttempts: 0,
-		storyWrites: []
+		storyWrites: [],
+		importWrites: [],
+		lessonWrites: []
 	};
 	state.roomPatch = (roomId, patch) => {
 		const i = rooms.findIndex((x) => x.id === roomId);
@@ -1167,12 +1175,49 @@ export function createFakeBackend(): Backend {
 		async reportContent(r) {
 			state.communityLog.push({ op: 'reportContent', args: structuredClone(r) });
 		},
-		async saveLessonToLibrary(lesson, uid) {
-			state.communityLog.push({ op: 'saveLessonToLibrary', args: { id: lesson.id, uid } });
+		async saveLessonToLibrary(lesson, uid, opts) {
+			state.communityLog.push({ op: 'saveLessonToLibrary', args: { id: lesson.id, uid, ...(opts?.favorite ? { favorite: true } : {}) } });
 			const key = `${uid}:${String(lesson.originalAuthorId ?? lesson.userId)}:${String(lesson.title)}`;
 			if (savedLessons.has(key)) return false;
 			savedLessons.add(key);
+			const id = `copy_${savedLessons.size}`;
+			(seed.userLessons ??= {})[id] = { ...structuredClone(lesson), id, userId: uid, originalAuthorId: lesson.originalAuthorId ?? lesson.userId, isPublic: false, isFavorite: opts?.favorite === true, isLocal: false, createdAt: new Date().toISOString() };
 			return true;
+		},
+		async updateLessonFlags(lessonId, fields) {
+			const d = seed.userLessons?.[lessonId];
+			if (seed.lessonWritesFail) throw Object.assign(new Error('Missing or insufficient permissions.'), { code: 'permission-denied' });
+			if (!d || d.userId !== current) throw Object.assign(new Error('Missing or insufficient permissions.'), { code: 'permission-denied' });
+			Object.assign(d, fields);
+			state.lessonWrites.push({ op: 'update', id: lessonId, fields: { ...fields } });
+		},
+		async deleteLesson(lessonId) {
+			const d = seed.userLessons?.[lessonId];
+			if (seed.lessonWritesFail || !d || d.userId !== current) throw Object.assign(new Error('Missing or insufficient permissions.'), { code: 'permission-denied' });
+			delete seed.userLessons?.[lessonId];
+			state.lessonWrites.push({ op: 'delete', id: lessonId });
+		},
+		async addLessonToPlaylist(uid, playlistId, lesson) {
+			const p = materialisePlaylist(uid, playlistId);
+			if (seed.playlistWritesFail) throw Object.assign(new Error('Missing or insufficient permissions.'), { code: 'permission-denied' });
+			if (!p) throw Object.assign(new Error('not found'), { code: 'not-found' });
+			if (!p.lessonIds.includes(lesson.id)) p.lessonIds.push(lesson.id);
+			p.thumbnailUrl = lesson.imageUrl ?? '';
+			state.playlistWrites.push({ op: 'add', uid, playlistId, lessonId: lesson.id });
+			notifyPlaylists(uid);
+		},
+		async createPlaylistWithLesson(uid, name, lesson) {
+			if (seed.playlistWritesFail) throw Object.assign(new Error('Missing or insufficient permissions.'), { code: 'permission-denied' });
+			const id = `new_${Object.keys(seed.playlistDocs ?? {}).length + 1}`;
+			(seed.playlistDocs ??= {})[`${uid}/${id}`] = { name: name.trim(), language: lesson.language, lessonIds: [lesson.id], thumbnailUrl: lesson.imageUrl ?? '' };
+			state.playlistWrites.push({ op: 'create', uid, playlistId: id, lessonId: lesson.id, name: name.trim() });
+			notifyPlaylists(uid);
+			return id;
+		},
+		async saveImportedLesson(doc) {
+			state.importWrites.push(structuredClone(doc));
+			if (seed.lessonWritesFail) throw Object.assign(new Error('Missing or insufficient permissions.'), { code: 'permission-denied' });
+			(seed.userLessons ??= {})[String(doc.id)] = structuredClone(doc);
 		},
 		async saveGeneratedLesson(doc) {
 			state.storyWrites.push(structuredClone(doc));
