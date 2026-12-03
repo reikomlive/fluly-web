@@ -44,3 +44,39 @@ test.describe('reading mode', () => {
 		}
 	});
 });
+
+test.describe('long lesson titles', () => {
+	test('show two lines; the chevron opens the full title and closes it again; short titles have no chevron', async ({ page }) => {
+		await seedFake(page, { sessionUid: null, users: {} });
+		await page.setViewportSize({ width: 390, height: 844 });
+		await page.goto('/lesson/fs_long_title');
+		const h1 = page.locator('h1');
+		await expect(h1).toContainText('far past two lines'); // the whole title stays in the page
+		const lineHeight = await h1.evaluate((el) => parseFloat(getComputedStyle(el).lineHeight) || parseFloat(getComputedStyle(el).fontSize) * 1.2);
+		expect((await h1.boundingBox())!.height).toBeLessThanOrEqual(lineHeight * 2 + 2);
+		const toggle = page.getByTestId('title-toggle');
+		await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+		await toggle.click();
+		await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+		expect((await h1.boundingBox())!.height).toBeGreaterThan(lineHeight * 3);
+		await toggle.click();
+		await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+		await page.goto('/lesson/fx_audio_en');
+		await ready(page);
+		await expect(page.getByTestId('title-toggle')).toHaveCount(0);
+	});
+});
+
+test('primary buttons stay purple with white text on hover (they used to turn white)', async ({ page }) => {
+	await seedFake(page, { sessionUid: null, users: {} });
+	await page.goto('/lesson/fx_audio_en');
+	await ready(page);
+	const play = page.getByTestId('play');
+	await play.hover();
+	const style = await play.evaluate((el) => {
+		const cs = getComputedStyle(el);
+		return { color: cs.color, image: cs.backgroundImage, bg: cs.backgroundColor };
+	});
+	expect(style.color).toBe('rgb(255, 255, 255)');
+	expect(style.image).toContain('gradient');
+});

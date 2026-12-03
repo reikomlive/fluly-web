@@ -38,9 +38,13 @@
 	border-color: transparent;
 	box-shadow: var(--c-glow);
 }
+/* Stays purple with white text on hover (the generic .btn:hover above would turn it white). */
 .btn.primary:hover:not([disabled]) {
+	color: var(--c-accent-text);
+	background: var(--c-accent-grad, var(--c-accent));
+	border-color: transparent;
 	box-shadow: var(--c-shadow-hover);
-	filter: brightness(1.06);
+	filter: brightness(1.08);
 }
 .btn.quiet {
 	background: transparent;

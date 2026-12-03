@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { untrack } from 'svelte';
 	import type { LessonView } from '$lib/domain/lesson-view';
 
 	let { view, activeIndex = -1 }: { view: LessonView; activeIndex?: number } = $props();
@@ -8,12 +9,37 @@
 			view.mediaKind === 'youtube-audio' ||
 			(view.mediaKind === 'audio' && (/youtu/i.test(view.mediaUrl ?? '') || view.id.startsWith('yt_')))
 	);
+	// Long titles show two lines; the chevron appears only when the title is cut, and opens it in full.
+	let titleEl: HTMLHeadingElement;
+	let cut = $state(false);
+	let full = $state(false);
+	// A new lesson starts with the title closed.
+	$effect.pre(() => {
+		void view.title;
+		full = false;
+	});
+	$effect(() => {
+		const check = () => {
+			if (!untrack(() => full)) cut = titleEl.scrollHeight > titleEl.clientHeight + 1;
+		};
+		check();
+		const ro = new ResizeObserver(check);
+		ro.observe(titleEl);
+		return () => ro.disconnect();
+	});
 </script>
 
 <article class="lesson" lang={view.lang} dir={view.dir} data-lesson-id={view.id}>
 	<header class="head">
 		{#if view.seriesTitle}<p class="eyebrow">{view.seriesTitle}</p>{/if}
-		<h1>{view.title}</h1>
+		<div class="title-row">
+			<h1 id="lesson-title" class:full bind:this={titleEl}>{view.title}</h1>
+			{#if cut}
+				<button type="button" class="more" aria-expanded={full} aria-controls="lesson-title" aria-label={full ? 'Show less of the title' : 'Show the full title'} onclick={() => (full = !full)} data-testid="title-toggle">
+					<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+				</button>
+			{/if}
+		</div>
 		<p class="meta">{view.difficulty} &middot; {view.genre}</p>
 	</header>
 
@@ -45,9 +71,57 @@
 		color: var(--c-muted);
 		font-size: 0.875rem;
 	}
+	.title-row {
+		display: flex;
+		gap: var(--space-2);
+		align-items: flex-start;
+	}
 	h1 {
+		flex: 1;
+		min-inline-size: 0;
 		font-size: clamp(1.5rem, 1.2rem + 1.5vw, 2.25rem);
 		overflow-wrap: anywhere;
+		display: -webkit-box;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 2;
+		line-clamp: 2;
+		overflow: hidden;
+	}
+	h1.full {
+		display: block;
+	}
+	.more {
+		flex: none;
+		display: grid;
+		place-items: center;
+		inline-size: 2.25rem;
+		block-size: 2.25rem;
+		margin-block-start: 0.2rem;
+		color: var(--c-text);
+		background: var(--c-surface);
+		border: 1px solid var(--c-border);
+		border-radius: 50%;
+		cursor: pointer;
+	}
+	.more:hover {
+		background: var(--c-accent-soft);
+	}
+	.more:focus-visible {
+		outline: 2px solid var(--c-focus);
+		outline-offset: 2px;
+	}
+	.more svg {
+		inline-size: 1.2rem;
+		block-size: 1.2rem;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 2.4;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+		transition: transform var(--duration-fast) var(--ease-out);
+	}
+	.more[aria-expanded='true'] svg {
+		transform: rotate(180deg);
 	}
 	.meta {
 		margin: 0 0 var(--space-4);

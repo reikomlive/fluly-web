@@ -14,6 +14,13 @@ const docs = {
 		sentences: arr([STR('Served by Firestore.'), STR('Second sentence here.')]),
 		createdAt: { timestampValue: '2026-01-02T03:04:05.123456Z' }, likes: NUM(3), isPublic: { booleanValue: true }
 	},
+	'lessons/fs_long_title': {
+		title: STR('A very long lesson title that goes on and on about the history of coffee, the markets of Addis Ababa, the ports of Yemen and the cafés of Vienna, far past two lines'),
+		language: STR('en'), type: STR('text'), userId: STR('someone'),
+		content: STR('Short text. Another sentence.'),
+		sentences: arr([STR('Short text.'), STR('Another sentence.')]),
+		createdAt: { timestampValue: '2026-01-02T03:04:05.123456Z' }, isPublic: { booleanValue: true }
+	},
 	// A saved copy or AI story that its owner never published: readable by id (the rules allow it), but never indexable.
 	'lessons/fs_private': {
 		title: STR('Private Copy'), language: STR('en'), type: STR('text'), userId: STR('someone'), isPublic: { booleanValue: false },
