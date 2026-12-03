@@ -4,7 +4,7 @@ The owner asked, before launch, for the web to look as good as the Flutter app a
 compared every screen; this file is the work list. Flutter is the source of truth (`/Users/mac/projects/fluly_codebase`).
 Rounds run one at a time in this worktree (shared build, test server and locale files).
 
-## Round 1: Home (in progress)
+## Round 1: Home (done)
 Header (language circle, level button, words-to-milestone counter, search, menu), change language (the current link is broken:
 `/onboarding` redirects back to `/home`), change level sheet, account menu (Leaderboard, Premium, Profile, Settings, Progress,
 Journey), "Your week" row, Today plan card (TodayPlanEngine port, `today_plan_lesson_v3` day pin), Today and Week side by side,
@@ -20,17 +20,21 @@ filters "Clear" empty state.
   (Flutter `screens/nofication/*`). Reads `users/{uid}/notifications`.
 - Remove the stale "available in the Fluly app" texts (profile, progress footer).
 
-## Round 3: Library and reader core
+## Round 3: Library and reader core (done)
 - Word colours: unseen words blue, 1..4 yellow to orange, Known no tint (`highlights.ts`, `reader.css`, `tokens.css`).
 - Word card: New/1..4/Known rank row with colours and loading state, speaker (TTS), closes after a save, error feedback, pause media while open and resume after.
 - Sentence tap seeks / plays; media seek slider and +-10 s.
 - Subtitle file loading (`subtitleUrl` SRT/VTT) when there is no transcript.
 - My Library: own lessons (`users/{uid}/lessons`): Imported, Saved Stories (AI stories made on the web cannot be found today), Favorite Videos; playlists rename/delete.
 - Lesson import dialog (YouTube link, article URL via web-tools `article`, pasted text, media + subtitles) from Library and Home.
+  Done without local media upload: on the web Flutter keeps the file as a browser blob (`isLocal`) that is gone after a reload,
+  so the web offers YouTube, article and text only.
 - Lesson options menu on cards: Favorite, Add to playlist, Share, Publish/Unpublish, Delete (owner).
-- Lesson cards: % known bar.
+- Lesson cards: % known bar. Uses the reader's tokenizer and the first 300 distinct words of each catalog lesson
+  (`static/catalog/cards/<lang>/words/<id>.json`, fetched per card when on screen, signed-in only).
 - Vocabulary: auto-start review when cards are due, "From your lesson" context with audio clip, mastery evidence per answer,
-  richer word rows, "Practise again", guest CTA, stat tiles.
+  richer word rows, "Practise again", guest CTA, stat tiles. Not ported: the YouTube "Play context" video dialog in word rows
+  (rows play the lesson audio clip or speak the sentence).
 
 ## Round 4: Premium and settings
 - Premium paywall: plan cards (1 month $9.99, 6 months $19.99, 1 year $44.99), Gumroad checkout links (`getGumroadLink`), benefits
