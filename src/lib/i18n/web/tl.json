@@ -660,6 +660,7 @@
  "words": "salita",
  "{count} / {max} participants": "{count} / {max} kalahok",
  "{count} Corrections": "{count} pagwawasto",
+ "{count} New": "{count} bago",
  "{count} days": "{count} araw",
  "{count} days active": "{count} araw na aktibo",
  "{count} in live": "{count} ang live",
@@ -677,5 +678,6 @@
  "{name} challenged you to a Word Duel": "{name} hinamon ka sa Word Duel",
  "{name}'s Board": "Board ni {name}",
  "{percent}% confidence": "{percent}% kumpiyansa",
+ "{percent}% known": "{percent}% alam",
  "{percent}% to the next vocabulary milestone ({goal})": "{percent}% patungo sa susunod na milestone ng bokabularyo ({goal})"
 }

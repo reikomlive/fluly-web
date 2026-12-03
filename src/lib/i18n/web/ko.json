@@ -660,6 +660,7 @@
  "words": "단어",
  "{count} / {max} participants": "참가자 {count} / {max}",
  "{count} Corrections": "교정 {count}개",
+ "{count} New": "새 단어 {count}개",
  "{count} days": "{count}일",
  "{count} days active": "활동한 날 {count}일",
  "{count} in live": "{count}명 라이브 중",
@@ -677,5 +678,6 @@
  "{name} challenged you to a Word Duel": "{name}님이 단어 대결을 신청했습니다",
  "{name}'s Board": "{name}님의 보드",
  "{percent}% confidence": "신뢰도 {percent}%",
+ "{percent}% known": "{percent}% 아는 단어",
  "{percent}% to the next vocabulary milestone ({goal})": "다음 어휘 목표({goal})까지 {percent}%"
 }

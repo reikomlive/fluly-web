@@ -660,6 +660,7 @@
  "words": "palabras",
  "{count} / {max} participants": "{count} / {max} participantes",
  "{count} Corrections": "{count} correcciones",
+ "{count} New": "{count} nuevas",
  "{count} days": "{count} días",
  "{count} days active": "{count} días activos",
  "{count} in live": "{count} en directo",
@@ -677,5 +678,6 @@
  "{name} challenged you to a Word Duel": "{name} te retó a un Duelo de palabras",
  "{name}'s Board": "Pizarra de {name}",
  "{percent}% confidence": "{percent} % de confianza",
+ "{percent}% known": "{percent} % conocido",
  "{percent}% to the next vocabulary milestone ({goal})": "{percent} % hacia el siguiente hito de vocabulario ({goal})"
 }

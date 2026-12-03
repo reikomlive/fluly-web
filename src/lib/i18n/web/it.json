@@ -660,6 +660,7 @@
  "words": "parole",
  "{count} / {max} participants": "{count} / {max} partecipanti",
  "{count} Corrections": "{count} correzioni",
+ "{count} New": "{count} nuove",
  "{count} days": "{count} giorni",
  "{count} days active": "{count} giorni attivi",
  "{count} in live": "{count} in diretta",
@@ -677,5 +678,6 @@
  "{name} challenged you to a Word Duel": "{name} ti ha sfidato a un Duello di parole",
  "{name}'s Board": "Lavagna di {name}",
  "{percent}% confidence": "Affidabilità {percent}%",
+ "{percent}% known": "{percent}% conosciuto",
  "{percent}% to the next vocabulary milestone ({goal})": "{percent}% verso il prossimo traguardo di vocabolario ({goal})"
 }

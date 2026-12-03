@@ -5,6 +5,8 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync
 import { join } from 'node:path';
 import { gunzipSync } from 'node:zlib';
 import { mapCatalogLesson, type Lesson } from '../../src/lib/domain/lesson';
+import { lessonWordIds } from '../../src/lib/domain/known-words';
+import { smartChunks } from '../../src/lib/domain/lesson';
 import { SECTIONS, sectionOf, toCard, toRec, withSample, type CardManifest, type LessonCard, type Section } from '../../src/lib/domain/card';
 import { lessonTier } from '../../src/lib/domain/recommendation';
 import { catalogFileName } from '../../src/lib/catalog-path';
@@ -101,6 +103,8 @@ const newestFirst = (a: LessonCard, b: LessonCard) => time(b) - time(a) || (a.id
  *   <lang>/<section>/<n>.json           pages of 50 cards (library, "Load more"), newest first
  *   <lang>/<section>/head.json          first 12 cards (home rows)
  *   <lang>/pool.json                    160 candidates spread over the levels, with a text sample (recommender)
+ *   <lang>/words/<id>.json              the lesson's first distinct words as reader clean ids, for the card's "% known" bar;
+ *                                       fetched by a card only when it is on screen for a signed-in learner
  */
 function emitCards(dir: string, lessons: Map<string, Lesson>, owners: Map<string, string>): void {
 	const byLanguage = new Map<string, Array<{ card: LessonCard; lesson: Lesson }>>();
@@ -141,6 +145,10 @@ function emitCards(dir: string, lessons: Map<string, Lesson>, owners: Map<string
 			for (const l of lists) if (i < l.length && pool.length < POOL_SIZE) pool.push(withSample(l[i], lessonOf.get(l[i].id)!));
 		}
 		writeFileSync(join(base, 'pool.json'), JSON.stringify(pool));
+		mkdirSync(join(base, 'words'), { recursive: true });
+		for (const { card, lesson } of entries) {
+			writeFileSync(join(base, 'words', catalogFileName(card.id)), JSON.stringify(lessonWordIds(smartChunks(lesson).join(' '), lesson.language).join(' ')));
+		}
 		writeFileSync(join(base, 'manifest.json'), JSON.stringify(manifest));
 		languages.push([lang, cards.length]);
 	}

@@ -48,6 +48,8 @@
 	--c-word-4: #ffb74d;
 	--c-word-text: #212121;
 	--c-error: #b91c1c;
+	--c-known: #15803d;
+	--c-new: #1d4ed8;
 	--c-shadow: 0 4px 16px rgba(30, 27, 75, 0.08);
 	--c-shadow-hover: 0 10px 28px rgba(91, 82, 240, 0.16);
 	--c-glow: 0 4px 14px rgba(91, 82, 240, 0.28);
@@ -82,6 +84,8 @@
 		--c-word-4: rgba(255, 183, 77, 0.8);
 		--c-word-text: #212121;
 		--c-error: #fca5a5;
+		--c-known: #86efac;
+		--c-new: #93c5fd;
 		--c-shadow: 0 6px 20px rgba(10, 8, 30, 0.35);
 		--c-shadow-hover: 0 12px 32px rgba(91, 82, 240, 0.32);
 		--c-glow: 0 4px 16px rgba(91, 82, 240, 0.4);
@@ -117,6 +121,8 @@
 	--c-word-4: #ffb74d;
 	--c-word-text: #212121;
 	--c-error: #b91c1c;
+	--c-known: #15803d;
+	--c-new: #1d4ed8;
 	--c-shadow: 0 4px 16px rgba(30, 27, 75, 0.08);
 	--c-shadow-hover: 0 10px 28px rgba(91, 82, 240, 0.16);
 	--c-glow: 0 4px 14px rgba(91, 82, 240, 0.28);
@@ -150,6 +156,8 @@
 	--c-word-4: rgba(255, 183, 77, 0.8);
 	--c-word-text: #212121;
 	--c-error: #fca5a5;
+	--c-known: #86efac;
+	--c-new: #93c5fd;
 	--c-shadow: 0 6px 20px rgba(10, 8, 30, 0.35);
 	--c-shadow-hover: 0 12px 32px rgba(91, 82, 240, 0.32);
 	--c-glow: 0 4px 16px rgba(91, 82, 240, 0.4);
@@ -158,6 +166,8 @@
 /* Standard Light (Flutter AppTheme.light) */
 :root[data-theme-style='standardLight'] {
 	color-scheme: light;
+	--c-known: #15803d;
+	--c-new: #1d4ed8;
 	--c-bg: #ffffff;
 	--c-surface: #f9f9f9;
 	--c-surface-elevated: #ffffff;
@@ -190,6 +200,8 @@
 /* Standard Dark (Flutter AppTheme.dark) */
 :root[data-theme-style='standardDark'] {
 	color-scheme: dark;
+	--c-known: #86efac;
+	--c-new: #93c5fd;
 	--c-bg: #101010;
 	--c-surface: #181818;
 	--c-surface-elevated: #222222;

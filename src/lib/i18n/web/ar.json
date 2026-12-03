@@ -660,6 +660,7 @@
  "words": "كلمات",
  "{count} / {max} participants": "{count} / {max} مشاركين",
  "{count} Corrections": "{count} تصحيحات",
+ "{count} New": "{count} جديدة",
  "{count} days": "{count} أيام",
  "{count} days active": "{count} أيام نشطة",
  "{count} in live": "{count} في البث",
@@ -677,5 +678,6 @@
  "{name} challenged you to a Word Duel": "{name} تحداك في مبارزة كلمات",
  "{name}'s Board": "سبورة {name}",
  "{percent}% confidence": "ثقة {percent}%",
+ "{percent}% known": "{percent}٪ معروف",
  "{percent}% to the next vocabulary milestone ({goal})": "{percent}% للوصول إلى محطة المفردات التالية ({goal})"
 }

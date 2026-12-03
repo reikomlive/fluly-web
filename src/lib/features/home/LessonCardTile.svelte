@@ -3,6 +3,7 @@
 	import { cardImage, type LessonCard } from '$lib/domain/card';
 	import { i18n } from '$lib/state/i18n.svelte';
 	import { session } from '$lib/state/session.svelte';
+	import { knownWords } from './known.svelte';
 
 	let { card, onupdate, onremove }: { card: LessonCard; onupdate?: (id: string, patch: Partial<LessonCard>) => void; onremove?: (id: string) => void } = $props();
 	const t = i18n.t;
@@ -19,11 +20,15 @@
 		queueMicrotask(() => (moreBtn?.isConnected ? moreBtn : document.querySelector<HTMLElement>('[data-testid="lesson-card"]'))?.focus());
 	}
 	const kind = $derived(card.mediaKind === 'video' ? 'Video' : card.mediaKind === 'none' ? 'Reading' : 'Audio');
+	// "% known" and new words (text_lesson_card.dart), for signed-in learners once the card is near the screen.
+	let tileEl: HTMLAnchorElement;
+	$effect(() => knownWords.watch(tileEl, card));
+	const known = $derived(knownWords.stats(card.id));
 	const minutes = $derived(card.durationSeconds ? Math.max(1, Math.round(card.durationSeconds / 60)) : null);
 </script>
 
 <div class="wrap">
-<a class="tile" href={`/lesson/${encodeURIComponent(card.id)}`} data-testid="lesson-card">
+<a class="tile" href={`/lesson/${encodeURIComponent(card.id)}`} bind:this={tileEl} data-testid="lesson-card">
 	<span class="thumb">
 		{#if cardImage(card)}<img src={cardImage(card)} alt="" loading="lazy" decoding="async" width="320" height="180" />{/if}
 		<span class="badge-kind" aria-hidden="true">{kind}</span>
@@ -34,6 +39,13 @@
 			<span class="pill">{card.difficulty}</span>
 			{#if minutes}<span class="dur">{minutes} min</span>{/if}
 		</span>
+		{#if known}
+			<span class="known" data-testid="card-known">
+				<span class="pct">{t('{percent}% known', { percent: known.percent })}</span>
+				<span class="bar" aria-hidden="true"><span class="fill" style:inline-size={`${known.ratio * 100}%`}></span></span>
+				<span class="new">{t('{count} New', { count: known.newCount })}</span>
+			</span>
+		{/if}
 	</span>
 </a>
 <button type="button" class="more" bind:this={moreBtn} aria-label={t('Options for {name}', { name: card.title })} aria-haspopup="dialog" onclick={openMenu} data-testid="lesson-menu">
@@ -177,5 +189,39 @@
 	}
 	.dur {
 		font-weight: 500;
+	}
+	.known {
+		display: grid;
+		grid-template-columns: auto minmax(2rem, 1fr);
+		align-items: center;
+		gap: 2px var(--space-2);
+		font-size: 0.75rem;
+		font-weight: 700;
+	}
+	.pct {
+		color: var(--c-known);
+	}
+	.bar {
+		block-size: 6px;
+		background: var(--c-border);
+		border-radius: 999px;
+		overflow: hidden;
+	}
+	.fill {
+		display: block;
+		block-size: 100%;
+		background: var(--c-known);
+		border-radius: inherit;
+		transition: inline-size var(--duration-base) var(--ease-out);
+	}
+	.new {
+		grid-column: 1 / -1;
+		font-weight: 600;
+		color: var(--c-new);
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.fill {
+			transition: none;
+		}
 	}
 </style>

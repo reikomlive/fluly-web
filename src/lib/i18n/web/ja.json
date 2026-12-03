@@ -660,6 +660,7 @@
  "words": "語",
  "{count} / {max} participants": "参加者 {count} / {max}",
  "{count} Corrections": "訂正 {count} 件",
+ "{count} New": "新出 {count}",
  "{count} days": "{count}日",
  "{count} days active": "活動日数 {count}",
  "{count} in live": "{count}人がライブ中",
@@ -677,5 +678,6 @@
  "{name} challenged you to a Word Duel": "{name}さんがワードデュエルに挑戦しました",
  "{name}'s Board": "{name}のボード",
  "{percent}% confidence": "信頼度 {percent}%",
+ "{percent}% known": "{percent}% 既知",
  "{percent}% to the next vocabulary milestone ({goal})": "次の語彙マイルストーン（{goal}）まで {percent}%"
 }

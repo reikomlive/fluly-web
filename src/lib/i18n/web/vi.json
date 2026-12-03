@@ -660,6 +660,7 @@
  "words": "từ",
  "{count} / {max} participants": "{count} / {max} người tham gia",
  "{count} Corrections": "{count} bản sửa",
+ "{count} New": "{count} từ mới",
  "{count} days": "{count} ngày",
  "{count} days active": "{count} ngày hoạt động",
  "{count} in live": "{count} đang trực tiếp",
@@ -677,5 +678,6 @@
  "{name} challenged you to a Word Duel": "{name} thách đấu bạn trong Đấu từ",
  "{name}'s Board": "Bảng của {name}",
  "{percent}% confidence": "Độ tin cậy {percent}%",
+ "{percent}% known": "Đã biết {percent}%",
  "{percent}% to the next vocabulary milestone ({goal})": "{percent}% đến cột mốc từ vựng tiếp theo ({goal})"
 }

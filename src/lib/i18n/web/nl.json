@@ -660,6 +660,7 @@
  "words": "woorden",
  "{count} / {max} participants": "{count} / {max} deelnemers",
  "{count} Corrections": "{count} correcties",
+ "{count} New": "{count} nieuw",
  "{count} days": "{count} dagen",
  "{count} days active": "{count} actieve dagen",
  "{count} in live": "{count} live",
@@ -677,5 +678,6 @@
  "{name} challenged you to a Word Duel": "{name} daagt je uit voor een Woordduel",
  "{name}'s Board": "Bord van {name}",
  "{percent}% confidence": "{percent}% zekerheid",
+ "{percent}% known": "{percent}% bekend",
  "{percent}% to the next vocabulary milestone ({goal})": "{percent}% naar de volgende woordenschatmijlpaal ({goal})"
 }

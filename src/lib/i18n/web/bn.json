@@ -660,6 +660,7 @@
  "words": "শব্দ",
  "{count} / {max} participants": "{count} / {max} জন অংশগ্রহণকারী",
  "{count} Corrections": "{count}টি সংশোধন",
+ "{count} New": "{count}টি নতুন",
  "{count} days": "{count} দিন",
  "{count} days active": "{count} দিন সক্রিয়",
  "{count} in live": "{count} জন লাইভে",
@@ -677,5 +678,6 @@
  "{name} challenged you to a Word Duel": "{name} আপনাকে ওয়ার্ড ডুয়েলে চ্যালেঞ্জ করেছে",
  "{name}'s Board": "{name}-এর বোর্ড",
  "{percent}% confidence": "{percent}% আত্মবিশ্বাস",
+ "{percent}% known": "{percent}% জানা",
  "{percent}% to the next vocabulary milestone ({goal})": "পরবর্তী শব্দভান্ডার মাইলফলকের ({goal}) {percent}%"
 }

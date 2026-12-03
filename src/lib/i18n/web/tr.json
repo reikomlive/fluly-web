@@ -660,6 +660,7 @@
  "words": "kelime",
  "{count} / {max} participants": "{count} / {max} katılımcı",
  "{count} Corrections": "{count} düzeltme",
+ "{count} New": "{count} yeni",
  "{count} days": "{count} gün",
  "{count} days active": "{count} gün aktif",
  "{count} in live": "{count} canlı",
@@ -677,5 +678,6 @@
  "{name} challenged you to a Word Duel": "{name} seni Kelime Düellosuna davet etti",
  "{name}'s Board": "{name} kullanıcısının tahtası",
  "{percent}% confidence": "%{percent} güven",
+ "{percent}% known": "%{percent} biliniyor",
  "{percent}% to the next vocabulary milestone ({goal})": "Sonraki kelime hazinesi hedefine ({goal}) %{percent}"
 }

@@ -660,6 +660,7 @@
  "words": "perkataan",
  "{count} / {max} participants": "{count} / {max} peserta",
  "{count} Corrections": "{count} pembetulan",
+ "{count} New": "{count} baharu",
  "{count} days": "{count} hari",
  "{count} days active": "{count} hari aktif",
  "{count} in live": "{count} secara langsung",
@@ -677,5 +678,6 @@
  "{name} challenged you to a Word Duel": "{name} mencabar anda dalam Duel Perkataan",
  "{name}'s Board": "Papan {name}",
  "{percent}% confidence": "Keyakinan {percent}%",
+ "{percent}% known": "{percent}% diketahui",
  "{percent}% to the next vocabulary milestone ({goal})": "{percent}% ke pencapaian perbendaharaan kata seterusnya ({goal})"
 }

@@ -660,6 +660,7 @@
  "words": "个单词",
  "{count} / {max} participants": "{count} / {max} 位参与者",
  "{count} Corrections": "{count} 条更正",
+ "{count} New": "{count} 个新词",
  "{count} days": "{count} 天",
  "{count} days active": "活跃 {count} 天",
  "{count} in live": "{count} 人在直播",
@@ -677,5 +678,6 @@
  "{name} challenged you to a Word Duel": "{name} 向你发起了单词对决挑战",
  "{name}'s Board": "{name} 的白板",
  "{percent}% confidence": "可信度 {percent}%",
+ "{percent}% known": "已掌握 {percent}%",
  "{percent}% to the next vocabulary milestone ({goal})": "距离下一个词汇里程碑（{goal}）已完成 {percent}%"
 }

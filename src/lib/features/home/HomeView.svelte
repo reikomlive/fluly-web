@@ -26,6 +26,7 @@
 	import StoryCreator from './StoryCreator.svelte';
 	import SignInDialog from '../auth/SignInDialog.svelte';
 	import ImportButton from '../library/ImportButton.svelte';
+	import { knownWords } from './known.svelte';
 
 	const t = i18n.t;
 	onMount(() => void import('$lib/analytics/analytics.svelte').then((m) => m.startAnalytics()));
@@ -94,6 +95,7 @@
 					: [new Map(), undefined, seenLessonIds()];
 			if (mine !== loadedFor) return; // the language changed while this one loaded
 			vocab = l.uid ? vocab_ : null;
+			if (l.uid) knownWords.setVocabulary(l.uid, vocab_);
 			interest = interest_;
 			seen = seen_;
 			const byId = new Map(poolCards.map((c) => [c.id, c]));

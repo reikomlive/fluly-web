@@ -660,6 +660,7 @@
  "words": "слів",
  "{count} / {max} participants": "Учасників: {count} / {max}",
  "{count} Corrections": "Виправлень: {count}",
+ "{count} New": "Нових: {count}",
  "{count} days": "Днів: {count}",
  "{count} days active": "Активних днів: {count}",
  "{count} in live": "В ефірі: {count}",
@@ -677,5 +678,6 @@
  "{name} challenged you to a Word Duel": "{name} викликає вас на дуель слів",
  "{name}'s Board": "Дошка: {name}",
  "{percent}% confidence": "Достовірність {percent}%",
+ "{percent}% known": "{percent}% знайомо",
  "{percent}% to the next vocabulary milestone ({goal})": "{percent}% до наступної віхи словникового запасу ({goal})"
 }

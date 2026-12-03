@@ -660,6 +660,7 @@
  "words": "mots",
  "{count} / {max} participants": "{count} / {max} participants",
  "{count} Corrections": "{count} corrections",
+ "{count} New": "{count} nouveaux",
  "{count} days": "{count} jours",
  "{count} days active": "{count} jours actifs",
  "{count} in live": "{count} en direct",
@@ -677,5 +678,6 @@
  "{name} challenged you to a Word Duel": "{name} vous a défié à un Duel de mots",
  "{name}'s Board": "Tableau de {name}",
  "{percent}% confidence": "{percent} % de confiance",
+ "{percent}% known": "{percent} % connu",
  "{percent}% to the next vocabulary milestone ({goal})": "{percent} % du prochain palier de vocabulaire ({goal})"
 }

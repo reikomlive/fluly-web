@@ -660,6 +660,7 @@
  "words": "слов",
  "{count} / {max} participants": "Участников: {count} / {max}",
  "{count} Corrections": "Исправлений: {count}",
+ "{count} New": "Новых: {count}",
  "{count} days": "Дней: {count}",
  "{count} days active": "Активных дней: {count}",
  "{count} in live": "В эфире: {count}",
@@ -677,5 +678,6 @@
  "{name} challenged you to a Word Duel": "{name} вызывает вас на дуэль слов",
  "{name}'s Board": "Доска: {name}",
  "{percent}% confidence": "Достоверность {percent}%",
+ "{percent}% known": "{percent}% знакомо",
  "{percent}% to the next vocabulary milestone ({goal})": "{percent}% до следующей вехи словарного запаса ({goal})"
 }
