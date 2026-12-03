@@ -34,3 +34,15 @@ test('the nav bar is the same colour on the website and in Learn', async ({ page
 	expect(await navBg()).toBe(site);
 	expect(site).toBe('rgb(30, 27, 75)');
 });
+
+for (const [style, colour] of [['3', 'rgb(17, 16, 42)'], ['1', 'rgb(24, 24, 24)']] as const) {
+	test(`a dark theme (${style}) darkens the nav bar on the website and in Learn`, async ({ page }) => {
+		await page.addInitScript((s) => localStorage.setItem('flutter.appThemeStyle', s), style);
+		const navBg = () => page.evaluate(() => getComputedStyle(document.querySelector('.site-header')!).backgroundColor);
+		await page.goto('/');
+		expect(await navBg()).toBe(colour);
+		await page.goto('/home');
+		await page.locator('.site-header').waitFor();
+		expect(await navBg()).toBe(colour);
+	});
+}

@@ -511,4 +511,16 @@
       visibility: hidden;
     }
   }
+
+  /* A dark app theme (Settings) darkens the bar: deep indigo for Branded Dark, the theme's own grey panel for Standard Dark. */
+  :global(:root[data-theme='dark']) .site-header,
+  :global(:root[data-theme='dark']) .site-header.in-app,
+  :global(:root[data-theme='dark']) .site-header.in-app .main-nav.active {
+    background-color: #11102a;
+  }
+  :global(:root[data-theme-style='standardDark']) .site-header,
+  :global(:root[data-theme-style='standardDark']) .site-header.in-app,
+  :global(:root[data-theme-style='standardDark']) .site-header.in-app .main-nav.active {
+    background-color: #181818;
+  }
 </style>
