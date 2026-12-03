@@ -1,0 +1,29 @@
+{
+	"name": "Kiswahili",
+	"dir": "ltr",
+	"dateLocale": "sw-KE",
+	"strings": {
+		"blogSeoTitle": "Blogu",
+		"blogSeoDescription": "Soma vidokezo, mbinu na maarifa ya hivi karibuni kuhusu jinsi ya kujifunza lugha kwa ufanisi ukitumia Fluly.",
+		"blogHeading": "Maarifa ya Kujifunza Lugha",
+		"blogIntro": "Vidokezo vya wataalamu, mbinu zinazoungwa mkono na sayansi, na taarifa za bidhaa kutoka timu ya Fluly.",
+		"readArticle": "Soma makala",
+		"backToBlog": "Rudi kwenye blogu",
+		"readIn": "Soma kwa",
+		"jumpToPractice": "Fanya mazoezi haya katika somo halisi",
+		"practiceEyebrow": "Yaweke katika vitendo",
+		"practiceHeading": "Anza somo halisi sasa",
+		"practiceLead": "Masomo ya bure kutoka kwa wazawa. Gusa neno lolote upate maana yake unaposikiliza.",
+		"kindVideo": "Video",
+		"kindAudio": "Podikasti",
+		"kindText": "Kusoma",
+		"minutes": "dakika {n}",
+		"startLesson": "Anza somo",
+		"liveTitle": "Jiunge na chumba cha moja kwa moja",
+		"liveText": "Zungumza na wanafunzi wengine na wazawa katika chumba kidogo cha sauti.",
+		"browseTitle": "Vinjari masomo yote",
+		"browseText": "Hadithi, video na podikasti katika zaidi ya lugha 100, zilizopangwa kwa kiwango.",
+		"reviewTitle": "Pitia maneno yako",
+		"reviewText": "Kadi za kumbukumbu zilizopangwa kwa kurudia kwa vipindi, kutoka kwa maneno unayohifadhi katika masomo."
+	}
+}

@@ -1,0 +1,29 @@
+{
+	"name": "Română",
+	"dir": "ltr",
+	"dateLocale": "ro-RO",
+	"strings": {
+		"blogSeoTitle": "Blog",
+		"blogSeoDescription": "Citește cele mai noi sfaturi, trucuri și informații despre cum să înveți limbi eficient cu Fluly.",
+		"blogHeading": "Informații despre învățarea limbilor",
+		"blogIntro": "Sfaturi de la experți, metode susținute de știință și noutăți despre produs de la echipa Fluly.",
+		"readArticle": "Citește articolul",
+		"backToBlog": "Înapoi la blog",
+		"readIn": "Citește în",
+		"jumpToPractice": "Exersează asta într-o lecție reală",
+		"practiceEyebrow": "Pune-o în practică",
+		"practiceHeading": "Începe o lecție reală acum",
+		"practiceLead": "Lecții gratuite cu vorbitori nativi. Atinge orice cuvânt ca să îi vezi sensul în timp ce asculți.",
+		"kindVideo": "Video",
+		"kindAudio": "Podcast",
+		"kindText": "Lectură",
+		"minutes": "{n} min",
+		"startLesson": "Începe lecția",
+		"liveTitle": "Intră într-o cameră live",
+		"liveText": "Vorbește cu alți cursanți și cu vorbitori nativi într-o cameră vocală mică.",
+		"browseTitle": "Răsfoiește toate lecțiile",
+		"browseText": "Povești, videoclipuri și podcasturi în peste 100 de limbi, sortate după nivel.",
+		"reviewTitle": "Revizuiește-ți cuvintele",
+		"reviewText": "Fișe programate cu repetiție spațiată, din cuvintele pe care le salvezi în lecții."
+	}
+}

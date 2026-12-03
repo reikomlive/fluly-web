@@ -1,0 +1,29 @@
+{
+	"name": "Suomi",
+	"dir": "ltr",
+	"dateLocale": "fi-FI",
+	"strings": {
+		"blogSeoTitle": "Blogi",
+		"blogSeoDescription": "Lue uusimmat vinkit, temput ja oivallukset siitä, miten kieliä opitaan tehokkaasti Flulyn avulla.",
+		"blogHeading": "Kielenoppimisen oivalluksia",
+		"blogIntro": "Asiantuntijavinkkejä, tieteeseen perustuvia menetelmiä ja tuoteuutisia Flulyn tiimiltä.",
+		"readArticle": "Lue artikkeli",
+		"backToBlog": "Takaisin blogiin",
+		"readIn": "Lue kielellä",
+		"jumpToPractice": "Harjoittele tätä oikeassa oppitunnissa",
+		"practiceEyebrow": "Vie se käytäntöön",
+		"practiceHeading": "Aloita oppitunti heti",
+		"practiceLead": "Ilmaisia oppitunteja äidinkielisiltä puhujilta. Napauta mitä tahansa sanaa nähdäksesi sen merkityksen kuunnellessasi.",
+		"kindVideo": "Video",
+		"kindAudio": "Podcast",
+		"kindText": "Teksti",
+		"minutes": "{n} min",
+		"startLesson": "Aloita oppitunti",
+		"liveTitle": "Liity live-huoneeseen",
+		"liveText": "Puhu muiden oppijoiden ja äidinkielisten puhujien kanssa pienessä äänihuoneessa.",
+		"browseTitle": "Selaa kaikkia oppitunteja",
+		"browseText": "Tarinoita, videoita ja podcasteja yli sadalla kielellä, lajiteltuna tason mukaan.",
+		"reviewTitle": "Kertaa sanasi",
+		"reviewText": "Kertauskortit, jotka ajoitetaan jaksotetulla toistolla, oppitunneilta tallentamistasi sanoista."
+	}
+}

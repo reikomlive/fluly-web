@@ -1,0 +1,29 @@
+{
+	"name": "Bahasa Indonesia",
+	"dir": "ltr",
+	"dateLocale": "id-ID",
+	"strings": {
+		"blogSeoTitle": "Blog",
+		"blogSeoDescription": "Baca tips, trik, dan wawasan terbaru tentang cara belajar bahasa secara efektif bersama Fluly.",
+		"blogHeading": "Wawasan Belajar Bahasa",
+		"blogIntro": "Tips dari para ahli, metode berbasis sains, dan pembaruan produk dari tim Fluly.",
+		"readArticle": "Baca artikel",
+		"backToBlog": "Kembali ke blog",
+		"readIn": "Baca dalam",
+		"jumpToPractice": "Praktikkan ini dalam pelajaran nyata",
+		"practiceEyebrow": "Terapkan langsung",
+		"practiceHeading": "Mulai pelajaran nyata sekarang",
+		"practiceLead": "Pelajaran gratis dari penutur asli. Ketuk kata apa pun untuk melihat artinya saat kamu mendengarkan.",
+		"kindVideo": "Video",
+		"kindAudio": "Podcast",
+		"kindText": "Bacaan",
+		"minutes": "{n} mnt",
+		"startLesson": "Mulai pelajaran",
+		"liveTitle": "Gabung ruang langsung",
+		"liveText": "Berbicara dengan pelajar lain dan penutur asli dalam ruang suara kecil.",
+		"browseTitle": "Jelajahi semua pelajaran",
+		"browseText": "Cerita, video, dan podcast dalam lebih dari 100 bahasa, diurutkan berdasarkan level.",
+		"reviewTitle": "Ulas kata-katamu",
+		"reviewText": "Kartu belajar dijadwalkan dengan pengulangan berjarak, dari kata-kata yang kamu simpan dalam pelajaran."
+	}
+}

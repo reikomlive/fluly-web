@@ -1,0 +1,29 @@
+{
+	"name": "简体中文",
+	"dir": "ltr",
+	"dateLocale": "zh-CN",
+	"strings": {
+		"blogSeoTitle": "博客",
+		"blogSeoDescription": "阅读 Fluly 的最新语言学习技巧、窍门和见解，了解如何高效地学习语言。",
+		"blogHeading": "语言学习洞察",
+		"blogIntro": "来自 Fluly 团队的专家建议、科学验证的方法和产品动态。",
+		"readArticle": "阅读文章",
+		"backToBlog": "返回博客",
+		"readIn": "阅读语言",
+		"jumpToPractice": "在真实课程中练习这一内容",
+		"practiceEyebrow": "付诸实践",
+		"practiceHeading": "现在就开始一节真实课程",
+		"practiceLead": "母语者提供的免费课程。听的时候点击任意单词，即可查看释义。",
+		"kindVideo": "视频",
+		"kindAudio": "播客",
+		"kindText": "阅读",
+		"minutes": "{n} 分钟",
+		"startLesson": "开始课程",
+		"liveTitle": "加入实时语音室",
+		"liveText": "在小型语音房间里，与其他学习者和母语者一起交流。",
+		"browseTitle": "浏览所有课程",
+		"browseText": "故事、视频和播客，涵盖 100 多种语言，并按难度分级排列。",
+		"reviewTitle": "复习你的词汇",
+		"reviewText": "基于间隔重复安排的单词卡，内容来自你在课程中保存的单词。"
+	}
+}

@@ -1,0 +1,29 @@
+{
+	"name": "Tiếng Việt",
+	"dir": "ltr",
+	"dateLocale": "vi-VN",
+	"strings": {
+		"blogSeoTitle": "Blog",
+		"blogSeoDescription": "Đọc những mẹo, thủ thuật và thông tin mới nhất về cách học ngôn ngữ hiệu quả cùng Fluly.",
+		"blogHeading": "Thông tin hữu ích về học ngôn ngữ",
+		"blogIntro": "Mẹo từ chuyên gia, phương pháp dựa trên khoa học và cập nhật sản phẩm từ đội ngũ Fluly.",
+		"readArticle": "Đọc bài viết",
+		"backToBlog": "Quay lại blog",
+		"readIn": "Đọc bằng",
+		"jumpToPractice": "Luyện tập điều này trong một bài học thực tế",
+		"practiceEyebrow": "Đưa vào thực hành",
+		"practiceHeading": "Bắt đầu một bài học thực tế ngay",
+		"practiceLead": "Bài học miễn phí từ người bản xứ. Chạm vào bất kỳ từ nào để xem nghĩa khi bạn nghe.",
+		"kindVideo": "Video",
+		"kindAudio": "Podcast",
+		"kindText": "Đọc",
+		"minutes": "{n} phút",
+		"startLesson": "Bắt đầu bài học",
+		"liveTitle": "Tham gia phòng trực tiếp",
+		"liveText": "Trò chuyện với những người học khác và người bản xứ trong một phòng thoại nhỏ.",
+		"browseTitle": "Xem tất cả bài học",
+		"browseText": "Truyện, video và podcast bằng hơn 100 ngôn ngữ, được sắp xếp theo trình độ.",
+		"reviewTitle": "Ôn lại từ vựng",
+		"reviewText": "Thẻ ghi nhớ được lên lịch theo lặp lại ngắt quãng, từ những từ bạn đã lưu trong bài học."
+	}
+}

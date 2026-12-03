@@ -1,0 +1,29 @@
+{
+	"name": "Magyar",
+	"dir": "ltr",
+	"dateLocale": "hu-HU",
+	"strings": {
+		"blogSeoTitle": "Blog",
+		"blogSeoDescription": "Olvasd el a legfrissebb tippeket, trükköket és meglátásokat arról, hogyan tanulhatsz hatékonyan nyelveket a Fluly segítségével.",
+		"blogHeading": "Nyelvtanulási tanácsok",
+		"blogIntro": "Szakértői tippek, tudományosan megalapozott módszerek és termékhírek a Fluly csapatától.",
+		"readArticle": "Cikk olvasása",
+		"backToBlog": "Vissza a bloghoz",
+		"readIn": "Olvasás ezen:",
+		"jumpToPractice": "Gyakorolj valódi órán",
+		"practiceEyebrow": "Tedd gyakorlatba",
+		"practiceHeading": "Indíts most egy valódi órát",
+		"practiceLead": "Ingyenes órák anyanyelvi beszélőktől. Hallgatás közben koppints bármelyik szóra, és nézd meg a jelentését.",
+		"kindVideo": "Videó",
+		"kindAudio": "Podcast",
+		"kindText": "Olvasmány",
+		"minutes": "{n} perc",
+		"startLesson": "Óra indítása",
+		"liveTitle": "Csatlakozz egy élő szobához",
+		"liveText": "Beszélgess más tanulókkal és anyanyelvi beszélőkkel egy kis hangalapú szobában.",
+		"browseTitle": "Összes óra böngészése",
+		"browseText": "Történetek, videók és podcastok több mint 100 nyelven, szintek szerint rendezve.",
+		"reviewTitle": "Ismételd át a szavaidat",
+		"reviewText": "A térközös ismétléssel ütemezett szókártyák abból a szókincsből készülnek, amelyet az órák során mentettél el."
+	}
+}

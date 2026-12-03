@@ -1,0 +1,29 @@
+{
+	"name": "Türkçe",
+	"dir": "ltr",
+	"dateLocale": "tr-TR",
+	"strings": {
+		"blogSeoTitle": "Blog",
+		"blogSeoDescription": "Fluly ile dili etkili bir şekilde öğrenmenin yollarına dair en yeni ipuçlarını, püf noktalarını ve içgörüleri okuyun.",
+		"blogHeading": "Dil Öğrenme İçgörüleri",
+		"blogIntro": "Fluly ekibinden uzman ipuçları, bilimsel yöntemler ve ürün güncellemeleri.",
+		"readArticle": "Yazıyı oku",
+		"backToBlog": "Bloga dön",
+		"readIn": "Şu dilde oku:",
+		"jumpToPractice": "Bunu gerçek bir derste çalışın",
+		"practiceEyebrow": "Uygulamaya geçin",
+		"practiceHeading": "Şimdi gerçek bir derse başlayın",
+		"practiceLead": "Ana dil konuşurlarından ücretsiz dersler. Dinlerken herhangi bir kelimeye dokunarak anlamını görün.",
+		"kindVideo": "Video",
+		"kindAudio": "Podcast",
+		"kindText": "Okuma",
+		"minutes": "{n} dk",
+		"startLesson": "Dersi başlat",
+		"liveTitle": "Canlı bir odaya katılın",
+		"liveText": "Küçük bir sesli odada diğer öğrenenler ve ana dil konuşurlarıyla konuşun.",
+		"browseTitle": "Tüm derslere göz atın",
+		"browseText": "100'den fazla dilde hikâyeler, videolar ve podcast'ler; seviyeye göre sıralı.",
+		"reviewTitle": "Kelimelerinizi gözden geçirin",
+		"reviewText": "Derslerde kaydettiğiniz kelimelerden oluşan, aralıklı tekrarla planlanmış flash kartlar."
+	}
+}

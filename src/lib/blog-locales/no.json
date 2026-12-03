@@ -1,0 +1,29 @@
+{
+	"name": "Norsk bokmål",
+	"dir": "ltr",
+	"dateLocale": "nb-NO",
+	"strings": {
+		"blogSeoTitle": "Blogg",
+		"blogSeoDescription": "Les de nyeste tipsene, triksene og innsiktene om hvordan du lærer språk effektivt med Fluly.",
+		"blogHeading": "Innsikt i språklæring",
+		"blogIntro": "Ekspertråd, vitenskapsbaserte metoder og produktnyheter fra Fluly-teamet.",
+		"readArticle": "Les artikkelen",
+		"backToBlog": "Tilbake til bloggen",
+		"readIn": "Les på",
+		"jumpToPractice": "Øv på dette i en ekte leksjon",
+		"practiceEyebrow": "Sett det ut i praksis",
+		"practiceHeading": "Start en ekte leksjon nå",
+		"practiceLead": "Gratis leksjoner fra morsmålsbrukere. Trykk på et ord for å se betydningen mens du lytter.",
+		"kindVideo": "Video",
+		"kindAudio": "Podkast",
+		"kindText": "Lesing",
+		"minutes": "{n} min",
+		"startLesson": "Start leksjon",
+		"liveTitle": "Bli med i et live-rom",
+		"liveText": "Snakk med andre elever og morsmålsbrukere i et lite stemmerom.",
+		"browseTitle": "Bla gjennom alle leksjonene",
+		"browseText": "Historier, videoer og podkaster på over 100 språk, sortert etter nivå.",
+		"reviewTitle": "Repeter ordene dine",
+		"reviewText": "Flashkort planlagt med gjentakelse med mellomrom, basert på ordene du lagrer i leksjonene."
+	}
+}

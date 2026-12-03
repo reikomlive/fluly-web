@@ -1,0 +1,29 @@
+{
+	"name": "繁體中文",
+	"dir": "ltr",
+	"dateLocale": "zh-TW",
+	"strings": {
+		"blogSeoTitle": "部落格",
+		"blogSeoDescription": "透過 Fluly，閱讀最新的語言學習秘訣、技巧與見解，學得更有效率。",
+		"blogHeading": "語言學習洞察",
+		"blogIntro": "來自 Fluly 團隊的專家建議、科學驗證的學習方法，以及產品更新。",
+		"readArticle": "閱讀文章",
+		"backToBlog": "返回部落格",
+		"readIn": "閱讀語言",
+		"jumpToPractice": "在真實課程中練習這個主題",
+		"practiceEyebrow": "動手練習",
+		"practiceHeading": "現在就開始一堂真實課程",
+		"practiceLead": "來自母語人士的免費課程。聆聽時點選任何單字，即可查看它的意思。",
+		"kindVideo": "影片",
+		"kindAudio": "Podcast",
+		"kindText": "閱讀",
+		"minutes": "{n} 分鐘",
+		"startLesson": "開始課程",
+		"liveTitle": "加入即時語音聊天室",
+		"liveText": "在小型語音聊天室中，與其他學習者和母語人士交流。",
+		"browseTitle": "瀏覽所有課程",
+		"browseText": "超過 100 種語言的故事、影片與 Podcast，依程度分類。",
+		"reviewTitle": "複習你的單字",
+		"reviewText": "依照間隔重複排程的單字卡，內容來自你在課程中儲存的單字。"
+	}
+}

@@ -1,0 +1,29 @@
+{
+	"name": "Polski",
+	"dir": "ltr",
+	"dateLocale": "pl-PL",
+	"strings": {
+		"blogSeoTitle": "Blog",
+		"blogSeoDescription": "Przeczytaj najnowsze wskazówki, triki i spostrzeżenia dotyczące skutecznej nauki języków z Fluly.",
+		"blogHeading": "Spostrzeżenia o nauce języków",
+		"blogIntro": "Eksperckie porady, metody oparte na nauce i nowości od zespołu Fluly.",
+		"readArticle": "Czytaj artykuł",
+		"backToBlog": "Wróć do bloga",
+		"readIn": "Czytaj po",
+		"jumpToPractice": "Ćwicz to na prawdziwej lekcji",
+		"practiceEyebrow": "Wypróbuj w praktyce",
+		"practiceHeading": "Zacznij prawdziwą lekcję już teraz",
+		"practiceLead": "Darmowe lekcje od native speakerów. Dotknij dowolnego słowa, by poznać jego znaczenie podczas słuchania.",
+		"kindVideo": "Wideo",
+		"kindAudio": "Podcast",
+		"kindText": "Czytanie",
+		"minutes": "{n} min",
+		"startLesson": "Rozpocznij lekcję",
+		"liveTitle": "Dołącz do pokoju na żywo",
+		"liveText": "Rozmawiaj z innymi uczącymi się i native speakerami w małym pokoju głosowym.",
+		"browseTitle": "Przeglądaj wszystkie lekcje",
+		"browseText": "Historie, filmy i podcasty w ponad 100 językach, posortowane według poziomu.",
+		"reviewTitle": "Powtórz swoje słowa",
+		"reviewText": "Fiszki zaplanowane metodą powtórek rozłożonych w czasie, z słów zapisanych podczas lekcji."
+	}
+}

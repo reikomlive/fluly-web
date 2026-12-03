@@ -1,0 +1,29 @@
+{
+	"name": "日本語",
+	"dir": "ltr",
+	"dateLocale": "ja-JP",
+	"strings": {
+		"blogSeoTitle": "ブログ",
+		"blogSeoDescription": "Flulyで語学を効果的に学ぶためのヒント、コツ、そして知見を、最新の記事でチェックしましょう。",
+		"blogHeading": "語学学習のインサイト",
+		"blogIntro": "Flulyチームによる専門的なヒント、科学的根拠に基づいた方法、そして製品のアップデート。",
+		"readArticle": "記事を読む",
+		"backToBlog": "ブログに戻る",
+		"readIn": "読む言語",
+		"jumpToPractice": "実際のレッスンで練習する",
+		"practiceEyebrow": "実践してみよう",
+		"practiceHeading": "今すぐ本物のレッスンを始めよう",
+		"practiceLead": "ネイティブスピーカーによる無料レッスン。音声を聞きながら、どの単語でもタップすれば意味がわかります。",
+		"kindVideo": "動画",
+		"kindAudio": "ポッドキャスト",
+		"kindText": "読み物",
+		"minutes": "{n}分",
+		"startLesson": "レッスンを始める",
+		"liveTitle": "ライブルームに参加",
+		"liveText": "小さな音声ルームで、ほかの学習者やネイティブスピーカーと話しましょう。",
+		"browseTitle": "すべてのレッスンを見る",
+		"browseText": "100以上の言語によるストーリー、動画、ポッドキャストを、レベル別に並べています。",
+		"reviewTitle": "単語を復習する",
+		"reviewText": "レッスンで保存した単語を、間隔反復で復習時期を管理したフラッシュカードで学べます。"
+	}
+}

@@ -1,0 +1,29 @@
+{
+	"name": "Nederlands",
+	"dir": "ltr",
+	"dateLocale": "nl-NL",
+	"strings": {
+		"blogSeoTitle": "Blog",
+		"blogSeoDescription": "Lees de nieuwste tips, trucs en inzichten over hoe je effectief talen leert met Fluly.",
+		"blogHeading": "Inzichten over taal leren",
+		"blogIntro": "Deskundige tips, wetenschappelijk onderbouwde methodes en productupdates van het Fluly-team.",
+		"readArticle": "Lees artikel",
+		"backToBlog": "Terug naar blog",
+		"readIn": "Lees in",
+		"jumpToPractice": "Oefen dit in een echte les",
+		"practiceEyebrow": "Breng het in de praktijk",
+		"practiceHeading": "Start nu een echte les",
+		"practiceLead": "Gratis lessen van moedertaalsprekers. Tik op een woord voor de betekenis terwijl je luistert.",
+		"kindVideo": "Video",
+		"kindAudio": "Podcast",
+		"kindText": "Lezen",
+		"minutes": "{n} min",
+		"startLesson": "Start les",
+		"liveTitle": "Doe mee aan een live room",
+		"liveText": "Spreek met andere leerders en moedertaalsprekers in een kleine spraakruimte.",
+		"browseTitle": "Bekijk alle lessen",
+		"browseText": "Verhalen, video's en podcasts in meer dan 100 talen, gesorteerd op niveau.",
+		"reviewTitle": "Herhaal je woorden",
+		"reviewText": "Flashcards die met spaced repetition worden ingepland, op basis van de woorden die je in lessen opslaat."
+	}
+}

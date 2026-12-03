@@ -1,0 +1,29 @@
+{
+	"name": "Svenska",
+	"dir": "ltr",
+	"dateLocale": "sv-SE",
+	"strings": {
+		"blogSeoTitle": "Blogg",
+		"blogSeoDescription": "Läs de senaste tipsen, knepen och insikterna om hur du lär dig språk effektivt med Fluly.",
+		"blogHeading": "Insikter om språkinlärning",
+		"blogIntro": "Expertråd, vetenskapligt underbyggda metoder och produktnyheter från Fluly-teamet.",
+		"readArticle": "Läs artikeln",
+		"backToBlog": "Tillbaka till bloggen",
+		"readIn": "Läs på",
+		"jumpToPractice": "Öva på detta i en riktig lektion",
+		"practiceEyebrow": "Sätt det i praktiken",
+		"practiceHeading": "Starta en riktig lektion nu",
+		"practiceLead": "Gratis lektioner med modersmålstalare. Tryck på valfritt ord för att se dess betydelse medan du lyssnar.",
+		"kindVideo": "Video",
+		"kindAudio": "Podcast",
+		"kindText": "Läsning",
+		"minutes": "{n} min",
+		"startLesson": "Starta lektion",
+		"liveTitle": "Gå med i ett live-rum",
+		"liveText": "Prata med andra elever och modersmålstalare i ett litet röstrum.",
+		"browseTitle": "Bläddra bland alla lektioner",
+		"browseText": "Berättelser, videor och podcasts på mer än 100 språk, sorterade efter nivå.",
+		"reviewTitle": "Repetera dina ord",
+		"reviewText": "Flashkort schemalagda med spaced repetition, från orden du sparar i lektionerna."
+	}
+}

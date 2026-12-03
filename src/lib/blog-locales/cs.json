@@ -1,0 +1,29 @@
+{
+	"name": "Čeština",
+	"dir": "ltr",
+	"dateLocale": "cs-CZ",
+	"strings": {
+		"blogSeoTitle": "Blog",
+		"blogSeoDescription": "Přečtěte si nejnovější tipy, triky a poznatky o tom, jak se s Fluly efektivně učit jazyky.",
+		"blogHeading": "Poznatky o učení jazyků",
+		"blogIntro": "Odborné tipy, metody podložené vědou a novinky od týmu Fluly.",
+		"readArticle": "Číst článek",
+		"backToBlog": "Zpět na blog",
+		"readIn": "Číst v jazyce",
+		"jumpToPractice": "Procvičte si to v reálné lekci",
+		"practiceEyebrow": "Dejte to do praxe",
+		"practiceHeading": "Začněte reálnou lekci hned",
+		"practiceLead": "Bezplatné lekce od rodilých mluvčích. Při poslechu klepněte na libovolné slovo a zobrazí se jeho význam.",
+		"kindVideo": "Video",
+		"kindAudio": "Podcast",
+		"kindText": "Čtení",
+		"minutes": "{n} min",
+		"startLesson": "Spustit lekci",
+		"liveTitle": "Připojte se k živé místnosti",
+		"liveText": "Mluvte s dalšími studenty a rodilými mluvčími v malé hlasové místnosti.",
+		"browseTitle": "Procházet všechny lekce",
+		"browseText": "Příběhy, videa a podcasty ve více než 100 jazycích, seřazené podle úrovně.",
+		"reviewTitle": "Zopakujte si svá slova",
+		"reviewText": "Kartičky naplánované rozloženým opakováním ze slov, která si uložíte v lekcích."
+	}
+}

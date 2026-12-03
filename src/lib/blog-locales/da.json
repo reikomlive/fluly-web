@@ -1,0 +1,29 @@
+{
+	"name": "Dansk",
+	"dir": "ltr",
+	"dateLocale": "da-DK",
+	"strings": {
+		"blogSeoTitle": "Blog",
+		"blogSeoDescription": "Læs de seneste tips, tricks og indsigter om, hvordan du lærer sprog effektivt med Fluly.",
+		"blogHeading": "Indsigter i sprogindlæring",
+		"blogIntro": "Ekspert tips, videnskabsbaserede metoder og produktopdateringer fra Fluly-teamet.",
+		"readArticle": "Læs artiklen",
+		"backToBlog": "Tilbage til bloggen",
+		"readIn": "Læs på",
+		"jumpToPractice": "Øv dette i en rigtig lektion",
+		"practiceEyebrow": "Sæt det i praksis",
+		"practiceHeading": "Start en rigtig lektion nu",
+		"practiceLead": "Gratis lektioner fra indfødte talere. Tryk på et hvilket som helst ord for at se dets betydning, mens du lytter.",
+		"kindVideo": "Video",
+		"kindAudio": "Podcast",
+		"kindText": "Læsning",
+		"minutes": "{n} min",
+		"startLesson": "Start lektion",
+		"liveTitle": "Deltag i et live-rum",
+		"liveText": "Tal med andre elever og indfødte talere i et lille stemmerum.",
+		"browseTitle": "Gennemse alle lektioner",
+		"browseText": "Historier, videoer og podcasts på mere end 100 sprog, sorteret efter niveau.",
+		"reviewTitle": "Gennemgå dine ord",
+		"reviewText": "Flashcards planlagt med spaced repetition, ud fra de ord, du gemmer i lektionerne."
+	}
+}

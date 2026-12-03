@@ -1,0 +1,29 @@
+{
+	"name": "한국어",
+	"dir": "ltr",
+	"dateLocale": "ko-KR",
+	"strings": {
+		"blogSeoTitle": "블로그",
+		"blogSeoDescription": "Fluly와 함께 언어를 효과적으로 배우는 최신 팁, 요령, 인사이트를 읽어 보세요.",
+		"blogHeading": "언어 학습 인사이트",
+		"blogIntro": "Fluly 팀이 전하는 전문가 팁, 과학적 근거가 있는 방법, 제품 소식.",
+		"readArticle": "글 읽기",
+		"backToBlog": "블로그로 돌아가기",
+		"readIn": "다음 언어로 읽기",
+		"jumpToPractice": "실제 수업에서 연습하기",
+		"practiceEyebrow": "직접 실천해 보세요",
+		"practiceHeading": "지금 실제 수업 시작하기",
+		"practiceLead": "원어민이 진행하는 무료 수업. 들으면서 아무 단어나 탭하면 뜻을 바로 볼 수 있어요.",
+		"kindVideo": "영상",
+		"kindAudio": "팟캐스트",
+		"kindText": "읽기",
+		"minutes": "{n}분",
+		"startLesson": "수업 시작",
+		"liveTitle": "라이브 룸 참여하기",
+		"liveText": "작은 음성 룸에서 다른 학습자 및 원어민과 대화해 보세요.",
+		"browseTitle": "모든 수업 둘러보기",
+		"browseText": "100개 이상의 언어로 된 이야기, 영상, 팟캐스트를 수준별로 정리해 두었어요.",
+		"reviewTitle": "단어 복습하기",
+		"reviewText": "수업에서 저장한 단어로 만든, 간격 반복 방식으로 예약된 플래시카드."
+	}
+}
