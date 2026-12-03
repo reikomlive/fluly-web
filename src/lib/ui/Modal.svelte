@@ -1,14 +1,28 @@
 <script lang="ts">
-	// A native modal dialog: focus moves in, Escape closes it (unless `blocking`), focus returns to the opener.
+	// A native modal dialog: focus moves in, Escape or a tap outside closes it (unless `blocking`), focus returns to the opener.
 	import type { Snippet } from 'svelte';
 	import { onMount } from 'svelte';
 
 	let { title, onclose, blocking = false, children, testid, sheet = false }: { title: string; onclose?: () => void; blocking?: boolean; children: Snippet; testid?: string; sheet?: boolean } = $props();
 	let dialog: HTMLDialogElement;
 	onMount(() => dialog.showModal());
+
+	// A tap on the backdrop: the dialog itself is the target, and the point is outside its box (its padding is inside). Both
+	// the press and the release must be outside, so selecting text inside and releasing outside does not close it.
+	let downOutside = false;
+	const outside = (e: PointerEvent) => {
+		if (e.target !== dialog) return false;
+		const r = dialog.getBoundingClientRect();
+		return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+	};
+	const pointerdown = (e: PointerEvent) => (downOutside = !blocking && outside(e));
+	const pointerup = (e: PointerEvent) => {
+		if (downOutside && outside(e)) dialog.close();
+		downOutside = false;
+	};
 </script>
 
-<dialog bind:this={dialog} class="modal" class:sheet aria-labelledby="modal-title" oncancel={(e) => blocking && e.preventDefault()} onclose={() => onclose?.()} data-testid={testid}>
+<dialog bind:this={dialog} class="modal" class:sheet aria-labelledby="modal-title" oncancel={(e) => blocking && e.preventDefault()} onclose={() => onclose?.()} onpointerdown={pointerdown} onpointerup={pointerup} data-testid={testid}>
 	<h2 id="modal-title">{title}</h2>
 	{@render children()}
 </dialog>

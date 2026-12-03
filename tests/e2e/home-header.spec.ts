@@ -162,6 +162,22 @@ test.describe('change level', () => {
 		await expect(page.locator('dialog[open]')).toBeVisible();
 	});
 
+	for (const [name, size] of [['desktop', { width: 1280, height: 800 }], ['phone', { width: 390, height: 844 }]] as const)
+		test(`${name}: a tap outside the sheet closes it; a tap inside does not`, async ({ page }) => {
+			await page.setViewportSize(size);
+			await seedFake(page, signedIn());
+			await mockLang(page, 'fr', [card('fr_story', 'fr')]);
+			await page.goto('/home');
+			await page.getByTestId('level-button').click();
+			const sheet = page.getByTestId('level-sheet');
+			await expect(sheet).toBeVisible();
+			await sheet.getByRole('heading').click();
+			await expect(sheet).toBeVisible();
+			await page.mouse.click(8, 8);
+			await expect(sheet).toHaveCount(0);
+			await expect(page.getByTestId('level-button')).toBeFocused();
+		});
+
 	test('the sheet is accessible', async ({ page }) => {
 		const { default: AxeBuilder } = await import('@axe-core/playwright');
 		await seedFake(page, signedIn());
