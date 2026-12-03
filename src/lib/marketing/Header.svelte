@@ -69,16 +69,14 @@
 </header>
 
 <style>
-  /* ── Sticky glassmorphism header ── */
+  /* ── Sticky header: the same solid brand indigo on the website and in the app, in every theme ── */
   .site-header {
     font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
     line-height: 1.65;
     position: sticky;
     top: 0;
     z-index: 1000;
-    background-color: rgba(30, 27, 75, 0.85);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
+    background-color: #1e1b4b;
     border-bottom: 1px solid rgba(255, 255, 255, 0.06);
     padding: 0.875rem 0;
     transition: background-color 0.35s ease;

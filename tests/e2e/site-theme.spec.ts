@@ -24,3 +24,13 @@ test('switching back to a light theme turns the landing page light', async ({ pa
 	await page.goto('/blog');
 	expect(await bg(page)).toBe('rgb(246, 245, 255)');
 });
+
+test('the nav bar is the same colour on the website and in Learn', async ({ page }) => {
+	const navBg = () => page.evaluate(() => getComputedStyle(document.querySelector('.site-header')!).backgroundColor);
+	await page.goto('/');
+	const site = await navBg();
+	await page.goto('/home');
+	await page.locator('.site-header').waitFor();
+	expect(await navBg()).toBe(site);
+	expect(site).toBe('rgb(30, 27, 75)');
+});
