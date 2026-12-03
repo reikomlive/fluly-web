@@ -8,7 +8,6 @@
 	import { page } from '$app/state';
 	import { loadReaderOnDemand } from '$lib/features/reader/lazy-reader';
 	import { nowPlaying } from '$lib/state/now-playing.svelte';
-	import Header from '$lib/marketing/Header.svelte';
 	import '$lib/styles/tokens.css';
 	import '$lib/styles/base.css';
 	import '$lib/styles/reader.css';
@@ -67,8 +66,12 @@
 	// screen, never on a lesson.
 	const reading = $derived(page.url.pathname.startsWith('/lesson/'));
 	let LearnNav = $state<typeof import('$lib/features/learn/LearnNav.svelte').default | null>(null);
+	// The site header too: no lesson shows it, so it stays out of the lesson page's first load (a same-size bar holds its place).
+	let Header = $state<typeof import('$lib/marketing/Header.svelte').default | null>(null);
 	$effect(() => {
-		if (!reading && !LearnNav) void import('$lib/features/learn/LearnNav.svelte').then((m) => (LearnNav = m.default));
+		if (reading) return;
+		if (!LearnNav) void import('$lib/features/learn/LearnNav.svelte').then((m) => (LearnNav = m.default));
+		if (!Header) void import('$lib/marketing/Header.svelte').then((m) => (Header = m.default));
 	});
 	// "Back" returns to the screen the lesson was opened from; a lesson opened directly goes to Home.
 	let openedInApp = false;
@@ -98,8 +101,10 @@
 			<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
 			<span class="brand">Fluly<span class="dot" aria-hidden="true"></span></span>
 		</a>
-	{:else}
+	{:else if Header}
 		<Header inApp current="learn" />
+	{:else}
+		<div class="header-space" aria-hidden="true"></div>
 	{/if}
 	<div class="learn" class:has-nav={!reading}>
 		{#if !reading}
@@ -113,6 +118,11 @@
 </div>
 
 <style>
+	/* Holds the site header's place (its colour and height) for the moment before it loads. */
+	.header-space {
+		block-size: var(--learn-header-h, 4.125rem);
+		background: #1e1b4b;
+	}
 	/* Desktop: the Learn sidebar on the left (an icon rail below 1200px), the screen on the right. */
 	@media (min-width: 769px) {
 		.learn.has-nav {

@@ -28,12 +28,27 @@
 	let docked = $state(false);
 	/** `slot`: learn-header-start (in front of the tab links) or learn-header-slot (the end of the header). */
 	function dock(node: HTMLElement, slotId: string) {
+		const move = (slot: HTMLElement) => {
+			slot.appendChild(node);
+			docked = true;
+		};
 		const slot = document.getElementById(slotId);
-		if (!slot) return;
-		slot.appendChild(node);
-		docked = true;
+		// The header is fetched on demand: if it is not there yet, move in as soon as it appears.
+		let watch: MutationObserver | null = null;
+		if (slot) move(slot);
+		else {
+			watch = new MutationObserver(() => {
+				const s = document.getElementById(slotId);
+				if (!s) return;
+				watch?.disconnect();
+				watch = null;
+				move(s);
+			});
+			watch.observe(document.body, { childList: true, subtree: true });
+		}
 		return {
 			destroy() {
+				watch?.disconnect();
 				node.remove();
 			}
 		};
