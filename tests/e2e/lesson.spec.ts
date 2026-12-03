@@ -22,6 +22,12 @@ test.describe('no JavaScript', () => {
 		await expect(page.locator('article')).toHaveAttribute('dir', 'ltr');
 	});
 
+	test('the words show the hand cursor (they are tappable), not the text caret', async ({ page }) => {
+		await page.goto('/lesson/fx_story_en');
+		const p = page.locator('#lesson-text p').first();
+		await expect(p).toBeVisible();
+		expect(await p.evaluate((el) => getComputedStyle(el).cursor)).toBe('pointer');
+	});
 	test('Arabic lesson renders RTL', async ({ page }) => {
 		await page.goto('/lesson/fx_ar');
 		await expect(page.locator('article')).toHaveAttribute('dir', 'rtl');

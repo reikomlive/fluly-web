@@ -74,3 +74,6 @@ html:has(.lesson .media[data-media]:not([data-collapsed])) {
 @media (prefers-reduced-motion: reduce) {
 	.lesson .media[data-media]::before { animation: none; }
 }
+
+/* Every word is tappable (hit-tested from the pointer position, not separate elements): show the hand, not the text caret. */
+.lesson .text p { cursor: pointer; }
