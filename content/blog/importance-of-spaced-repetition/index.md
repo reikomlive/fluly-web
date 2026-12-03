@@ -2,6 +2,12 @@
 title: "The Importance of Spaced Repetition"
 excerpt: "Learn how the brain retains information and how to leverage this for your language learning journey."
 date: 2026-05-10
+lessons:
+  - yt_dNBjXObMlrk
+  - yt_awscSvqsS9U
+  - yt_31AtaK035JQ
+  - yt_lvpeSCRxQZ4
+practice: review
 ---
 
 Have you ever learned a list of vocabulary words, only to forget them a week later? This is the "Forgetting Curve" in action.

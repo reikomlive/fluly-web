@@ -1,6 +1,7 @@
 <script lang="ts">
 	import Seo from '$lib/marketing/Seo.svelte';
 	import Cta from '$lib/marketing/Cta.svelte';
+	import ArticlePractice from '$lib/marketing/ArticlePractice.svelte';
 	let { data } = $props();
 	const formattedDate = $derived(
 		new Date(data.post.date).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })
@@ -21,6 +22,9 @@
         <a href="/blog" class="back-link">&larr; Back to blog</a>
         <time datetime={data.post.date}>{formattedDate}</time>
         <h1>{data.post.title}</h1>
+        {#if data.post.lessons.length}
+          <a class="jump" href="#practice" data-testid="article-jump">Practise this in a real lesson <span aria-hidden="true">&darr;</span></a>
+        {/if}
       </div>
     </header>
 
@@ -28,6 +32,7 @@
       <div class="post-content">
         {@html data.post.html}
       </div>
+      {#if data.post.lessons.length}<ArticlePractice lessons={data.post.lessons} review={data.post.review} />{/if}
     </div>
   </article>
 
@@ -57,6 +62,23 @@
     color: var(--color-highlight-purple);
   }
   
+  .jump {
+    display: inline-flex;
+    gap: 0.4rem;
+    margin-top: 1.5rem;
+    padding: 0.5rem 1rem;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: #fff;
+    background: rgba(124, 92, 255, 0.25);
+    border: 1px solid rgba(124, 92, 255, 0.5);
+    border-radius: 999px;
+  }
+
+  .jump:hover {
+    background: rgba(124, 92, 255, 0.4);
+  }
+
   .post-header time {
     display: block;
     color: var(--color-brand-gold);

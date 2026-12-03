@@ -2,6 +2,11 @@
 title: "Why Fluly Beats Traditional Language Apps"
 excerpt: "A deep dive into the methodology behind Fluly and why our users reach fluency faster."
 date: 2026-05-15
+lessons:
+  - yt_4E9YkJKiRTc
+  - yt_MaoCq_lVr8w
+  - yt_WBtiAYV-Dfw
+  - yt_SElMhqPRISU
 ---
 
 Most language learning apps focus on gamification at the expense of actual learning. They teach you how to click buttons, but not how to speak. Fluly is different.

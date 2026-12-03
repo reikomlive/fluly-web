@@ -2,6 +2,11 @@
 title: "Do Textbooks Work When Learning a New Language?"
 excerpt: "Textbooks do not work when learning a new language. Here is why."
 date: 2026-06-04
+lessons:
+  - yt_eDjNBoriFXI
+  - yt_uBg2aQRBTcA
+  - yt_xD2IWnl7I3g
+  - yt_x29KkfsbEbo
 ---
 
 Here is something that might surprise you. There are people who speak my native language that I cannot understand. Not because they speak too fast. Not because I am not paying attention. But because they use their own vocabulary - words and expressions I have never encountered. It is like they built a different language on top of the same one.

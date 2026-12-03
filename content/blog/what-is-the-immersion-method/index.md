@@ -6,6 +6,11 @@ excerpt: >-
   Learn why the Immersion Method works when learning a new Language and how to
   apply the Mass Immersion Approach.
 date: 2026-05-25
+lessons:
+  - yt_ly-5tzKoot4
+  - yt_TfNAo3OWXkI
+  - yt_XKVu8-kv3OY
+  - yt_mjkj7EgdrxE
 ---
 Summary: Do the immersion method at home, expose yourself to the language. That's all. Let's go deeper.
 

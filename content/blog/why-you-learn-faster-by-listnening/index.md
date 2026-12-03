@@ -2,6 +2,11 @@
 title: "Why You Learn Better by Listening"
 excerpt: "Krashen's Input Hypothesis Explained: Why You Learn Faster by Listening"
 date: 2026-05-25
+lessons:
+  - pod_4bcc65441d2c2047f1cce0d0
+  - pod_5c0028c02ed57d7157ea8c42
+  - pod_7dccbd2e54bec25a2a787c1b
+  - pod_e9b70250d8defe81b96d419b
 ---
 
 Listening seems hard at first, and as a result most people never do it, although it is the most important thing when you are trying to acquire a new language. Followed by speaking. Use what you heard. If you don't use it, you lose it.

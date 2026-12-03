@@ -2,6 +2,11 @@
 title: "Mastering Pronunciation on Day One"
 excerpt: "Don't let bad habits fossilize. Start sounding like a native from your very first lesson."
 date: 2026-05-05
+lessons:
+  - yt_No2y8BH8Cd8
+  - pod_ce6fc461c1012d68026853e4
+  - yt_MaoCq_lVr8w
+  - yt_lwc1_Dukv_o
 ---
 
 Many language learners treat pronunciation as an afterthought. They focus entirely on vocabulary and grammar, assuming their accent will naturally improve over time. This is a critical mistake.

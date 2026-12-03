@@ -11,6 +11,8 @@ import remarkSmartypants from 'remark-smartypants';
 import remarkRehype from 'remark-rehype';
 import rehypeSlug from 'rehype-slug';
 import rehypeStringify from 'rehype-stringify';
+import { getCatalogIds, getCatalogLesson, hasCatalogLesson } from './catalog';
+import { cardImage } from '../domain/card';
 
 export interface BlogPost {
 	id: string;
@@ -20,6 +22,49 @@ export interface BlogPost {
 	html: string;
 	/** First image in the post folder (sorted by file name), used on cards. */
 	image?: string;
+	/** Real catalog lessons to practise what the post teaches (frontmatter `lessons`), resolved at build time. */
+	lessons: BlogLesson[];
+	/** Frontmatter `practice: review` adds the flashcard review to the actions (the spaced-repetition post). */
+	review: boolean;
+}
+
+export interface BlogLesson {
+	id: string;
+	title: string;
+	language: string;
+	languageName: string;
+	level: string;
+	kind: 'video' | 'audio' | 'text';
+	minutes: number | null;
+	image: string | null;
+}
+
+const languageNames = new Intl.DisplayNames(['en'], { type: 'language' });
+
+/** A lesson id from a post's frontmatter. An unknown id fails the build, so an article never links to a missing lesson. */
+function blogLesson(id: string, post: string): BlogLesson {
+	const l = getCatalogLesson(id);
+	if (!l) throw new Error(`content/blog/${post}: lesson "${id}" is not in the catalog (frontmatter "lessons")`);
+	const meta = (l.metadata ?? {}) as Record<string, unknown>;
+	const seconds = typeof meta.durationSeconds === 'number' ? meta.durationSeconds : null;
+	const cefr = typeof meta.cefrRange === 'string' && meta.cefrRange ? meta.cefrRange : null;
+	const type = String(l.type ?? '').toLowerCase();
+	let languageName = l.language;
+	try {
+		languageName = languageNames.of(l.language) ?? l.language;
+	} catch {
+		// unusual codes keep the code itself
+	}
+	return {
+		id: l.id,
+		title: l.title,
+		language: l.language,
+		languageName,
+		level: cefr ?? (l.difficulty ? l.difficulty[0].toUpperCase() + l.difficulty.slice(1) : 'Any level'),
+		kind: type === 'video' ? 'video' : type === 'audio' ? 'audio' : 'text',
+		minutes: seconds ? Math.max(1, Math.round(seconds / 60)) : null,
+		image: cardImage({ id: l.id, imageUrl: l.imageUrl ?? null })
+	};
 }
 
 export interface CommunityPost {
@@ -66,6 +111,14 @@ function requireString(data: Record<string, unknown>, key: string, id: string): 
 	return v;
 }
 
+/** The real catalog is strict. A test build (CATALOG_DIR names a small fixture catalog) links fixture lessons in place of the real ones. */
+function blogLessons(ids: string[], post: string): BlogLesson[] {
+	if (!process.env.CATALOG_DIR || ids.length === 0 || ids.every(hasCatalogLesson)) return ids.map((x) => blogLesson(x, post));
+	return getCatalogIds()
+		.slice(0, ids.length)
+		.map((x) => blogLesson(x, post));
+}
+
 let blogCache: Promise<BlogPost[]> | null = null;
 let communityCache: Promise<CommunityPost[]> | null = null;
 
@@ -83,7 +136,9 @@ export function getBlogPosts(): Promise<BlogPost[]> {
 				excerpt: requireString(data, 'excerpt', id),
 				date,
 				html: await render(content, id),
-				image: images[card] ? card : undefined
+				image: images[card] ? card : undefined,
+				lessons: blogLessons(Array.isArray(data.lessons) ? data.lessons.map(String) : [], id),
+				review: data.practice === 'review'
 			} satisfies BlogPost;
 		})
 	).then((posts) => posts.sort((a, b) => b.date.valueOf() - a.date.valueOf()));
