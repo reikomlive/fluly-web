@@ -4,8 +4,10 @@
 </script>
 
 <svelte:head>
-	<!-- Signed-in people have the in-app feed at /community/feed (Flutter's /community). Same inline hint check as the landing page: no framework JS, runs before first paint. -->
-	{@html `<script>(function(){try{if(localStorage.getItem('fluly_web.signed_in')==='1'){location.replace('/community/feed'+location.search);}}catch(e){}})();<` + `/script>`}
+	<!-- /community is the Groups page (the WhatsApp groups) for everyone. Only an old app link to a post or lesson discussion
+	     (/community?post=... or ?lesson=..., Flutter's /community) goes on to the in-app feed for signed-in people. Same inline hint
+	     check as the landing page: no framework JS, runs before first paint. -->
+	{@html `<script>(function(){try{if(/[?&](post|lesson)=/.test(location.search)&&localStorage.getItem('fluly_web.signed_in')==='1'){location.replace('/community/feed'+location.search);}}catch(e){}})();<` + `/script>`}
 </svelte:head>
 
 <Seo title="Language Learning WhatsApp Groups | Join Our Community" description="Join active WhatsApp groups for learning languages with native speakers. Practice your target language daily with real people in supportive language learning communities." />
