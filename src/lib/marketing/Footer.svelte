@@ -1,4 +1,7 @@
 <script lang="ts">
+	import { blogPath, blogText, type BlogStringKey } from '$lib/blog-i18n';
+	let { locale = 'en' }: { locale?: string } = $props();
+	const bt = (k: BlogStringKey) => blogText(locale, k);
 	const currentYear = new Date().getFullYear();
 </script>
 
@@ -12,7 +15,7 @@
           fluly<span class="logo-dot">.</span>
         </a>
         <p class="footer-tagline">
-          AI-powered language learning that fits your life.
+          {bt('footerTagline')}
         </p>
         <div class="social-links">
           <a href="#" class="social-icon" aria-label="Twitter">
@@ -45,34 +48,34 @@
 
       <!-- Product column -->
       <div class="footer-col">
-        <h4 class="footer-heading">Product</h4>
+        <h4 class="footer-heading">{bt('footerProduct')}</h4>
         <ul>
-          <li><a href="/#features">Features</a></li>
+          <li><a href="/#features">{bt('navFeatures')}</a></li>
           
         
-          <li><a href="/pricing">Pricing</a></li>
+          <li><a href="/pricing">{bt('navPricing')}</a></li>
         
         </ul>
       </div>
 
       <!-- Resources column -->
       <div class="footer-col">
-        <h4 class="footer-heading">Resources</h4>
+        <h4 class="footer-heading">{bt('footerResources')}</h4>
         <ul>
-          <li><a href="/blog">Blog</a></li>
-          <li><a href="mailto:reikomlive@gmail.com">Contact us</a></li>
-          <li><a href="/community">Community</a></li>
+          <li><a href={blogPath(locale)}>{bt('navBlog')}</a></li>
+          <li><a href="mailto:reikomlive@gmail.com">{bt('footerContact')}</a></li>
+          <li><a href="/community">{bt('navCommunity')}</a></li>
      
         </ul>
       </div>
 
       <!-- Legal column -->
       <div class="footer-col">
-        <h4 class="footer-heading">Legal</h4>
+        <h4 class="footer-heading">{bt('footerLegal')}</h4>
         <ul>
-          <li><a href="/privacy">Privacy Policy</a></li>
-          <li><a href="/terms">Terms of Service</a></li>
-          <li><a href="/cookies">Cookie Policy</a></li>
+          <li><a href="/privacy">{bt('footerPrivacy')}</a></li>
+          <li><a href="/terms">{bt('footerTerms')}</a></li>
+          <li><a href="/cookies">{bt('footerCookies')}</a></li>
         </ul>
       </div>
     </div>
@@ -82,8 +85,8 @@
 
     <!-- ── Bottom bar ── -->
     <div class="footer-bottom">
-      <p class="copyright">© {currentYear} fluly. All rights reserved.</p>
-      <p class="made-with">Made with ❤️ for language learners</p>
+      <p class="copyright">© {currentYear} fluly. {bt('footerRights')}</p>
+      <p class="made-with">{bt('footerMadeWith')}</p>
     </div>
   </div>
 </footer>

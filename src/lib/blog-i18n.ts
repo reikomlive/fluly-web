@@ -70,12 +70,62 @@ export type BlogStringKey =
 	| 'browseTitle'
 	| 'browseText'
 	| 'reviewTitle'
-	| 'reviewText';
+	| 'reviewText'
+	| 'navLearn'
+	| 'navFeatures'
+	| 'navBlog'
+	| 'navLanguages'
+	| 'navCommunity'
+	| 'navPricing'
+	| 'navAbout'
+	| 'footerTagline'
+	| 'footerProduct'
+	| 'footerResources'
+	| 'footerContact'
+	| 'footerLegal'
+	| 'footerPrivacy'
+	| 'footerTerms'
+	| 'footerCookies'
+	| 'footerRights'
+	| 'footerMadeWith'
+	| 'ctaTitle'
+	| 'ctaSubtitle'
+	| 'ctaDownload'
+	| 'ctaFeatures'
+	| 'ctaNote';
 
 /** A page text in the locale, English when a key is missing; `{n}` style placeholders are filled from `vars`. */
 export function blogText(locale: string, key: BlogStringKey, vars: Record<string, string | number> = {}): string {
 	const text = blogLocale(locale).strings[key] ?? blogLocale(SOURCE_LOCALE).strings[key] ?? key;
 	return text.replace(/\{(\w+)\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m));
+}
+
+/** The site header's link labels in a language (the header itself stays free of the locale files: it also runs in the app). */
+export function headerLabels(locale: string): HeaderLabels {
+	const bt = (k: BlogStringKey) => blogText(locale, k);
+	return {
+		locale,
+		learn: bt('navLearn'),
+		features: bt('navFeatures'),
+		blog: bt('navBlog'),
+		blogHref: blogPath(locale),
+		languages: bt('navLanguages'),
+		community: bt('navCommunity'),
+		pricing: bt('navPricing'),
+		about: bt('navAbout')
+	};
+}
+
+export interface HeaderLabels {
+	locale: string;
+	learn: string;
+	features: string;
+	blog: string;
+	blogHref: string;
+	languages: string;
+	community: string;
+	pricing: string;
+	about: string;
 }
 
 export interface Alternate {

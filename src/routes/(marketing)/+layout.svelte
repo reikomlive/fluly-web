@@ -4,8 +4,10 @@
 	import Header from '$lib/marketing/Header.svelte';
 	import Footer from '$lib/marketing/Footer.svelte';
 	import { page } from '$app/state';
+	import { headerLabels, localeOfPath } from '$lib/blog-i18n';
 
 	let { children }: { children: Snippet } = $props();
+	const locale = $derived(localeOfPath(page.url.pathname).code);
 
 	// The mobile menu is the only interactivity. With csr = false it is a tiny inline script,
 	// the same behaviour as the Astro header script.
@@ -36,8 +38,10 @@
 	{@html `<script type="module">${menuScript}<` + `/script>`}
 </svelte:head>
 
-<Header current={'/' + (page.url.pathname.split('/')[1] ?? '')} />
+<!-- Translated blog pages (/de/blog/...) get the header and footer in their language; the language prefix is skipped for the
+     current tab, so Blog stays marked. -->
+<Header current={'/' + (page.url.pathname.replace(/^\/[^/]+(?=\/blog(\/|$))/, '').split('/')[1] ?? '')} labels={headerLabels(locale)} />
 <main id="main" tabindex="-1">
 	{@render children()}
 </main>
-<Footer />
+<Footer {locale} />

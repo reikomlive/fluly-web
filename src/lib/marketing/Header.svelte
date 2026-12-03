@@ -4,7 +4,20 @@
   // In the app (inApp) this component is hydrated, so it is kept almost static to stay light on the lesson page's first
   // load: every link except Learn is a full page load (data-sveltekit-reload on the nav; marketing pages carry no app
   // code), the current tab is styled from one data attribute, and one delegated click handler runs the mobile menu.
-  let { inApp = false, current = '' }: { inApp?: boolean; current?: string } = $props();
+  // Translated blog pages pass their language's labels (headerLabels in $lib/blog-i18n); the app and English pages use these.
+  interface Labels { locale: string; learn: string; features: string; blog: string; blogHref: string; languages: string; community: string; pricing: string; about: string }
+  const EN: Labels = { locale: 'en', learn: 'Learn', features: 'Features', blog: 'Blog', blogHref: '/blog', languages: 'Languages', community: 'Community', pricing: 'Pricing', about: 'About' };
+  let { inApp = false, current = '', labels = EN }: { inApp?: boolean; current?: string; labels?: Labels } = $props();
+  // The language guide menu: names in the page's language (Intl, no strings to ship).
+  const GUIDES = [['english', 'en', '🇬🇧'], ['french', 'fr', '🇫🇷'], ['spanish', 'es', '🇪🇸'], ['german', 'de', '🇩🇪'], ['italian', 'it', '🇮🇹'], ['portuguese', 'pt', '🇧🇷'], ['russian', 'ru', '🇷🇺'], ['chinese', 'zh', '🇨🇳'], ['japanese', 'ja', '🇯🇵'], ['korean', 'ko', '🇰🇷'], ['arabic', 'ar', '🇸🇦'], ['hindi', 'hi', '🇮🇳'], ['swahili', 'sw', '🇰🇪']] as const;
+  const langName = (code: string) => {
+    try {
+      const n = new Intl.DisplayNames([labels.locale], { type: 'language' }).of(code) ?? code;
+      return n[0].toLocaleUpperCase(labels.locale) + n.slice(1);
+    } catch {
+      return code;
+    }
+  };
   let open = $state(false);
   let langOpen = $state(false);
   function navClick(e: MouseEvent) {
@@ -29,32 +42,20 @@
     <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
     <nav class="main-nav" class:active={open} id="mobileMenu" aria-label="Site" data-sveltekit-reload onclick={navClick}>
       <ul>
-        <li><a href="/home" data-sveltekit-reload="off" aria-current={inApp ? 'page' : undefined}>Learn</a></li>
-        <li><a href="/features">Features</a></li>
-        <li><a href="/blog">Blog</a></li>
+        <li><a href="/home" data-sveltekit-reload="off" aria-current={inApp ? 'page' : undefined}>{labels.learn}</a></li>
+        <li><a href="/features">{labels.features}</a></li>
+        <li><a href={labels.blogHref}>{labels.blog}</a></li>
 
         <li class="nav-dropdown">
-          <a href="/language" class="nav-dropdown-trigger">Languages</a>
+          <a href="/language" class="nav-dropdown-trigger">{labels.languages}</a>
           <ul class="nav-dropdown-menu" class:open={langOpen} role="menu">
-            <li role="none"><a href="/language/english" role="menuitem">🇬🇧 English</a></li>
-            <li role="none"><a href="/language/french" role="menuitem">🇫🇷 French</a></li>
-            <li role="none"><a href="/language/spanish" role="menuitem">🇪🇸 Spanish</a></li>
-            <li role="none"><a href="/language/german" role="menuitem">🇩🇪 German</a></li>
-            <li role="none"><a href="/language/italian" role="menuitem">🇮🇹 Italian</a></li>
-            <li role="none"><a href="/language/portuguese" role="menuitem">🇧🇷 Portuguese</a></li>
-            <li role="none"><a href="/language/russian" role="menuitem">🇷🇺 Russian</a></li>
-            <li role="none"><a href="/language/chinese" role="menuitem">🇨🇳 Chinese</a></li>
-            <li role="none"><a href="/language/japanese" role="menuitem">🇯🇵 Japanese</a></li>
-            <li role="none"><a href="/language/korean" role="menuitem">🇰🇷 Korean</a></li>
-            <li role="none"><a href="/language/arabic" role="menuitem">🇸🇦 Arabic</a></li>
-            <li role="none"><a href="/language/hindi" role="menuitem">🇮🇳 Hindi</a></li>
-            <li role="none"><a href="/language/swahili" role="menuitem">🇰🇪 Swahili</a></li>
+            {#each GUIDES as [slug, code, flag] (slug)}<li role="none"><a href="/language/{slug}" role="menuitem">{flag} {langName(code)}</a></li>{/each}
           </ul>
         </li>
 
-        <li><a href="/community">Community</a></li>
-        <li><a href="/pricing">Pricing</a></li>
-        <li><a href="/about">About</a></li>
+        <li><a href="/community">{labels.community}</a></li>
+        <li><a href="/pricing">{labels.pricing}</a></li>
+        <li><a href="/about">{labels.about}</a></li>
       </ul>
     </nav>
     <!-- In Learn, Home moves its own row (language, level, search, menu) in here, so the app reads as one bar (HomeHeader). -->

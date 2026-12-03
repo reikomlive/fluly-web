@@ -38,7 +38,7 @@
 					<span class="body">
 						<span class="meta"><span class="lang">{langName(l.language, l.languageName)}</span><span class="lvl">{l.level}</span></span>
 						<span class="title">{l.title}</span>
-						<span class="go">{bt('startLesson')} <span aria-hidden="true">&rarr;</span></span>
+						<span class="go">{bt('startLesson')} <span class="dir-arrow" aria-hidden="true">&rarr;</span></span>
 					</span>
 				</a>
 			</li>
@@ -54,7 +54,7 @@
 				<strong>{bt('liveTitle')} <span class="dot" aria-hidden="true"></span></strong>
 				<span>{bt('liveText')}</span>
 			</span>
-			<span class="arrow" aria-hidden="true">&rarr;</span>
+			<span class="arrow dir-arrow" aria-hidden="true">&rarr;</span>
 		</a>
 		{#if review}
 			<a class="action" href="/vocabulary" data-sveltekit-reload data-testid="article-review">
@@ -63,7 +63,7 @@
 					<strong>{bt('reviewTitle')}</strong>
 					<span>{bt('reviewText')}</span>
 				</span>
-				<span class="arrow" aria-hidden="true">&rarr;</span>
+				<span class="arrow dir-arrow" aria-hidden="true">&rarr;</span>
 			</a>
 		{:else}
 			<a class="action" href="/home/browse" data-sveltekit-reload data-testid="article-browse">
@@ -72,7 +72,7 @@
 					<strong>{bt('browseTitle')}</strong>
 					<span>{bt('browseText')}</span>
 				</span>
-				<span class="arrow" aria-hidden="true">&rarr;</span>
+				<span class="arrow dir-arrow" aria-hidden="true">&rarr;</span>
 			</a>
 		{/if}
 	</div>

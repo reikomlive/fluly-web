@@ -28,7 +28,7 @@
 			<time datetime={date}>{formatted}</time>
 			<h3>{title}</h3>
 			<p>{excerpt}</p>
-			<span class="read-more">{readLabel} &rarr;</span>
+			<span class="read-more">{readLabel} <span class="dir-arrow" aria-hidden="true">&rarr;</span></span>
 		</div>
 	</a>
 </article>

@@ -1,3 +1,9 @@
+<script lang="ts">
+  import { blogText, type BlogStringKey } from '$lib/blog-i18n';
+  let { locale = 'en' }: { locale?: string } = $props();
+  const bt = (k: BlogStringKey) => blogText(locale, k);
+</script>
+
 <section class="cta-section">
   <div class="cta-box">
     <!-- Decorative floating orbs -->
@@ -7,15 +13,15 @@
     <div class="orb orb-4"></div>
 
     <div class="cta-content">
-      <h2>Start Speaking a New Language with Fluly Today </h2>
+      <h2>{bt('ctaTitle')}</h2>
       <p class="cta-subtitle">
-        Join thousands of learners building real fluency with bite-sized lessons powered by AI.
+        {bt('ctaSubtitle')}
       </p>
       <div class="cta-buttons">
-        <a href="https://apps.apple.com/us/app/fluly-learn-a-language/id6772330879" class="btn btn-accent">Download Free</a>
-        <a href="/features" class="btn btn-outline">View Features</a>
+        <a href="https://apps.apple.com/us/app/fluly-learn-a-language/id6772330879" class="btn btn-accent">{bt('ctaDownload')}</a>
+        <a href="/features" class="btn btn-outline">{bt('ctaFeatures')}</a>
       </div>
-      <p class="cta-note">Free on iOS • No credit card required</p>
+      <p class="cta-note">{bt('ctaNote')}</p>
     </div>
   </div>
 </section>

@@ -339,3 +339,11 @@ section {
   white-space: nowrap;
   border: 0;
 }
+
+/* Arrows that point "forward" or "back" flip on right-to-left pages (Arabic, Persian, Urdu blog). */
+.dir-arrow {
+  display: inline-block;
+}
+[dir='rtl'] .dir-arrow {
+  transform: scaleX(-1);
+}

@@ -1,6 +1,7 @@
 <script lang="ts">
 	// The blog index in one language (/blog, /<code>/blog), with links to the other languages.
 	import Seo from '$lib/marketing/Seo.svelte';
+	import LanguageMenu from '$lib/marketing/LanguageMenu.svelte';
 	import BlogCard from '$lib/marketing/BlogCard.svelte';
 	import { BLOG_LOCALES, blogAlternates, blogLocale, blogPath, blogText } from '$lib/blog-i18n';
 
@@ -22,11 +23,7 @@
       <h1>{bt('blogHeading')}</h1>
       <p>{bt('blogIntro')}</p>
       {#if others.length > 1}
-        <nav class="langs" aria-label={bt('readIn')} data-testid="blog-languages">
-          {#each others as l (l.code)}
-            <a href={blogPath(l.code)} hreflang={l.code} lang={l.code} aria-current={l.code === locale ? 'true' : undefined}>{l.name}</a>
-          {/each}
-        </nav>
+        <LanguageMenu items={others.map((l) => ({ code: l.code, name: l.name, href: blogPath(l.code) }))} current={locale} label={bt('readIn')} testid="blog-languages" />
       {/if}
     </div>
   </div>
@@ -82,31 +79,7 @@
     }
   }
 
-  .langs {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    align-items: center;
-    margin-top: 1.5rem;
-    justify-content: center;
-    font-size: 0.9rem;
-    color: #94a3b8;
-  }
 
-  .langs a {
-    padding: 0.2rem 0.7rem;
-    color: #e2e8f0;
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    border-radius: 999px;
-  }
 
-  .langs a:hover {
-    border-color: var(--color-light-purple);
-  }
 
-  .langs a[aria-current='true'] {
-    color: #fff;
-    background: rgba(124, 92, 255, 0.3);
-    border-color: rgba(124, 92, 255, 0.6);
-  }
 </style>
