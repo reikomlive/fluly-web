@@ -179,3 +179,17 @@ test.describe('/home filters and community preview', () => {
 		expect(r.violations.map((v) => `${v.id} ${v.nodes.map((n) => n.target).join(' ')}`)).toEqual([]);
 	});
 });
+
+test.describe('/home thumbnails', () => {
+	test('a loaded thumbnail fades in (the shimmer stops and the picture is visible)', async ({ page }) => {
+		const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
+		await page.route('https://i.ytimg.com/**', (r) => r.fulfill({ contentType: 'image/png', body: png }));
+		await seedFake(page, { sessionUid: null, users: {} });
+		await guest(page, 'A1');
+		await mockCards(page, 'fr', [card('yt_AAAAAAAAAAA', 'A1', 'system_native', { mediaKind: 'video', type: 'video' }), card('a1_story', 'A1', 'system_storybooks')]);
+		await page.goto('/home');
+		const thumb = page.locator('.thumb', { has: page.locator('img[src*="AAAAAAAAAAA"]') }).first();
+		await expect(thumb).toHaveAttribute('data-ready', '');
+		await expect.poll(() => thumb.locator('img').evaluate((i) => getComputedStyle(i).opacity)).toBe('1');
+	});
+});

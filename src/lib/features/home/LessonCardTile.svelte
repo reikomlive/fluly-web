@@ -25,16 +25,21 @@
 	$effect(() => knownWords.watch(tileEl, card));
 	const known = $derived(knownWords.stats(card.id));
 	const minutes = $derived(card.durationSeconds ? Math.max(1, Math.round(card.durationSeconds / 60)) : null);
-	/** The picture has arrived (or failed): stop the shimmer and fade it in. */
-	function shown(e: Event): void {
-		(e.currentTarget as HTMLElement).parentElement?.setAttribute('data-ready', '');
+	// The picture has arrived (or failed): stop the shimmer and fade it in. Kept in state, not set on the element by hand, so the
+	// `[data-ready]` styles are in the template (Svelte drops scoped selectors it cannot see used) and a new card starts again.
+	const image = $derived(cardImage(card));
+	let readyFor = $state<string | null>(null);
+	const ready = $derived(image !== null && readyFor === image);
+	/** A cached picture can finish before the load listener is attached: check `complete` when the element mounts. */
+	function watchLoad(img: HTMLImageElement) {
+		if (img.complete) readyFor = img.getAttribute('src');
 	}
 </script>
 
 <div class="wrap">
 <a class="tile" href={`/lesson/${encodeURIComponent(card.id)}`} bind:this={tileEl} data-testid="lesson-card">
-	<span class="thumb">
-		{#if cardImage(card)}<img src={cardImage(card)} alt="" loading="lazy" decoding="async" width="320" height="180" onload={shown} onerror={shown} />{/if}
+	<span class="thumb" data-ready={ready ? '' : undefined}>
+		{#if image}<img src={image} alt="" loading="lazy" decoding="async" width="320" height="180" use:watchLoad onload={() => (readyFor = image)} onerror={() => (readyFor = image)} />{/if}
 		<span class="badge-kind" aria-hidden="true">{kind}</span>
 	</span>
 	<span class="body">
