@@ -148,6 +148,7 @@ test.describe('lesson import', () => {
 			await signedIn(page);
 			await page.setViewportSize(size);
 			await page.goto('/home');
+			await expect(page.getByTestId('import-fab')).toBeVisible();
 			const b = (await page.getByTestId('import-fab').boundingBox())!;
 			expect(size.width - (b.x + b.width)).toBeLessThan(40);
 			expect(size.height - (b.y + b.height)).toBeLessThan(48);

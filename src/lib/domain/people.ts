@@ -16,12 +16,25 @@ export interface PersonCard {
 	isOnline: boolean;
 	referenceCount: number;
 	gender: string;
+	isPremium: boolean;
+	streakDays: number;
+	/** Joined within the last 7 days (UserModel.isNewUser). */
+	isNew: boolean;
 }
 
-export const PERSON_FIELDS = ['displayName', 'photoUrl', 'bio', 'nativeLanguage', 'additionalNativeLanguages', 'targetLanguages', 'languageLevels', 'topics', 'isOnline', 'references', 'gender'] as const;
+export const PERSON_FIELDS = ['displayName', 'photoUrl', 'bio', 'nativeLanguage', 'additionalNativeLanguages', 'targetLanguages', 'languageLevels', 'topics', 'isOnline', 'references', 'gender', 'isPremium', 'streakDays', 'createdAt'] as const;
 
 const strs = (v: unknown): string[] => (Array.isArray(v) ? v.map(String) : []);
-export function toPersonCard(id: string, d: Raw): PersonCard {
+function joinedAt(v: unknown): number | null {
+	if (v && typeof v === 'object' && typeof (v as { seconds?: unknown }).seconds === 'number') return (v as { seconds: number }).seconds * 1000;
+	if (typeof v === 'string' || typeof v === 'number') {
+		const t = new Date(v).getTime();
+		return Number.isNaN(t) ? null : t;
+	}
+	return null;
+}
+
+export function toPersonCard(id: string, d: Raw, now = Date.now()): PersonCard {
 	const levels: Record<string, string> = {};
 	if (d.languageLevels && typeof d.languageLevels === 'object') for (const [k, v] of Object.entries(d.languageLevels as object)) levels[k] = String(v);
 	return {
@@ -36,7 +49,10 @@ export function toPersonCard(id: string, d: Raw): PersonCard {
 		topics: strs(d.topics),
 		isOnline: d.isOnline === true,
 		referenceCount: Array.isArray(d.references) ? d.references.length : 0,
-		gender: typeof d.gender === 'string' ? d.gender : ''
+		gender: typeof d.gender === 'string' ? d.gender : '',
+		isPremium: d.isPremium === true,
+		streakDays: typeof d.streakDays === 'number' && d.streakDays > 0 ? Math.floor(d.streakDays) : 0,
+		isNew: ((t) => t !== null && now - t <= 7 * 86_400_000)(joinedAt(d.createdAt))
 	};
 }
 

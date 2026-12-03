@@ -1,3 +1,4 @@
+import { languageFlag } from '../../src/lib/domain/flags';
 import { describe, expect, it } from 'vitest';
 import { newForumPost, parseForumComment, parseForumPost, timeAgo, visiblePosts } from '../../src/lib/domain/community';
 import { PERSON_FIELDS, filterPeople, toPersonCard } from '../../src/lib/domain/people';
@@ -27,11 +28,25 @@ describe('people', () => {
 	const card = (id: string, o: Record<string, unknown>) => toPersonCard(id, { displayName: id, ...o });
 	it('cards keep only public fields (never email, birth date or location)', () => {
 		const c = toPersonCard('u', { displayName: 'A', email: 'a@b.c', birthDate: '1990', location: { lat: 1 }, city: 'X', countryCode: 'FR', gender: 'female', references: [{}, {}], isOnline: true, bio: 'b'.repeat(500), photoUrl: 'https://x/p.png' });
-		expect(Object.keys(c).sort()).toEqual(['id', 'displayName', 'photoUrl', 'bio', 'nativeLanguage', 'additionalNativeLanguages', 'targetLanguages', 'languageLevels', 'topics', 'isOnline', 'referenceCount', 'gender'].sort());
+		expect(Object.keys(c).sort()).toEqual(['id', 'displayName', 'photoUrl', 'bio', 'nativeLanguage', 'additionalNativeLanguages', 'targetLanguages', 'languageLevels', 'topics', 'isOnline', 'referenceCount', 'gender', 'isPremium', 'streakDays', 'isNew'].sort());
 		expect(JSON.stringify(c)).not.toMatch(/a@b\.c|1990|lat|FR/);
 		expect(c).toMatchObject({ referenceCount: 2, isOnline: true });
 		expect(c.bio).toHaveLength(280);
 		expect(PERSON_FIELDS).toContain('references');
+	});
+	it('streak, premium and new (joined within 7 days, UserModel.isNewUser)', () => {
+		const now = Date.UTC(2026, 11, 10);
+		const at = (days: number) => ({ seconds: (now - days * 86_400_000) / 1000, nanoseconds: 0 });
+		expect(toPersonCard('u', { createdAt: at(3), streakDays: 4, isPremium: true }, now)).toMatchObject({ isNew: true, streakDays: 4, isPremium: true });
+		expect(toPersonCard('u', { createdAt: at(8) }, now)).toMatchObject({ isNew: false, streakDays: 0, isPremium: false });
+		expect(toPersonCard('u', { createdAt: new Date(now - 86_400_000).toISOString() }, now).isNew).toBe(true);
+		expect(toPersonCard('u', {}, now).isNew).toBe(false);
+	});
+	it('language flags follow LanguageHelper.getFlagEmoji', () => {
+		expect(languageFlag('fr')).toBe('🇫🇷');
+		expect(languageFlag('French')).toBe('🇫🇷');
+		expect(languageFlag('en')).toBe('🇬🇧');
+		expect(languageFlag('zz')).toBe('🌍');
 	});
 	it('the filters of _applyFilters', () => {
 		const people = [
