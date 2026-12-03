@@ -149,7 +149,8 @@
 			message = t('Post published successfully!');
 			loadedFor = '';
 			await refresh();
-		} catch {
+		} catch (err) {
+			console.error('Practice post failed', err);
 			message = t('Failed to post. Please try again.');
 		}
 		busy = false;
@@ -200,7 +201,8 @@
 			corrected = '';
 			feedback = '';
 			message = t('Correction submitted!');
-		} catch {
+		} catch (err) {
+			console.error('Practice correction failed', err);
 			message = t('Failed to submit the correction. Please try again.');
 		}
 		busy = false;
@@ -230,7 +232,7 @@
 <section class="pr" aria-labelledby="pr-h">
 	<header class="head">
 		<h1 id="pr-h">{t('Practice')}</h1>
-		{#if me}<Button variant="primary" onclick={() => (create = true)} data-testid="pr-new">{t('Post practice')}</Button>{/if}
+		{#if me}<Button variant="primary" onclick={() => ((message = ''), (create = true))} data-testid="pr-new">{t('Post practice')}</Button>{/if}
 	</header>
 
 	{#if session.status === 'guest'}
@@ -253,7 +255,7 @@
 					{#if p.relatedWords.length}<p class="chips">{#each p.relatedWords as w (w)}<span class="chip">{w}</span>{/each}</p>{/if}
 					<div class="row">
 						<Button variant="quiet" onclick={() => openCorrections(p)} data-testid="pr-corrections">{p.correctionCount === 0 ? t('No corrections yet') : t('{count} Corrections', { count: p.correctionCount })}</Button>
-						{#if p.userId !== me}<Button variant="primary" onclick={() => (correcting = p)} data-testid="pr-correct">{t('Correct')}</Button>{/if}
+						{#if p.userId !== me}<Button variant="primary" onclick={() => ((message = ''), (correcting = p))} data-testid="pr-correct">{t('Correct')}</Button>{/if}
 						{#if p.userId === me}<Button variant="quiet" onclick={() => (confirmDelete = p)} data-testid="pr-delete">{t('Delete Post')}</Button>{/if}
 					</div>
 				</li>
@@ -261,7 +263,7 @@
 		</ul>
 		{#if moreHelp || moreCommunity}<Button onclick={loadMore} disabled={busyMore} data-testid="pr-more">{t('Load more')}</Button>{/if}
 	{/if}
-	{#if message}<p role="status" class="note" data-testid="pr-message">{message}</p>{/if}
+	{#if message && !create && !correcting}<p role="status" class="note" data-testid="pr-message">{message}</p>{/if}
 </section>
 
 {#if create}
@@ -279,6 +281,7 @@
 				</fieldset>
 			{/if}
 			{@render recorderUi()}
+			{#if message}<p role="alert" class="note" data-testid="pr-form-message">{message}</p>{/if}
 			<div class="row end"><Button variant="quiet" onclick={() => (create = false)}>{t('Cancel')}</Button><Button type="submit" variant="primary" disabled={busy} data-testid="pr-publish">{t('Post to Community')}</Button></div>
 		</form>
 	</Modal>
@@ -290,6 +293,7 @@
 			<label>{t('Corrected text')}<textarea bind:value={corrected} rows="3" data-testid="pr-corrected"></textarea></label>
 			<label>{t('Feedback')}<textarea bind:value={feedback} rows="3" data-testid="pr-feedback"></textarea></label>
 			{@render recorderUi()}
+			{#if message}<p role="alert" class="note" data-testid="pr-form-message">{message}</p>{/if}
 			<div class="row end"><Button variant="quiet" onclick={() => (correcting = null)}>{t('Cancel')}</Button><Button type="submit" variant="primary" disabled={busy} data-testid="pr-submit-correction">{t('Submit Correction')}</Button></div>
 		</form>
 	</Modal>

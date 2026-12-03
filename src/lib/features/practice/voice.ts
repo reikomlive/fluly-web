@@ -82,12 +82,17 @@ export async function signedVoiceUpload(wav: Uint8Array, o: UploadOptions = {}):
 			body: JSON.stringify({ extension: 'wav' }),
 			signal: AbortSignal.timeout(15_000)
 		});
-		if (!res.ok) return null;
+		if (!res.ok) {
+			console.warn('practice-upload refused the voice note', res.status, await res.text().catch(() => ''));
+			return null;
+		}
 		const data = (await res.json()) as { signedUrl?: unknown; publicUrl?: unknown };
 		if (typeof data.signedUrl !== 'string' || typeof data.publicUrl !== 'string') return null;
 		const put = await f(data.signedUrl, { method: 'PUT', headers: { ...gateway(), 'Content-Type': 'audio/wav', 'x-upsert': 'false', 'cache-control': 'max-age=3600' }, body: wav as BodyInit });
+		if (!put.ok) console.warn('The signed voice note upload failed', put.status, await put.text().catch(() => ''));
 		return put.ok ? { url: data.publicUrl, provider: 'supabase' } : null;
-	} catch {
+	} catch (err) {
+		console.warn('The signed voice note upload failed', err);
 		return null;
 	}
 }
@@ -111,8 +116,9 @@ async function legacyVoiceUpload(wav: Uint8Array, uid: string, o: UploadOptions)
 				body: wav as BodyInit
 			});
 			if (res.ok) return { url: publicVoiceUrl(name, base), provider: 'supabase' };
-		} catch {
-			// retried below
+			console.warn('The voice note upload failed', res.status, await res.text().catch(() => ''));
+		} catch (err) {
+			console.warn('The voice note upload failed', err);
 		}
 		if (attempt < 2) await (o.sleep ?? ((ms) => new Promise((r) => setTimeout(r, ms))))(500 * attempt);
 	}

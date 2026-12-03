@@ -43,7 +43,7 @@ test.describe('/practice', () => {
 		await page.goto('/practice');
 		await page.getByTestId('pr-new').click();
 		await page.getByTestId('pr-publish').click();
-		await expect(page.getByTestId('pr-message')).toHaveText('Please add either text or a voice note.');
+		await expect(page.getByTestId('pr-form-message')).toHaveText('Please add either text or a voice note.');
 		await page.getByTestId('pr-text').fill('Je mange une pomme');
 		await page.getByTestId('pr-publish').click();
 		await expect(page.getByTestId('pr-message')).toHaveText('Post published successfully!');
@@ -56,14 +56,14 @@ test.describe('/practice', () => {
 		await page.getByTestId('pr-new').click();
 		await page.getByTestId('pr-text').fill('x');
 		await page.getByTestId('pr-publish').click();
-		await expect(page.getByTestId('pr-message')).toHaveText('Failed to post. Please try again.');
+		await expect(page.getByTestId('pr-form-message')).toHaveText('Failed to post. Please try again.');
 	});
 	test('correct a post, then read the corrections', async ({ page }) => {
 		await seedFake(page, base());
 		await page.goto('/practice');
 		await page.getByTestId('pr-correct').first().click();
 		await page.getByTestId('pr-submit-correction').click();
-		await expect(page.getByTestId('pr-message')).toHaveText('Please provide both corrected text and feedback');
+		await expect(page.getByTestId('pr-form-message')).toHaveText('Please provide both corrected text and feedback');
 		await page.getByTestId('pr-corrected').fill('Fixed');
 		await page.getByTestId('pr-feedback').fill('Because');
 		await page.getByTestId('pr-submit-correction').click();
@@ -177,7 +177,7 @@ test.describe('voice notes', () => {
 		await page.getByTestId('pr-record').click();
 		await expect(page.getByTestId('pr-drop-note')).toBeVisible({ timeout: 10000 });
 		await page.getByTestId('pr-publish').click();
-		await expect(page.getByTestId('pr-message')).toHaveText('Could not upload the recording. Please try again.', { timeout: 10000 });
+		await expect(page.getByTestId('pr-form-message')).toHaveText('Could not upload the recording. Please try again.', { timeout: 10000 });
 		await expect(page.getByTestId('pr-text')).toBeVisible();
 	});
 });
