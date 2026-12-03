@@ -6,7 +6,7 @@
 	import { blogText, type BlogStringKey } from '$lib/blog-i18n';
 
 	let { lessons, review = false, locale = 'en' }: { lessons: BlogLesson[]; review?: boolean; locale?: string } = $props();
-	const t = (k: BlogStringKey, vars?: Record<string, string | number>) => blogText(locale, k, vars);
+	const bt = (k: BlogStringKey, vars?: Record<string, string | number>) => blogText(locale, k, vars);
 	const KIND = { video: 'kindVideo', audio: 'kindAudio', text: 'kindText' } as const;
 	// Language names in the reader's language (Spanish, Español, Espagnol...).
 	const names = $derived(new Intl.DisplayNames([locale], { type: 'language' }));
@@ -22,9 +22,9 @@
 
 <section class="practice" id="practice" aria-labelledby="practice-h" data-testid="article-practice">
 	<div class="head">
-		<p class="eyebrow">{t('practiceEyebrow')}</p>
-		<h2 id="practice-h">{t('practiceHeading')}</h2>
-		<p class="lead">{t('practiceLead')}</p>
+		<p class="eyebrow">{bt('practiceEyebrow')}</p>
+		<h2 id="practice-h">{bt('practiceHeading')}</h2>
+		<p class="lead">{bt('practiceLead')}</p>
 	</div>
 
 	<ul class="lessons" role="list">
@@ -33,12 +33,12 @@
 				<a class="lesson" href="/lesson/{encodeURIComponent(l.id)}" data-sveltekit-reload data-testid="article-lesson">
 					<span class="thumb">
 						{#if l.image}<img src={l.image} alt="" loading="lazy" decoding="async" width="320" height="180" referrerpolicy="no-referrer" />{/if}
-						<span class="kind">{t(KIND[l.kind])}{#if l.minutes}{` · ${t('minutes', { n: l.minutes })}`}{/if}</span>
+						<span class="kind">{bt(KIND[l.kind])}{#if l.minutes}{` · ${bt('minutes', { n: l.minutes })}`}{/if}</span>
 					</span>
 					<span class="body">
 						<span class="meta"><span class="lang">{langName(l.language, l.languageName)}</span><span class="lvl">{l.level}</span></span>
 						<span class="title">{l.title}</span>
-						<span class="go">{t('startLesson')} <span aria-hidden="true">&rarr;</span></span>
+						<span class="go">{bt('startLesson')} <span aria-hidden="true">&rarr;</span></span>
 					</span>
 				</a>
 			</li>
@@ -51,8 +51,8 @@
 				><svg viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z" /><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" /></svg></span
 			>
 			<span class="at">
-				<strong>{t('liveTitle')} <span class="dot" aria-hidden="true"></span></strong>
-				<span>{t('liveText')}</span>
+				<strong>{bt('liveTitle')} <span class="dot" aria-hidden="true"></span></strong>
+				<span>{bt('liveText')}</span>
 			</span>
 			<span class="arrow" aria-hidden="true">&rarr;</span>
 		</a>
@@ -60,8 +60,8 @@
 			<a class="action" href="/vocabulary" data-sveltekit-reload data-testid="article-review">
 				<span class="ai" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v4h-4" /></svg></span>
 				<span class="at">
-					<strong>{t('reviewTitle')}</strong>
-					<span>{t('reviewText')}</span>
+					<strong>{bt('reviewTitle')}</strong>
+					<span>{bt('reviewText')}</span>
 				</span>
 				<span class="arrow" aria-hidden="true">&rarr;</span>
 			</a>
@@ -69,8 +69,8 @@
 			<a class="action" href="/home/browse" data-sveltekit-reload data-testid="article-browse">
 				<span class="ai" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h10" /></svg></span>
 				<span class="at">
-					<strong>{t('browseTitle')}</strong>
-					<span>{t('browseText')}</span>
+					<strong>{bt('browseTitle')}</strong>
+					<span>{bt('browseText')}</span>
 				</span>
 				<span class="arrow" aria-hidden="true">&rarr;</span>
 			</a>

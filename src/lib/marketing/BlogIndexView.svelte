@@ -12,17 +12,17 @@
 		image?: string;
 	}
 	let { posts, locale, locales }: { posts: Post[]; locale: string; locales: string[] } = $props();
-	const t = (k: Parameters<typeof blogText>[1]) => blogText(locale, k);
+	const bt = (k: Parameters<typeof blogText>[1]) => blogText(locale, k);
 	const others = $derived(BLOG_LOCALES.filter((l) => locales.includes(l.code)));
 </script>
 
-<Seo title={t('blogSeoTitle')} description={t('blogSeoDescription')} lang={locale} alternates={blogAlternates('https://fluly.io', locales)} />
+<Seo title={bt('blogSeoTitle')} description={bt('blogSeoDescription')} lang={locale} alternates={blogAlternates('https://fluly.io', locales)} />
 <div class="blog-header glow-purple">
     <div class="container">
-      <h1>{t('blogHeading')}</h1>
-      <p>{t('blogIntro')}</p>
+      <h1>{bt('blogHeading')}</h1>
+      <p>{bt('blogIntro')}</p>
       {#if others.length > 1}
-        <nav class="langs" aria-label={t('readIn')} data-testid="blog-languages">
+        <nav class="langs" aria-label={bt('readIn')} data-testid="blog-languages">
           {#each others as l (l.code)}
             <a href={blogPath(l.code)} hreflang={l.code} lang={l.code} aria-current={l.code === locale ? 'true' : undefined}>{l.name}</a>
           {/each}
@@ -35,7 +35,7 @@
     <div class="container">
       <div class="blog-grid">
         {#each posts as post (post.id)}
-          <BlogCard title={post.title} excerpt={post.excerpt} href={blogPath(locale, post.id)} date={post.date} image={post.image} dateLocale={blogLocale(locale).dateLocale} readLabel={t('readArticle')} />
+          <BlogCard title={post.title} excerpt={post.excerpt} href={blogPath(locale, post.id)} date={post.date} image={post.image} dateLocale={blogLocale(locale).dateLocale} readLabel={bt('readArticle')} />
         {/each}
       </div>
     </div>

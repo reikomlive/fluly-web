@@ -19,7 +19,7 @@
 		review: boolean;
 	}
 	let { post }: { post: Post } = $props();
-	const t = (k: Parameters<typeof blogText>[1]) => blogText(post.locale, k);
+	const bt = (k: Parameters<typeof blogText>[1]) => blogText(post.locale, k);
 	const formattedDate = $derived(new Date(post.date).toLocaleDateString(blogLocale(post.locale).dateLocale, { month: 'long', day: 'numeric', year: 'numeric' }));
 	const versions = $derived(BLOG_LOCALES.filter((l) => post.locales.includes(l.code)));
 </script>
@@ -37,15 +37,15 @@
 <article class="blog-post">
     <header class="post-header glow-purple">
       <div class="container post-container">
-        <a href={blogPath(post.locale)} class="back-link">&larr; {t('backToBlog')}</a>
+        <a href={blogPath(post.locale)} class="back-link">&larr; {bt('backToBlog')}</a>
         <time datetime={post.date}>{formattedDate}</time>
         <h1>{post.title}</h1>
         {#if post.lessons.length}
-          <a class="jump" href="#practice" data-testid="article-jump">{t('jumpToPractice')} <span aria-hidden="true">&darr;</span></a>
+          <a class="jump" href="#practice" data-testid="article-jump">{bt('jumpToPractice')} <span aria-hidden="true">&darr;</span></a>
         {/if}
         {#if versions.length > 1}
-          <nav class="langs" aria-label={t('readIn')} data-testid="article-languages">
-            <span>{t('readIn')}:</span>
+          <nav class="langs" aria-label={bt('readIn')} data-testid="article-languages">
+            <span>{bt('readIn')}:</span>
             {#each versions as l (l.code)}
               <a href={blogPath(l.code, post.id)} hreflang={l.code} lang={l.code} aria-current={l.code === post.locale ? 'true' : undefined}>{l.name}</a>
             {/each}
