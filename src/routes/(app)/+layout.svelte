@@ -4,6 +4,7 @@
 	// data-sveltekit-reload.
 	import type { Snippet } from 'svelte';
 	import { onMount } from 'svelte';
+	import { afterNavigate } from '$app/navigation';
 	import { page } from '$app/state';
 	import { loadReaderOnDemand } from '$lib/features/reader/lazy-reader';
 	import { nowPlaying } from '$lib/state/now-playing.svelte';
@@ -61,24 +62,24 @@
 		};
 	});
 
-	// The Learn navigation (sidebar on desktop, row on phones) is its own component, never in a page's first load. App
-	// screens fetch it right after mount; a lesson page waits for the reader's first move (pointer, wheel, scroll, key,
-	// touch), so the lesson keeps its JS budget. Its space is reserved from the first paint, so nothing shifts when it
-	// arrives. Leaving a lesson through it keeps the audio playing.
-	const showNav = true;
+	// Reading mode: a lesson page has no site header and no Learn navigation, only a small way back, so the text has the
+	// whole screen. The Learn navigation (sidebar on desktop, row on phones) is its own component, fetched on the first app
+	// screen, never on a lesson.
+	const reading = $derived(page.url.pathname.startsWith('/lesson/'));
 	let LearnNav = $state<typeof import('$lib/features/learn/LearnNav.svelte').default | null>(null);
-	onMount(() => {
-		const load = () => void import('$lib/features/learn/LearnNav.svelte').then((m) => (LearnNav = m.default));
-		if (!location.pathname.startsWith('/lesson/')) return load();
-		const events = ['pointermove', 'pointerdown', 'wheel', 'scroll', 'keydown', 'touchstart', 'focusin'] as const;
-		const fire = () => {
-			stop();
-			load();
-		};
-		const stop = () => events.forEach((e) => removeEventListener(e, fire, true));
-		events.forEach((e) => addEventListener(e, fire, { capture: true, passive: true }));
-		return stop;
+	$effect(() => {
+		if (!reading && !LearnNav) void import('$lib/features/learn/LearnNav.svelte').then((m) => (LearnNav = m.default));
 	});
+	// "Back" returns to the screen the lesson was opened from; a lesson opened directly goes to Home.
+	let openedInApp = false;
+	afterNavigate(({ from, to }) => {
+		if (to?.url.pathname.startsWith('/lesson/')) openedInApp = !!from && !from.url.pathname.startsWith('/lesson/');
+	});
+	function back(e: MouseEvent) {
+		if (!openedInApp || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+		e.preventDefault();
+		history.back();
+	}
 
 	// The bar's code loads only once audio has been handed over to it.
 	let NowPlayingBar = $state<typeof import('$lib/features/playback/NowPlayingBar.svelte').default | null>(null);
@@ -91,10 +92,19 @@
 </script>
 
 {#if update}<update.Prompt handle={update.handle} />{/if}
-<div class="shell">
-	<Header inApp current="learn" />
-	<div class="learn" class:has-nav={showNav}>
-		{#if showNav && LearnNav}<LearnNav />{:else if showNav}<div class="nav-space" aria-hidden="true"></div>{/if}
+<div class="shell" class:reading>
+	{#if reading}
+		<a class="exit" href="/home" onclick={back} aria-label="Back" data-testid="reader-exit">
+			<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+			<span class="brand">Fluly<span class="dot" aria-hidden="true"></span></span>
+		</a>
+	{:else}
+		<Header inApp current="learn" />
+	{/if}
+	<div class="learn" class:has-nav={!reading}>
+		{#if !reading}
+			{#if LearnNav}<LearnNav />{:else}<div class="nav-space" aria-hidden="true"></div>{/if}
+		{/if}
 		<main id="main" tabindex="-1">
 			{@render children()}
 		</main>
@@ -132,5 +142,64 @@
 	}
 	main:focus {
 		outline: none;
+	}
+	/* Reading mode: the only chrome is this link, at the top left of the page (it scrolls away with the title). */
+	.exit {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.35rem;
+		margin: var(--space-3) 0 0 var(--space-3);
+		padding: 0.4rem 0.85rem 0.4rem 0.5rem;
+		font-weight: 800;
+		font-size: 1rem;
+		color: var(--c-text);
+		text-decoration: none;
+		background: var(--c-surface);
+		border: 1px solid var(--c-border);
+		border-radius: 999px;
+		box-shadow: var(--c-shadow);
+		transition:
+			background var(--duration-fast) var(--ease-out),
+			transform var(--duration-fast) var(--ease-out);
+	}
+	.exit:hover {
+		background: var(--c-surface-elevated);
+		transform: translateX(-2px);
+	}
+	.exit:focus-visible {
+		outline: 2px solid var(--c-focus);
+		outline-offset: 2px;
+	}
+	.exit svg {
+		inline-size: 1.15rem;
+		block-size: 1.15rem;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 2.4;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+	:global([dir='rtl']) .exit svg {
+		transform: scaleX(-1);
+	}
+	.brand {
+		position: relative;
+		letter-spacing: -0.02em;
+	}
+	.dot {
+		position: absolute;
+		inset-block-start: 0.15rem;
+		inset-inline-end: -0.35rem;
+		inline-size: 0.32rem;
+		block-size: 0.32rem;
+		background: var(--c-gold-bright);
+		border-radius: 50%;
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.exit,
+		.exit:hover {
+			transition: none;
+			transform: none;
+		}
 	}
 </style>

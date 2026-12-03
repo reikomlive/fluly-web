@@ -21,8 +21,8 @@ test.describe('global now-playing bar', () => {
 		await page.getByTestId('play').click();
 		await expect(page.getByTestId('play')).toHaveAccessibleName('Pause');
 		await expect(page.getByTestId('now-playing')).toHaveCount(0); // the lesson's own bar is showing
-		await page.getByTestId('tab-library').click(); // client-side navigation
-		await expect(page).toHaveURL(/\/library$/);
+		await page.getByTestId('reader-exit').click(); // reading mode's way back: client-side navigation to Home
+		await expect(page).toHaveURL(/\/home$/);
 		expect(await page.evaluate(() => (window as any).__noReload)).toBe('same-document');
 		const bar = page.getByTestId('now-playing');
 		await expect(bar).toBeVisible();
@@ -45,7 +45,7 @@ test.describe('global now-playing bar', () => {
 		await page.evaluate(() => ((window as any).__noReload = 1));
 		await page.getByTestId('play').click();
 		await expect(page.locator('p[aria-current="true"]')).toHaveAttribute('data-i', '0');
-		await page.getByTestId('tab-library').click();
+		await page.getByTestId('reader-exit').click();
 		await expect(page.getByTestId('now-playing')).toBeVisible();
 		await page.getByTestId('np-title').click();
 		await expect(page).toHaveURL(/\/lesson\/fx_audio_en$/);
@@ -63,7 +63,7 @@ test.describe('global now-playing bar', () => {
 		await page.goto('/lesson/fx_audio_en');
 		await ready(page);
 		await page.getByTestId('play').click();
-		await page.getByTestId('tab-home').click();
+		await page.getByTestId('reader-exit').click();
 		await expect.poll(() => timeOf(page), { timeout: 8000 }).toBeGreaterThanOrEqual(2); // resume is only saved past 1 s
 		await page.getByTestId('np-close').click();
 		await expect(page.getByTestId('now-playing')).toHaveCount(0);
@@ -76,7 +76,7 @@ test.describe('global now-playing bar', () => {
 		await seedFake(page, guestSeed);
 		await page.goto('/lesson/fx_story_en');
 		await ready(page);
-		await page.getByTestId('tab-library').click();
+		await page.getByTestId('reader-exit').click();
 		await expect(page.getByTestId('now-playing')).toHaveCount(0); // nothing was playing
 	});
 
@@ -94,7 +94,7 @@ test.describe('global now-playing bar', () => {
 		await ready(page);
 		await page.getByTestId('play').click();
 		await expect(page.getByTestId('play')).toHaveAccessibleName('Pause');
-		await page.getByTestId('tab-home').click();
+		await page.getByTestId('reader-exit').click();
 		await expect(page.getByTestId('now-playing')).toBeVisible();
 		await page.getByTestId('lesson-card').first().click();
 		await expect(page).toHaveURL(/\/lesson\/fx_audio_2$/);

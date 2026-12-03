@@ -245,7 +245,8 @@
 		textEl = document.getElementById('lesson-text');
 		// The bar grows a row when there is a seek slider: the card, the toast and the end of the text keep clear of it.
 		const root = document.documentElement;
-		const sizeBar = () => root.style.setProperty('--lesson-bar-h', `${barEl.offsetHeight}px`);
+		// The bar floats 0.75rem above the bottom edge: content clears the bar and that gap.
+		const sizeBar = () => root.style.setProperty('--lesson-bar-h', `${barEl.offsetHeight + 12}px`);
 		const barObserver = new ResizeObserver(sizeBar);
 		barObserver.observe(barEl);
 		sizeBar();
@@ -399,14 +400,18 @@
 			{#if pb.failed}<span role="status">{t('Playback is not available for this lesson.')}</span>{/if}
 		{/if}
 	</div>
-	<div class="group">
+	<div class="group keys">
 		<Button variant="quiet" onclick={() => (helpOpen = true)} aria-label={t('Keyboard shortcuts')}><Icon name="keyboard" /></Button>
-		{#if session.status === 'signed-in'}
-			<Button variant="quiet" onclick={() => session.signOut()}>{t('Sign out')}</Button>
-		{:else if session.status === 'guest'}
-			<Button onclick={openSignIn} data-testid="sign-in">{t('Sign in')}</Button>
-		{/if}
 	</div>
+</nav>
+
+<!-- Reading mode keeps the account at the top right of the page, opposite the way back; it scrolls away with the title. -->
+<nav class="account" aria-label={t('Account')}>
+	{#if session.status === 'signed-in'}
+		<Button variant="quiet" onclick={() => session.signOut()}>{t('Sign out')}</Button>
+	{:else if session.status === 'guest'}
+		<Button onclick={openSignIn} data-testid="sign-in">{t('Sign in')}</Button>
+	{/if}
 </nav>
 
 <section class="finish" aria-labelledby="finish-h" data-testid="finish" data-complete={reader.completed}>
@@ -510,67 +515,136 @@
 			animation: none;
 		}
 	}
+	/* A compact floating bar, as wide as the reading column. */
 	.bar {
 		position: fixed;
 		inset-inline: 0;
-		inset-block-end: 0;
+		inset-block-end: calc(0.75rem + env(safe-area-inset-bottom, 0px));
 		z-index: 20;
+		box-sizing: border-box;
+		inline-size: min(var(--measure), calc(100% - 1rem));
+		margin-inline: auto;
 		display: flex;
 		flex-wrap: wrap;
-		gap: var(--space-2);
+		gap: 0.25rem var(--space-2);
 		align-items: center;
 		justify-content: space-between;
-		padding: var(--space-2) var(--space-4);
-		padding-block-end: calc(var(--space-2) + env(safe-area-inset-bottom, 0px));
-		background: color-mix(in srgb, var(--c-surface-elevated) 88%, transparent);
-		backdrop-filter: blur(14px);
-		border-block-start: 1px solid var(--c-border);
-		box-shadow: 0 -4px 20px rgba(10, 8, 30, 0.14);
+		padding: 0.4rem 0.55rem;
+		background: color-mix(in srgb, var(--c-surface-elevated) 90%, transparent);
+		backdrop-filter: blur(16px) saturate(1.4);
+		border: 1px solid var(--c-border);
+		border-radius: 1.25rem;
+		box-shadow:
+			0 10px 30px rgba(10, 8, 30, 0.16),
+			0 2px 6px rgba(10, 8, 30, 0.08);
+	}
+	.bar :global(.btn) {
+		min-block-size: 2.375rem;
+		min-inline-size: 2.375rem;
+		padding-inline: 0.55rem;
+		font-size: 0.875rem;
+		border-radius: 0.8rem;
+	}
+	.bar :global(.btn.primary) {
+		padding-inline: 0.75rem 1rem;
+		border-radius: 999px;
+	}
+	.bar :global(svg) {
+		inline-size: 1.15rem;
+		block-size: 1.15rem;
 	}
 	.group {
 		display: flex;
 		flex-wrap: wrap;
-		gap: var(--space-2);
+		gap: 0.25rem;
 		align-items: center;
 	}
 	.rate {
-		min-block-size: 2.75rem;
+		min-block-size: 2.125rem;
+		padding-inline: 0.45rem;
 		font: inherit;
+		font-size: 0.8125rem;
+		font-weight: 700;
+		font-variant-numeric: tabular-nums;
 		color: inherit;
 		background: var(--c-surface);
 		border: 1px solid var(--c-border);
-		border-radius: var(--radius);
+		border-radius: 0.7rem;
+		cursor: pointer;
 	}
 	.mode {
 		display: inline-flex;
-		gap: var(--space-1);
+		gap: 0.35rem;
 		align-items: center;
-		min-block-size: 2.75rem;
+		min-block-size: 2.125rem;
+		padding-inline: 0.5rem;
+		font-size: 0.8125rem;
+		font-weight: 600;
+		border-radius: 0.7rem;
+		cursor: pointer;
+	}
+	.mode:hover {
+		background: var(--c-accent-soft);
+	}
+	.mode input {
+		accent-color: var(--c-accent);
 	}
 	.time {
+		min-inline-size: 2.6rem;
 		color: var(--c-muted);
-		font-size: 0.8125rem;
+		font-size: 0.75rem;
+		font-weight: 600;
 		font-variant-numeric: tabular-nums;
+		text-align: center;
 	}
 	.seek {
 		display: flex;
 		flex: 1 0 100%;
-		gap: var(--space-2);
+		gap: 0.25rem;
 		align-items: center;
 		min-inline-size: 0;
+		padding-block-end: 0.15rem;
+		border-block-end: 1px solid var(--c-border);
 	}
 	.slider {
 		flex: 1;
 		min-inline-size: 0;
-		block-size: 2.75rem;
+		block-size: 1.75rem;
 		margin: 0;
 		cursor: pointer;
 		accent-color: var(--c-accent);
 	}
-	.seek :global(.jump) {
-		min-inline-size: 2.75rem;
-		font-size: 0.8125rem;
+	.seek :global(.btn.jump) {
+		min-block-size: 2rem;
+		min-inline-size: 2.25rem;
+		padding-inline: 0.35rem;
+		font-size: 0.75rem;
 		font-variant-numeric: tabular-nums;
+	}
+	.account {
+		position: absolute;
+		inset-block-start: var(--space-3);
+		inset-inline-end: var(--space-3);
+		z-index: 5;
+	}
+	.account :global(.btn) {
+		min-block-size: 2.375rem;
+		padding-inline: 0.85rem;
+		font-size: 0.875rem;
+		border-radius: 999px;
+		background: var(--c-surface);
+		border-color: var(--c-border);
+		box-shadow: var(--c-shadow);
+	}
+	@media (max-width: 480px) {
+		/* Phones: no keyboard, and the bar stays on one line. */
+		.keys {
+			display: none;
+		}
+		.bar :global(.btn) {
+			min-inline-size: 2.25rem;
+			padding-inline: 0.45rem;
+		}
 	}
 	@media (max-width: 480px) {
 		.label {
