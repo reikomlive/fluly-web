@@ -84,6 +84,10 @@
 	:global(:root:has([data-testid='now-playing'])) .floating {
 		inset-block-end: calc(5.5rem + env(safe-area-inset-bottom));
 	}
+	/* The daily reminder takes the bottom of the screen: the pill steps aside until it is closed (Library keeps its button). */
+	:global(:root:has([data-testid='daily-reminder'], [data-testid='rem-hint'])) .floating {
+		display: none;
+	}
 	@media (min-width: 769px) {
 		/* Centred on the content column, not on the window (the sidebar takes the left). */
 		.floating {

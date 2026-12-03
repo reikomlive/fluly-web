@@ -217,6 +217,10 @@
 		display: flex;
 		gap: var(--space-2);
 	}
+	.row :global(button) {
+		flex: none;
+		white-space: nowrap;
+	}
 	input[type='url'],
 	input[type='text'],
 	textarea {

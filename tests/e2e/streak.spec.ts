@@ -16,7 +16,7 @@ const lsList = async (page: Page, k: string) => JSON.parse((await ls(page, k)) ?
 
 async function finishSession(page: Page) {
 	await page.goto('/vocabulary');
-	await page.getByTestId('start-review').click();
+	await expect(page.getByTestId('review-card')).toBeVisible(); // the session starts by itself when cards are due
 	for (let i = 0; i < 3; i++) {
 		const w = (await page.getByTestId('review-word').innerText()).trim();
 		await page.getByRole('button', { name: new RegExp(`^${(VOCAB as Record<string, { translation: string }>)[w].translation}$`) }).click();

@@ -32,12 +32,43 @@ async function answerCorrectly(page: Page) {
 	return w;
 }
 
+async function stubSpeech(page: Page): Promise<void> {
+	await page.addInitScript(() => {
+		const spoken: string[] = [];
+		(window as unknown as { __spoken: string[] }).__spoken = spoken;
+		class U {
+			text: string;
+			lang = '';
+			rate = 1;
+			onend: (() => void) | null = null;
+			onerror: (() => void) | null = null;
+			constructor(t: string) {
+				this.text = t;
+			}
+		}
+		(window as unknown as { SpeechSynthesisUtterance: unknown }).SpeechSynthesisUtterance = U;
+		Object.defineProperty(window, 'speechSynthesis', {
+			value: {
+				speak(u: U) {
+					spoken.push(u.text);
+					setTimeout(() => u.onend?.(), 20);
+				},
+				cancel() {},
+				getVoices: () => []
+			}
+		});
+	});
+}
+const spoken = (page: Page) => page.evaluate(() => (window as unknown as { __spoken: string[] }).__spoken);
+
 test.describe('/vocabulary', () => {
 	test('guests are asked to sign in', async ({ page }) => {
 		await seedFake(page, { sessionUid: null, users: {} });
 		await page.addInitScript(() => localStorage.setItem('flutter.guest_language_code', '"fr"'));
 		await page.goto('/vocabulary');
-		await expect(page.getByTestId('vocab-guest')).toBeVisible();
+		await expect(page.getByTestId('vocab-guest')).toContainText('Build a vocabulary that follows you');
+		await page.getByTestId('vocab-signin').click();
+		await expect(page.getByRole('dialog')).toBeVisible();
 	});
 
 	test('counts follow Flutter\'s eligibility: language, usable translation, not suspended, due', async ({ page }) => {
@@ -51,7 +82,7 @@ test.describe('/vocabulary', () => {
 	test('a review writes the full Flutter document to the stored doc id, with the SRS fields', async ({ page }) => {
 		await seedFake(page, seed());
 		await page.goto('/vocabulary');
-		await page.getByTestId('start-review').click();
+		await expect(page.getByTestId('review-card')).toBeVisible(); // the session starts by itself when cards are due
 		const w = await answerCorrectly(page);
 		await expect(page.getByTestId('feedback')).toHaveText('Correct!');
 		await expect.poll(async () => (await fake(page)).vocabSets.filter((s: any) => s.id === w).length).toBe(1);
@@ -80,7 +111,7 @@ test.describe('/vocabulary', () => {
 		// Flutter's updateVocabulary would write to "chat" here and leave "Chat!x" behind as a duplicate.
 		await seedFake(page, seed({ vocab: { u1: { 'Chat!x': word('Chat', 'cat'), merci: word('merci', 'thank you'), chien: word('chien', 'dog'), eau: word('eau', 'water') } } }));
 		await page.goto('/vocabulary');
-		await page.getByTestId('start-review').click();
+		await expect(page.getByTestId('review-card')).toBeVisible(); // the session starts by itself when cards are due
 		for (let i = 0; i < 4; i++) {
 			const w = (await page.getByTestId('review-word').innerText()).trim();
 			const tr: Record<string, string> = { Chat: 'cat', merci: 'thank you', chien: 'dog', eau: 'water' };
@@ -97,7 +128,7 @@ test.describe('/vocabulary', () => {
 	test('a wrong answer is rated Again: lapse counted, due again in 10 minutes', async ({ page }) => {
 		await seedFake(page, seed());
 		await page.goto('/vocabulary');
-		await page.getByTestId('start-review').click();
+		await expect(page.getByTestId('review-card')).toBeVisible(); // the session starts by itself when cards are due
 		const w = (await page.getByTestId('review-word').innerText()).trim();
 		const right = translationOf(w);
 		const wrongBtn = page.locator('[data-testid^="opt-"]').filter({ hasNotText: right }).first();
@@ -115,7 +146,7 @@ test.describe('/vocabulary', () => {
 		await page.addInitScript(() => localStorage.setItem('flutter.vocabulary_review_daily_limit_v2', '5'));
 		await page.goto('/vocabulary');
 		await expect(page.getByTestId('daily-limit')).toHaveValue('5');
-		await page.getByTestId('start-review').click();
+		await expect(page.getByTestId('review-card')).toBeVisible(); // the session starts by itself when cards are due
 		for (let i = 0; i < 5; i++) {
 			await answerCorrectly(page);
 			await expect(page.getByTestId('feedback')).toHaveText('Correct!');
@@ -159,6 +190,7 @@ test.describe('/vocabulary', () => {
 		await expect(page.getByTestId('words-list').locator('li')).toHaveCount(1);
 		await page.getByTestId('words-filter').selectOption('all');
 		await page.getByTestId('words-search').fill('chien');
+		await page.getByTestId('word-details').locator('summary').click();
 		await page.getByTestId('delete-word').click();
 		expect((await fake(page)).vocabDeletes).toEqual([]); // nothing until confirmed
 		await page.getByTestId('confirm-delete').click();
@@ -171,20 +203,107 @@ test.describe('/vocabulary', () => {
 		await page.goto('/vocabulary');
 		await page.getByTestId('daily-limit').selectOption('20');
 		expect(await page.evaluate(() => JSON.parse(localStorage.getItem('flutter.vocabulary_review_daily_limit_v2') ?? 'null'))).toBe(20);
-		await page.getByTestId('start-review').click();
+		await expect(page.getByTestId('review-card')).toBeVisible(); // the session starts by itself when cards are due
 		await page.keyboard.press('1');
 		await expect(page.getByTestId('feedback')).not.toHaveText('');
+	});
+
+	test('the card shows "From your lesson" with its sentence; without lesson audio the sentence is spoken', async ({ page }) => {
+		await stubSpeech(page);
+		await seedFake(page, seed({ vocab: { u1: { chat: word('chat', 'cat', { sentenceContext: 'Le chat dort sur le lit.' }) } } }));
+		await page.goto('/vocabulary');
+		await expect(page.getByTestId('review-context')).toContainText('FROM YOUR LESSON');
+		await expect(page.getByTestId('review-context')).toContainText('Le chat dort sur le lit.');
+		await page.getByTestId('review-context-play').click();
+		await expect.poll(() => spoken(page)).toContain('Le chat dort sur le lit.');
+		await page.getByTestId('review-speak').click();
+		await expect.poll(() => spoken(page)).toContain('chat');
+	});
+
+	test('with lesson audio and a timestamp, the clip plays from that point', async ({ page }) => {
+		await page.addInitScript(() => {
+			const plays: Array<{ src: string; at: number }> = [];
+			(window as any).__plays = plays;
+			HTMLMediaElement.prototype.play = function (this: HTMLMediaElement) {
+				plays.push({ src: this.src, at: this.currentTime });
+				return Promise.resolve();
+			};
+		});
+		await page.route('https://media.example/**', (r) => r.fulfill({ status: 200, contentType: 'audio/mpeg', body: '' }));
+		await seedFake(page, seed({ vocab: { u1: { chat: word('chat', 'cat', { sentenceContext: 'Le chat dort.', sourceAudioUrl: 'https://media.example/l.mp3', timestamp: 12.5, audioEnd: 15 }) } } }));
+		await page.goto('/vocabulary');
+		await page.getByTestId('review-context-play').click();
+		await expect.poll(() => page.evaluate(() => (window as any).__plays)).toEqual([{ src: 'https://media.example/l.mp3', at: 12.5 }]);
+	});
+
+	test('each answer records mastery evidence like MasteryService.record', async ({ page }) => {
+		await seedFake(page, seed({ vocab: { u1: { chat: word('chat', 'cat'), chien: word('chien', 'dog') } } }));
+		await page.goto('/vocabulary');
+		const w = await answerCorrectly(page);
+		await expect.poll(async () => (await fake(page)).masteryEvidence.length).toBe(1);
+		const ev = (await fake(page)).masteryEvidence[0];
+		expect(ev.uid).toBe('u1');
+		expect(ev.data).toMatchObject({ language: 'fr', ability: 'recognitionVocabulary', score: 1, reliability: 0.85, source: 'vocabulary_recognition', sourceId: w, taskId: 'recall_everyday_words' });
+		expect(ev.data.description).toBe(`Completed recognition review for “${w}”`);
+		expect(ev.data.metadata).toMatchObject({ rating: expect.any(Number), lapses: 0 });
+	});
+
+	test('after a session, "Practise again" runs the same cards even though none is due', async ({ page }) => {
+		await seedFake(page, seed({ vocab: { u1: { chat: word('chat', 'cat'), chien: word('chien', 'dog') } } }));
+		await page.goto('/vocabulary');
+		for (let i = 0; i < 2; i++) {
+			await answerCorrectly(page);
+			await page.waitForTimeout(1100);
+		}
+		await expect(page.getByTestId('session-complete')).toBeVisible();
+		await expect(page.getByTestId('stat-due')).toHaveText('0');
+		await page.getByTestId('practise-again').click();
+		await expect(page.getByTestId('review-card')).toBeVisible();
+	});
+
+	test('nothing due: "You are caught up", no session; Start review is not needed', async ({ page }) => {
+		await seedFake(page, seed({ vocab: { u1: { futur: word('futur', 'future', { dueAt: future }) } } }));
+		await page.goto('/vocabulary');
+		await expect(page.getByTestId('all-caught-up')).toContainText('You are caught up');
+		await expect(page.getByTestId('review-card')).toHaveCount(0);
+	});
+
+	test('word rows: status, context, times seen, memory line, paused reason', async ({ page }) => {
+		await seedFake(page, seed({ vocab: { u1: { chat: word('chat', 'cat', { sentenceContext: 'Le chat dort.', timesEncountered: 4, stability: 3.25, difficulty: 6 }), pause: VOCAB.pause } } }));
+		await page.goto('/vocabulary');
+		await page.getByTestId('tab-words').click();
+		const chat = page.getByTestId('word-row').filter({ hasText: 'chat' });
+		await expect(chat.getByRole('img', { name: 'Status 2' })).toBeVisible();
+		await chat.locator('summary').click();
+		await expect(chat).toContainText('CONTEXT');
+		await expect(chat).toContainText('Le chat dort.');
+		await expect(chat).toContainText('Seen 4 times');
+		await expect(chat.getByTestId('word-meta')).toHaveText('Memory 3.3d · Difficulty 6.0/10 · Due now');
+		const paused = page.getByTestId('word-row').filter({ hasText: 'pause' });
+		await paused.locator('summary').click();
+		await expect(paused.getByTestId('word-meta')).toHaveText('Paused: needs fresh lesson context');
+	});
+
+	test('phone: the stat tiles, the review card and the words fit at 360px', async ({ page }) => {
+		await seedFake(page, seed());
+		await page.setViewportSize({ width: 360, height: 740 });
+		await page.goto('/vocabulary');
+		await expect(page.getByTestId('review-card')).toBeVisible();
+		expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+		await page.getByTestId('tab-words').click();
+		expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 	});
 
 	test('accessibility: axe finds no WCAG A/AA violations (review card and words list)', async ({ page }) => {
 		const { default: AxeBuilder } = await import('@axe-core/playwright');
 		await seedFake(page, seed());
 		await page.goto('/vocabulary');
-		await page.getByTestId('start-review').click();
+		await expect(page.getByTestId('review-card')).toBeVisible(); // the session starts by itself when cards are due
 		await expect(page.getByTestId('review-card')).toBeVisible();
 		let r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
 		expect(r.violations.map((v) => `${v.id} ${v.nodes.map((n) => n.target).join(' ')}`)).toEqual([]);
 		await page.getByTestId('tab-words').click();
+		await page.getByTestId('word-details').first().locator('summary').click();
 		r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
 		expect(r.violations.map((v) => `${v.id} ${v.nodes.map((n) => n.target).join(' ')}`)).toEqual([]);
 	});
