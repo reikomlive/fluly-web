@@ -209,6 +209,7 @@
 			{/if}
 			{#if learner && !learner.signedIn}
 				<aside class="banner" data-testid="guest-banner">
+					<span class="bi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 9.5a4.25 4.25 0 0 1-.5 8.5H7z" /><path d="M12 15.5v-5m-2.2 2.2L12 10.5l2.2 2.2" /></svg></span>
 					<p>{t('Sign in to keep your words and progress on every device.')}</p>
 					<Button variant="primary" onclick={() => (signInOpen = true)}>{t('Sign in')}</Button>
 				</aside>
@@ -403,15 +404,22 @@
 	h2 {
 		margin: 0;
 	}
+	/* One bar: Filters at the start, the guest card filling the rest of the row at the same height. */
 	.toolbar {
 		display: flex;
 		flex-wrap: wrap;
-		gap: var(--space-3) var(--space-4);
-		align-items: center;
-		justify-content: space-between;
+		gap: var(--space-3);
+		align-items: stretch;
 	}
 	.toolbar .filterbar {
+		display: flex;
 		flex: none;
+		gap: var(--space-2);
+	}
+	.toolbar .filterbar :global(.btn) {
+		block-size: 100%;
+		padding-inline: 1.1rem;
+		border-radius: 999px;
 	}
 	.fi {
 		inline-size: 1.1rem;
@@ -421,37 +429,60 @@
 		stroke-width: 2.2;
 		stroke-linecap: round;
 	}
-	/* A compact card at the end of the row; on narrow screens it takes the full width under Filters. */
 	.banner {
 		display: flex;
-		flex: 0 1 34rem;
+		flex: 1 1 26rem;
 		gap: var(--space-3);
 		align-items: center;
-		justify-content: space-between;
-		margin-inline-start: auto;
-		padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
-		background: linear-gradient(135deg, var(--c-accent-soft), var(--c-gold-soft));
-		border: 1px solid var(--c-border-strong);
-		border-radius: var(--radius-lg);
-		box-shadow: var(--c-shadow);
+		min-inline-size: 0;
+		padding: 0.3rem 0.3rem 0.3rem 0.45rem;
+		background: linear-gradient(100deg, var(--c-accent-soft), color-mix(in srgb, var(--c-gold-soft) 70%, var(--c-surface)));
+		border: 1px solid var(--c-border);
+		border-radius: 999px;
+	}
+	.bi {
+		display: grid;
+		flex: none;
+		place-items: center;
+		inline-size: 2.1rem;
+		block-size: 2.1rem;
+		color: var(--c-accent);
+		background: var(--c-surface);
+		border-radius: 50%;
+	}
+	.bi svg {
+		inline-size: 1.15rem;
+		block-size: 1.15rem;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 2;
+		stroke-linecap: round;
+		stroke-linejoin: round;
 	}
 	.banner p {
+		flex: 1;
 		margin: 0;
 		font-size: 0.9rem;
 		font-weight: 500;
 		line-height: 1.35;
+		color: var(--c-text);
 	}
 	.banner :global(.btn) {
 		flex: none;
+		border-radius: 999px;
 	}
 	/* Phones: only the Sign in button, at the end of the Filters row. */
 	@media (max-width: 40rem) {
 		.banner {
 			flex: none;
+			margin-inline-start: auto;
 			padding: 0;
 			background: none;
 			border: 0;
 			box-shadow: none;
+		}
+		.bi {
+			display: none;
 		}
 		.banner p {
 			position: absolute;
