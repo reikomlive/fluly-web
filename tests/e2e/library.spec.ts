@@ -26,13 +26,13 @@ const guest = (page: Page) =>
 		localStorage.setItem('flutter.guest_level_fr', '"A1"');
 	});
 
-test.describe('/library', () => {
+test.describe('/home/browse (every lesson, reached from Home)', () => {
 	test('pages load on demand: the first page only, then "Load more" moves focus to the first new card', async ({ page }) => {
 		const requested: string[] = [];
 		await seedFake(page, { sessionUid: null, users: {} });
 		await guest(page);
 		await mockCatalog(page, requested);
-		await page.goto('/library');
+		await page.goto('/home/browse');
 		await page.getByTestId('type-stories').click();
 		await expect(page.getByTestId('lesson-card')).toHaveCount(50);
 		await expect(page.getByTestId('shown')).toHaveText('50 / 70');
@@ -50,7 +50,7 @@ test.describe('/library', () => {
 		await seedFake(page, { sessionUid: null, users: {} });
 		await guest(page);
 		await mockCatalog(page, []);
-		await page.goto('/library');
+		await page.goto('/home/browse');
 		await expect(page.getByTestId('lesson-card')).toHaveCount(2);
 		await expect(page.getByTestId('type-guided')).toHaveAttribute('aria-selected', 'true');
 		await page.getByTestId('type-stories').click();
@@ -72,7 +72,7 @@ test.describe('/library', () => {
 		await seedFake(page, { sessionUid: null, users: {}, lessons });
 		await guest(page);
 		await mockCatalog(page, []);
-		await page.goto('/library');
+		await page.goto('/home/browse');
 		await page.getByTestId('type-community').click();
 		await expect(page.getByTestId('lesson-card')).toHaveCount(50);
 		await page.getByTestId('load-more').click();
@@ -94,14 +94,27 @@ test.describe('/library', () => {
 		await expect(page.getByTestId('playlists')).not.toContainText('Spanish stuff');
 	});
 
-	test('accessibility: axe finds no WCAG A/AA violations on /library', async ({ page }) => {
+	test('accessibility: axe finds no WCAG A/AA violations on /home/browse', async ({ page }) => {
 		const { default: AxeBuilder } = await import('@axe-core/playwright');
 		await seedFake(page, { sessionUid: null, users: {} });
 		await guest(page);
 		await mockCatalog(page, []);
-		await page.goto('/library');
+		await page.goto('/home/browse');
 		await expect(page.getByTestId('lesson-card').first()).toBeVisible();
 		const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
 		expect(r.violations.map((v) => `${v.id} ${v.nodes.map((n) => n.target).join(' ')}`)).toEqual([]);
+	});
+
+	test('?type= opens that type (the "See all" on a Home row), and the back link returns Home', async ({ page }) => {
+		await seedFake(page, { sessionUid: null, users: {} });
+		await guest(page);
+		await mockCatalog(page, []);
+		await page.goto('/home/browse?type=stories');
+		await expect(page.getByTestId('type-stories')).toHaveAttribute('aria-selected', 'true');
+		await expect(page.getByTestId('lesson-card').first()).toContainText('Lesson story_01');
+		await expect(page.getByTestId('tab-home')).toHaveAttribute('aria-current', 'page');
+		await page.getByTestId('browse-back').click();
+		await expect(page).toHaveURL(/\/home$/);
+		await expect(page.getByTestId('see-all-stories')).toHaveAttribute('href', '/home/browse?type=stories');
 	});
 });

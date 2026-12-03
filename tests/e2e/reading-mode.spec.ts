@@ -22,11 +22,11 @@ test.describe('reading mode', () => {
 	test('Back returns to the screen the lesson was opened from', async ({ page }) => {
 		await seedFake(page, { sessionUid: null, users: {} });
 		await page.addInitScript(() => localStorage.setItem('flutter.guest_language_code', '"fr"'));
-		await page.goto('/library');
+		await page.goto('/home/browse?type=stories');
 		await page.getByTestId('lesson-card').first().click();
 		await expect(page).toHaveURL(/\/lesson\//);
 		await page.getByTestId('reader-exit').click();
-		await expect(page).toHaveURL(/\/library$/);
+		await expect(page).toHaveURL(/\/home\/browse\?type=stories$/);
 	});
 
 	test('the control bar floats at the width of the reading column, on desktop and phone', async ({ page }) => {
@@ -161,9 +161,9 @@ test('the player bar minimizes to a round button in the bottom start corner, and
 	const restore = page.getByTestId('bar-restore');
 	await expect(restore).toBeFocused();
 	await expect(page.getByTestId('play')).toHaveCount(0);
-	const box = (await restore.boundingBox())!;
-	expect(box.x).toBeLessThan(20);
-	expect(box.y + box.height).toBeGreaterThan(700 - 30);
+	// measured once its short pop-in animation has finished
+	await expect.poll(async () => (await restore.boundingBox())!.x).toBeLessThan(20);
+	await expect.poll(async () => { const b = (await restore.boundingBox())!; return b.y + b.height; }).toBeGreaterThan(700 - 30);
 	await page.reload(); // the choice is kept
 	await ready(page);
 	await expect(page.getByTestId('bar-restore')).toBeVisible();

@@ -176,7 +176,7 @@
 			<section aria-label={t('Search library')} data-testid="search-results">
 				{#if found.length === 0}<p class="status" data-testid="search-none">{t('No lessons here yet.')}</p>{/if}
 				<div class="grid">{#each found.slice(0, 60) as c (c.id)}<LessonCardTile card={c} />{/each}</div>
-				<p><a href="/library">{t('Browse the whole library')}</a></p>
+				<p><a href="/home/browse">{t('Browse all lessons')}</a></p>
 			</section>
 		{:else if isFiltering(filters)}
 			<section aria-label={t('Filters')} data-testid="hf-results">
@@ -187,7 +187,7 @@
 					</div>
 				{/if}
 				<div class="grid">{#each filtered.slice(0, 60) as c (c.id)}<LessonCardTile card={c} />{/each}</div>
-				<p><a href="/library">{t('Browse the whole library')}</a></p>
+				<p><a href="/home/browse">{t('Browse all lessons')}</a></p>
 			</section>
 		{:else}
 		{#if learner}
@@ -205,7 +205,10 @@
 		{/if}
 		{#each rows as r (r.id)}
 			<section aria-label={r.title}>
-				<h2>{r.title}</h2>
+				<div class="row-head">
+					<h2>{r.title}</h2>
+					<a class="see-all" href={`/home/browse?type=${r.id}`} data-testid={`see-all-${r.id}`}>{t('See all')}<span class="vh"> {r.title}</span></a>
+				</div>
 				<div class="grid" data-testid={`row-${r.id}`}>{#each r.items as c (c.id)}<LessonCardTile card={c} />{/each}</div>
 			</section>
 		{/each}
@@ -217,7 +220,7 @@
 				<div class="grid" data-testid="row-community">{#each community as c (c.id)}<LessonCardTile card={c} />{/each}</div>
 			</section>
 		{/if}
-		<p><a href="/library" data-testid="see-library">{t('Browse the whole library')}</a></p>
+		<p><a href="/home/browse" data-testid="see-library">{t('Browse all lessons')}</a></p>
 		{/if}
 	{/if}
 </section>
@@ -241,6 +244,22 @@
 {#if signInOpen}<SignInDialog onclose={() => (signInOpen = false)} />{/if}
 
 <style>
+	.row-head {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: var(--space-3);
+	}
+	.see-all {
+		flex: none;
+		font-size: 0.875rem;
+		font-weight: 700;
+		color: var(--c-accent);
+		text-decoration: none;
+	}
+	.see-all:hover {
+		text-decoration: underline;
+	}
 	.filterbar,
 	.end {
 		display: flex;

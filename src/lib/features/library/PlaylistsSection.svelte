@@ -7,7 +7,7 @@
 	import Button from '$lib/ui/Button.svelte';
 	import Modal from '$lib/ui/Modal.svelte';
 
-	let { uid, language }: { uid: string; language: string } = $props();
+	let { uid, language, count = $bindable(-1) }: { uid: string; language: string; count?: number } = $props();
 	const t = i18n.t;
 
 	let playlists = $state<PlaylistSummary[]>([]);
@@ -23,7 +23,7 @@
 		let off = () => {};
 		let cancelled = false;
 		void getBackend().then((b) => {
-			if (!cancelled) off = b.watchPlaylists(uid, language, (list) => (playlists = list), () => (playlists = []));
+			if (!cancelled) off = b.watchPlaylists(uid, language, (list) => ((playlists = list), (count = list.length)), () => ((playlists = []), (count = 0)));
 		});
 		return () => {
 			cancelled = true;

@@ -18,7 +18,7 @@ const own = (id: string, over: Record<string, unknown> = {}) => ({
 });
 
 test.describe('My Library: own lessons', () => {
-	test('shows Imported, Saved Stories and Favorite Videos above the catalog, for this language only', async ({ page }) => {
+	test('shows only Imported, Saved Stories and Favorite Videos for this language: no catalog lessons', async ({ page }) => {
 		await mockCatalog(page);
 		await seedFake(page, {
 			sessionUid: 'u1',
@@ -39,7 +39,8 @@ test.describe('My Library: own lessons', () => {
 		await expect(page.getByTestId('own-videos').getByTestId('lesson-card')).toHaveText(/Mine vid/);
 		await expect(page.getByText('Mine other')).toHaveCount(0);
 		await expect(page.getByText('Mine theirs')).toHaveCount(0);
-		await expect(page.getByTestId('library-list').getByTestId('lesson-card')).toHaveCount(1); // the catalog is still below
+		await expect(page.getByText('Lesson course_1')).toHaveCount(0); // discovery is on Home, not in the Library
+		await expect(page.getByTestId('type-guided')).toHaveCount(0);
 		const a11y = await new AxeBuilder({ page }).analyze();
 		expect(a11y.violations).toEqual([]);
 	});
@@ -66,12 +67,12 @@ test.describe('My Library: own lessons', () => {
 		await expect(page.getByText('Le chat dort.').first()).toBeVisible();
 	});
 
-	test('a failed read shows a message and the catalog still works; no section is shown while there is nothing', async ({ page }) => {
+	test('a failed read shows a message and no empty state', async ({ page }) => {
 		await mockCatalog(page);
 		await seedFake(page, { sessionUid: 'u1', users: { u1: { email: 'a@b.c', profile } }, ownLessonsFail: true });
 		await page.goto('/library');
 		await expect(page.getByTestId('own-failed')).toBeVisible();
-		await expect(page.getByTestId('library-list').getByTestId('lesson-card')).toHaveCount(1);
+		await expect(page.getByTestId('library-empty')).toHaveCount(0);
 	});
 
 	test('guests get a sign-in card that opens the sign-in dialog', async ({ page }) => {
@@ -92,5 +93,23 @@ test.describe('My Library: own lessons', () => {
 		await page.goto('/library');
 		await expect(page.getByTestId('own-imported')).toBeVisible();
 		expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+	});
+
+	test('nothing saved: "Library is empty" with a way to discover lessons on Home', async ({ page }) => {
+		await mockCatalog(page);
+		await seedFake(page, { sessionUid: 'u1', users: { u1: { email: 'a@b.c', profile } } });
+		await page.goto('/library');
+		await expect(page.getByTestId('library-empty')).toContainText('Library is empty');
+		await expect(page.getByText('Lesson course_1')).toHaveCount(0);
+		await page.getByTestId('library-discover').click();
+		await expect(page).toHaveURL(/\/home$/);
+	});
+
+	test('a playlist alone is enough: no empty state', async ({ page }) => {
+		await mockCatalog(page);
+		await seedFake(page, { sessionUid: 'u1', users: { u1: { email: 'a@b.c', profile } }, playlists: { u1: [{ id: 'p1', language: 'fr', name: 'My French' }] } });
+		await page.goto('/library');
+		await expect(page.getByTestId('playlists')).toContainText('My French');
+		await expect(page.getByTestId('library-empty')).toHaveCount(0);
 	});
 });

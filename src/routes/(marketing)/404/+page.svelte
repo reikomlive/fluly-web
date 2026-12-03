@@ -16,7 +16,7 @@
 		<p>We could not find the page you were looking for. It may have moved, or the address may be mistyped.</p>
 		<p class="actions">
 			<a class="btn btn-primary" href="/">Go to Fluly</a>
-			<a class="btn" href="/library">Browse lessons</a>
+			<a class="btn" href="/home/browse">Browse lessons</a>
 		</p>
 	</div>
 </section>

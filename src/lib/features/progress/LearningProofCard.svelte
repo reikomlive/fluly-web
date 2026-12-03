@@ -38,7 +38,7 @@
 	});
 	const weakest = $derived(proof ? weakestSkill(proof) : null);
 	const compared = $derived(!!proof && proof.attempts > 1 && proof.mostRecentLevel === null);
-	const practiceHref = (s: PlacementDomain) => (s === 'vocabulary' ? '/vocabulary' : '/library');
+	const practiceHref = (s: PlacementDomain) => (s === 'vocabulary' ? '/vocabulary' : '/home/browse');
 </script>
 
 <section class="proof" aria-labelledby="lp-h" data-testid="proof">

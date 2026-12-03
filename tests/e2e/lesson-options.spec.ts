@@ -168,7 +168,7 @@ test.describe('lesson options menu', () => {
 			r.fulfill({ json: { id: 'course_1', title: 'Course one', language: 'fr', lang: 'fr', dir: 'ltr', type: 'text', difficulty: 'A1', genre: 'general', seriesTitle: null, imageUrl: null, mediaUrl: null, mediaKind: 'none', chunks: ['Bonjour.'], starts: null, ends: null, durationSeconds: null, description: '' } })
 		);
 		await seedFake(page, signedIn());
-		await page.goto('/library');
+		await page.goto('/home/browse');
 		await menuOf(page, 'Course one').click();
 		await expect(page.getByTestId('lesson-options').getByRole('button')).toHaveText(['Save & Copy', 'Playlist', 'Share']);
 		await page.getByTestId('opt-favorite').click();
@@ -179,7 +179,7 @@ test.describe('lesson options menu', () => {
 	test('guests only get Share', async ({ page }) => {
 		await seedFake(page, { sessionUid: null, users: {} });
 		await page.addInitScript(() => localStorage.setItem('flutter.guest_language_code', '"fr"'));
-		await page.goto('/library');
+		await page.goto('/home/browse');
 		await menuOf(page, 'Course one').click();
 		await expect(page.getByTestId('lesson-options').getByRole('button')).toHaveText(['Share']);
 	});
