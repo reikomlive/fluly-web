@@ -2,8 +2,19 @@
 	// A native modal dialog: focus moves in, Escape or a tap outside closes it (unless `blocking`), focus returns to the opener.
 	import type { Snippet } from 'svelte';
 	import { onMount } from 'svelte';
+	import { i18n } from '$lib/state/i18n.svelte';
+	import Icon from './Icon.svelte';
 
-	let { title, onclose, blocking = false, children, testid, sheet = false }: { title: string; onclose?: () => void; blocking?: boolean; children: Snippet; testid?: string; sheet?: boolean } = $props();
+	let {
+		title,
+		onclose,
+		blocking = false,
+		children,
+		testid,
+		sheet = false,
+		dismissible = false,
+		wide = false
+	}: { title: string; onclose?: () => void; blocking?: boolean; children: Snippet; testid?: string; sheet?: boolean; dismissible?: boolean; wide?: boolean } = $props();
 	let dialog: HTMLDialogElement;
 	onMount(() => dialog.showModal());
 
@@ -22,8 +33,15 @@
 	};
 </script>
 
-<dialog bind:this={dialog} class="modal" class:sheet aria-labelledby="modal-title" oncancel={(e) => blocking && e.preventDefault()} onclose={() => onclose?.()} onpointerdown={pointerdown} onpointerup={pointerup} data-testid={testid}>
-	<h2 id="modal-title">{title}</h2>
+<dialog bind:this={dialog} class="modal" class:sheet class:wide aria-labelledby="modal-title" oncancel={(e) => blocking && e.preventDefault()} onclose={() => onclose?.()} onpointerdown={pointerdown} onpointerup={pointerup} data-testid={testid}>
+	{#if dismissible}
+		<div class="top">
+			<h2 id="modal-title">{title}</h2>
+			<button type="button" class="x" aria-label={i18n.t('Close')} onclick={() => dialog.close()} data-testid={testid ? `${testid}-x` : undefined}><Icon name="close" size={20} /></button>
+		</div>
+	{:else}
+		<h2 id="modal-title">{title}</h2>
+	{/if}
 	{@render children()}
 </dialog>
 
@@ -44,6 +62,43 @@
 	}
 	h2 {
 		margin: 0 0 var(--space-3);
+	}
+	.modal.wide {
+		inline-size: min(34rem, calc(100vw - 2rem));
+		max-inline-size: min(34rem, calc(100vw - 2rem));
+	}
+	.top {
+		display: flex;
+		gap: var(--space-3);
+		align-items: center;
+		justify-content: space-between;
+		margin-block-end: var(--space-4);
+	}
+	.top h2 {
+		margin: 0;
+		font-size: 1.25rem;
+	}
+	.x {
+		display: grid;
+		flex: none;
+		place-items: center;
+		inline-size: 2.5rem;
+		block-size: 2.5rem;
+		padding: 0;
+		color: var(--c-muted);
+		background: var(--c-surface-subtle);
+		border: 0;
+		border-radius: 50%;
+		cursor: pointer;
+		transition: background var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out);
+	}
+	.x:hover {
+		color: var(--c-text);
+		background: var(--c-accent-soft);
+	}
+	.x:focus-visible {
+		outline: 2px solid var(--c-focus);
+		outline-offset: 2px;
 	}
 	/* A bottom sheet on phones (the home's menu and pickers); a centred dialog elsewhere. */
 	@media (max-width: 40rem) {
