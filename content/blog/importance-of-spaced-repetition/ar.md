@@ -16,3 +16,5 @@ source: 90b4a58b0ed0
 
 ## التكرار المتباعد في Fluly
 تتتبع خوارزمية Fluly تقدمك في كل كلمة ومفهوم على حدة. وتجدول المراجعات تلقائيًا في الوقت الأمثل، فلا تضيّع وقتك في دراسة ما تعرفه بالفعل، ولا تنسى ما بذلت جهدًا لتعلمه.
+
+![Spaced repetition schedule: reviews today, after 3 days, 1 week and 1 month move a word into long-term memory](./spaced_repetition.svg)

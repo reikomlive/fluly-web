@@ -24,3 +24,5 @@ Många elever väntar tills de känner sig "redo" innan de börjar prata. Det ä
 
 ## 5. Kontinuitet framför intensitet
 Att studera i 15 minuter varje dag är betydligt effektivare än att plugga i tre timmar på söndagen. Bygg en daglig vana.
+
+![Diagram of the ways to learn a language faster: listening, speaking, reading, flashcards and app practice](./fixes_diagram_to_learn_language.svg)

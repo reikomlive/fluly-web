@@ -14,3 +14,5 @@ source: 90b4a58b0ed0
 
 ## Flulyにおける間隔反復
 Flulyのアルゴリズムは、一つひとつの単語や概念ごとに学習の進み具合を記録します。復習のタイミングを最適化して自動的にスケジュールを組むので、すでに覚えている内容の学習に時間を無駄にすることはなく、苦労して身につけたことを忘れずにいられます。
+
+![Spaced repetition schedule: reviews today, after 3 days, 1 week and 1 month move a word into long-term memory](./spaced_repetition.svg)

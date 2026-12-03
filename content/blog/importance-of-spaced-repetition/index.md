@@ -20,3 +20,5 @@ By forcing your brain to recall information just as it's about to forget it, you
 
 ## Spaced Repetition in Fluly
 Fluly's algorithm tracks your progress on every single word and concept. It automatically schedules reviews at the optimal time, ensuring you never waste time studying what you already know, and never forget what you've worked hard to learn.
+
+![Spaced repetition schedule: reviews today, after 3 days, 1 week and 1 month move a word into long-term memory](./spaced_repetition.svg)

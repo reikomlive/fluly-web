@@ -14,6 +14,8 @@ Muhtasari: **Kujifunza lugha kwa kuzama** kunatambuliwa sana kama njia bora zaid
 
 Hata hivyo, katika zama za kidijitali, hauhitaji tikiti ya ndege. Kwa rasilimali za kisasa, podikasti, huduma za utiririshaji, na programu maalum, unaweza kuunda mazingira ya kuzama ya kibinafsi sebuleni mwako.
 
+![Chart comparing immersion vs textbook language learning progress over 12 months, showing immersion overtaking textbook methods around month 3](./immersion_vs_textbook_timeline.svg)
+
 ## Sayansi Nyuma ya Kuzama
 
 Ubongo wa binadamu umeundwa kutambua mifumo, si kukariri kwa kurudia-rudia. Msingi wa kujifunza lugha kwa kuzama unatokana na nadharia ya ingizo (input hypothesis) iliyopendekezwa na mwanaisimu Stephen Krashen. Alipendekeza kwamba upataji wa lugha hutokea tunapopokea "ingizo linaloeleweka", yaani maudhui yaliyo juu kidogo ya kiwango chetu cha sasa cha kuelewa.

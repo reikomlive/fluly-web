@@ -24,3 +24,5 @@ source: 1345ff8fcdaa
 
 ## ۵\. استمرار مهم‌تر از شدت است
 هر روز ۱۵ دقیقه مطالعه خیلی مؤثرتر است از اینکه یکشنبه‌ها ۳ ساعت پشت هم درس بخوانید. یک عادت روزانه بسازید.
+
+![Diagram of the ways to learn a language faster: listening, speaking, reading, flashcards and app practice](./fixes_diagram_to_learn_language.svg)

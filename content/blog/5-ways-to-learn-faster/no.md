@@ -24,3 +24,5 @@ Mange elever venter til de føler seg "klare" før de begynner å snakke. Dette 
 
 ## 5. Konsistens fremfor intensitet
 Å øve i 15 minutter hver dag er langt mer effektivt enn å proppe i tre timer på søndag. Bygg en daglig vane.
+
+![Diagram of the ways to learn a language faster: listening, speaking, reading, flashcards and app practice](./fixes_diagram_to_learn_language.svg)

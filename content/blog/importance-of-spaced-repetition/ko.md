@@ -14,3 +14,5 @@ source: 90b4a58b0ed0
 
 ## Fluly의 간격 반복
 Fluly의 알고리즘은 모든 단어와 개념마다 여러분의 진도를 추적해요. 가장 적절한 시점에 복습을 자동으로 예약해서, 이미 아는 내용을 공부하느라 시간을 낭비하지 않게 하고, 힘들게 배운 것을 잊지 않도록 도와줘요.
+
+![Spaced repetition schedule: reviews today, after 3 days, 1 week and 1 month move a word into long-term memory](./spaced_repetition.svg)

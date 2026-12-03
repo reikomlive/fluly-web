@@ -24,3 +24,5 @@ Muitos aprendizes esperam se sentir "prontos" antes de começar a falar. Isso é
 
 ## 5. Consistência Acima de Intensidade
 Estudar 15 minutos todos os dias é muito mais eficaz do que enfiar tudo na cabeça por 3 horas no domingo. Crie um hábito diário.
+
+![Diagram of the ways to learn a language faster: listening, speaking, reading, flashcards and app practice](./fixes_diagram_to_learn_language.svg)

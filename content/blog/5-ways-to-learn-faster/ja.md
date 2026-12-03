@@ -22,3 +22,5 @@ source: 1345ff8fcdaa
 
 ## 5. 集中より継続
 毎日15分勉強するほうが、日曜日に3時間まとめて詰め込むよりもはるかに効果的です。毎日の習慣を作りましょう。
+
+![Diagram of the ways to learn a language faster: listening, speaking, reading, flashcards and app practice](./fixes_diagram_to_learn_language.svg)

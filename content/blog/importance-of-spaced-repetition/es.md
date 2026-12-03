@@ -16,3 +16,5 @@ Al obligar a tu cerebro a recordar la información justo cuando está a punto de
 
 ## La repetición espaciada en Fluly
 El algoritmo de Fluly registra tu progreso en cada palabra y en cada concepto. Programa los repasos en el momento óptimo, de modo que nunca pierdes tiempo estudiando lo que ya sabes y nunca olvidas lo que tanto te ha costado aprender.
+
+![Spaced repetition schedule: reviews today, after 3 days, 1 week and 1 month move a word into long-term memory](./spaced_repetition.svg)

@@ -12,6 +12,8 @@ source: c7b9a390da86
 
 不过，在数字时代，你不需要买机票。借助现代的数字资源、播客、流媒体服务和专门的应用，你可以在客厅里打造一个个性化的沉浸环境。
 
+![Chart comparing immersion vs textbook language learning progress over 12 months, showing immersion overtaking textbook methods around month 3](./immersion_vs_textbook_timeline.svg)
+
 ## 沉浸背后的科学
 
 人类的大脑天生擅长模式识别，而不是机械背诵。沉浸式语言学习的基础，来自语言学家斯蒂芬·克拉申（Stephen Krashen）提出的输入假说。他认为，当我们接触到"可理解的输入"，也就是略高于当前理解水平的内容时，语言习得才会发生。

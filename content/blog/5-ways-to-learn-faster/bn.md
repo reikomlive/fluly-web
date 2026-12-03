@@ -24,3 +24,5 @@ source: 1345ff8fcdaa
 
 ## ৫. তীব্রতার চেয়ে ধারাবাহিকতা বেশি জরুরি
 প্রতিদিন ১৫ মিনিট পড়াশোনা করা রবিবারে ৩ ঘণ্টা একসঙ্গে মুখস্থ করার চেয়ে অনেক বেশি কার্যকর। একটি দৈনিক অভ্যাস গড়ে তুলুন।
+
+![Diagram of the ways to learn a language faster: listening, speaking, reading, flashcards and app practice](./fixes_diagram_to_learn_language.svg)

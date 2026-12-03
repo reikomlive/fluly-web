@@ -13,6 +13,8 @@ Samenvatting: **Taal leren met immersie** wordt algemeen gezien als de meest eff
 
 Maar in het digitale tijdperk heb je geen vliegticket nodig. Met moderne digitale bronnen, podcasts, streamingdiensten en gespecialiseerde apps kun je een persoonlijke immersieomgeving creëren, gewoon in je woonkamer.
 
+![Chart comparing immersion vs textbook language learning progress over 12 months, showing immersion overtaking textbook methods around month 3](./immersion_vs_textbook_timeline.svg)
+
 ## De wetenschap achter immersie
 
 Het menselijk brein is gemaakt voor patroonherkenning, niet voor het uit het hoofd leren. De basis van taal leren met immersie ligt in de inputhypothese van taalkundige Stephen Krashen. Hij stelde dat taalverwerving plaatsvindt wanneer we "begrijpelijke input" ontvangen: inhoud die net iets boven ons huidige begripsniveau ligt.

@@ -12,6 +12,8 @@ source: c7b9a390da86
 
 Ancak dijital çağda uçak biletine ihtiyacınız yok. Modern dijital kaynaklar, podcast'ler, yayın hizmetleri ve özel uygulamalarla oturma odanızda kişiselleştirilmiş bir immersiyon ortamı yaratabilirsiniz.
 
+![Chart comparing immersion vs textbook language learning progress over 12 months, showing immersion overtaking textbook methods around month 3](./immersion_vs_textbook_timeline.svg)
+
 ## İmmersiyonun arkasındaki bilim
 İnsan beyni ezbere değil, örüntü tanımaya göre tasarlanmıştır. İmmersiyonla dil öğrenmenin temeli, dilbilimci Stephen Krashen'in ortaya attığı girdi hipotezine dayanır. Krashen, dil edinimin, mevcut anlama düzeyimizin biraz üstündeki "anlaşılır girdi"yi aldığımızda gerçekleştiğini öne sürdü.
 

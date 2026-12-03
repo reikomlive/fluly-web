@@ -16,3 +16,5 @@ Costringendo il cervello a richiamare un'informazione proprio mentre sta per dim
 
 ## La ripetizione spaziata in Fluly
 L'algoritmo di Fluly tiene traccia dei tuoi progressi su ogni singola parola e ogni concetto. Programma automaticamente i ripassi nel momento ottimale, così non perdi tempo a studiare ciò che sai già e non dimentichi ciò per cui hai lavorato tanto.
+
+![Spaced repetition schedule: reviews today, after 3 days, 1 week and 1 month move a word into long-term memory](./spaced_repetition.svg)

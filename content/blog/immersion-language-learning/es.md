@@ -15,6 +15,8 @@ Resumen: **El aprendizaje de idiomas por inmersión** es ampliamente reconocido 
 
 Sin embargo, en la era digital no necesitas un billete de avión. Con recursos digitales modernos, podcasts, servicios de streaming y aplicaciones especializadas, puedes crear un entorno de inmersión personalizado en tu propio salón.
 
+![Chart comparing immersion vs textbook language learning progress over 12 months, showing immersion overtaking textbook methods around month 3](./immersion_vs_textbook_timeline.svg)
+
 ## La ciencia detrás de la inmersión
 
 El cerebro humano está diseñado para reconocer patrones, no para memorizar de forma mecánica. La base del aprendizaje de idiomas por inmersión es la hipótesis del input, propuesta por el lingüista Stephen Krashen. Según él, la adquisición de un idioma se produce cuando recibimos "input comprensible": contenido ligeramente por encima de nuestro nivel actual de comprensión.

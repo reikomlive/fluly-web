@@ -13,6 +13,8 @@ Résumé : **L'apprentissage linguistique par immersion** est largement reconnu 
 
 Cependant, à l'ère du numérique, vous n'avez plus besoin d'un billet d'avion. Grâce aux ressources en ligne, aux podcasts, aux services de streaming et aux applications spécialisées, vous pouvez créer un environnement d'immersion personnalisé directement dans votre salon.
 
+![Chart comparing immersion vs textbook language learning progress over 12 months, showing immersion overtaking textbook methods around month 3](./immersion_vs_textbook_timeline.svg)
+
 ## La science derrière l'immersion
 
 Le cerveau humain est fait pour reconnaître des schémas, et non pour la mémorisation par cœur. Les fondements de l'apprentissage linguistique par immersion reposent sur l'hypothèse de l'input, formulée par le linguiste Stephen Krashen. Il a avancé que l'acquisition d'une langue se produit lorsque nous recevons un « input compréhensible », c'est-à-dire un contenu légèrement au-dessus de notre niveau actuel de compréhension.

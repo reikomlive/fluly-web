@@ -16,3 +16,5 @@ Ao forçar o cérebro a recordar uma informação logo antes de ele esquecê-la,
 
 ## Repetição Espaçada no Fluly
 O algoritmo do Fluly acompanha o seu progresso em cada palavra e conceito. Ele agenda as revisões automaticamente no momento ideal, garantindo que você nunca perca tempo estudando o que já sabe e nunca esqueça o que se esforçou para aprender.
+
+![Spaced repetition schedule: reviews today, after 3 days, 1 week and 1 month move a word into long-term memory](./spaced_repetition.svg)

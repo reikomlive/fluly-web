@@ -22,3 +22,5 @@ source: 1345ff8fcdaa
 
 ## 5. 坚持比强度更重要
 每天学习 15 分钟，远比周日一口气猛学 3 个小时有效。把它变成每天的习惯。
+
+![Diagram of the ways to learn a language faster: listening, speaking, reading, flashcards and app practice](./fixes_diagram_to_learn_language.svg)

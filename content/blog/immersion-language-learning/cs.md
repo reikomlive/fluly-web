@@ -13,6 +13,8 @@ Shrnutí: **Učení se jazyku metodou immerze** je obecně uznáváno jako nejú
 
 V digitální době ale letenku nepotřebujete. Díky moderním digitálním zdrojům, podcastům, streamovacím službám a specializovaným aplikacím si můžete vytvořit personalizované prostředí immerze přímo ve svém obýváku.
 
+![Chart comparing immersion vs textbook language learning progress over 12 months, showing immersion overtaking textbook methods around month 3](./immersion_vs_textbook_timeline.svg)
+
 ## Věda za immerzí
 
 Lidský mozek je stvořen k rozpoznávání vzorů, nikoli k mechanickému memorování. Základem učení se jazyku metodou immerze je hypotéza vstupu, kterou formuloval lingvista Stephen Krashen. Tvrdil, že osvojování jazyka nastává, když přijímáme „srozumitelný vstup", tedy obsah mírně nad naší aktuální úrovní porozumění.

@@ -16,3 +16,5 @@ Bilgiyi, unutmak üzereyken hatırlamaya zorlayarak o anıyla ilişkili sinir yo
 
 ## Fluly'de aralıklı tekrar
 Fluly'nin algoritması, her bir kelimeyi ve kavramı tek tek takip eder. Tekrarları en uygun zamanda otomatik olarak planlar; böylece zaten bildiğiniz şeyleri çalışarak zaman kaybetmezsiniz ve emek verdiğiniz şeyleri asla unutmazsınız.
+
+![Spaced repetition schedule: reviews today, after 3 days, 1 week and 1 month move a word into long-term memory](./spaced_repetition.svg)

@@ -24,3 +24,5 @@ Wanafunzi wengi husubiri hadi wajisikie "tayari" ndipo waanze kuzungumza. Hili n
 
 ## 5. Uthabiti Ni Bora Kuliko Nguvu Kubwa
 Kusoma kwa dakika 15 kila siku kuna ufanisi zaidi kuliko kujisukuma kwa saa 3 Jumapili. Jenga mazoea ya kila siku.
+
+![Diagram of the ways to learn a language faster: listening, speaking, reading, flashcards and app practice](./fixes_diagram_to_learn_language.svg)

@@ -12,6 +12,8 @@ Yhteenveto: **Immersiivinen kielenoppiminen** tunnetaan laajalti tehokkaimpana t
 
 Digitaalisella aikakaudella lentolippua ei kuitenkaan tarvita. Digitaalisten resurssien, podcastien, suoratoistopalveluiden ja erikoistuneiden sovellusten avulla voit luoda henkilökohtaisen immersioympäristön ihan olohuoneeseesi.
 
+![Chart comparing immersion vs textbook language learning progress over 12 months, showing immersion overtaking textbook methods around month 3](./immersion_vs_textbook_timeline.svg)
+
 ## Tieteellinen tausta immersiolle
 Ihmisaivot on rakennettu hahmontunnistukseen, ei ulkoa opetteluun. Immersiivisen kielenoppimisen perusta on kielitieteilijä Stephen Krashenin esittämä syöttöhypoteesi (input hypothesis). Hänen mukaansa kielen omaksuminen tapahtuu, kun saamme "ymmärrettävää syötettä", eli sisältöä, joka on hieman nykyistä ymmärrystasoamme vaativampaa.
 

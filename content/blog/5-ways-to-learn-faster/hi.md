@@ -24,3 +24,5 @@ source: 1345ff8fcdaa
 
 ## 5. तीव्रता से ज़्यादा निरंतरता
 हर दिन 15 मिनट पढ़ना, रविवार को 3 घंटे रटने से कहीं ज़्यादा असरदार है। रोज़ की आदत बनाएँ।
+
+![Diagram of the ways to learn a language faster: listening, speaking, reading, flashcards and app practice](./fixes_diagram_to_learn_language.svg)

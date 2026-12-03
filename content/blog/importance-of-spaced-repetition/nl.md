@@ -16,3 +16,5 @@ Door je brein informatie te laten ophalen net voordat het dreigt te vergeten, ve
 
 ## Spaced repetition in Fluly
 Het algoritme van Fluly volgt je voortgang bij elk afzonderlijk woord en elk concept. Het plant herhalingen automatisch op het optimale moment, zodat je nooit tijd verspilt aan dingen die je al kent, en nooit vergeet waar je zo hard voor hebt gewerkt.
+
+![Spaced repetition schedule: reviews today, after 3 days, 1 week and 1 month move a word into long-term memory](./spaced_repetition.svg)

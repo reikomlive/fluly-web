@@ -16,3 +16,5 @@ Genom att tvinga hjärnan att återkalla information precis när den är på vä
 
 ## Spaced repetition i Fluly
 Flulys algoritm följer dina framsteg för varje enskilt ord och varje begrepp. Den schemalägger repetitioner automatiskt vid den optimala tidpunkten. Det gör att du aldrig slösar tid på att plugga sådant du redan kan, och aldrig glömmer det du har kämpat för att lära dig.
+
+![Spaced repetition schedule: reviews today, after 3 days, 1 week and 1 month move a word into long-term memory](./spaced_repetition.svg)

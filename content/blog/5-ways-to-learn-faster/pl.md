@@ -24,3 +24,5 @@ Wielu uczących się czeka, aż poczują się "gotowi", zanim zaczną mówić. T
 
 ## 5. Regularność ważniejsza niż intensywność
 Nauka przez 15 minut każdego dnia jest znacznie skuteczniejsza niż kucie przez 3 godziny w niedzielę. Zbuduj codzienny nawyk.
+
+![Diagram of the ways to learn a language faster: listening, speaking, reading, flashcards and app practice](./fixes_diagram_to_learn_language.svg)

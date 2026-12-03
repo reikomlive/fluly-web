@@ -12,6 +12,8 @@ source: c7b9a390da86
 
 하지만 디지털 시대에는 비행기 표가 필요하지 않아요. 디지털 자료, 팟캐스트, 스트리밍 서비스, 전문 앱을 활용하면 거실에서도 나만의 몰입 환경을 만들 수 있어요.
 
+![Chart comparing immersion vs textbook language learning progress over 12 months, showing immersion overtaking textbook methods around month 3](./immersion_vs_textbook_timeline.svg)
+
 ## 몰입의 과학
 
 인간의 뇌는 암기보다 패턴 인식에 맞게 설계되어 있어요. 몰입 언어 학습의 토대는 언어학자 Stephen Krashen이 제시한 입력 가설(input hypothesis)에 있어요. 그는 언어 습득이 "이해 가능한 입력(comprehensible input)", 즉 현재 이해 수준보다 살짝 높은 콘텐츠를 접할 때 일어난다고 주장했어요.

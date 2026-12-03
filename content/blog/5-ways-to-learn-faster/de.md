@@ -25,3 +25,5 @@ Viele Lernende warten, bis sie sich „bereit“ fühlen, bevor sie anfangen zu 
 
 ## 5. Regelmäßigkeit schlägt Intensität
 Jeden Tag 15 Minuten zu lernen bringt viel mehr, als am Sonntag drei Stunden zu pauken. Mach das Lernen zu einer täglichen Gewohnheit.
+
+![Diagram of the ways to learn a language faster: listening, speaking, reading, flashcards and app practice](./fixes_diagram_to_learn_language.svg)

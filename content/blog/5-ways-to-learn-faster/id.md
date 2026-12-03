@@ -24,3 +24,5 @@ Banyak pelajar menunggu sampai merasa "siap" sebelum mulai berbicara. Ini kesala
 
 ## 5. Konsisten Lebih Penting daripada Intens
 Belajar 15 menit setiap hari jauh lebih efektif daripada menjejalkan 3 jam di hari Minggu. Bangun kebiasaan harian.
+
+![Diagram of the ways to learn a language faster: listening, speaking, reading, flashcards and app practice](./fixes_diagram_to_learn_language.svg)

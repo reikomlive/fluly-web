@@ -22,3 +22,5 @@ source: 1345ff8fcdaa
 
 ## 5. 持續比衝刺更重要
 每天學 15 分鐘，遠比星期天一口氣硬塞 3 個小時有效。建立每日的學習習慣吧。
+
+![Diagram of the ways to learn a language faster: listening, speaking, reading, flashcards and app practice](./fixes_diagram_to_learn_language.svg)

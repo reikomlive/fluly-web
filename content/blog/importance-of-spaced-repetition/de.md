@@ -16,3 +16,5 @@ Wenn du dein Gehirn zwingst, sich an etwas zu erinnern, kurz bevor es dieses Wis
 
 ## Verteilte Wiederholung in Fluly
 Der Algorithmus von Fluly verfolgt deinen Fortschritt bei jedem einzelnen Wort und jedem Konzept. Er plant Wiederholungen automatisch zum optimalen Zeitpunkt. So verschwendest du nie Zeit mit dem, was du schon kannst, und vergisst nie, was du dir hart erarbeitet hast.
+
+![Spaced repetition schedule: reviews today, after 3 days, 1 week and 1 month move a word into long-term memory](./spaced_repetition.svg)

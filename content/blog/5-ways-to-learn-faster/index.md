@@ -27,3 +27,5 @@ Many learners wait until they feel "ready" before they start speaking. This is a
 
 ## 5. Consistency Over Intensity
 Studying for 15 minutes every day is far more effective than cramming for 3 hours on Sunday. Build a daily habit.
+
+![Diagram of the ways to learn a language faster: listening, speaking, reading, flashcards and app practice](./fixes_diagram_to_learn_language.svg)

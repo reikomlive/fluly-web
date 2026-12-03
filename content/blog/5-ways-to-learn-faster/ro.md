@@ -24,3 +24,5 @@ Mulți cursanți așteaptă să se simtă „pregătiți" înainte să înceapă
 
 ## 5. Consecvența contează mai mult decât intensitatea
 Să studiezi 15 minute în fiecare zi este mult mai eficient decât să înghesui 3 ore duminica. Construiește un obicei zilnic.
+
+![Diagram of the ways to learn a language faster: listening, speaking, reading, flashcards and app practice](./fixes_diagram_to_learn_language.svg)

@@ -14,6 +14,8 @@ Resumé: **Immersion i sprogindlæring** regnes bredt for den mest effektive vej
 
 Men i den digitale tidsalder behøver du ikke en flybillet. Med moderne digitale ressourcer, podcasts, streamingtjenester og specialiserede apps kan du skabe et personligt immersionsmiljø lige i din stue.
 
+![Chart comparing immersion vs textbook language learning progress over 12 months, showing immersion overtaking textbook methods around month 3](./immersion_vs_textbook_timeline.svg)
+
 ## Videnskaben bag immersion
 
 Den menneskelige hjerne er skabt til mønstergenkendelse, ikke til indlæring udenad. Grundlaget for immersion i sprogindlæring hviler på input-hypotesen, som sprogforskeren Stephen Krashen formulerede. Han foreslog, at sprogtilegnelse sker, når vi modtager „forståeligt input" – indhold, der ligger lidt over vores nuværende forståelsesniveau.

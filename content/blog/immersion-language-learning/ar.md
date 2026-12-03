@@ -14,6 +14,8 @@ source: c7b9a390da86
 
 لكن في العصر الرقمي، لست بحاجة إلى تذكرة سفر. فمع الموارد الرقمية الحديثة، والبودكاست، وخدمات البث، والتطبيقات المتخصصة، يمكنك أن تصنع بيئة انغماس شخصية في غرفة معيشتك.
 
+![Chart comparing immersion vs textbook language learning progress over 12 months, showing immersion overtaking textbook methods around month 3](./immersion_vs_textbook_timeline.svg)
+
 ## العلم وراء الانغماس
 
 الدماغ البشري مصمم للتعرف على الأنماط، لا للحفظ الآلي. يستند أساس تعلّم اللغة بالانغماس إلى فرضية المدخلات التي طرحها عالم اللغويات Stephen Krashen. فقد اقترح أن اكتساب اللغة يحدث عندما نتلقى "مدخلات مفهومة"، أي محتوى أعلى قليلًا من مستوى فهمنا الحالي.

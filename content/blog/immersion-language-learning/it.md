@@ -14,6 +14,8 @@ Riassunto: **L'immersione linguistica** è considerata il percorso più efficace
 
 Oggi, però, non serve più un biglietto aereo. Con risorse digitali, podcast, servizi di streaming e app specializzate, puoi creare un ambiente di immersione personalizzato direttamente in soggiorno.
 
+![Chart comparing immersion vs textbook language learning progress over 12 months, showing immersion overtaking textbook methods around month 3](./immersion_vs_textbook_timeline.svg)
+
 ## La scienza dietro l'immersione
 
 Il cervello umano è predisposto al riconoscimento di schemi, non alla memorizzazione meccanica. Il fondamento dell'immersione linguistica poggia sull'ipotesi dell'input, formulata dal linguista Stephen Krashen. Secondo lui, l'acquisizione linguistica avviene quando riceviamo "input comprensibile", cioè contenuti appena al di sopra del nostro attuale livello di comprensione.

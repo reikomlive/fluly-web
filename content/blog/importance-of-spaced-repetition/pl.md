@@ -16,3 +16,5 @@ Zmuszając mózg do przypomnienia sobie informacji tuż przed tym, jak ją zapom
 
 ## Powtórki rozłożone w czasie we Fluly
 Algorytm Fluly śledzi twoje postępy przy każdym pojedynczym słowie i pojęciu. Automatycznie planuje powtórki w optymalnym momencie, dzięki czemu nigdy nie tracisz czasu na naukę tego, co już znasz, i nie zapominasz tego, nad czym ciężko pracowałeś.
+
+![Spaced repetition schedule: reviews today, after 3 days, 1 week and 1 month move a word into long-term memory](./spaced_repetition.svg)

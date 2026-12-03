@@ -24,3 +24,5 @@ Monet oppijat odottavat, kunnes tuntevat olevansa "valmiita", ennen kuin alkavat
 
 ## 5. Johdonmukaisuus on tärkeämpää kuin intensiivisyys
 Opiskelu 15 minuuttia joka päivä on huomattavasti tehokkaampaa kuin kolmen tunnin pänttääminen sunnuntaina. Rakenna päivittäinen tapa.
+
+![Diagram of the ways to learn a language faster: listening, speaking, reading, flashcards and app practice](./fixes_diagram_to_learn_language.svg)

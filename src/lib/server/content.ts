@@ -110,7 +110,9 @@ async function render(markdown: string, slug: string | null): Promise<string> {
 	const withAssets = markdown.replace(/(!\[[^\]]*\]\()\.\/([^)\s]+?)\.(?:webp|png|jpe?g)(\))/gi, (m, a: string, name: string, b: string) =>
 		slug ? `${a}/img/blog/${slug}/${name}.webp${b}` : m
 	);
-	const html = String(await processor.process(withAssets));
+	// ./diagram.svg -> /img/blog/<slug>/diagram.svg (copied as is)
+	const withSvg = withAssets.replace(/(!\[[^\]]*\]\()\.\/([^)\s]+?\.svg)(\))/gi, (m, a: string, file: string, b: string) => (slug ? `${a}/img/blog/${slug}/${file}${b}` : m));
+	const html = String(await processor.process(withSvg));
 	// Intrinsic size + lazy loading on post images (what Astro's image service emitted).
 	return html.replace(/<img src="(\/img\/blog\/[^"]+)"/g, (m, src: string) => {
 		const dim = images[src];

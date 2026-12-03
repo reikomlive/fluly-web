@@ -16,3 +16,5 @@ Kwa kulazimisha ubongo wako kukumbuka taarifa punde tu kabla ya kuanza kuisahau,
 
 ## Kurudia kwa Vipindi katika Fluly
 Algoriti ya Fluly hufuatilia maendeleo yako kwa kila neno na dhana. Hupanga marudio kiotomatiki kwa wakati bora kabisa, ikihakikisha hupotezi muda kusoma kile unachokijua tayari, na hausahau kile ulichojitahidi kujifunza.
+
+![Spaced repetition schedule: reviews today, after 3 days, 1 week and 1 month move a word into long-term memory](./spaced_repetition.svg)

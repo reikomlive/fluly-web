@@ -16,3 +16,5 @@ Ved at tvinge hjernen til at huske information, lige før den er ved at glemme d
 
 ## Spaced repetition i Fluly
 Flulys algoritme sporer din fremgang på hvert enkelt ord og begreb. Den planlægger automatisk gennemgange på det optimale tidspunkt, så du aldrig spilder tid på at studere noget, du allerede kan, og aldrig glemmer det, du har arbejdet hårdt for at lære.
+
+![Spaced repetition schedule: reviews today, after 3 days, 1 week and 1 month move a word into long-term memory](./spaced_repetition.svg)

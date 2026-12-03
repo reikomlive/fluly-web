@@ -16,3 +16,5 @@ Azzal, hogy az agyadat pontosan akkor kényszeríted az információ felidézés
 
 ## Térközös ismétlés a Fluly-ban
 A Fluly algoritmusa minden egyes szó és fogalom haladását nyomon követi. Automatikusan az optimális időpontra ütemezi az ismétléseket, így soha nem pazarolsz időt olyasmi tanulására, amit már tudsz, és soha nem felejtesz el azt, amiért keményen megdolgoztál.
+
+![Spaced repetition schedule: reviews today, after 3 days, 1 week and 1 month move a word into long-term memory](./spaced_repetition.svg)

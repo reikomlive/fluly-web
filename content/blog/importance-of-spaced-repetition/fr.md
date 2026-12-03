@@ -16,3 +16,5 @@ En vous obligeant à rappeler une information juste au moment où vous allez l'o
 
 ## La répétition espacée dans Fluly
 L'algorithme de Fluly suit vos progrès sur chaque mot et chaque notion. Il planifie automatiquement les révisions au moment optimal, ce qui vous évite de perdre du temps à étudier ce que vous savez déjà, et vous garantit de ne jamais oublier ce pour quoi vous avez tant travaillé.
+
+![Spaced repetition schedule: reviews today, after 3 days, 1 week and 1 month move a word into long-term memory](./spaced_repetition.svg)

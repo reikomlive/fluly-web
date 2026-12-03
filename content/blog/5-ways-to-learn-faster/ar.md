@@ -24,3 +24,5 @@ source: 1345ff8fcdaa
 
 ## 5. الاستمرارية أهم من الكثافة
 المذاكرة 15 دقيقة كل يوم أفضل بكثير من الحشو لمدة 3 ساعات يوم الأحد. ابنِ عادة يومية.
+
+![Diagram of the ways to learn a language faster: listening, speaking, reading, flashcards and app practice](./fixes_diagram_to_learn_language.svg)

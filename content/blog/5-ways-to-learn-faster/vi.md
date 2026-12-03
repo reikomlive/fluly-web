@@ -24,3 +24,5 @@ Nhiều người học chờ đến khi cảm thấy "sẵn sàng" mới bắt �
 
 ## 5. Đều đặn quan trọng hơn cường độ
 Học 15 phút mỗi ngày hiệu quả hơn nhiều so với nhồi nhét 3 tiếng vào Chủ nhật. Hãy xây dựng thói quen học tập hằng ngày.
+
+![Diagram of the ways to learn a language faster: listening, speaking, reading, flashcards and app practice](./fixes_diagram_to_learn_language.svg)

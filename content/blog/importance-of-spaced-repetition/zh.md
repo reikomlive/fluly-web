@@ -14,3 +14,5 @@ source: 90b4a58b0ed0
 
 ## Fluly 中的间隔重复
 Fluly 的算法会追踪你对每一个单词和概念的掌握情况，并在最佳时机自动安排复习。你不会浪费时间去学已经掌握的内容，也不会忘记你辛苦学来的东西。
+
+![Spaced repetition schedule: reviews today, after 3 days, 1 week and 1 month move a word into long-term memory](./spaced_repetition.svg)

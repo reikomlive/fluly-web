@@ -24,3 +24,5 @@ source: 1345ff8fcdaa
 
 ## 5. شدت کے بجائے تسلسل
 ہر روز 15 منٹ پڑھنا اتوار کو 3 گھنٹے رٹا لگانے سے کہیں زیادہ مؤثر ہے۔ روزانہ کی ایک عادت بنائیں۔
+
+![Diagram of the ways to learn a language faster: listening, speaking, reading, flashcards and app practice](./fixes_diagram_to_learn_language.svg)

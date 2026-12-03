@@ -13,6 +13,8 @@ Tóm tắt: **Học ngôn ngữ theo phương pháp đắm chìm** được côn
 
 Tuy nhiên, trong thời đại số, bạn không cần vé máy bay. Với các nguồn tài nguyên số, podcast, dịch vụ phát trực tuyến và các ứng dụng chuyên biệt, bạn có thể tạo một môi trường đắm chìm được cá nhân hóa ngay trong phòng khách của mình.
 
+![Chart comparing immersion vs textbook language learning progress over 12 months, showing immersion overtaking textbook methods around month 3](./immersion_vs_textbook_timeline.svg)
+
 ## Cơ sở khoa học của đắm chìm
 
 Não bộ con người được thiết kế để nhận diện mẫu hình, chứ không phải để ghi nhớ máy móc. Nền tảng của việc học ngôn ngữ theo phương pháp đắm chìm nằm ở giả thuyết đầu vào do nhà ngôn ngữ học Stephen Krashen đề xuất. Ông cho rằng việc tiếp thu ngôn ngữ diễn ra khi chúng ta nhận được "đầu vào dễ hiểu", tức nội dung cao hơn một chút so với trình độ hiểu biết hiện tại của mình.

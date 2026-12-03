@@ -22,3 +22,5 @@ source: 1345ff8fcdaa
 
 ## 5. 강도보다 꾸준함
 매일 15분씩 공부하는 것이 일요일에 3시간 몰아서 벼락치기하는 것보다 훨씬 효과적이에요. 매일의 습관을 만들어 보세요.
+
+![Diagram of the ways to learn a language faster: listening, speaking, reading, flashcards and app practice](./fixes_diagram_to_learn_language.svg)

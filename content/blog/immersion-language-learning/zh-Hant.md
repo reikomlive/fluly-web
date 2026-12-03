@@ -11,6 +11,8 @@ source: c7b9a390da86
 
 不過在數位時代，你不必買機票。透過現代的數位資源、Podcast、串流服務和專門的應用程式，你可以直接在客廳打造專屬的沉浸式環境。
 
+![Chart comparing immersion vs textbook language learning progress over 12 months, showing immersion overtaking textbook methods around month 3](./immersion_vs_textbook_timeline.svg)
+
 ## 沉浸式學習的科學基礎
 
 人類的大腦天生擅長辨識模式，而不是死記硬背。沉浸式語言學習的基礎，來自語言學家 Stephen Krashen 提出的輸入假說。他認為，當我們接收到「可理解的輸入」，也就是略高於目前理解程度的內容時，語言習得就會發生。

@@ -24,3 +24,5 @@ Sok tanuló addig vár, amíg „készen" nem érzi magát a beszédre. Ez hiba.
 
 ## 5. A rendszeresség fontosabb az intenzitásnál
 Napi 15 perc tanulás sokkal hatékonyabb, mint egy vasárnapi 3 órás bemagolás. Alakíts ki napi szokást.
+
+![Diagram of the ways to learn a language faster: listening, speaking, reading, flashcards and app practice](./fixes_diagram_to_learn_language.svg)

@@ -12,6 +12,8 @@ source: c7b9a390da86
 
 しかし、デジタル時代の今では、飛行機のチケットは必要ありません。ポッドキャスト、ストリーミングサービス、専用アプリといった最新のデジタルリソースを使えば、リビングにいながら自分専用の没入環境を作ることができます。
 
+![Chart comparing immersion vs textbook language learning progress over 12 months, showing immersion overtaking textbook methods around month 3](./immersion_vs_textbook_timeline.svg)
+
 ## 没入の科学的根拠
 
 人間の脳は、丸暗記ではなくパターンを認識するように作られています。**没入型語学学習**の土台になっているのは、言語学者Stephen Krashenが提唱したインプット仮説です。彼は、言語習得は「理解可能なインプット」を受け取ったときに起こると主張しました。理解可能なインプットとは、今の理解度よりもほんの少しだけ難しいコンテンツのことです。

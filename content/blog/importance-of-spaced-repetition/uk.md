@@ -16,3 +16,5 @@ source: 90b4a58b0ed0
 
 ## Інтервальне повторення у Fluly
 Алгоритм Fluly відстежує ваш прогрес щодо кожного окремого слова й поняття. Він автоматично планує повторення в оптимальний час, тож ви не витрачаєте час на те, що вже знаєте, і не забуваєте те, над чим так наполегливо працювали.
+
+![Spaced repetition schedule: reviews today, after 3 days, 1 week and 1 month move a word into long-term memory](./spaced_repetition.svg)

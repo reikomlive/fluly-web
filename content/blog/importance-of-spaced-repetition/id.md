@@ -16,3 +16,5 @@ Dengan memaksa otakmu mengingat informasi tepat ketika hampir terlupakan, kamu m
 
 ## Spaced Repetition di Fluly
 Algoritma Fluly melacak kemajuanmu pada setiap kata dan konsep. Algoritma ini secara otomatis menjadwalkan pengulangan pada waktu yang optimal, memastikan kamu tidak membuang waktu mempelajari hal yang sudah kamu kuasai, dan tidak pernah melupakan apa yang sudah kamu perjuangkan untuk dipelajari.
+
+![Spaced repetition schedule: reviews today, after 3 days, 1 week and 1 month move a word into long-term memory](./spaced_repetition.svg)

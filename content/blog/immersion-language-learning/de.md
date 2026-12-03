@@ -14,6 +14,8 @@ Zusammenfassung: **Sprachenlernen durch Immersion** gilt weithin als der wirksam
 
 Im digitalen Zeitalter brauchst du dafür aber kein Flugticket mehr. Mit modernen Ressourcen, Podcasts, Streamingdiensten und spezialisierten Apps kannst du dir eine persönliche Immersionsumgebung direkt in deinem Wohnzimmer schaffen.
 
+![Chart comparing immersion vs textbook language learning progress over 12 months, showing immersion overtaking textbook methods around month 3](./immersion_vs_textbook_timeline.svg)
+
 ## Die Wissenschaft hinter der Immersion
 
 Das menschliche Gehirn ist auf Mustererkennung ausgelegt, nicht auf stures Auswendiglernen. Die Grundlage des Sprachenlernens durch Immersion ist die Input-Hypothese des Linguisten Stephen Krashen. Er ging davon aus, dass Spracherwerb dann stattfindet, wenn wir „verständlichen Input“ aufnehmen, also Inhalte, die knapp über unserem aktuellen Verständnisniveau liegen.

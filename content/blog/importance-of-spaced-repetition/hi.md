@@ -16,3 +16,5 @@ source: 90b4a58b0ed0
 
 ## Fluly में स्पेस्ड रिपीटिशन
 Fluly का एल्गोरिदम हर एक शब्द और अवधारणा पर आपकी प्रगति को ट्रैक करता है। वह समीक्षा का सही समय अपने-आप तय करता है, ताकि आपका समय उन चीज़ों को पढ़ने में बर्बाद न हो जो आप पहले से जानते हैं, और जो आपने मेहनत से सीखा है, वह कभी न भूलें।
+
+![Spaced repetition schedule: reviews today, after 3 days, 1 week and 1 month move a word into long-term memory](./spaced_repetition.svg)

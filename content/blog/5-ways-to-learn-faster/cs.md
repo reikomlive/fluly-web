@@ -24,3 +24,5 @@ Mnoho studentů čeká, až se bude cítit „připraven", než začne mluvit. T
 
 ## 5. Pravidelnost je důležitější než intenzita
 Studium 15 minut denně je mnohem účinnější než cpaní tři hodiny v neděli. Vybudujte si každodenní návyk.
+
+![Diagram of the ways to learn a language faster: listening, speaking, reading, flashcards and app practice](./fixes_diagram_to_learn_language.svg)

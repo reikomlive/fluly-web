@@ -24,3 +24,5 @@ source: 1345ff8fcdaa
 
 ## 5. Регулярність важливіша за інтенсивність
 Заняття по 15 хвилин щодня набагато ефективніші, ніж зубріння по 3 години в неділю. Формуйте щоденну звичку.
+
+![Diagram of the ways to learn a language faster: listening, speaking, reading, flashcards and app practice](./fixes_diagram_to_learn_language.svg)

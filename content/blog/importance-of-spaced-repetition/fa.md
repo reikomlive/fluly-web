@@ -16,3 +16,5 @@ source: 90b4a58b0ed0
 
 ## مرور فاصله‌دار در Fluly
 الگوریتم Fluly پیشرفت شما را برای هر واژه و هر مفهوم دنبال می‌کند. مرورها را خودکار در بهترین زمان زمان‌بندی می‌کند تا هرگز وقتتان را صرف مطالعه‌ی چیزی که از قبل بلدید نکنید و هرگز چیزی را که با زحمت یاد گرفته‌اید فراموش نکنید.
+
+![Spaced repetition schedule: reviews today, after 3 days, 1 week and 1 month move a word into long-term memory](./spaced_repetition.svg)

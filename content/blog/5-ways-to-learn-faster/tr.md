@@ -24,3 +24,5 @@ Birçok öğrenci kendini "hazır" hissedene kadar konuşmaya başlamayı bekler
 
 ## 5. Yoğunluk değil, süreklilik
 Her gün 15 dakika çalışmak, pazar günü 3 saat ezber yapmaktan çok daha etkilidir. Günlük bir alışkanlık edinin.
+
+![Diagram of the ways to learn a language faster: listening, speaking, reading, flashcards and app practice](./fixes_diagram_to_learn_language.svg)

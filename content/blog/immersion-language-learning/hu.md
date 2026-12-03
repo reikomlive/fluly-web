@@ -14,6 +14,8 @@ Az **immerziós nyelvtanulás** azt jelenti, hogy teljesen körülveszed magad a
 
 A digitális korban azonban nincs szükséged repülőjegyre. Modern digitális forrásokkal, podcastokkal, streaming szolgáltatásokkal és speciális alkalmazásokkal a saját nappalidban is létrehozhatsz személyre szabott immerziós környezetet.
 
+![Chart comparing immersion vs textbook language learning progress over 12 months, showing immersion overtaking textbook methods around month 3](./immersion_vs_textbook_timeline.svg)
+
 ## A tudomány az immerzió mögött
 
 Az emberi agy a mintázatok felismerésére van kialakítva, nem a puszta bemagolásra. Az immerziós nyelvtanulás alapja Stephen Krashen nyelvész bemeneti hipotézise. Szerinte a nyelvelsajátítás akkor történik, amikor „érthető bemenetet" kapunk, vagyis olyan tartalmat, amely kissé meghaladja a jelenlegi megértési szintünket.

@@ -16,3 +16,5 @@ source: 90b4a58b0ed0
 
 ## Η κατανεμημένη επανάληψη στη Fluly
 Ο αλγόριθμος της Fluly παρακολουθεί την πρόοδό σας σε κάθε μεμονωμένη λέξη και έννοια. Προγραμματίζει αυτόματα τις επαναλήψεις τη βέλτιστη στιγμή, ώστε να μην χάνετε χρόνο μελετώντας όσα ήδη γνωρίζετε, και να μην ξεχνάτε όσα κοπιάσατε να μάθετε.
+
+![Spaced repetition schedule: reviews today, after 3 days, 1 week and 1 month move a word into long-term memory](./spaced_repetition.svg)

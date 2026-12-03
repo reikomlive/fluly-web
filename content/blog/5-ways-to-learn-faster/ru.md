@@ -24,3 +24,5 @@ source: 1345ff8fcdaa
 
 ## 5. Регулярность важнее интенсивности
 Занятия по 15 минут каждый день гораздо эффективнее, чем зубрёжка по 3 часа в воскресенье. Формируйте ежедневную привычку.
+
+![Diagram of the ways to learn a language faster: listening, speaking, reading, flashcards and app practice](./fixes_diagram_to_learn_language.svg)

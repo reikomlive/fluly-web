@@ -16,3 +16,5 @@ Tím, že nutíte mozek vybavit si informaci právě tehdy, když se na ni chyst
 
 ## Rozložené opakování ve Fluly
 Algoritmus Fluly sleduje váš pokrok u každého jednotlivého slova a pojmu. Automaticky naplánuje opakování v optimální čas, takže nikdy neztrácíte čas učením se tomu, co už umíte, a nezapomínáte na to, na čem jste tvrdě pracovali.
+
+![Spaced repetition schedule: reviews today, after 3 days, 1 week and 1 month move a word into long-term memory](./spaced_repetition.svg)

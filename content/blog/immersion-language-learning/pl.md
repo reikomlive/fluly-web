@@ -14,6 +14,8 @@ Podsumowanie: **Nauka języka metodą immersji** jest powszechnie uznawana za na
 
 Jednak w erze cyfrowej nie potrzebujesz biletu lotniczego. Dzięki nowoczesnym zasobom, podcastom, serwisom streamingowym i specjalistycznym aplikacjom możesz stworzyć spersonalizowane środowisko immersji prosto w swoim salonie.
 
+![Chart comparing immersion vs textbook language learning progress over 12 months, showing immersion overtaking textbook methods around month 3](./immersion_vs_textbook_timeline.svg)
+
 ## Nauka za immersją
 
 Ludzki mózg jest zaprogramowany do rozpoznawania wzorców, a nie do mechanicznego zapamiętywania. Podstawą nauki języka metodą immersji jest hipoteza wejścia (input hypothesis) lingwisty Stephena Krashena. Sugerował on, że przyswajanie języka następuje wtedy, gdy otrzymujemy "zrozumiałe dane wejściowe", czyli treści nieco powyżej naszego obecnego poziomu rozumienia.

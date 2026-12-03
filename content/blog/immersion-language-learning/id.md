@@ -13,6 +13,8 @@ Ringkasan: **Pembelajaran bahasa berbasis imersi** secara luas diakui sebagai ja
 
 Namun di era digital, kamu tidak perlu tiket pesawat. Dengan sumber daya digital, podcast, layanan streaming, dan aplikasi khusus, kamu bisa menciptakan lingkungan imersi yang personal tepat di ruang tamumu.
 
+![Chart comparing immersion vs textbook language learning progress over 12 months, showing immersion overtaking textbook methods around month 3](./immersion_vs_textbook_timeline.svg)
+
 ## Sains di Balik Imersi
 
 Otak manusia dirancang untuk mengenali pola, bukan menghafal secara mekanis. Dasar pembelajaran bahasa berbasis imersi bertumpu pada hipotesis input yang dikemukakan oleh ahli linguistik Stephen Krashen. Ia menyatakan bahwa pemerolehan bahasa terjadi ketika kita menerima "input yang dapat dipahami", yaitu konten yang sedikit di atas tingkat pemahaman kita saat ini.

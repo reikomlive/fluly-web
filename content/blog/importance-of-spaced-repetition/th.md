@@ -16,3 +16,5 @@ source: 90b4a58b0ed0
 
 ## การทบทวนแบบเว้นระยะใน Fluly
 อัลกอริทึมของ Fluly ติดตามความคืบหน้าของคุณในทุกคำและทุกแนวคิด ระบบจัดตารางการทบทวนให้โดยอัตโนมัติในช่วงเวลาที่เหมาะสม เพื่อให้คุณไม่เสียเวลาไปกับเรื่องที่รู้แล้ว และไม่ลืมสิ่งที่คุณตั้งใจเรียนมาอย่างยากลำบาก
+
+![Spaced repetition schedule: reviews today, after 3 days, 1 week and 1 month move a word into long-term memory](./spaced_repetition.svg)

@@ -18,6 +18,8 @@ Summary: **Immersion language learning** is widely recognized as the most effect
 
 However, in the digital age, you don't need a plane ticket. With modern digital resources, podcasts, streaming services, and specialized applications, you can create a personalized immersion environment right in your living room.
 
+![Chart comparing immersion vs textbook language learning progress over 12 months, showing immersion overtaking textbook methods around month 3](./immersion_vs_textbook_timeline.svg)
+
 ## The Science Behind Immersion
 
 The human brain is wired for pattern recognition, not rote memorization. The foundation of immersion language learning rests on the input hypothesis coined by linguist Stephen Krashen. He suggested that language acquisition happens when we receive "comprehensible input"-content that is slightly above our current level of understanding.

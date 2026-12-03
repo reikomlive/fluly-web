@@ -14,3 +14,5 @@ source: 90b4a58b0ed0
 
 ## Fluly 中的間隔重複
 Fluly 的演算法會追蹤你對每一個單字和概念的學習進度。它會在最佳時機自動安排複習，確保你不會浪費時間去讀已經會的內容，也不會忘記你辛苦學會的東西。
+
+![Spaced repetition schedule: reviews today, after 3 days, 1 week and 1 month move a word into long-term memory](./spaced_repetition.svg)

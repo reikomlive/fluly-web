@@ -16,3 +16,5 @@ source: 90b4a58b0ed0
 
 ## Fluly میں اسپیسڈ ریپیٹیشن
 Fluly کا الگورتھم آپ کی پیش رفت کو ہر ایک لفظ اور ہر تصور پر ٹریک کرتا ہے۔ یہ بہترین وقت پر دہرائی کا خودکار شیڈول بناتا ہے، تاکہ آپ وہ چیزیں پڑھنے میں وقت ضائع نہ کریں جو آپ پہلے سے جانتے ہیں، اور جو محنت سے سیکھا ہے وہ کبھی نہ بھولیں۔
+
+![Spaced repetition schedule: reviews today, after 3 days, 1 week and 1 month move a word into long-term memory](./spaced_repetition.svg)

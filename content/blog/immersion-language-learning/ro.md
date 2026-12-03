@@ -13,6 +13,8 @@ Rezumat: **Învățarea limbii prin imersiune** este considerată pe scară larg
 
 Totuși, în era digitală, nu ai nevoie de un bilet de avion. Cu resursele digitale moderne, podcasturi, servicii de streaming și aplicații specializate, poți crea un mediu personalizat de imersiune chiar în sufrageria ta.
 
+![Chart comparing immersion vs textbook language learning progress over 12 months, showing immersion overtaking textbook methods around month 3](./immersion_vs_textbook_timeline.svg)
+
 ## Știința din spatele imersiunii
 
 Creierul uman este construit pentru recunoașterea tiparelor, nu pentru memorarea mecanică. Fundamentul învățării limbii prin imersiune se sprijină pe ipoteza inputului, formulată de lingvistul Stephen Krashen. El sugera că achiziția limbii are loc atunci când primim „input inteligibil", adică un conținut ușor peste nivelul nostru actual de înțelegere.

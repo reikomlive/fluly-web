@@ -24,3 +24,5 @@ Mange elever venter, til de føler sig "klar", før de begynder at tale. Det er 
 
 ## 5. Konsistens frem for intensitet
 At studere i 15 minutter hver dag er langt mere effektivt end at proppe i 3 timer om søndagen. Opbyg en daglig vane.
+
+![Diagram of the ways to learn a language faster: listening, speaking, reading, flashcards and app practice](./fixes_diagram_to_learn_language.svg)

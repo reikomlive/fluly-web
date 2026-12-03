@@ -16,3 +16,5 @@ Obligându-ți creierul să își amintească informația exact înainte să o u
 
 ## Repetiția spațiată în Fluly
 Algoritmul Fluly urmărește progresul tău pentru fiecare cuvânt și fiecare concept în parte. Programează automat revizuirile la momentul optim, astfel încât să nu pierzi timp studiind ce știi deja și să nu uiți ce ai muncit atât să înveți.
+
+![Spaced repetition schedule: reviews today, after 3 days, 1 week and 1 month move a word into long-term memory](./spaced_repetition.svg)

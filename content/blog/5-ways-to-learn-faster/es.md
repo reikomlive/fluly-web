@@ -24,3 +24,5 @@ Muchos estudiantes esperan a sentirse "listos" antes de empezar a hablar. Es un 
 
 ## 5. La constancia vale más que la intensidad
 Estudiar 15 minutos todos los días es mucho más eficaz que empollar durante 3 horas el domingo. Crea un hábito diario.
+
+![Diagram of the ways to learn a language faster: listening, speaking, reading, flashcards and app practice](./fixes_diagram_to_learn_language.svg)

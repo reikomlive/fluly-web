@@ -24,3 +24,5 @@ Beaucoup d'apprenants attendent de se sentir « prêts » avant de commencer à 
 
 ## 5. La régularité plutôt que l'intensité
 Étudier 15 minutes chaque jour est bien plus efficace que bachoter pendant 3 heures le dimanche. Installez une habitude quotidienne.
+
+![Diagram of the ways to learn a language faster: listening, speaking, reading, flashcards and app practice](./fixes_diagram_to_learn_language.svg)

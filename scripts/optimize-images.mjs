@@ -2,9 +2,10 @@
 //   content/blog/<slug>/<file>.{webp,png,jpg}  ->
 //     static/img/blog/<slug>/<name>.webp        original size, webp quality 80   (images inside posts)
 //     static/img/blog/<slug>/card.webp          800x400 cover crop, webp q80     (blog cards, first image only)
+//   content/blog/<slug>/<file>.svg  ->  static/img/blog/<slug>/<file>.svg   copied as is (diagrams stay sharp; never a card)
 //   .generated/blog-images.json                 { "/img/blog/<slug>/<name>.webp": { width, height }, card: ... }
 // Output is cached by source mtime. Usage: node scripts/optimize-images.mjs
-import { existsSync, mkdirSync, readdirSync, statSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { join, parse } from 'node:path';
 import sharp from 'sharp';
 
@@ -16,6 +17,11 @@ for (const slug of existsSync(src) ? readdirSync(src) : []) {
 	if (!statSync(dir).isDirectory()) continue;
 	const images = readdirSync(dir).filter((f) => /\.(webp|png|jpe?g)$/i.test(f)).sort();
 	mkdirSync(join(out, slug), { recursive: true });
+	for (const file of readdirSync(dir).filter((f) => /\.svg$/i.test(f))) {
+		const meta = await sharp(join(dir, file)).metadata();
+		copyFileSync(join(dir, file), join(out, slug, file));
+		manifest[`/img/blog/${slug}/${file}`] = { width: meta.width, height: meta.height };
+	}
 	for (const [i, file] of images.entries()) {
 		const input = join(dir, file);
 		const name = parse(file).name;

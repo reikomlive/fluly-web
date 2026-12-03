@@ -24,3 +24,5 @@ Molti studenti aspettano di sentirsi "pronti" prima di iniziare a parlare. È un
 
 ## 5. Costanza prima dell'intensità
 Studiare 15 minuti ogni giorno è molto più efficace che stipare 3 ore di studio la domenica. Costruisci un'abitudine quotidiana.
+
+![Diagram of the ways to learn a language faster: listening, speaking, reading, flashcards and app practice](./fixes_diagram_to_learn_language.svg)

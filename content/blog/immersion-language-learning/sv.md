@@ -13,6 +13,8 @@ Sammanfattning: **Språkinlärning genom immersion** anses allmänt vara den mes
 
 I den digitala tidsåldern behöver du dock ingen flygbiljett. Med moderna digitala resurser, podcasts, streamingtjänster och särskilda appar kan du skapa en personlig immersionsmiljö direkt i ditt vardagsrum.
 
+![Chart comparing immersion vs textbook language learning progress over 12 months, showing immersion overtaking textbook methods around month 3](./immersion_vs_textbook_timeline.svg)
+
 ## Vetenskapen bakom immersion
 Den mänskliga hjärnan är gjord för mönsterigenkänning, inte för mekanisk memorering. Grunden för språkinlärning genom immersion vilar på input-hypotesen, som språkforskaren Stephen Krashen myntade. Han menade att språkinlärning sker när vi tar emot "begriplig input", alltså innehåll som ligger lite över vår nuvarande förståelsenivå.
 

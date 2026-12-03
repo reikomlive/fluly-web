@@ -13,6 +13,8 @@ Sammendrag: **Språklæring gjennom immersjon** regnes allment som den mest effe
 
 Men i den digitale tidsalderen trenger du ikke en flybillett. Med moderne digitale ressurser, podkaster, strømmetjenester og spesialiserte apper kan du lage et personlig immersjonsmiljø rett i stua.
 
+![Chart comparing immersion vs textbook language learning progress over 12 months, showing immersion overtaking textbook methods around month 3](./immersion_vs_textbook_timeline.svg)
+
 ## Vitenskapen bak immersjon
 
 Den menneskelige hjernen er laget for mønstergjenkjenning, ikke for mekanisk pugging. Grunnlaget for språklæring gjennom immersjon hviler på inputhypotesen til språkforskeren Stephen Krashen. Han mente at språktilegnelse skjer når vi får "forståelig input", altså innhold som er litt over vårt nåværende forståelsesnivå.

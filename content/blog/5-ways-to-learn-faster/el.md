@@ -24,3 +24,5 @@ source: 1345ff8fcdaa
 
 ## 5. Η συνέπεια μετράει περισσότερο από την ένταση
 Η μελέτη 15 λεπτών κάθε μέρα είναι πολύ πιο αποτελεσματική από το να στριμώχνετε 3 ώρες την Κυριακή. Χτίστε μια καθημερινή συνήθεια.
+
+![Diagram of the ways to learn a language faster: listening, speaking, reading, flashcards and app practice](./fixes_diagram_to_learn_language.svg)

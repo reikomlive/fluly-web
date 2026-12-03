@@ -24,3 +24,5 @@ Veel leerders wachten tot ze zich "klaar" voelen voordat ze beginnen met spreken
 
 ## 5. Consistentie boven intensiteit
 Elke dag 15 minuten studeren is veel effectiever dan op zondag drie uur lang vol proppen. Bouw een dagelijkse gewoonte op.
+
+![Diagram of the ways to learn a language faster: listening, speaking, reading, flashcards and app practice](./fixes_diagram_to_learn_language.svg)

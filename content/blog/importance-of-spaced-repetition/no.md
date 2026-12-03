@@ -16,3 +16,5 @@ Ved å tvinge hjernen til å hente frem informasjon akkurat når den er i ferd m
 
 ## Gjentakelse med mellomrom i Fluly
 Flulys algoritme følger fremdriften din for hvert eneste ord og hvert konsept. Den planlegger repetisjoner automatisk på det best mulige tidspunktet, slik at du aldri kaster bort tid på det du allerede kan, og aldri glemmer det du har jobbet hardt for å lære.
+
+![Spaced repetition schedule: reviews today, after 3 days, 1 week and 1 month move a word into long-term memory](./spaced_repetition.svg)

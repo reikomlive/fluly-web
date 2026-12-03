@@ -24,3 +24,5 @@ source: 1345ff8fcdaa
 
 ## 5. สม่ำเสมอสำคัญกว่าเข้มข้น
 การเรียนวันละ 15 นาทีได้ผลดีกว่าการยัดเยียดเนื้อหา 3 ชั่วโมงในวันอาทิตย์มาก สร้างนิสัยการเรียนทุกวันให้เป็นกิจวัตร
+
+![Diagram of the ways to learn a language faster: listening, speaking, reading, flashcards and app practice](./fixes_diagram_to_learn_language.svg)

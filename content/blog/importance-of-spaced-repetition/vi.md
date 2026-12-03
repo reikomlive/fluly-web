@@ -16,3 +16,5 @@ Khi buộc não bộ phải nhớ lại thông tin ngay trước khi bạn sắp
 
 ## Lặp lại ngắt quãng trong Fluly
 Thuật toán của Fluly theo dõi tiến độ của bạn đối với từng từ và khái niệm. Ứng dụng tự động lên lịch ôn tập vào thời điểm tối ưu, giúp bạn không lãng phí thời gian vào những gì đã thuộc, và không quên những gì bạn đã nỗ lực để học.
+
+![Spaced repetition schedule: reviews today, after 3 days, 1 week and 1 month move a word into long-term memory](./spaced_repetition.svg)
