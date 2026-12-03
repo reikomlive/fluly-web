@@ -1,7 +1,7 @@
 <script lang="ts">
 	// Client-side enhancement of the server-rendered lesson text: playback, word taps, highlights,
 	// keyboard navigation, sign-in. Everything heavy is a dynamic import.
-	import { onMount, untrack } from 'svelte';
+	import { onMount, tick, untrack } from 'svelte';
 	import type { LessonView } from '$lib/domain/lesson-view';
 	import { generateCleanId } from '$lib/domain/language';
 	import { i18n } from '$lib/state/i18n.svelte';
@@ -140,6 +140,20 @@
 
 	// The video frame: pinned at the top, collapsible from the bar. Hiding it pauses, showing it plays (onReadingViewTap).
 	let mediaEl = $state<HTMLElement | null>(null);
+	// The player bar can shrink to a round button in the bottom start corner; the choice is kept for the next lesson.
+	const BAR_MIN_KEY = 'fluly_web.player_minimized';
+	let barMin = $state(false);
+	async function setBarMin(v: boolean): Promise<void> {
+		barMin = v;
+		try {
+			if (v) localStorage.setItem(BAR_MIN_KEY, '1');
+			else localStorage.removeItem(BAR_MIN_KEY);
+		} catch {
+			// storage blocked: the choice lasts for this page only
+		}
+		await tick();
+		barEl.querySelector<HTMLElement>(v ? '[data-testid="bar-restore"]' : '[data-testid="bar-minimize"]')?.focus();
+	}
 	let videoHidden = $state(true);
 	function showVideo(): void {
 		videoHidden = false;
@@ -291,6 +305,11 @@
 		preferences.init();
 		void i18n.setLocale(preferences.uiLocale);
 		textEl = document.getElementById('lesson-text');
+		try {
+			barMin = localStorage.getItem(BAR_MIN_KEY) === '1';
+		} catch {
+			barMin = false;
+		}
 		// The bar grows a row when there is a seek slider: the card, the toast and the end of the text keep clear of it.
 		const root = document.documentElement;
 		mediaEl = document.querySelector<HTMLElement>('.lesson [data-media]');
@@ -396,7 +415,16 @@
 	});
 </script>
 
-<nav class="bar" aria-label={t('Lesson controls')} data-testid="lesson-bar" bind:this={barEl}>
+<nav class="bar" class:min={barMin} aria-label={t('Lesson controls')} data-testid="lesson-bar" bind:this={barEl}>
+	{#if barMin}
+	<button type="button" class="restore" class:playing={pb.playing} onclick={() => setBarMin(false)} aria-label={t('Show player controls')} data-testid="bar-restore">
+		{#if pb.playing}
+			<span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>
+		{:else}
+			<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h14M5 15h9" /><circle cx="18" cy="15" r="2" /></svg>
+		{/if}
+	</button>
+	{:else}
 	{#if canPlay && pb.hasMedia && total > 0}
 		<div class="seek" data-testid="seek">
 			<Button variant="quiet" class="jump" onclick={() => pb.seekBy(-10)} aria-label={t('Rewind 10 seconds')} data-testid="back10"><span aria-hidden="true">-10</span></Button>
@@ -472,9 +500,13 @@
 			{#if pb.failed}<span role="status">{t('Playback is not available for this lesson.')}</span>{/if}
 		{/if}
 	</div>
-	<div class="group keys">
-		<Button variant="quiet" onclick={() => (helpOpen = true)} aria-label={t('Keyboard shortcuts')}><Icon name="keyboard" /></Button>
+	<div class="group end">
+		<span class="keys"><Button variant="quiet" onclick={() => (helpOpen = true)} aria-label={t('Keyboard shortcuts')}><Icon name="keyboard" /></Button></span>
+		<Button variant="quiet" onclick={() => setBarMin(true)} aria-label={t('Minimize player')} data-testid="bar-minimize">
+			<svg class="line" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 9v9h9" /></svg>
+		</Button>
 	</div>
+	{/if}
 </nav>
 
 <!-- Reading mode keeps the account at the top right of the page, opposite the way back; it scrolls away with the title. -->
@@ -609,6 +641,78 @@
 		box-shadow:
 			0 10px 30px rgba(10, 8, 30, 0.16),
 			0 2px 6px rgba(10, 8, 30, 0.08);
+	}
+	.bar.min {
+		inset-inline: calc(0.75rem + env(safe-area-inset-left, 0px)) auto;
+		inline-size: auto;
+		margin-inline: 0;
+		padding: 0;
+		border: 0;
+		border-radius: 50%;
+		background: none;
+		backdrop-filter: none;
+		box-shadow: none;
+	}
+	.restore {
+		display: grid;
+		place-items: center;
+		inline-size: 3.25rem;
+		block-size: 3.25rem;
+		padding: 0;
+		color: var(--c-accent-text);
+		background: var(--c-accent-grad, var(--c-accent));
+		border: 0;
+		border-radius: 50%;
+		box-shadow:
+			0 10px 26px rgba(10, 8, 30, 0.22),
+			0 2px 6px rgba(10, 8, 30, 0.12);
+		cursor: pointer;
+		animation: fluly-pop 180ms ease-out;
+	}
+	.restore:hover {
+		filter: brightness(1.08);
+	}
+	.restore:focus-visible {
+		outline: 2px solid var(--c-focus);
+		outline-offset: 3px;
+	}
+	.restore svg {
+		inline-size: 1.4rem;
+		block-size: 1.4rem;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 2.2;
+		stroke-linecap: round;
+	}
+	.eq {
+		display: flex;
+		gap: 3px;
+		align-items: flex-end;
+		block-size: 1.1rem;
+	}
+	.eq i {
+		inline-size: 3px;
+		block-size: 100%;
+		background: currentColor;
+		border-radius: 2px;
+		transform-origin: bottom;
+		animation: fluly-eq 0.9s ease-in-out infinite;
+	}
+	.eq i:nth-child(2) {
+		animation-delay: -0.3s;
+	}
+	.eq i:nth-child(3) {
+		animation-delay: -0.6s;
+	}
+	@keyframes fluly-eq {
+		0%, 100% { transform: scaleY(0.35); }
+		50% { transform: scaleY(1); }
+	}
+	@keyframes fluly-pop {
+		from { transform: scale(0.6); opacity: 0; }
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.restore, .eq i { animation: none; }
 	}
 	.bar :global(.btn) {
 		min-block-size: 2.375rem;
@@ -755,9 +859,52 @@
 		.keys {
 			display: none;
 		}
+		/* Everything on one line down to 320 px: tighter gaps, a narrow speed picker and counter. */
+		.bar {
+			gap: 0.15rem;
+			padding-inline: 0.4rem;
+		}
+		.group {
+			flex-wrap: nowrap;
+			gap: 0.1rem;
+		}
+		/* sized from zero so the minimize group shares its line; the seek row (100%) still takes a line of its own */
+		.group:not(.end) {
+			flex: 1 1 0;
+			min-inline-size: 0;
+		}
 		.bar :global(.btn) {
-			min-inline-size: 2.25rem;
+			min-inline-size: 2.125rem;
+			padding-inline: 0.35rem;
+		}
+		.bar :global(.btn.primary) {
+			padding-inline: 0.6rem;
+		}
+		.rate {
+			inline-size: 3.1rem;
+			padding-inline: 0.25rem;
+		}
+		.count {
+			min-inline-size: 2.4rem;
+		}
+		.mode {
 			padding-inline: 0.45rem;
+		}
+	}
+	@media (max-width: 350px) {
+		.bar :global(.btn) {
+			min-inline-size: 1.95rem;
+			padding-inline: 0.2rem;
+		}
+		.rate {
+			inline-size: 2.8rem;
+		}
+		.count {
+			min-inline-size: 2.1rem;
+			font-size: 0.75rem;
+		}
+		.mode {
+			padding-inline: 0.35rem;
 		}
 	}
 	@media (max-width: 480px) {

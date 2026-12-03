@@ -141,3 +141,33 @@ test.describe('video lessons', () => {
 		await expect(page.getByTestId('video-toggle')).toHaveCount(0);
 	});
 });
+
+test('the player bar minimizes to a round button in the bottom start corner, and comes back', async ({ page }) => {
+	await seedFake(page, { sessionUid: null, users: {} });
+	await page.setViewportSize({ width: 390, height: 700 });
+	await page.goto('/lesson/fx_audio_en');
+	await ready(page);
+	const bar = page.getByTestId('lesson-bar');
+	const h = (await bar.boundingBox())!.height;
+	expect(h).toBeLessThan(70); // one line on a phone, with the minimize button
+	// the busiest bar (video, speed, sentence mode with its counter) stays on one line on a 320 px phone
+	await page.setViewportSize({ width: 320, height: 700 });
+	await page.getByLabel('Sentence mode').check();
+	await expect.poll(async () => (await bar.boundingBox())!.height).toBeLessThan(70);
+	expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+	await page.getByLabel('Sentence mode').uncheck();
+	await page.setViewportSize({ width: 390, height: 700 });
+	await page.getByTestId('bar-minimize').click();
+	const restore = page.getByTestId('bar-restore');
+	await expect(restore).toBeFocused();
+	await expect(page.getByTestId('play')).toHaveCount(0);
+	const box = (await restore.boundingBox())!;
+	expect(box.x).toBeLessThan(20);
+	expect(box.y + box.height).toBeGreaterThan(700 - 30);
+	await page.reload(); // the choice is kept
+	await ready(page);
+	await expect(page.getByTestId('bar-restore')).toBeVisible();
+	await page.getByTestId('bar-restore').click();
+	await expect(page.getByTestId('play')).toBeVisible();
+	await expect(page.getByTestId('bar-minimize')).toBeFocused();
+});
