@@ -3,7 +3,6 @@
 import type { Lesson } from './lesson';
 import type { RecLesson } from './recommendation';
 import { determineMediaKind } from './media';
-import { smartChunks } from './lesson';
 
 export interface LessonCard {
 	id: string;
@@ -23,18 +22,14 @@ export interface LessonCard {
 	createdAt: string | null;
 	createdAtKind: 'timestamp' | 'string' | 'missing';
 	mediaKind: 'none' | 'audio' | 'video' | 'youtube-audio';
-	/** First characters of the text, for the recommendation engine's coverage estimate. Only in the for-you pool. */
-	sample?: string;
 	/** Only on cards built from a signed-in person's Firestore lessons (see own-lessons.ts). */
 	isFavorite?: boolean;
 	isPublic?: boolean;
 	isLocal?: boolean;
 	originalAuthorId?: string | null;
-	/** Text to compute "% known" from (own lessons carry it; catalog cards use `sample`). */
+	/** The whole text, on cards built from Firestore lessons: "% known" and the recommender's coverage read it. */
 	text?: string;
 }
-
-export const SAMPLE_CHARS = 100;
 
 export function toCard(lesson: Lesson, owner: string): LessonCard {
 	const dur = lesson.metadata.durationSeconds;
@@ -58,16 +53,11 @@ export function toCard(lesson: Lesson, owner: string): LessonCard {
 	};
 }
 
-/** Pool entries carry a text sample for the recommendation engine. */
-export function withSample(card: LessonCard, lesson: Lesson): LessonCard {
-	return { ...card, sample: (lesson.content.trim() !== '' ? lesson.content : smartChunks(lesson).join(' ')).slice(0, SAMPLE_CHARS) };
-}
-
 export function toRec(c: LessonCard): RecLesson {
 	return {
 		id: c.id, title: c.title, genre: c.genre, seriesTitle: c.seriesTitle, tags: c.tags,
 		metadata: c.durationSeconds === null ? {} : { durationSeconds: c.durationSeconds },
-		difficulty: c.difficulty, createdAt: c.createdAt, text: c.sample ?? ''
+		difficulty: c.difficulty, createdAt: c.createdAt, text: c.text ?? ''
 	};
 }
 

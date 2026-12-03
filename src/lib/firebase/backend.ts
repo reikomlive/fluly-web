@@ -209,6 +209,8 @@ export interface Backend {
 	recordMasteryEvidence(uid: string, ev: { id: string; data: Record<string, unknown> }, firstAttemptOnly: boolean): Promise<boolean>;
 	/** MasteryService.watchEvidence: `users/{uid}/masteryEvidence` where language == code, at most 400 (Timestamps as {seconds}). */
 	watchMasteryEvidence(uid: string, language: string, cb: (docs: VocabularyDocRaw[]) => void, onError?: (e: unknown) => void): () => void;
+	/** `users/{uid}/placementProfiles/{code}` (PlacementProfileService.loadTrustedAdaptiveLevel reads it). Null when missing or unreadable. */
+	getPlacementProfile(uid: string, code: string): Promise<Record<string, unknown> | null>;
 	/** PlacementProfileService.loadProof: every document of `users/{uid}/placementProfiles/{code}/attempts`. Rejects when unreadable. */
 	getPlacementAttempts(uid: string, code: string): Promise<Array<Record<string, unknown>>>;
 	/** `users/{uid}/activity_log/{id}` for each date id (null when absent). */

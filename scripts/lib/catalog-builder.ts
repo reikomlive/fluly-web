@@ -7,7 +7,7 @@ import { gunzipSync } from 'node:zlib';
 import { mapCatalogLesson, type Lesson } from '../../src/lib/domain/lesson';
 import { lessonWordIds } from '../../src/lib/domain/known-words';
 import { smartChunks } from '../../src/lib/domain/lesson';
-import { SECTIONS, sectionOf, toCard, toRec, withSample, type CardManifest, type LessonCard, type Section } from '../../src/lib/domain/card';
+import { SECTIONS, sectionOf, toCard, toRec, type CardManifest, type LessonCard, type Section } from '../../src/lib/domain/card';
 import { lessonTier } from '../../src/lib/domain/recommendation';
 import { catalogFileName } from '../../src/lib/catalog-path';
 
@@ -91,6 +91,23 @@ export function buildCatalog(opts: { assetsDir: string; storybooksDir: string; o
 export const CARD_PAGE_SIZE = 50;
 /** Cards on the first-render row of each home section. */
 export const HEAD_SIZE = 12;
+/** Distinct words kept per pool lesson (most frequent first); the rest of the text counts as unknown words. */
+export const POOL_WORDS_PER_LESSON = 80;
+const TOKEN_SPLITTER = /[^a-zA-ZÀ-ÿ\u0100-\u024F\u0370-\u052F\u0600-\u06FF']+/;
+/** [token count, "word count word count ..."]: Flutter's tokens (lower case, split on the same characters, longer than one). */
+export function wordFrequencies(lesson: Lesson): [number, string] {
+	const text = lesson.content.trim() !== '' ? lesson.content : smartChunks(lesson).join(' ');
+	const counts = new Map<string, number>();
+	let total = 0;
+	for (const w of text.toLowerCase().split(TOKEN_SPLITTER)) {
+		if (w.length <= 1) continue;
+		total++;
+		counts.set(w, (counts.get(w) ?? 0) + 1);
+	}
+	const top = [...counts.entries()].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).slice(0, POOL_WORDS_PER_LESSON);
+	return [total, top.map(([w, n]) => `${w} ${n}`).join(' ')];
+}
+
 /** "For you" candidate pool per language. */
 export const POOL_SIZE = 160;
 
@@ -102,7 +119,8 @@ const newestFirst = (a: LessonCard, b: LessonCard) => time(b) - time(a) || (a.id
  *   <lang>/manifest.json                counts and page totals per section
  *   <lang>/<section>/<n>.json           pages of 50 cards (library, "Load more"), newest first
  *   <lang>/<section>/head.json          first 12 cards (home rows)
- *   <lang>/pool.json                    160 candidates spread over the levels, with a text sample (recommender)
+ *   <lang>/pool.json                    160 candidates spread over the levels (recommender)
+ *   <lang>/pool-words.json              their word counts, for the recommender's vocabulary coverage (fetched when it applies)
  *   <lang>/words/<id>.json              the lesson's first distinct words as reader clean ids, for the card's "% known" bar;
  *                                       fetched by a card only when it is on screen for a signed-in learner
  */
@@ -142,9 +160,14 @@ function emitCards(dir: string, lessons: Map<string, Lesson>, owners: Map<string
 		const lists = [...tiers.entries()].sort((a, b) => a[0] - b[0]).map(([, l]) => l);
 		const pool: LessonCard[] = [];
 		for (let i = 0; pool.length < POOL_SIZE && lists.some((l) => i < l.length); i++) {
-			for (const l of lists) if (i < l.length && pool.length < POOL_SIZE) pool.push(withSample(l[i], lessonOf.get(l[i].id)!));
+			for (const l of lists) if (i < l.length && pool.length < POOL_SIZE) pool.push(l[i]);
 		}
 		writeFileSync(join(base, 'pool.json'), JSON.stringify(pool));
+		// Word frequencies of the pool's lessons, for the recommender's vocabulary coverage (RecommendationEngine._getTokens reads the
+		// whole text). Fetched only for learners with enough saved words for that term to count, so the first render does not grow.
+		const poolWords: Record<string, [number, string]> = {};
+		for (const c of pool) poolWords[c.id] = wordFrequencies(lessonOf.get(c.id)!);
+		writeFileSync(join(base, 'pool-words.json'), JSON.stringify(poolWords));
 		mkdirSync(join(base, 'words'), { recursive: true });
 		for (const { card, lesson } of entries) {
 			writeFileSync(join(base, 'words', catalogFileName(card.id)), JSON.stringify(lessonWordIds(smartChunks(lesson).join(' '), lesson.language).join(' ')));

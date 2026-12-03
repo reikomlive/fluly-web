@@ -89,6 +89,8 @@ export interface FakeSeed {
 	/** Mastery evidence documents by uid, placement attempts by `uid:code`, activity_log documents by `uid:yyyy-mm-dd`. */
 	masteryDocs?: Record<string, Array<{ id: string; data: Record<string, unknown> }>>;
 	placementAttempts?: Record<string, Array<Record<string, unknown>>>;
+	/** `uid/code` to a placement profile document. */
+	placementProfiles?: Record<string, Record<string, unknown>>;
 	activityLogs?: Record<string, Record<string, unknown>>;
 	/** admin data: reports and bug_reports (each {id, data}), users by id via allUsers, promoClaims by uid. */
 	reports?: Array<{ id: string; data: Record<string, unknown> }>;
@@ -375,7 +377,7 @@ export function createFakeBackend(): Backend {
 		chatSubscriptions: [],
 		quizHistoryWrites: [],
 		masteryEvidence: [],
-		placementProfiles: {},
+		placementProfiles: structuredClone(seed.placementProfiles ?? {}),
 		leaderboardQueries: [],
 		placementSaves: [],
 		placementPriors: [],
@@ -717,6 +719,9 @@ export function createFakeBackend(): Backend {
 			if (firstAttemptOnly && state.masteryEvidence.some((e) => e.uid === uid && e.id === ev.id)) return false;
 			state.masteryEvidence.push({ uid, id: ev.id, data: structuredClone(ev.data), firstAttemptOnly });
 			return true;
+		},
+		async getPlacementProfile(uid, code) {
+			return structuredClone(state.placementProfiles[`${uid}/${code.toLowerCase()}`] ?? null);
 		},
 		async updatePlacementProfile(uid, code, update) {
 			const key = `${uid}/${code}`;

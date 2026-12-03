@@ -31,6 +31,15 @@ export async function loadInterestProfile(backend: Backend, uid: string, languag
 	return profile;
 }
 
+/** PlacementProfileService.loadTrustedAdaptiveLevel: the placement level, only when its confidence is at least 0.55. */
+export async function loadTrustedAdaptiveLevel(backend: Backend, uid: string, language: string, minimumConfidence = 0.55): Promise<string | null> {
+	if (isGuestId(uid) || uid.trim() === '' || language.trim() === '') return null;
+	const data = await backend.getPlacementProfile(uid, language.toLowerCase()).catch(() => null);
+	const confidence = typeof data?.overallConfidence === 'number' ? data.overallConfidence : 0;
+	const level = data?.overallLevel == null ? '' : String(data.overallLevel).trim();
+	return confidence < minimumConfidence || level === '' ? null : level;
+}
+
 /** loadRecentLessonIds */
 export async function loadRecentLessonIds(backend: Backend, uid: string, limit = 30): Promise<Set<string>> {
 	if (isGuestId(uid)) return new Set();

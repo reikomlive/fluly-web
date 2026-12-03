@@ -123,12 +123,12 @@ test.describe('/home filters and community preview', () => {
 		await guest(page, 'A1');
 		await mockCards(page, 'fr', [card('a1_story', 'beginner', 'system_storybooks'), card('b1_course', 'intermediate', 'system_course', { mediaKind: 'video', type: 'video' }), card('b2_pod', 'beginner', 'system_podcast', { mediaKind: 'audio', type: 'audio', durationSeconds: 600 }), card('c_story', 'advanced', 'system_storybooks')]);
 		await page.goto('/home');
-		await expect(page.getByTestId('for-you')).toBeVisible();
+		await expect(page.getByTestId('see-library')).toBeVisible();
 		await page.getByTestId('hf-open').click();
 		await page.getByTestId('hf-global-Audio').click();
 		await expect(page.getByTestId('hf-results').getByTestId('lesson-card')).toHaveCount(1);
 		await expect(page.getByTestId('hf-results')).toContainText('Lesson b2_pod');
-		await expect(page.getByTestId('for-you')).toHaveCount(0);
+		await expect(page.getByTestId('see-library')).toHaveCount(0);
 		await page.getByTestId('hf-open').click();
 		await page.getByTestId('hf-global-All').click();
 		await page.getByTestId('hf-open').click();
@@ -138,12 +138,12 @@ test.describe('/home filters and community preview', () => {
 		await page.getByTestId('hf-genre-science').click();
 		await expect(page.getByTestId('hf-none')).toBeVisible();
 		await page.getByTestId('hf-clear').click(); // the empty state's own way out
-		await expect(page.getByTestId('for-you')).toBeVisible();
+		await expect(page.getByTestId('see-library')).toBeVisible();
 		await page.getByTestId('hf-open').click();
 		await page.getByTestId('hf-global-Audio').click();
 		await expect(page.getByTestId('hf-results')).toBeVisible();
 		await page.getByTestId('hf-reset').click();
-		await expect(page.getByTestId('for-you')).toBeVisible();
+		await expect(page.getByTestId('see-library')).toBeVisible();
 	});
 
 	test('signed in: community lessons are ranked for the person and shown as a row that links to the community', async ({ page }) => {

@@ -17,8 +17,24 @@ export interface RecLesson {
 	difficulty: string;
 	/** ISO date or null (Flutter substitutes "now", i.e. age 0). */
 	createdAt: string | null;
-	/** Sample of the lesson text used for vocabulary coverage. */
+	/** The lesson text used for vocabulary coverage (own and community lessons carry it whole). */
 	text: string;
+	/** Catalog lessons: the build-time word counts instead of the text (`total` tokens, the most frequent words with their counts). */
+	freq?: WordFrequencies;
+}
+
+export interface WordFrequencies {
+	total: number;
+	counts: ReadonlyMap<string, number>;
+}
+
+/** Parses one entry of `<lang>/pool-words.json`: [token count, "word count word count ..."]. */
+export function parseWordFrequencies(entry: unknown): WordFrequencies | undefined {
+	if (!Array.isArray(entry) || typeof entry[0] !== 'number' || typeof entry[1] !== 'string') return undefined;
+	const parts = entry[1] === '' ? [] : entry[1].split(' ');
+	const counts = new Map<string, number>();
+	for (let i = 0; i + 1 < parts.length; i += 2) counts.set(parts[i], Number(parts[i + 1]) || 0);
+	return { total: entry[0], counts };
 }
 
 export interface RecUser {
@@ -189,23 +205,39 @@ export function rankLessons(args: {
 			else if (d === 1) score += profile.learnedWordCount >= 15 ? 10 : -15;
 			else score -= 90 + (d - 2) * 30;
 		}
-		const toks = tokens(lesson);
-		if (toks.length > 0 && profile.learnedWordCount >= 15) {
-			let total = 0;
-			let hits = 0;
-			for (const t of toks) {
-				const m = profile.masteryByWord.get(t);
-				if (m !== undefined) {
-					total += m;
-					hits++;
+		// Coverage: the mastery-weighted share of the lesson's running words the learner knows (every occurrence counts).
+		let tokenCount = 0;
+		let total = 0;
+		let hits = 0;
+		if (profile.learnedWordCount >= 15) {
+			if (lesson.freq) {
+				tokenCount = lesson.freq.total;
+				for (const [w, n] of lesson.freq.counts) {
+					const m = profile.masteryByWord.get(w);
+					if (m !== undefined) {
+						total += m * n;
+						hits += n;
+					}
+				}
+			} else {
+				const toks = tokens(lesson);
+				tokenCount = toks.length;
+				for (const t of toks) {
+					const m = profile.masteryByWord.get(t);
+					if (m !== undefined) {
+						total += m;
+						hits++;
+					}
 				}
 			}
-			const coverage = total / toks.length;
+		}
+		if (tokenCount > 0) {
+			const coverage = total / tokenCount;
 			const target = targetCoverage(profile.tier);
 			score += clamp(34 - Math.abs(coverage - target) * 75, -40, 34);
 			const minimum = clamp(target - 0.22, 0.45, 0.8);
 			if (coverage < minimum) score -= (minimum - coverage) * 90;
-			if (hits / toks.length < 0.12) score -= 8;
+			if (hits / tokenCount < 0.12) score -= 8;
 		}
 		const text = [lesson.title, lesson.genre, lesson.seriesTitle ?? '', ...lesson.tags, ...Object.values(lesson.metadata).map(String)].join(' ').toLowerCase();
 		if (topics.some((p) => p.test(text))) score += TOPIC_BOOST;

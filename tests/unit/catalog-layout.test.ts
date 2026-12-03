@@ -43,13 +43,13 @@ describe.skipIf(!existsSync(assets) || !existsSync(storybooks))('card catalog la
 		expect(total).toBe(m.total);
 	});
 
-	it('the for-you pool spreads over levels, carries a text sample, and display pages do not', () => {
+	it('the for-you pool spreads over levels, and pool-words.json has the word counts of every pool lesson', () => {
 		const pool = read<LessonCard[]>('en', 'pool.json');
 		expect(pool.length).toBeLessThanOrEqual(POOL_SIZE);
-		expect(pool.every((c) => typeof c.sample === 'string')).toBe(true);
+		const words = read<Record<string, [number, string]>>('en', 'pool-words.json');
+		expect(pool.every((c) => Array.isArray(words[c.id]) && typeof words[c.id][0] === 'number')).toBe(true);
 		expect(new Set(pool.map((c) => c.difficulty)).size).toBeGreaterThan(1);
-		const page = read<LessonCard[]>('en', 'stories', '1.json');
-		expect(page.some((c) => 'sample' in c)).toBe(false);
+		expect(pool.some((c) => 'sample' in c)).toBe(false);
 	});
 
 	it('budgets: every page file <= 15 KB gzip and the home first render <= 40 KB gzip, for every language', () => {

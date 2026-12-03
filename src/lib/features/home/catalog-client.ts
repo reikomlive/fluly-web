@@ -16,6 +16,8 @@ const base = (lang: string) => `/catalog/cards/${encodeURIComponent(lang.toLower
 
 export const loadManifest = (lang: string, f: typeof fetch = fetch) => get<CardManifest | null>(`${base(lang)}/manifest.json`, null, f);
 export const loadPool = (lang: string, f: typeof fetch = fetch) => get<LessonCard[]>(`${base(lang)}/pool.json`, [], f);
+/** The pool's word counts (RecLesson.freq), fetched only when the vocabulary-coverage term applies. */
+export const loadPoolWords = (lang: string, f: typeof fetch = fetch) => get<Record<string, [number, string]>>(`${base(lang)}/pool-words.json`, {}, f);
 export const loadHead = (lang: string, section: Section, f: typeof fetch = fetch) => get<LessonCard[]>(`${base(lang)}/${section}/head.json`, [], f);
 /** Page numbers start at 1. */
 export const loadPage = (lang: string, section: Section, page: number, f: typeof fetch = fetch) =>

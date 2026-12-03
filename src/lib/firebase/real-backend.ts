@@ -822,6 +822,16 @@ export function createRealBackend(): Backend {
 			}
 		},
 
+		async getPlacementProfile(uid, code) {
+			try {
+				const [db, f] = await Promise.all([getDb(), import('firebase/firestore')]);
+				const snap = await f.getDoc(f.doc(db, 'users', uid, 'placementProfiles', code.toLowerCase()));
+				return snap.exists() ? plainDoc(snap.data()) : null;
+			} catch {
+				return null;
+			}
+		},
+
 		async updatePlacementProfile(uid, code, update) {
 			try {
 				const [db, f] = await Promise.all([getDb(), import('firebase/firestore')]);

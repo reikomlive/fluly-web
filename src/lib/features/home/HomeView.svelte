@@ -5,7 +5,7 @@
 	import { onMount } from 'svelte';
 	import { SECTIONS, toRec, type LessonCard, type Section } from '$lib/domain/card';
 		import { getLangCode } from '$lib/domain/language';
-	import { rankLessons } from '$lib/domain/recommendation';
+	import { parseWordFrequencies, rankLessons } from '$lib/domain/recommendation';
 	import { getBackend } from '$lib/firebase/backend';
 	import { i18n } from '$lib/state/i18n.svelte';
 	import { session } from '$lib/state/session.svelte';
@@ -16,7 +16,9 @@
 	import { toCard } from '$lib/domain/card';
 	import Button from '$lib/ui/Button.svelte';
 	import Modal from '$lib/ui/Modal.svelte';
-	import { loadHead, loadManifest, loadPool } from './catalog-client';
+	import { loadHead, loadManifest, loadPool, loadPoolWords } from './catalog-client';
+	import ForYouFeed, { type RankContext } from './ForYouFeed.svelte';
+	import RecommendedVideos from './RecommendedVideos.svelte';
 	import { currentLearner, loadVocabularyOnce, seenLessonIds } from './learner.svelte';
 	import LessonCardTile from './LessonCardTile.svelte';
 	import HomeGuide from './HomeGuide.svelte';
@@ -60,6 +62,8 @@
 	const known = $derived(vocab && learner?.signedIn ? knownWordCount(vocab.values(), learner.language) : null);
 	let interest = $state<InterestProfile | undefined>(undefined);
 	let seen = $state<ReadonlySet<string>>(new Set());
+	let inferredLevel = $state<string | null>(null);
+	let homeManifest = $state.raw<import('$lib/domain/card').CardManifest | null>(null);
 	let planLessonId = $state<string | null>(null);
 	let searching = $state(false);
 	let query = $state('');
@@ -90,17 +94,39 @@
 			const backend = l.uid ? await getBackend() : null;
 			const signals = l.uid ? await import('$lib/features/recommendation/signals') : null;
 			// The vocabulary, the behavioural interest profile and the recent history (seen penalty) are the same data the mobile app ranks with.
-			const [vocab_, interest_, seen_] =
+			// Plus the trusted placement level (PlacementProfileService.loadTrustedAdaptiveLevel), as RecommendationBloc._loadLearnerSignals.
+			const [vocab_, interest_, seen_, inferred_] =
 				backend && signals && l.uid
-					? await Promise.all([loadVocabularyOnce(backend, l.uid), signals.loadInterestProfile(backend, l.uid, getLangCode(l.language)), signals.loadRecentLessonIds(backend, l.uid, 30)])
-					: [new Map(), undefined, seenLessonIds()];
+					? await Promise.all([
+							loadVocabularyOnce(backend, l.uid),
+							signals.loadInterestProfile(backend, l.uid, getLangCode(l.language)),
+							signals.loadRecentLessonIds(backend, l.uid, 30),
+							signals.loadTrustedAdaptiveLevel(backend, l.uid, getLangCode(l.language))
+						])
+					: [new Map(), undefined, seenLessonIds(), null];
 			if (mine !== loadedFor) return; // the language changed while this one loaded
+			// Vocabulary coverage counts only with 15 or more saved words (hasUsefulVocabularyEvidence): only then are the pool's word
+			// counts fetched, so new learners and guests never download them.
+			const code = getLangCode(l.language);
+			let learnedHere = 0;
+			for (const v of vocab_.values()) if (v.status > 0 && getLangCode(v.language) === code) learnedHere++;
+			const freq = l.uid && learnedHere >= 15 ? await loadPoolWords(l.language) : {};
+			if (mine !== loadedFor) return;
 			vocab = l.uid ? vocab_ : null;
 			if (l.uid) knownWords.setVocabulary(l.uid, vocab_);
 			interest = interest_;
 			seen = seen_;
+			inferredLevel = inferred_;
 			const byId = new Map(poolCards.map((c) => [c.id, c]));
-			ranked = rankLessons({ lessons: poolCards.map(toRec), vocab: vocab_, user: l.rec, interest: interest_, seen: seen_ }).map((r) => byId.get(r.id) as LessonCard);
+			ranked = rankLessons({
+				lessons: poolCards.map((c) => ({ ...toRec(c), freq: parseWordFrequencies(freq[c.id]) })),
+				vocab: vocab_,
+				user: l.rec,
+				interest: interest_,
+				inferredLevel: inferred_,
+				seen: seen_
+			}).map((r) => byId.get(r.id) as LessonCard);
+			homeManifest = manifest;
 			pool = poolCards;
 			heads = Object.fromEntries(present.map((s, i) => [s, rowCards[i]]));
 			empty = false;
@@ -116,14 +142,20 @@
 		void (async () => {
 			const backend = await getBackend();
 			const signals = await import('$lib/features/recommendation/signals');
-			const [vocab, interest] = l.uid ? await Promise.all([loadVocabularyOnce(backend, l.uid), signals.loadInterestProfile(backend, l.uid, getLangCode(language))]) : [new Map(), undefined];
+			const [vocab, interest, inferred] = l.uid
+				? await Promise.all([loadVocabularyOnce(backend, l.uid), signals.loadInterestProfile(backend, l.uid, getLangCode(language)), signals.loadTrustedAdaptiveLevel(backend, l.uid, getLangCode(language))])
+				: [new Map(), undefined, null];
 			if (off) return;
 			stopCommunity = backend.watchCommunityLessons(
 				language,
 				(docs) => {
-					const cards = docs.map((d) => toCard(parseLesson(d.data, d.id), String(d.data.userId ?? '')));
+					// Ranked from the whole text, as the app scores its LessonModels.
+					const cards = docs.map((d) => {
+						const lesson = parseLesson(d.data, d.id);
+						return { ...toCard(lesson, String(d.data.userId ?? '')), text: lesson.content };
+					});
 					const byId = new Map(cards.map((c) => [c.id, c]));
-					community = rankLessons({ lessons: cards.map(toRec), vocab, user: l.rec, interest }).slice(0, 10).map((r) => byId.get(r.id) as LessonCard);
+					community = rankLessons({ lessons: cards.map(toRec), vocab, user: l.rec, interest, inferredLevel: inferred }).slice(0, 10).map((r) => byId.get(r.id) as LessonCard);
 					communityDone = true;
 				},
 				() => ((community = []), (communityDone = true))
@@ -137,7 +169,13 @@
 		};
 	});
 
-	const forYou = $derived(ranked.filter((c) => c.id !== planLessonId).slice(0, 8));
+	const planLesson = $derived(planLessonId ? (ranked.find((c) => c.id === planLessonId) ?? loadedCards.find((c) => c.id === planLessonId) ?? null) : null);
+	// The context the For You feed ranks its refills with (signed in only, as in the app).
+	const feedCtx = $derived<RankContext | null>(
+		learner?.signedIn && learner.uid && vocab && homeManifest
+			? { uid: learner.uid, language: learner.language, user: learner.rec, vocab, interest, inferredLevel, seen, manifest: homeManifest }
+			: null
+	);
 	const ROW_TITLES: Record<Section, string> = { guided: 'Guided courses', audio: 'Podcasts and audio', stories: 'Stories', native: 'Native videos', other: 'More lessons' };
 	const rows = $derived(
 		SECTIONS.filter((s) => (heads[s]?.length ?? 0) > 0).map((s) => ({ id: s, title: t(ROW_TITLES[s]), items: (heads[s] ?? []).slice(0, 10) }))
@@ -208,12 +246,7 @@
 			</div>
 		{/if}
 		<HomeGuide guided={heads.guided ?? []} all={loadedCards} />
-		{#if forYou.length}
-			<section aria-labelledby="fy-h">
-				<h2 id="fy-h">{t('For you')}</h2>
-				<div class="grid" data-testid="for-you">{#each forYou as c (c.id)}<LessonCardTile card={c} />{/each}</div>
-			</section>
-		{/if}
+		{#if learner?.signedIn}<RecommendedVideos {ranked} {planLesson} />{/if}
 		{#each rows as r (r.id)}
 			<section aria-label={r.title}>
 				<div class="row-head">
@@ -231,6 +264,7 @@
 				<div class="grid" data-testid="row-community">{#each community as c (c.id)}<LessonCardTile card={c} />{/each}</div>
 			</section>
 		{/if}
+		{#if feedCtx}<ForYouFeed {ranked} ctx={feedCtx} exclude={planLessonId} />{/if}
 		<p><a href="/home/browse" data-testid="see-library">{t('Browse all lessons')}</a></p>
 		{/if}
 	{/if}
