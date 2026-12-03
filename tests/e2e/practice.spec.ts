@@ -109,8 +109,39 @@ test.describe('/practice', () => {
 });
 
 test.describe('voice notes', () => {
-	test('record, upload to the practice_audio bucket, and publish the post with the URL', async ({ page }) => {
+	test('record, upload through a signed URL in my own folder, and publish the post with the URL', async ({ page }) => {
 		await seedFake(page, base());
+		const fn: Array<Record<string, string>> = [];
+		const puts: Array<{ url: string; headers: Record<string, string>; size: number }> = [];
+		await page.route('**/functions/v1/practice-upload', (r) => {
+			fn.push(r.request().headers());
+			return r.fulfill({ json: { path: 'u1/7.wav', signedUrl: 'https://store.test/storage/v1/object/upload/sign/practice_audio/u1/7.wav?token=t', publicUrl: 'https://store.test/storage/v1/object/public/practice_audio/u1/7.wav' } });
+		});
+		await page.route('https://store.test/**', (r) => {
+			puts.push({ url: r.request().url(), headers: r.request().headers(), size: r.request().postDataBuffer()?.length ?? 0 });
+			return r.fulfill({ json: { Key: 'practice_audio/u1/7.wav' } });
+		});
+		await page.route('**/storage/v1/object/practice_audio/**', (r) => r.fulfill({ status: 500, json: {} }));
+		await page.goto('/practice');
+		await page.getByTestId('pr-new').click();
+		await page.getByTestId('pr-record').click();
+		await expect(page.getByTestId('pr-record')).toHaveAttribute('aria-pressed', 'true', { timeout: 20000 });
+		await page.waitForTimeout(1300);
+		await page.getByTestId('pr-record').click();
+		await expect(page.getByTestId('pr-drop-note')).toBeVisible();
+		await page.getByTestId('pr-publish').click();
+		await expect(page.getByTestId('pr-message')).toHaveText('Post published successfully!');
+		expect(fn).toHaveLength(1);
+		expect(fn[0]['x-fluly-firebase-authorization']).toMatch(/^Bearer .+/);
+		expect(puts).toHaveLength(1);
+		expect(puts[0].headers['x-upsert']).toBe('false');
+		expect(puts[0].size).toBeGreaterThan(44 + 24000);
+		const doc = (await fake(page)).practiceLog.find((x: any) => x.op === 'createPracticePost').args;
+		expect(doc.audioUrl).toBe('https://store.test/storage/v1/object/public/practice_audio/u1/7.wav');
+	});
+	test('when the signed route is unavailable, the old direct upload is used', async ({ page }) => {
+		await seedFake(page, base());
+		await page.route('**/functions/v1/practice-upload', (r) => r.fulfill({ status: 503, json: { error: 'x' } }));
 		const uploads: Array<{ url: string; headers: Record<string, string>; size: number }> = [];
 		await page.route('**/storage/v1/object/practice_audio/**', (r) => {
 			uploads.push({ url: r.request().url(), headers: r.request().headers(), size: r.request().postDataBuffer()?.length ?? 0 });
@@ -136,6 +167,7 @@ test.describe('voice notes', () => {
 	});
 	test('a failed upload keeps the dialog and says so', async ({ page }) => {
 		await seedFake(page, base());
+		await page.route('**/functions/v1/practice-upload', (r) => r.fulfill({ status: 503, json: { error: 'x' } }));
 		await page.route('**/storage/v1/object/practice_audio/**', (r) => r.fulfill({ status: 403, json: { error: 'x' } }));
 		await page.goto('/practice');
 		await page.getByTestId('pr-new').click();

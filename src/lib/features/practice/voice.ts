@@ -1,6 +1,8 @@
 // Voice notes (practice_voice_recorder.dart, hybrid_storage_service.dart). Flutter Web records WAV (24 kHz, mono); so does this, so every browser can play
 // every note (MediaRecorder gives webm in Chrome and mp4 in Safari, which the other one cannot play). Upload: the Supabase Storage bucket `practice_audio`,
-// file `<uid>_<microseconds>.wav`, upsert, public URL, exactly as HybridStorageService._uploadToSupabaseWithRetry (two attempts, 500 ms * attempt apart).
+// first through the Supabase function `practice-upload` (a one-time signed URL for `<uid>/<micros>.wav`, so nobody can overwrite another person's note),
+// and, until the bucket stops accepting anonymous writes (supabase/migrations/20261201000000_practice_audio_signed_uploads.sql), falling back to the old
+// direct upload: file `<uid>_<microseconds>.wav`, upsert, public URL, as HybridStorageService._uploadToSupabaseWithRetry (two attempts, 500 ms * attempt apart).
 // The keys sent are the public gateway ones, the same as the web-tools client: nothing here is a secret.
 import { PUBLIC_SUPABASE_GATEWAY_JWT, PUBLIC_SUPABASE_PUBLISHABLE_KEY, PUBLIC_SUPABASE_URL } from '$env/static/public';
 
@@ -56,7 +58,48 @@ export interface UploadResult {
 	provider: 'supabase';
 }
 
-export async function uploadVoiceNote(wav: Uint8Array, uid: string, o: { fetchFn?: typeof fetch; now?: () => number; sleep?: (ms: number) => Promise<void>; base?: string } = {}): Promise<UploadResult | null> {
+interface UploadOptions {
+	fetchFn?: typeof fetch;
+	now?: () => number;
+	sleep?: (ms: number) => Promise<void>;
+	base?: string;
+	/** The Firebase ID token (null when signed out). */
+	getToken?: () => Promise<string | null>;
+}
+
+const gateway = () => ({ apikey: PUBLIC_SUPABASE_PUBLISHABLE_KEY, Authorization: `Bearer ${PUBLIC_SUPABASE_GATEWAY_JWT}` });
+
+/** Upload through a signed URL from `practice-upload`; null when that route is unavailable (signed out, function or storage error). */
+export async function signedVoiceUpload(wav: Uint8Array, o: UploadOptions = {}): Promise<UploadResult | null> {
+	const f = o.fetchFn ?? fetch;
+	const base = o.base ?? PUBLIC_SUPABASE_URL;
+	try {
+		const token = await (o.getToken ?? (async () => (await (await import('../../firebase/backend')).getBackend()).getIdToken()))();
+		if (!token) return null;
+		const res = await f(`${base}/functions/v1/practice-upload`, {
+			method: 'POST',
+			headers: { 'Content-Type': 'application/json', ...gateway(), 'X-Fluly-Firebase-Authorization': `Bearer ${token}` },
+			body: JSON.stringify({ extension: 'wav' }),
+			signal: AbortSignal.timeout(15_000)
+		});
+		if (!res.ok) return null;
+		const data = (await res.json()) as { signedUrl?: unknown; publicUrl?: unknown };
+		if (typeof data.signedUrl !== 'string' || typeof data.publicUrl !== 'string') return null;
+		const put = await f(data.signedUrl, { method: 'PUT', headers: { ...gateway(), 'Content-Type': 'audio/wav', 'x-upsert': 'false', 'cache-control': 'max-age=3600' }, body: wav as BodyInit });
+		return put.ok ? { url: data.publicUrl, provider: 'supabase' } : null;
+	} catch {
+		return null;
+	}
+}
+
+export async function uploadVoiceNote(wav: Uint8Array, uid: string, o: UploadOptions = {}): Promise<UploadResult | null> {
+	const signed = await signedVoiceUpload(wav, o);
+	if (signed) return signed;
+	return legacyVoiceUpload(wav, uid, o);
+}
+
+/** The old direct upload (anonymous, upsert). Remove once the migration has closed the bucket to anonymous writes. */
+async function legacyVoiceUpload(wav: Uint8Array, uid: string, o: UploadOptions): Promise<UploadResult | null> {
 	const f = o.fetchFn ?? fetch;
 	const base = o.base ?? PUBLIC_SUPABASE_URL;
 	const name = voiceFileName(uid, Math.round((o.now ?? (() => Date.now()))() * 1000));
@@ -64,7 +107,7 @@ export async function uploadVoiceNote(wav: Uint8Array, uid: string, o: { fetchFn
 		try {
 			const res = await f(`${base}/storage/v1/object/${VOICE_BUCKET}/${name}`, {
 				method: 'POST',
-				headers: { apikey: PUBLIC_SUPABASE_PUBLISHABLE_KEY, Authorization: `Bearer ${PUBLIC_SUPABASE_GATEWAY_JWT}`, 'Content-Type': 'audio/wav', 'x-upsert': 'true', 'cache-control': 'max-age=3600' },
+				headers: { ...gateway(), 'Content-Type': 'audio/wav', 'x-upsert': 'true', 'cache-control': 'max-age=3600' },
 				body: wav as BodyInit
 			});
 			if (res.ok) return { url: publicVoiceUrl(name, base), provider: 'supabase' };
