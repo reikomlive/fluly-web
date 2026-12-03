@@ -34,14 +34,14 @@
 <ul class="bar" aria-label={t('Live rooms')} data-testid="live-bar">
 	<li>
 		<a class="story" href="/speak" data-testid="live-go">
-			<span class="av me">{#if session.user?.photoUrl}<img src={session.user.photoUrl} alt="" width="48" height="48" loading="lazy" />{:else}+{/if}</span>
+			<span class="av me">{#if session.user?.photoUrl}<img src={session.user.photoUrl} alt="" width="48" height="48" loading="lazy" referrerpolicy="no-referrer" onerror={(e) => ((e.currentTarget as HTMLImageElement).style.display = 'none')} />{:else}+{/if}</span>
 			<span class="nm">{t('Go live to talk')}</span>
 		</a>
 	</li>
 	{#each sorted as r (r.id)}
 		<li>
 			<a class="story" href={`/r/${encodeURIComponent(r.id)}`} data-testid="live-room">
-				<span class="av live">{#if r.hostAvatarUrl}<img src={r.hostAvatarUrl} alt="" width="48" height="48" loading="lazy" />{:else}{initial(r.hostName)}{/if}{#if following.includes(r.hostId)}<span class="star" aria-label={t('Following')}>&#9733;</span>{/if}</span>
+				<span class="av live">{#if r.hostAvatarUrl}<img src={r.hostAvatarUrl} alt="" width="48" height="48" loading="lazy" referrerpolicy="no-referrer" onerror={(e) => ((e.currentTarget as HTMLImageElement).style.display = 'none')} />{:else}{initial(r.hostName)}{/if}{#if following.includes(r.hostId)}<span class="star" aria-label={t('Following')}>&#9733;</span>{/if}</span>
 				<span class="nm">{r.hostName ?? t('User')}</span>
 			</a>
 		</li>

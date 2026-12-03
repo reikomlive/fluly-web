@@ -18,6 +18,28 @@ const seed = (extra: Record<string, unknown> = {}, doc: Record<string, unknown> 
 const chatId = 'bob_u1';
 
 test.describe('/inbox', () => {
+	test('avatars: the stored photo, initials without one, and the real photo when a chat saved my photo as theirs', async ({ page }) => {
+		const mine = 'https://img.test/me.png';
+		await page.route('https://img.test/**', (r) => r.fulfill({ contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="4" height="4"/>' }));
+		await seedFake(
+			page,
+			seed({
+				allUsers: { bob: { displayName: 'Bob', photoUrl: 'https://img.test/bob.png', blockedUsers: [] } },
+				chats: [
+					chat('u1', 'bob', { lastMessageTime: ts(60), participantData: { u1: { name: 'Ana', photo: mine }, bob: { name: 'Bob', photo: mine } } }),
+					chat('u1', 'cat', { participantData: { u1: { name: 'Ana', photo: null }, cat: { name: 'Cat Lee', photo: 'https://img.test/cat.png' } } }),
+					chat('u1', 'dan', { lastMessageTime: ts(9000), participantData: { u1: { name: 'Ana', photo: null }, dan: { name: 'Dan Ross', photo: null } } })
+				]
+			})
+		);
+		await page.goto('/inbox');
+		const rows = page.getByTestId('ib-conv');
+		await expect(rows).toHaveCount(3);
+		await expect(rows.nth(0).locator('img')).toHaveAttribute('src', 'https://img.test/bob.png');
+		await expect(rows.nth(1).locator('img')).toHaveAttribute('src', 'https://img.test/cat.png');
+		await expect(rows.nth(2).locator('img')).toHaveCount(0);
+		await expect(rows.nth(2)).toContainText('DR');
+	});
 	test('guests are asked to sign in', async ({ page }) => {
 		await seedFake(page, { sessionUid: null, users: {} });
 		await page.goto('/inbox');

@@ -7,6 +7,7 @@
 	import { newForumPost, newLessonComment, parseForumComment, parseForumPost, parseLessonComment, timeAgo, visiblePosts, type ForumComment, type ForumPost, type LessonComment } from '$lib/domain/community';
 	import { toCard, type LessonCard } from '$lib/domain/card';
 	import { parseLesson } from '$lib/domain/lesson';
+	import { getYouTubeThumbnail } from '$lib/domain/youtube';
 	import { getBackend } from '$lib/firebase/backend';
 	import { currentLearner } from '../home/learner.svelte';
 	import { i18n } from '$lib/state/i18n.svelte';
@@ -20,7 +21,7 @@
 
 	const t = i18n.t;
 	type Tab = 'lessons' | 'forum';
-	interface SharedLesson { card: LessonCard; raw: Record<string, unknown>; likes: number; comments: number; views: number }
+	interface SharedLesson { card: LessonCard; raw: Record<string, unknown>; likes: number; comments: number; views: number; preview: string; thumb: string | null; video: boolean }
 
 	let tab = $state<Tab>('lessons');
 	let lessons = $state.raw<SharedLesson[]>([]);
@@ -61,7 +62,23 @@
 	onDestroy(clear);
 
 	const toLessons = (docs: Array<{ id: string; data: Record<string, unknown> }>): SharedLesson[] =>
-		docs.map((d) => ({ card: toCard(parseLesson(d.data, d.id), String(d.data.userId ?? '')), raw: d.data, likes: Number(d.data.likes ?? 0), comments: Number(d.data.commentCount ?? 0), views: Number(d.data.views ?? 0) }));
+		docs.map((d) => {
+			const card = toCard(parseLesson(d.data, d.id), String(d.data.userId ?? ''));
+			// CommunityLessonCard: a video lesson shows its YouTube thumbnail, any other lesson the start of its text
+			const videoUrl = typeof d.data.videoUrl === 'string' ? d.data.videoUrl : '';
+			const video = d.data.type === 'video' || videoUrl !== '';
+			const text = typeof d.data.content === 'string' && d.data.content.trim() ? d.data.content : Array.isArray(d.data.sentences) ? d.data.sentences.join(' ') : '';
+			return {
+				card,
+				raw: d.data,
+				likes: Number(d.data.likes ?? 0),
+				comments: Number(d.data.commentCount ?? 0),
+				views: Number(d.data.views ?? 0),
+				preview: text.replace(/\s+\n/g, '\n').trim().slice(0, 600),
+				thumb: video ? (getYouTubeThumbnail(videoUrl) ?? card.imageUrl) : null,
+				video
+			};
+		});
 
 	function start() {
 		clear();
@@ -351,11 +368,16 @@
 					{#each lessons as l (l.card.id)}
 						{@const on = liked[`lessons/${l.card.id}`] ?? false}
 						<li class="card lesson" data-testid="cm-lesson">
-							<a class="thumb" href={`/lesson/${encodeURIComponent(l.card.id)}`} onclick={() => countView(l.card.id)} tabindex="-1" aria-hidden="true">
-								{#if l.card.imageUrl && !brokenImages[l.card.id]}<img src={l.card.imageUrl} alt="" loading="lazy" onerror={() => (brokenImages = { ...brokenImages, [l.card.id]: true })} />{:else}<span class="thumb-fallback"><Icon name="play" size={26} /></span>{/if}
-							</a>
 							<div class="lesson-body">
 								<a class="title" href={`/lesson/${encodeURIComponent(l.card.id)}`} onclick={() => countView(l.card.id)} data-testid="cm-lesson-open">{l.card.title}</a>
+								{#if l.video}
+									<a class="video" href={`/lesson/${encodeURIComponent(l.card.id)}`} onclick={() => countView(l.card.id)} tabindex="-1" aria-hidden="true">
+										{#if l.thumb && !brokenImages[l.card.id]}<img src={l.thumb} alt="" loading="lazy" onerror={() => (brokenImages = { ...brokenImages, [l.card.id]: true })} />{/if}
+										<span class="play"><Icon name="play" size={26} /></span>
+									</a>
+								{:else if l.preview}
+									<a class="preview" href={`/lesson/${encodeURIComponent(l.card.id)}`} onclick={() => countView(l.card.id)} tabindex="-1" aria-hidden="true" lang={l.card.language}>{l.preview}</a>
+								{/if}
 								<p class="stats">
 									{#if l.card.difficulty}<span class="level">{l.card.difficulty}</span>{/if}
 									<span title={t('Likes')}><Icon name="heart" size={15} /><span data-testid="cm-lesson-likes">{l.likes}</span></span>
@@ -589,32 +611,51 @@
 	.card.own {
 		border-inline-start: 3px solid var(--c-accent);
 	}
-	.lesson {
-		grid-template-columns: 9.5rem 1fr;
-		align-items: start;
-	}
-	.thumb {
-		display: block;
+	.preview {
+		display: -webkit-box;
 		overflow: hidden;
-		aspect-ratio: 16 / 10;
-		background: var(--c-surface-subtle);
-		border-radius: var(--radius);
+		font-size: 0.98rem;
+		line-height: 1.55;
+		color: color-mix(in srgb, var(--c-text) 72%, transparent);
+		text-decoration: none;
+		white-space: pre-line;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 5;
+		line-clamp: 5;
 	}
-	.thumb img {
+	.video {
+		position: relative;
+		display: grid;
+		place-items: center;
+		overflow: hidden;
+		aspect-ratio: 16 / 9;
+		background: linear-gradient(135deg, color-mix(in srgb, var(--c-accent) 35%, #0b0a1f), #0b0a1f);
+		border: 1px solid var(--c-border);
+		border-radius: var(--radius-lg);
+	}
+	.video img {
+		position: absolute;
+		inset: 0;
 		inline-size: 100%;
 		block-size: 100%;
 		object-fit: cover;
+		filter: brightness(0.75);
 		transition: transform var(--duration-base) var(--ease-out);
 	}
-	.lesson:hover .thumb img {
-		transform: scale(1.04);
+	.lesson:hover .video img {
+		transform: scale(1.03);
 	}
-	.thumb-fallback {
+	.play {
+		position: relative;
 		display: grid;
 		place-items: center;
-		block-size: 100%;
-		color: var(--c-accent-text);
-		background: var(--c-accent-grad, var(--c-accent));
+		inline-size: 3.5rem;
+		block-size: 3.5rem;
+		padding-inline-start: 0.2rem;
+		color: #fff;
+		background: color-mix(in srgb, var(--c-accent) 90%, transparent);
+		border-radius: 50%;
+		box-shadow: 0 6px 20px rgb(0 0 0 / 0.35);
 	}
 	.lesson-body {
 		display: grid;
@@ -699,7 +740,7 @@
 		gap: var(--space-2);
 		align-items: center;
 	}
-	.card:not(.lesson) .actions {
+	.card .actions {
 		padding-block-start: var(--space-3);
 		border-block-start: 1px solid var(--c-border);
 	}
@@ -962,9 +1003,6 @@
 	@media (max-width: 34rem) {
 		.cm {
 			padding-inline: var(--space-3);
-		}
-		.lesson {
-			grid-template-columns: 1fr;
 		}
 		.tabs button {
 			font-size: 0.9rem;

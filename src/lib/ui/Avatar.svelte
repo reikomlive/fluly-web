@@ -20,7 +20,7 @@
 </script>
 
 <span class="av" style:--s={`${size}px`} style:--h={hue} aria-hidden="true">
-	{#if src && !broken}
+	{#if src && /^(https?:|data:|blob:)/.test(src) && !broken}
 		<img {src} alt="" loading="lazy" referrerpolicy="no-referrer" onerror={() => (broken = true)} />
 	{:else}
 		{initials}
