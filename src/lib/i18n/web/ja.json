@@ -716,5 +716,18 @@
  "{percent}% known": "{percent}% 既知",
  "{percent}% to the next vocabulary milestone ({goal})": "次の語彙マイルストーン（{goal}）まで {percent}%",
  "Translate Sentence": "文を翻訳",
- "Hide Translation": "翻訳を隠す"
+ "Hide Translation": "翻訳を隠す",
+ "Reach your goals faster with Fluly Pro": "Fluly Pro で目標にもっと早く到達しよう",
+ "You are a Pro Member": "Pro メンバーです",
+ "Select Plan:": "プランを選択:",
+ "Most popular": "一番人気",
+ "Upgrade Plan": "プランをアップグレード",
+ "Buy with Gumroad": "Gumroad で購入",
+ "Your key is on the receipt page and in your email. Come back here and enter it below.": "キーは領収書ページとメールに記載されています。ここに戻って下に入力してください。",
+ "Enter your key or promo code": "キーまたはプロモコードを入力",
+ "Unlock Fluly Pro": "Fluly Pro を解放",
+ "Learn from content you already enjoy.": "好きなコンテンツで学べます。",
+ "Study at your own pace.": "自分のペースで学習できます。",
+ "Cancel anytime": "いつでも解約可能",
+ "Contact for manual payment": "手動での支払いについて問い合わせる"
 }

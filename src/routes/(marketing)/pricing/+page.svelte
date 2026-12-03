@@ -106,7 +106,7 @@
                 <span>Cancel anytime</span>
               </li>
             </ul>
-            <a href="#" class="btn btn-accent">Get Started</a>
+            <a href="/premium?plan=1_month" class="btn btn-accent">Get Started</a>
           </div>
 
           <!-- 6 Months -->
@@ -150,7 +150,7 @@
                 <span>Cancel anytime</span>
               </li>
             </ul>
-            <a href="#" class="btn btn-accent">Get Started</a>
+            <a href="/premium?plan=6_months" class="btn btn-accent">Get Started</a>
           </div>
 
           <!-- Lifetime -->
@@ -193,7 +193,7 @@
                 <span>All future features included</span>
               </li>
             </ul>
-            <a href="#" class="btn btn-gold">Get Lifetime Access</a>
+            <a href="https://apps.apple.com/us/app/fluly-learn-a-language/id6772330879" class="btn btn-gold">Get Lifetime Access</a>
           </div>
 
         </div>

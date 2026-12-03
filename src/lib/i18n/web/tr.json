@@ -716,5 +716,18 @@
  "{percent}% known": "%{percent} biliniyor",
  "{percent}% to the next vocabulary milestone ({goal})": "Sonraki kelime hazinesi hedefine ({goal}) %{percent}",
  "Translate Sentence": "Cümleyi çevir",
- "Hide Translation": "Çeviriyi gizle"
+ "Hide Translation": "Çeviriyi gizle",
+ "Reach your goals faster with Fluly Pro": "Fluly Pro ile hedeflerine daha hızlı ulaş",
+ "You are a Pro Member": "Pro üyesisin",
+ "Select Plan:": "Plan seç:",
+ "Most popular": "En popüler",
+ "Upgrade Plan": "Planı yükselt",
+ "Buy with Gumroad": "Gumroad ile satın al",
+ "Your key is on the receipt page and in your email. Come back here and enter it below.": "Anahtarın makbuz sayfasında ve e-postanda. Buraya dönüp aşağıya gir.",
+ "Enter your key or promo code": "Anahtarını veya promosyon kodunu gir",
+ "Unlock Fluly Pro": "Fluly Pro'nun kilidini aç",
+ "Learn from content you already enjoy.": "Zaten sevdiğin içeriklerle öğren.",
+ "Study at your own pace.": "Kendi hızında çalış.",
+ "Cancel anytime": "İstediğin zaman iptal et",
+ "Contact for manual payment": "Manuel ödeme için iletişime geç"
 }

@@ -716,5 +716,18 @@
  "{percent}% known": "{percent}٪ معروف",
  "{percent}% to the next vocabulary milestone ({goal})": "{percent}% للوصول إلى محطة المفردات التالية ({goal})",
  "Translate Sentence": "ترجمة الجملة",
- "Hide Translation": "إخفاء الترجمة"
+ "Hide Translation": "إخفاء الترجمة",
+ "Reach your goals faster with Fluly Pro": "حقّق أهدافك أسرع مع Fluly Pro",
+ "You are a Pro Member": "أنت عضو Pro",
+ "Select Plan:": "اختر الخطة:",
+ "Most popular": "الأكثر شيوعًا",
+ "Upgrade Plan": "ترقية الخطة",
+ "Buy with Gumroad": "اشترِ عبر Gumroad",
+ "Your key is on the receipt page and in your email. Come back here and enter it below.": "ستجد مفتاحك في صفحة الإيصال وفي بريدك الإلكتروني. عد إلى هنا وأدخله بالأسفل.",
+ "Enter your key or promo code": "أدخل مفتاحك أو رمز العرض",
+ "Unlock Fluly Pro": "افتح Fluly Pro",
+ "Learn from content you already enjoy.": "تعلّم من محتوى تستمتع به بالفعل.",
+ "Study at your own pace.": "ادرس بالوتيرة التي تناسبك.",
+ "Cancel anytime": "يمكنك الإلغاء في أي وقت",
+ "Contact for manual payment": "تواصل معنا للدفع اليدوي"
 }

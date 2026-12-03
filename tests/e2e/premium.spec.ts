@@ -15,6 +15,21 @@ test.describe('/premium', () => {
 		await expect(page.getByTestId('pm-guest')).toBeVisible();
 	});
 
+	test('plans like the app: picking one points the checkout at its Gumroad product; ?plan= preselects; Support offers email and WhatsApp', async ({ page }) => {
+		await seedFake(page, seed());
+		await page.goto('/premium');
+		await expect(page.getByTestId('pm-buy')).toHaveAttribute('href', 'https://reikom.gumroad.com/l/linguaflow-monthly');
+		await expect(page.getByTestId('pm-plan-6_months')).toContainText('$3.33/mo');
+		await page.getByTestId('pm-plan-1_year').click();
+		await expect(page.getByTestId('pm-buy')).toHaveAttribute('href', 'https://reikom.gumroad.com/l/linguaflow-yearly');
+		await expect(page.getByTestId('pm-buy')).toHaveAttribute('target', '_blank');
+		await page.goto('/premium?plan=6_months');
+		await expect(page.getByTestId('pm-buy')).toHaveAttribute('href', 'https://reikom.gumroad.com/l/linguaflow-6months');
+		await page.getByTestId('pm-support').click();
+		await expect(page.getByTestId('pm-support-sheet').getByRole('link', { name: /WhatsApp/ })).toHaveAttribute('href', /^https:\/\/wa\.me\//);
+		await expect(page.getByTestId('pm-support-sheet').getByRole('link', { name: /Email/ })).toHaveAttribute('href', /^mailto:/);
+	});
+
 	test('free and Premium status come from the user document (type and expiry)', async ({ page }) => {
 		await seedFake(page, seed());
 		await page.goto('/premium');
