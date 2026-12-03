@@ -25,6 +25,7 @@
 	import type { InterestProfile } from '$lib/domain/recommendation';
 	import StoryCreator from './StoryCreator.svelte';
 	import SignInDialog from '../auth/SignInDialog.svelte';
+	import ImportButton from '../library/ImportButton.svelte';
 
 	const t = i18n.t;
 	onMount(() => void import('$lib/analytics/analytics.svelte').then((m) => m.startAnalytics()));
@@ -234,6 +235,7 @@
 		<div class="end"><Button variant="quiet" onclick={() => (choose({ ...DEFAULT_FILTERS }))} data-testid="hf-dialog-reset">{t('Reset')}</Button></div>
 	</Modal>
 {/if}
+{#if learner}<ImportButton floating uid={learner.signedIn ? (learner.uid ?? null) : null} language={learner.language} onsignin={() => (signInOpen = true)} />{/if}
 {#if signInOpen}<SignInDialog onclose={() => (signInOpen = false)} />{/if}
 
 <style>
@@ -328,7 +330,8 @@
 		gap: var(--space-6);
 		max-inline-size: 74rem;
 		margin-inline: auto;
-		padding: var(--space-6) var(--space-4);
+		/* Room under the last row for the floating Import button. */
+		padding: var(--space-6) var(--space-4) 6rem;
 	}
 	h1,
 	h2 {

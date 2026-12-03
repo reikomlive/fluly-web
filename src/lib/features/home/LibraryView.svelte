@@ -15,6 +15,7 @@
 	import OwnLibrary from '../library/OwnLibrary.svelte';
 	import PlaylistsSection from '../library/PlaylistsSection.svelte';
 	import SignInDialog from '../auth/SignInDialog.svelte';
+	import ImportButton from '../library/ImportButton.svelte';
 
 	const t = i18n.t;
 	type Tab = Section | 'community';
@@ -107,6 +108,7 @@
 	<header>
 		<h1 id="lib-h">{t('Library')}</h1>
 		{#if learner}<p class="sub">{t('Learning')} <strong>{languageName}</strong></p>{/if}
+		{#if learner}<div class="import-slot"><ImportButton uid={learner.signedIn ? (learner.uid ?? null) : null} language={learner.language} onsignin={() => (signInOpen = true)} /></div>{/if}
 	</header>
 
 	{#if learner?.signedIn && learner.uid}
@@ -160,6 +162,20 @@
 	h1,
 	h2 {
 		margin: 0;
+	}
+	/* Title and language on the left, Import on the right (wraps under on narrow screens). */
+	.library > header {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+		align-items: center;
+		column-gap: var(--space-3);
+	}
+	.library > header > :not(.import-slot) {
+		grid-column: 1;
+	}
+	.import-slot {
+		grid-column: 2;
+		grid-row: 1 / span 2;
 	}
 	.sub,
 	.muted {
