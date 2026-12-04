@@ -100,6 +100,9 @@ const SUPABASE = /^https:\/\/[^/]+\.supabase\.co\//;
 export const test = base.extend<{ supabaseGuard: void }>({
 	supabaseGuard: [
 		async ({ context }, use) => {
+			// The Tatoeba playlist files built from the real releases would add a card to the Guided courses tabs of every signed-in Home test:
+			// none unless a test routes its own (page routes win over this one).
+			await context.route('**/tatoeba/playlists/**', (route: Route) => route.fulfill({ status: 404, body: '' }));
 			const unmocked: string[] = [];
 			await context.route(SUPABASE, async (route: Route) => {
 				const req = route.request();
