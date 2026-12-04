@@ -1,5 +1,6 @@
 // Profile helpers: the Firestore update map of AuthUpdateUser, the "complete your profile" rule, the keyword index,
 // and the PUBLIC view of another person's document (what may be shown, which is less than the rules allow reading).
+import { isNewUser } from './people';
 import { geo, snap } from './profile-privacy';
 
 
@@ -83,6 +84,40 @@ export interface PublicProfile {
 	followers: number;
 	following: number;
 	isVerified: boolean;
+	/** UserModel.fullLocation as text (city, country), or null. Only the text: the stored position and the email are never copied. */
+	location: string | null;
+	lessonsCompleted: number;
+	isOnline: boolean;
+	/** Joined within the last 7 days. */
+	isNew: boolean;
+	references: ProfileReference[];
+}
+
+export interface ProfileReference {
+	authorName: string;
+	authorPhotoUrl: string | null;
+	text: string;
+}
+
+export interface LanguageChip {
+	kind: 'native' | 'learns';
+	code: string;
+	level: string | null;
+}
+
+/** The Languages section of ProfileDetailsScreen: the native chip first, then one "Learns" chip per target language with its level. */
+export function languageChips(p: Pick<PublicProfile, 'nativeLanguage' | 'targetLanguages' | 'languageLevels'>): LanguageChip[] {
+	const chips: LanguageChip[] = [];
+	if (p.nativeLanguage) chips.push({ kind: 'native', code: p.nativeLanguage, level: null });
+	for (const l of p.targetLanguages) chips.push({ kind: 'learns', code: l, level: p.languageLevels[l]?.toUpperCase() || null });
+	return chips;
+}
+
+/** UserModel.fullLocation: "city, country", else whichever exists. */
+export function fullLocation(city: unknown, country: unknown): string | null {
+	const c = str(city);
+	const k = str(country);
+	return c && k ? `${c}, ${k}` : (k ?? c);
 }
 
 const str = (v: unknown): string | null => (typeof v === 'string' && v.trim() !== '' ? v : null);
@@ -91,8 +126,20 @@ const int = (v: unknown): number => (typeof v === 'number' && Number.isFinite(v)
 
 /**
  * What another person's profile page may show. The rules let anyone read users/{uid} (including email, city, country and
- * location), but this view whitelists only what the Flutter profile card is for. Email and every location field are NEVER copied.
+ * location), but this view whitelists only what the Flutter profile card is for. The email and the stored position (latitude, longitude, country code) are NEVER copied; the city and country text are, because the Flutter profile shows them.
  */
+function references(v: unknown): ProfileReference[] {
+	if (!Array.isArray(v)) return [];
+	const out: ProfileReference[] = [];
+	for (const r of v.slice(0, 50)) {
+		if (typeof r !== 'object' || r === null) continue;
+		const o = r as Record<string, unknown>;
+		const photo = str(o.authorPhotoUrl);
+		out.push({ authorName: str(o.authorName) ?? 'Unknown', authorPhotoUrl: photo && /^https:\/\//.test(photo) ? photo : null, text: (str(o.text) ?? '').slice(0, 1000) });
+	}
+	return out;
+}
+
 export function publicProfile(id: string, d: Record<string, unknown>): PublicProfile {
 	const levels: Record<string, string> = {};
 	if (typeof d.languageLevels === 'object' && d.languageLevels !== null) {
@@ -112,6 +159,11 @@ export function publicProfile(id: string, d: Record<string, unknown>): PublicPro
 		streakDays: int(d.streakDays),
 		followers: strs(d.followers).length,
 		following: strs(d.following).length,
-		isVerified: d.isVerified === true
+		isVerified: d.isVerified === true,
+		location: fullLocation(d.city, d.country),
+		lessonsCompleted: Math.max(0, int(d.lessonsCompleted)),
+		isOnline: d.isOnline === true,
+		isNew: isNewUser(d.createdAt),
+		references: references(d.references)
 	};
 }

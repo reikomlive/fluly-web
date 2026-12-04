@@ -1,12 +1,14 @@
 <script lang="ts">
 	// Another person's profile (ProfileDetailsScreen). Only the whitelisted PublicProfile fields are rendered:
-	// never email or location, although the Firestore rules allow reading them.
+	// never the email or the stored position, although the Firestore rules allow reading them.
+	import { languageFlag } from '$lib/domain/flags';
 	import { AVAILABLE_LANGUAGES } from '$lib/domain/language-data';
-	import { publicProfile, type PublicProfile } from '$lib/domain/profile';
+	import { languageChips, publicProfile, type PublicProfile } from '$lib/domain/profile';
 	import { isFollowing } from '$lib/domain/safety';
 	import { getBackend } from '$lib/firebase/backend';
 	import { i18n } from '$lib/state/i18n.svelte';
 	import { session } from '$lib/state/session.svelte';
+	import Avatar from '$lib/ui/Avatar.svelte';
 	import Button from '$lib/ui/Button.svelte';
 	import SignInDialog from '../auth/SignInDialog.svelte';
 	import SafetyMenu from '../safety/SafetyMenu.svelte';
@@ -21,6 +23,7 @@
 	const me = $derived(session.user?.uid ?? '');
 	const own = $derived(!!me && me === userId);
 	const following = $derived(isFollowing(session.profile?.doc, userId));
+	const chips = $derived(profile ? languageChips(profile) : []);
 	const nameOf = (c: string) => AVAILABLE_LANGUAGES.find(([k]) => k === c.toLowerCase())?.[1] ?? c;
 
 	$effect(() => {
@@ -71,6 +74,12 @@
 			<div>
 				<h1 id="pp-h" data-testid="pp-name">{profile.displayName}</h1>
 				{#if profile.username}<p class="muted">@{profile.username}</p>{/if}
+				{#if profile.isOnline || profile.isNew}
+					<p class="badges">
+						{#if profile.isOnline}<span class="badge online" data-testid="pp-online">{t('Online')}</span>{/if}
+						{#if profile.isNew}<span class="badge new" data-testid="pp-new">{t('New')}</span>{/if}
+					</p>
+				{/if}
 			</div>
 		</header>
 		{#if !own}
@@ -85,22 +94,43 @@
 			</div>
 			{#if followError}<p role="alert" class="err" data-testid="pp-follow-error">{followError}</p>{/if}
 		{/if}
-		{#if profile.bio}<p data-testid="pp-bio">{profile.bio}</p>{/if}
 		<dl class="stats">
 			<div><dt>XP</dt><dd data-testid="pp-xp">{profile.xp}</dd></div>
 			<div><dt>{t('Streak')}</dt><dd data-testid="pp-streak">{profile.streakDays}</dd></div>
+			<div><dt>{t('Lessons')}</dt><dd data-testid="pp-lessons">{profile.lessonsCompleted}</dd></div>
 			<div><dt>{t('Followers')}</dt><dd data-testid="pp-followers">{Math.max(0, profile.followers + followDelta)}</dd></div>
 			<div><dt>{t('Following')}</dt><dd>{profile.following}</dd></div>
 		</dl>
-		{#if profile.targetLanguages.length}
-			<h2>{t('Learning')}</h2>
+		{#if profile.location}<p class="muted" data-testid="pp-location">📍 {profile.location}</p>{/if}
+		<h2>{t('About Me')}</h2>
+		<p class:muted={!profile.bio} data-testid="pp-bio">{profile.bio ?? t('No bio provided.')}</p>
+		{#if chips.length}
+			<h2>{t('Languages')}</h2>
 			<ul class="chips" data-testid="pp-langs">
-				{#each profile.targetLanguages as l (l)}<li>{nameOf(l)}{#if profile.languageLevels[l]} &middot; {profile.languageLevels[l]}{/if}</li>{/each}
+				{#each chips as c (c.kind + c.code)}
+					<li data-testid={`pp-lang-${c.kind}`}><small>{c.kind === 'native' ? t('Native') : t('Learns')}</small> <span aria-hidden="true">{languageFlag(c.code)}</span> {nameOf(c.code)}{#if c.level} <b class="level">{c.level}</b>{/if}</li>
+				{/each}
 			</ul>
 		{/if}
 		{#if profile.topics.length}
 			<h2>{t('Interests')}</h2>
 			<ul class="chips">{#each profile.topics as topic (topic)}<li>{topic}</li>{/each}</ul>
+		{/if}
+		<div class="refs-h">
+			<h2>{t('References')}</h2>
+			{#if profile.references.length}<span class="count" data-testid="pp-ref-count">{profile.references.length}</span>{/if}
+		</div>
+		{#if profile.references.length}
+			<ul class="refs" data-testid="pp-refs">
+				{#each profile.references as r, i (i)}
+					<li>
+						<blockquote>&ldquo;{r.text}&rdquo;</blockquote>
+						<p class="author"><Avatar name={r.authorName} src={r.authorPhotoUrl} size={24} /><span>{r.authorName}</span><span class="star" aria-hidden="true">★</span></p>
+					</li>
+				{/each}
+			</ul>
+		{:else}
+			<p class="muted" data-testid="pp-refs-empty">{t('No references yet.')}</p>
 		{/if}
 	{/if}
 </section>
@@ -153,6 +183,72 @@
 	}
 	.muted {
 		color: var(--c-muted);
+	}
+	.badges {
+		display: flex;
+		gap: var(--space-2);
+		margin: var(--space-1) 0 0;
+	}
+	.badge {
+		padding: 2px var(--space-2);
+		border: 1px solid currentColor;
+		border-radius: 6px;
+		font-size: 0.6875rem;
+		font-weight: 800;
+		letter-spacing: 0.05em;
+		text-transform: uppercase;
+	}
+	.online {
+		color: #176b2c;
+	}
+	.new {
+		color: #0b6b63;
+	}
+	.level {
+		padding: 0 var(--space-1);
+		border: 1px solid var(--c-border);
+		border-radius: 6px;
+		font-size: 0.6875rem;
+	}
+	.refs-h {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+	}
+	.count {
+		padding: 2px var(--space-3);
+		border-radius: 10px;
+		background: var(--c-surface);
+		font-weight: 800;
+		font-size: 0.75rem;
+	}
+	.refs {
+		display: grid;
+		gap: var(--space-3);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	.refs li {
+		padding: var(--space-4);
+		border: 1px solid var(--c-border);
+		border-radius: 16px;
+		background: var(--c-surface);
+	}
+	blockquote {
+		margin: 0 0 var(--space-3);
+		font-style: italic;
+	}
+	.author {
+		display: flex;
+		align-items: center;
+		gap: var(--space-2);
+		margin: 0;
+		font-weight: 700;
+	}
+	.star {
+		margin-inline-start: auto;
+		color: #b7791f;
 	}
 	.stats {
 		display: grid;

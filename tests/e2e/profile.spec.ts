@@ -29,7 +29,7 @@ test.describe('profile routes', () => {
 		await expect(page).toHaveURL(/\/home$/);
 	});
 
-	test("another person's profile never shows email or location, although the document has them", async ({ page }) => {
+	test("another person's profile never shows the email or the stored position, although the document has them", async ({ page }) => {
 		await seedFake(page, seed());
 		await page.goto('/profile/u2');
 		await expect(page.getByTestId('pp-name')).toHaveText('Bruno');
@@ -37,7 +37,45 @@ test.describe('profile routes', () => {
 		await expect(page.getByTestId('pp-streak')).toHaveText('7');
 		await expect(page.getByTestId('pp-langs')).toContainText('Spanish');
 		const html = await page.content();
-		for (const secret of ['bruno@private.example', 'Berlin', 'Germany', '52.5', '13.4', 'latitude']) expect(html, secret).not.toContain(secret);
+		for (const secret of ['bruno@private.example', '52.5', '13.4', 'latitude']) expect(html, secret).not.toContain(secret);
+	});
+
+	test('public profile sections: location, About Me, languages, lessons, badges and references', async ({ page }) => {
+		const refs = [{ authorName: 'Carla', authorPhotoUrl: 'https://img.example/c.png', text: 'Patient and clear', rating: 5 }, { authorName: 'Dev', text: 'Fun to practice with', rating: 4 }];
+		await seedFake(page, seed({ userDocs: { u2: { ...other, nativeLanguage: 'de', isOnline: true, createdAt: new Date().toISOString(), lessonsCompleted: 9, references: refs } } }));
+		await page.goto('/profile-details/u2');
+		await expect(page.getByTestId('pp-location')).toContainText('Berlin, Germany');
+		await expect(page.getByRole('heading', { name: 'About Me' })).toBeVisible();
+		await expect(page.getByTestId('pp-bio')).toHaveText('Guten Tag');
+		await expect(page.getByTestId('pp-lang-native')).toContainText('German');
+		await expect(page.getByTestId('pp-lang-learns')).toContainText('Spanish');
+		await expect(page.getByTestId('pp-lang-learns')).toContainText('B1');
+		await expect(page.getByTestId('pp-lessons')).toHaveText('9');
+		await expect(page.getByTestId('pp-online')).toBeVisible();
+		await expect(page.getByTestId('pp-new')).toBeVisible();
+		await expect(page.getByRole('heading', { name: 'References' })).toBeVisible();
+		await expect(page.getByTestId('pp-ref-count')).toHaveText('2');
+		const list = page.getByTestId('pp-refs').getByRole('listitem');
+		await expect(list).toHaveCount(2);
+		await expect(list.first()).toContainText('Patient and clear');
+		await expect(list.first()).toContainText('Carla');
+		await expect(list.first().locator('img')).toHaveAttribute('src', 'https://img.example/c.png');
+		await expect(page.getByTestId('pp-refs-empty')).toHaveCount(0);
+		const { default: AxeBuilder } = await import('@axe-core/playwright');
+		expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+	});
+
+	test('public profile empty states: no bio, no references, no badges, no location', async ({ page }) => {
+		await seedFake(page, seed({ userDocs: { u2: { displayName: 'Eve', targetLanguages: ['fr'] } } }));
+		await page.goto('/profile-details/u2');
+		await expect(page.getByTestId('pp-bio')).toHaveText('No bio provided.');
+		await expect(page.getByTestId('pp-refs-empty')).toHaveText('No references yet.');
+		await expect(page.getByTestId('pp-ref-count')).toHaveCount(0);
+		await expect(page.getByTestId('pp-online')).toHaveCount(0);
+		await expect(page.getByTestId('pp-new')).toHaveCount(0);
+		await expect(page.getByTestId('pp-location')).toHaveCount(0);
+		await expect(page.getByTestId('pp-lang-native')).toHaveCount(0);
+		await expect(page.getByTestId('pp-lessons')).toHaveText('0');
 	});
 
 	test('/profile/:ownId shows the own profile; /profile-details/:id shows the public view; unknown ids say so', async ({ page }) => {

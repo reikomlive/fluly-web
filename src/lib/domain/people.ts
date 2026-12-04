@@ -29,7 +29,7 @@ export interface PersonCard {
 export const PERSON_FIELDS = ['displayName', 'photoUrl', 'bio', 'nativeLanguage', 'currentLanguage', 'additionalNativeLanguages', 'targetLanguages', 'languageLevels', 'topics', 'isOnline', 'references', 'gender', 'isPremium', 'streakDays', 'lessonsCompleted', 'createdAt'] as const;
 
 const strs = (v: unknown): string[] => (Array.isArray(v) ? v.map(String) : []);
-function joinedAt(v: unknown): number | null {
+export function joinedAt(v: unknown): number | null {
 	if (v && typeof v === 'object' && typeof (v as { seconds?: unknown }).seconds === 'number') return (v as { seconds: number }).seconds * 1000;
 	if (typeof v === 'string' || typeof v === 'number') {
 		const t = new Date(v).getTime();
@@ -37,6 +37,9 @@ function joinedAt(v: unknown): number | null {
 	}
 	return null;
 }
+
+/** UserModel.isNewUser: joined within the last 7 days. */
+export const isNewUser = (createdAt: unknown, now = Date.now()): boolean => ((t) => t !== null && now - t <= 7 * 86_400_000)(joinedAt(createdAt));
 
 export function toPersonCard(id: string, d: Raw, now = Date.now()): PersonCard {
 	const levels: Record<string, string> = {};
@@ -58,7 +61,7 @@ export function toPersonCard(id: string, d: Raw, now = Date.now()): PersonCard {
 		isPremium: d.isPremium === true,
 		streakDays: typeof d.streakDays === 'number' && d.streakDays > 0 ? Math.floor(d.streakDays) : 0,
 		lessonsCompleted: typeof d.lessonsCompleted === 'number' && d.lessonsCompleted > 0 ? d.lessonsCompleted : 0,
-		isNew: ((t) => t !== null && now - t <= 7 * 86_400_000)(joinedAt(d.createdAt))
+		isNew: isNewUser(d.createdAt, now)
 	};
 }
 

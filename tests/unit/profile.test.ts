@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { PREMIUM_FIELDS } from '../../src/lib/domain/user-profile';
-import { buildProfileUpdate, generateSearchKeywords, hasValidDisplayName, needsProfileCompletion, publicProfile } from '../../src/lib/domain/profile';
+import { buildProfileUpdate, fullLocation, languageChips, generateSearchKeywords, hasValidDisplayName, needsProfileCompletion, publicProfile } from '../../src/lib/domain/profile';
 
 describe('search keywords (AuthBloc._generateSearchKeywords)', () => {
 	it('prefixes of the whole name, then each word and its prefixes, without duplicates', () => {
@@ -33,16 +33,40 @@ describe('publicProfile: what may be shown about someone else', () => {
 		bio: 'Hi', photoUrl: 'https://img.example/a.png', targetLanguages: ['fr'], languageLevels: { fr: 'A2' }, topics: ['music'], xp: 120, streakDays: 3,
 		followers: ['a', 'b'], following: [], isVerified: true, isPremium: true, birthDate: { seconds: 1, nanoseconds: 0 }, friends: ['x'], blockedUsers: ['y']
 	};
-	it('never includes email or any location field (or other private data), even though the rules allow reading them', () => {
+	it('never includes the email, the stored position or other private data, even though the rules allow reading them', () => {
 		const p = publicProfile('u9', doc);
 		const flat = JSON.stringify(p);
-		for (const secret of ['ana@example.com', 'Lisbon', 'Portugal', 'PT', 'latitude', '38.7', 'email', 'city', 'country', 'location', 'birthDate', 'isPremium', 'friends', 'blockedUsers']) {
+		for (const secret of ['ana@example.com', 'latitude', '38.7', 'email', 'countryCode', 'birthDate', 'isPremium', 'friends', 'blockedUsers']) {
 			expect(flat, secret).not.toContain(secret);
 		}
 		expect(p).toMatchObject({ id: 'u9', displayName: 'Ana', xp: 120, streakDays: 3, followers: 2, following: 0, targetLanguages: ['fr'], languageLevels: { fr: 'A2' } });
 	});
+	it('shows the city and country as text (fullLocation)', () => {
+		expect(publicProfile('u9', doc).location).toBe('Lisbon, Portugal');
+		expect(fullLocation('Lisbon', null)).toBe('Lisbon');
+		expect(fullLocation('', 'Portugal')).toBe('Portugal');
+		expect(fullLocation(undefined, undefined)).toBeNull();
+	});
+	it('badges, lessons and references', () => {
+		const now = Date.now();
+		const p = publicProfile('u', { isOnline: true, createdAt: { seconds: Math.floor(now / 1000) - 3 * 86400 }, lessonsCompleted: 12, references: [{ authorName: 'Bo', authorPhotoUrl: 'http://x/p.png', text: 'Great', rating: 5 }, 'junk', { text: 'No name' }] });
+		expect(p).toMatchObject({ isOnline: true, isNew: true, lessonsCompleted: 12 });
+		expect(p.references).toEqual([{ authorName: 'Bo', authorPhotoUrl: null, text: 'Great' }, { authorName: 'Unknown', authorPhotoUrl: null, text: 'No name' }]);
+		expect(publicProfile('u', { createdAt: { seconds: Math.floor(now / 1000) - 30 * 86400 } })).toMatchObject({ isOnline: false, isNew: false, references: [], lessonsCompleted: 0 });
+	});
 	it('rejects non-https photos and tolerates garbage', () => {
 		expect(publicProfile('u', { photoUrl: 'javascript:alert(1)' }).photoUrl).toBeNull();
 		expect(publicProfile('u', { displayName: 5, xp: 'x', topics: 'no' })).toMatchObject({ displayName: 'Fluly learner', xp: 0, topics: [] });
+	});
+});
+
+describe('languageChips', () => {
+	it('native first, then one Learns chip per target with an upper-case level', () => {
+		expect(languageChips({ nativeLanguage: 'en', targetLanguages: ['fr', 'es'], languageLevels: { fr: 'b1' } })).toEqual([
+			{ kind: 'native', code: 'en', level: null },
+			{ kind: 'learns', code: 'fr', level: 'B1' },
+			{ kind: 'learns', code: 'es', level: null }
+		]);
+		expect(languageChips({ nativeLanguage: null, targetLanguages: [], languageLevels: {} })).toEqual([]);
 	});
 });
