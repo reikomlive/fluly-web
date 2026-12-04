@@ -743,5 +743,8 @@
  "Point out grammar and word choice errors directly.": "Wskazuj bezpośrednio błędy gramatyczne i w doborze słów.",
  "Include stylistic suggestions for native-level precision.": "Dodawaj sugestie stylistyczne dla precyzji na poziomie native speakera.",
  "Could not enable notifications in this browser.": "Nie udało się włączyć powiadomień w tej przeglądarce.",
- "Notifications are not available in this browser.": "Powiadomienia nie są dostępne w tej przeglądarce."
+ "Notifications are not available in this browser.": "Powiadomienia nie są dostępne w tej przeglądarce.",
+ "Must-Play Games": "Gry, w które trzeba zagrać",
+ "{name} challenged you!": "{name} rzuca ci wyzwanie!",
+ "{seconds} seconds left": "Zostało {seconds} s"
 }

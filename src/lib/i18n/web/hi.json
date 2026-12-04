@@ -743,5 +743,8 @@
  "Point out grammar and word choice errors directly.": "व्याकरण और शब्द-चयन की ग़लतियाँ सीधे बताएँ।",
  "Include stylistic suggestions for native-level precision.": "मूल वक्ता जैसी सटीकता के लिए शैली संबंधी सुझाव भी दें।",
  "Could not enable notifications in this browser.": "इस ब्राउज़र में सूचनाएँ चालू नहीं की जा सकीं।",
- "Notifications are not available in this browser.": "इस ब्राउज़र में सूचनाएँ उपलब्ध नहीं हैं।"
+ "Notifications are not available in this browser.": "इस ब्राउज़र में सूचनाएँ उपलब्ध नहीं हैं।",
+ "Must-Play Games": "ज़रूर खेलने वाले गेम",
+ "{name} challenged you!": "{name} ने आपको चुनौती दी है!",
+ "{seconds} seconds left": "{seconds} सेकंड बाकी"
 }

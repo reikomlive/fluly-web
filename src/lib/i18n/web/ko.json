@@ -743,5 +743,8 @@
  "Point out grammar and word choice errors directly.": "문법과 단어 선택 오류를 바로 지적합니다.",
  "Include stylistic suggestions for native-level precision.": "원어민 수준의 정확성을 위해 문체 제안도 포함합니다.",
  "Could not enable notifications in this browser.": "이 브라우저에서 알림을 켤 수 없습니다.",
- "Notifications are not available in this browser.": "이 브라우저에서는 알림을 사용할 수 없습니다."
+ "Notifications are not available in this browser.": "이 브라우저에서는 알림을 사용할 수 없습니다.",
+ "Must-Play Games": "꼭 해봐야 할 게임",
+ "{name} challenged you!": "{name}님이 도전했어요!",
+ "{seconds} seconds left": "{seconds}초 남음"
 }

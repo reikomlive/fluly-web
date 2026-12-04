@@ -743,5 +743,8 @@
  "Point out grammar and word choice errors directly.": "ব্যাকরণ ও শব্দচয়নের ভুল সরাসরি দেখিয়ে দিন।",
  "Include stylistic suggestions for native-level precision.": "মাতৃভাষীর মতো নির্ভুলতার জন্য শৈলীগত পরামর্শও দিন।",
  "Could not enable notifications in this browser.": "এই ব্রাউজারে বিজ্ঞপ্তি চালু করা যায়নি।",
- "Notifications are not available in this browser.": "এই ব্রাউজারে বিজ্ঞপ্তি উপলব্ধ নয়।"
+ "Notifications are not available in this browser.": "এই ব্রাউজারে বিজ্ঞপ্তি উপলব্ধ নয়।",
+ "Must-Play Games": "অবশ্যই খেলার মতো গেম",
+ "{name} challenged you!": "{name} আপনাকে চ্যালেঞ্জ করেছে!",
+ "{seconds} seconds left": "{seconds} সেকেন্ড বাকি"
 }

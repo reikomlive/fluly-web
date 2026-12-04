@@ -743,5 +743,8 @@
  "Point out grammar and word choice errors directly.": "أشِر مباشرةً إلى أخطاء القواعد واختيار الكلمات.",
  "Include stylistic suggestions for native-level precision.": "أضِف اقتراحات أسلوبية لدقة تشبه دقة المتحدث الأصلي.",
  "Could not enable notifications in this browser.": "تعذر تفعيل الإشعارات في هذا المتصفح.",
- "Notifications are not available in this browser.": "الإشعارات غير متاحة في هذا المتصفح."
+ "Notifications are not available in this browser.": "الإشعارات غير متاحة في هذا المتصفح.",
+ "Must-Play Games": "ألعاب لا تفوّتها",
+ "{name} challenged you!": "{name} تحدّاك!",
+ "{seconds} seconds left": "متبقّي {seconds} ثانية"
 }

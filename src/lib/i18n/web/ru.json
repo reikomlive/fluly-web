@@ -743,5 +743,8 @@
  "Point out grammar and word choice errors directly.": "Прямо указывать на ошибки в грамматике и выборе слов.",
  "Include stylistic suggestions for native-level precision.": "Добавлять стилистические советы для точности на уровне носителя.",
  "Could not enable notifications in this browser.": "Не удалось включить уведомления в этом браузере.",
- "Notifications are not available in this browser.": "Уведомления недоступны в этом браузере."
+ "Notifications are not available in this browser.": "Уведомления недоступны в этом браузере.",
+ "Must-Play Games": "Игры, в которые стоит сыграть",
+ "{name} challenged you!": "{name} бросает вам вызов!",
+ "{seconds} seconds left": "Осталось {seconds} с"
 }

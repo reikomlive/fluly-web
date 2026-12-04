@@ -743,5 +743,8 @@
  "Point out grammar and word choice errors directly.": "Chỉ ra trực tiếp lỗi ngữ pháp và cách dùng từ.",
  "Include stylistic suggestions for native-level precision.": "Thêm gợi ý về văn phong để chính xác như người bản xứ.",
  "Could not enable notifications in this browser.": "Không thể bật thông báo trong trình duyệt này.",
- "Notifications are not available in this browser.": "Thông báo không khả dụng trong trình duyệt này."
+ "Notifications are not available in this browser.": "Thông báo không khả dụng trong trình duyệt này.",
+ "Must-Play Games": "Trò chơi không thể bỏ lỡ",
+ "{name} challenged you!": "{name} đã thách đấu bạn!",
+ "{seconds} seconds left": "Còn {seconds} giây"
 }

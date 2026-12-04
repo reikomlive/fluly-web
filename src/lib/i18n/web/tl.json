@@ -747,5 +747,8 @@
  "Point out grammar and word choice errors directly.": "Ituro nang diretso ang mga mali sa gramatika at pagpili ng salita.",
  "Include stylistic suggestions for native-level precision.": "Magdagdag ng mga mungkahi sa estilo para sa katumpakang tulad ng katutubong nagsasalita.",
  "Could not enable notifications in this browser.": "Hindi ma-enable ang mga notification sa browser na ito.",
- "Notifications are not available in this browser.": "Hindi available ang mga notification sa browser na ito."
+ "Notifications are not available in this browser.": "Hindi available ang mga notification sa browser na ito.",
+ "Must-Play Games": "Mga Larong Dapat Laruin",
+ "{name} challenged you!": "Hinamon ka ni {name}!",
+ "{seconds} seconds left": "{seconds} segundo na lang"
 }

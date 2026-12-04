@@ -743,5 +743,8 @@
  "Point out grammar and word choice errors directly.": "Tunjukkan kesalahan tata bahasa dan pilihan kata secara langsung.",
  "Include stylistic suggestions for native-level precision.": "Sertakan saran gaya bahasa untuk ketepatan setara penutur asli.",
  "Could not enable notifications in this browser.": "Tidak dapat mengaktifkan notifikasi di peramban ini.",
- "Notifications are not available in this browser.": "Notifikasi tidak tersedia di peramban ini."
+ "Notifications are not available in this browser.": "Notifikasi tidak tersedia di peramban ini.",
+ "Must-Play Games": "Game Wajib Coba",
+ "{name} challenged you!": "{name} menantang Anda!",
+ "{seconds} seconds left": "Sisa {seconds} detik"
 }

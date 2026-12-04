@@ -743,5 +743,8 @@
  "Point out grammar and word choice errors directly.": "文法や言葉選びの誤りをはっきり指摘します。",
  "Include stylistic suggestions for native-level precision.": "ネイティブ並みの正確さを目指し、表現の提案もします。",
  "Could not enable notifications in this browser.": "このブラウザでは通知を有効にできませんでした。",
- "Notifications are not available in this browser.": "このブラウザでは通知を利用できません。"
+ "Notifications are not available in this browser.": "このブラウザでは通知を利用できません。",
+ "Must-Play Games": "必見のゲーム",
+ "{name} challenged you!": "{name}さんから挑戦状が届きました!",
+ "{seconds} seconds left": "残り{seconds}秒"
 }

@@ -9,6 +9,7 @@
 	import { session } from '$lib/state/session.svelte';
 	import Button from '$lib/ui/Button.svelte';
 	import Modal from '$lib/ui/Modal.svelte';
+	import type { Component } from 'svelte';
 	import SignInDialog from '../auth/SignInDialog.svelte';
 
 	const t = i18n.t;
@@ -23,6 +24,13 @@
 	let busy = $state(false);
 	let error = $state('');
 	let form = $state({ title: '', description: '', language: '', level: 'Any', maxMembers: 5, password: '' });
+
+	// The "Must-Play Games" row and the challenge sheet load only for signed-in people.
+	let Games = $state.raw<Component | null>(null);
+	$effect(() => {
+		if (session.status === 'signed-in' && !Games) void import('../games/GamesEntry.svelte').then((m) => (Games = m.default));
+	});
+	const gamesRow = $derived(session.status === 'signed-in' ? Games : null);
 
 	const shown = $derived(visibleRooms(rooms, { query, level, paid, blocked: blockedIds(session.profile?.doc) }));
 
@@ -97,7 +105,7 @@
 		<p class="muted" data-testid="rm-empty">{t('No live rooms right now. Create one!')}</p>
 	{:else}
 		<ul class="list" data-testid="rm-list">
-			{#each shown as r (r.id)}
+			{#each shown as r, i (r.id)}
 				<li>
 					<a class="card" href={`/speak/room/${encodeURIComponent(r.id)}`} data-testid="rm-room">
 						<b>{r.title}</b>
@@ -105,9 +113,12 @@
 						<span class:full={Math.max(r.memberCount, r.members.length) >= r.maxMembers}>{Math.max(r.memberCount, r.members.length)} / {r.maxMembers}{#if r.isPaid} · {t('Password')}{/if}</span>
 					</a>
 				</li>
+				{#if i === 1 && gamesRow}{@const G = gamesRow}<li class="games-li"><G /></li>{/if}
 			{/each}
+			{#if shown.length < 2 && gamesRow}{@const G = gamesRow}<li class="games-li"><G /></li>{/if}
 		</ul>
 	{/if}
+	{#if loaded && (failed || shown.length === 0) && gamesRow}{@const G = gamesRow}<div class="games-li"><G /></div>{/if}
 </section>
 
 {#if create}

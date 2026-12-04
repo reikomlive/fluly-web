@@ -743,5 +743,8 @@
  "Point out grammar and word choice errors directly.": "直接指出语法和用词错误。",
  "Include stylistic suggestions for native-level precision.": "提供文体建议，追求母语者般的精准。",
  "Could not enable notifications in this browser.": "无法在此浏览器中启用通知。",
- "Notifications are not available in this browser.": "此浏览器不支持通知。"
+ "Notifications are not available in this browser.": "此浏览器不支持通知。",
+ "Must-Play Games": "必玩游戏",
+ "{name} challenged you!": "{name} 向你发起了挑战!",
+ "{seconds} seconds left": "还剩 {seconds} 秒"
 }

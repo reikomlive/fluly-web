@@ -743,5 +743,8 @@
  "Point out grammar and word choice errors directly.": "Dil bilgisi ve kelime seçimi hatalarını doğrudan belirt.",
  "Include stylistic suggestions for native-level precision.": "Anadil düzeyinde kesinlik için üslup önerileri de ekle.",
  "Could not enable notifications in this browser.": "Bu tarayıcıda bildirimler etkinleştirilemedi.",
- "Notifications are not available in this browser.": "Bildirimler bu tarayıcıda kullanılamıyor."
+ "Notifications are not available in this browser.": "Bildirimler bu tarayıcıda kullanılamıyor.",
+ "Must-Play Games": "Mutlaka Oynanması Gereken Oyunlar",
+ "{name} challenged you!": "{name} sana meydan okudu!",
+ "{seconds} seconds left": "{seconds} saniye kaldı"
 }
