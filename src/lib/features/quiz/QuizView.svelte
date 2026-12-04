@@ -14,6 +14,7 @@
 	import { i18n } from '$lib/state/i18n.svelte';
 	import { session } from '$lib/state/session.svelte';
 	import Button from '$lib/ui/Button.svelte';
+	import Icon from '$lib/ui/Icon.svelte';
 	import Modal from '$lib/ui/Modal.svelte';
 	import SignInDialog from '../auth/SignInDialog.svelte';
 	import { WebToolsError, webTools } from '../web-tools/web-tools';
@@ -162,9 +163,9 @@
 
 <section class="qz" aria-labelledby="qz-h">
 	<header class="top">
-		<button type="button" class="x" onclick={leave} aria-label={t('Close')} data-testid="qz-close">&times;</button>
+		<button type="button" class="x" onclick={leave} aria-label={t('Close')} data-testid="qz-close"><Icon name="close" size={24} /></button>
 		<progress max="1" value={quizProgress(q)} aria-label={t('Progress')} data-testid="qz-progress"></progress>
-		<span class="hearts" data-testid="qz-hearts" aria-label={t('Hearts')}><span aria-hidden="true">&#10084;</span> {q.isPremium ? '∞' : q.hearts}</span>
+		<span class="hearts" data-testid="qz-hearts" aria-label={t('Hearts')}><span class="heart" aria-hidden="true"><Icon name="heart" size={22} filled /></span> {q.isPremium ? '∞' : q.hearts}</span>
 	</header>
 	<h1 id="qz-h" class="sr">{t('Quiz')}</h1>
 
@@ -179,12 +180,12 @@
 		<div bind:this={videoBox} class="video" hidden={!question.videoUrl} data-testid="qz-video"></div>
 		<p class="muted">{question.videoUrl ? t('Listen carefully...') : t('Translate this sentence')}</p>
 		<div class="sentence">
-			<button type="button" class="speak" onclick={speak} aria-label={t('Play audio')} data-testid="qz-speak">&#128266;</button>
+			<button type="button" class="speak" onclick={speak} aria-label={t('Play audio')} data-testid="qz-speak"><Icon name="volume" size={32} /></button>
 			<p class="target" data-testid="qz-sentence" lang={question.type === 'native_to_target' ? undefined : lang}>{question.targetSentence}</p>
 		</div>
 		<div class="answer" role="group" aria-label={t('Your answer')} data-testid="qz-answer">
 			{#each q.selectedWords as w, i (i + w)}
-				<button type="button" class="chip on" disabled={answered} onclick={() => (q = deselectWord(q, w))} data-testid="qz-selected">{w}</button>
+				<button type="button" class="chip on" class:ok={q.status === 'correct'} class:bad={q.status === 'incorrect'} disabled={answered} onclick={() => (q = deselectWord(q, w))} data-testid="qz-selected">{w}</button>
 			{/each}
 		</div>
 		<div class="bank" role="group" aria-label={t('Word bank')}>
@@ -194,11 +195,14 @@
 		</div>
 		<div class="bar" class:ok={q.status === 'correct'} class:bad={q.status === 'incorrect'}>
 			{#if answered}
-				<p class="verdict" role="status" data-testid="qz-verdict">{q.status === 'correct' ? t('Correct!') : t('Incorrect')}</p>
-				{#if q.status === 'incorrect'}<p>{t('Correct solution:')} <b data-testid="qz-solution">{question.correctAnswer}</b></p>{/if}
-				<Button variant="primary" onclick={() => (q = nextQuestion(q))} data-testid="qz-continue">{t('Continue')}</Button>
+				<div class="verdict-row">
+					<span class="v-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">{#if q.status === 'correct'}<circle cx="12" cy="12" r="10" /><path d="m8 12 3 3 5-6" />{:else}<circle cx="12" cy="12" r="10" /><path d="M12 7v6M12 16.5v.01" />{/if}</svg></span>
+					<p class="verdict" role="status" data-testid="qz-verdict">{q.status === 'correct' ? t('Correct!') : t('Incorrect')}</p>
+				</div>
+				{#if q.status === 'incorrect'}<p class="solution"><small>{t('Correct solution:')}</small><b data-testid="qz-solution">{question.correctAnswer}</b></p>{/if}
+				<button type="button" class="go" onclick={() => (q = nextQuestion(q))} data-testid="qz-continue">{t('Continue')}</button>
 			{:else}
-				<Button variant="primary" disabled={q.selectedWords.length === 0} onclick={() => (q = checkAnswer(q))} data-testid="qz-check">{t('Check Answer')}</Button>
+				<button type="button" class="go check" disabled={q.selectedWords.length === 0} onclick={() => (q = checkAnswer(q))} data-testid="qz-check">{t('Check Answer')}</button>
 			{/if}
 		</div>
 	{/if}
@@ -206,6 +210,7 @@
 
 {#if q.status === 'completed'}
 	<Modal title={t('Practice Complete')} blocking testid="qz-complete">
+		<div class="medal trophy" aria-hidden="true"><svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0ZM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3" /></svg></div>
 		<p>{t("You've reviewed these words successfully!")}</p>
 		<p class="muted" data-testid="qz-score">{q.correctAnswersCount}/{q.questions.length}</p>
 		<Button variant="primary" onclick={leave} data-testid="qz-finish">{t('Finish')}</Button>
@@ -213,6 +218,7 @@
 {/if}
 {#if gameOver}
 	<Modal title={t('Out of Hearts!')} blocking testid="qz-gameover">
+		<div class="medal broken" aria-hidden="true"><svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" /><path d="m12 5-2 5 3 2-2 5" /></svg></div>
 		<p>{t('You made too many mistakes. Upgrade to Premium for infinite hearts!')}</p>
 		<div class="row">
 			<Button variant="quiet" onclick={leave} data-testid="qz-quit">{t('Quit')}</Button>
@@ -238,20 +244,57 @@
 	.top progress {
 		flex: 1;
 		block-size: 0.5rem;
+		overflow: hidden;
+		appearance: none;
+		background: var(--c-surface-subtle);
+		border: 0;
+		border-radius: 4px;
 		accent-color: var(--c-accent);
 	}
+	.top progress::-webkit-progress-bar {
+		background: var(--c-surface-subtle);
+	}
+	.top progress::-webkit-progress-value {
+		background: var(--c-accent);
+		border-radius: 4px;
+		transition: inline-size 0.3s var(--ease-out);
+	}
+	.top progress::-moz-progress-bar {
+		background: var(--c-accent);
+		border-radius: 4px;
+	}
 	.x {
+		display: grid;
+		place-items: center;
 		inline-size: 2.75rem;
 		block-size: 2.75rem;
-		font-size: 1.75rem;
 		color: inherit;
 		background: none;
 		border: 0;
 		cursor: pointer;
 	}
 	.hearts {
+		display: inline-flex;
+		gap: 0.375rem;
+		align-items: center;
+		font-size: 1.1rem;
 		font-weight: 800;
 		white-space: nowrap;
+	}
+	.heart {
+		display: inline-flex;
+		color: #e11d48;
+	}
+	.medal {
+		display: grid;
+		place-items: center;
+		margin-block-end: var(--space-2);
+	}
+	.medal.trophy {
+		color: var(--c-gold);
+	}
+	.medal.broken {
+		color: #e11d48;
 	}
 	.sr {
 		position: absolute;
@@ -280,9 +323,11 @@
 		gap: var(--space-2);
 	}
 	.speak {
+		display: grid;
+		place-items: center;
 		min-inline-size: 2.75rem;
 		min-block-size: 2.75rem;
-		font-size: 1.5rem;
+		color: var(--c-accent);
 		background: none;
 		border: 0;
 		cursor: pointer;
@@ -302,38 +347,141 @@
 		border-radius: var(--radius);
 	}
 	.answer {
-		border: 2px dashed var(--c-border);
+		min-block-size: 6.25rem;
+		padding-inline: 0;
+		border-block-end: 2px solid var(--c-border-strong);
+		border-radius: 0;
+		align-content: flex-start;
+	}
+	.bank {
+		justify-content: center;
 	}
 	.chip {
 		min-block-size: 2.75rem;
 		padding: 0 var(--space-4);
 		font: inherit;
-		font-weight: 700;
-		color: inherit;
+		font-size: 1rem;
+		font-weight: 500;
+		color: var(--c-text);
 		background: var(--c-surface);
-		border: 1px solid var(--c-border);
-		border-radius: var(--radius);
+		border: 1px solid var(--c-border-strong);
+		border-radius: 8px;
+		box-shadow: 0 2px 2px rgb(0 0 0 / 0.05);
 		cursor: pointer;
+		transition: transform var(--duration-fast) var(--ease-out);
+	}
+	.chip:active:not(:disabled) {
+		transform: scale(0.96);
+	}
+	.chip:focus-visible,
+	.go:focus-visible,
+	.speak:focus-visible,
+	.x:focus-visible {
+		outline: 2px solid var(--c-focus);
+		outline-offset: 2px;
 	}
 	.chip.on {
-		border-color: var(--c-accent, #6d28d9);
+		color: color-mix(in srgb, var(--c-accent) 70%, var(--c-text));
+		background: var(--c-accent-soft);
+		border-color: transparent;
+		box-shadow: none;
 	}
+	:global([data-theme='dark']) .chip.on {
+		color: color-mix(in srgb, var(--c-accent-light) 40%, var(--c-text));
+	}
+	.chip.on.ok {
+		color: var(--c-success);
+		border-color: var(--c-success);
+	}
+	.chip.on.bad {
+		color: var(--c-error);
+		border-color: var(--c-error);
+	}
+	.chip:disabled {
+		cursor: default;
+	}
+	/* QuizBottomBar: white or dark card while answering; green or red tint with the verdict after the check */
 	.bar {
 		display: grid;
 		gap: var(--space-2);
-		padding: var(--space-3);
+		padding: var(--space-4) var(--space-4) var(--space-3);
+		background: var(--c-surface);
+		border: 1px solid var(--c-border);
 		border-radius: var(--radius);
 	}
 	.bar.ok {
-		background: rgb(21 128 61 / 0.12);
+		color: var(--c-success);
+		background: #e8f5e9;
+		border-color: transparent;
 	}
 	.bar.bad {
-		background: rgb(185 28 28 / 0.12);
+		color: #991b1b;
+		background: #ffebee;
+		border-color: transparent;
+	}
+	:global([data-theme='dark']) .bar.ok {
+		background: #0f291e;
+	}
+	:global([data-theme='dark']) .bar.bad {
+		color: #fca5a5;
+		background: #2c1515;
+	}
+	.verdict-row {
+		display: flex;
+		gap: var(--space-3);
+		align-items: center;
+	}
+	.v-icon {
+		display: inline-flex;
 	}
 	.verdict {
 		margin: 0;
 		font-size: 1.25rem;
 		font-weight: 800;
+	}
+	.solution {
+		display: grid;
+		gap: 0.25rem;
+		margin: 0;
+	}
+	.solution small {
+		font-size: 0.75rem;
+		font-weight: 700;
+	}
+	.solution b {
+		font-size: 1rem;
+		font-weight: 400;
+	}
+	.go {
+		inline-size: 100%;
+		min-block-size: 3rem;
+		margin-block-start: var(--space-2);
+		font: inherit;
+		font-size: 1rem;
+		font-weight: 700;
+		color: #fff;
+		background: #15803d;
+		border: 0;
+		border-radius: 12px;
+		cursor: pointer;
+	}
+	.bar.bad .go {
+		background: #b91c1c;
+	}
+	.go.check {
+		margin: 0;
+		background: var(--c-accent);
+	}
+	.go:disabled {
+		color: var(--c-muted);
+		background: var(--c-surface-subtle);
+		cursor: not-allowed;
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.chip,
+		.top progress::-webkit-progress-value {
+			transition: none;
+		}
 	}
 	.row {
 		display: flex;

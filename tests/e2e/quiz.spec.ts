@@ -147,3 +147,62 @@ test.describe('/quiz/tatoeba_N (static pages built from the Tatoeba releases)', 
 		await expect(page.getByTestId('qz-error')).toHaveText('This quiz was not found.');
 	});
 });
+
+test.describe('Round 6 polish: quiz visuals', () => {
+	const axe = async (page: Page) => {
+		const { default: AxeBuilder } = await import('@axe-core/playwright');
+		for (const theme of ['light', 'dark']) {
+			await page.evaluate((th) => (document.documentElement.dataset.theme = th), theme);
+			await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running' || a.effect?.getTiming().iterations === Infinity));
+			const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+			expect(r.violations.map((v) => `${theme} ${v.id} ${v.nodes.map((n) => n.target).join(' ')}`)).toEqual([]);
+		}
+	};
+
+	test('answer states: selected chips, the correct bar (check icon, green) and the wrong bar (error icon, solution); axe clean in light and dark at 360px', async ({ page }) => {
+		await page.setViewportSize({ width: 360, height: 740 });
+		await seedFake(page, seed({ lv: { questions: [Q('q1', 'I am here.'), Q('q2', 'Good day', ['night'])] } }));
+		await page.goto('/quiz/lv');
+		await expect(page.getByTestId('qz-sentence')).toBeVisible();
+		await expect(page.getByTestId('qz-hearts').locator('svg')).toBeVisible();
+		await expect(page.getByTestId('qz-speak').locator('svg')).toBeVisible();
+		await build(page, ['I', 'am']);
+		await expect(page.getByTestId('qz-selected').first()).toHaveClass(/on/);
+		await build(page, ['here']);
+		await axe(page);
+		await page.getByTestId('qz-check').click();
+		await expect(page.locator('.bar.ok .v-icon svg')).toBeVisible();
+		await expect(page.getByTestId('qz-selected').first()).toHaveClass(/ok/);
+		expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+		await axe(page);
+		await page.getByTestId('qz-continue').click();
+		await build(page, ['night']);
+		await page.getByTestId('qz-check').click();
+		await expect(page.locator('.bar.bad .v-icon svg')).toBeVisible();
+		await expect(page.getByTestId('qz-selected').first()).toHaveClass(/bad/);
+		await expect(page.getByTestId('qz-solution')).toHaveText('Good day');
+		await axe(page);
+	});
+
+	test('the result and out-of-hearts dialogs carry their icon; axe clean in light and dark', async ({ page }) => {
+		await seedFake(page, seed({ lv: { questions: [Q('q1', 'I am here.')] } }));
+		await page.goto('/quiz/lv');
+		await build(page, ['I', 'am', 'here']);
+		await page.getByTestId('qz-check').click();
+		await page.getByTestId('qz-continue').click();
+		await expect(page.getByTestId('qz-complete').locator('.medal.trophy svg')).toBeVisible();
+		await axe(page);
+	});
+
+	test('out of hearts shows the broken heart', async ({ page }) => {
+		await seedFake(page, seed({ lv: { questions: Array.from({ length: 6 }, (_, i) => Q(`q${i}`, 'Good day', ['night'])) } }));
+		await page.goto('/quiz/lv');
+		for (let i = 0; i < 5; i++) {
+			await build(page, ['night']);
+			await page.getByTestId('qz-check').click();
+			if (i < 4) await page.getByTestId('qz-continue').click();
+		}
+		await expect(page.getByTestId('qz-gameover').locator('.medal.broken svg')).toBeVisible();
+		await axe(page);
+	});
+});
