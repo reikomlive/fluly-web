@@ -110,6 +110,7 @@ function wav(seconds = 4, rate = 8000) {
 	return b;
 }
 const WAV = wav();
+const gates = new Map();
 
 createServer((req, res) => {
 	const url = new URL(req.url, 'http://x');
@@ -140,6 +141,26 @@ createServer((req, res) => {
 			return;
 		}
 		res.writeHead(200, { 'content-type': 'text/vtt' }).end('WEBVTT\n\n00:00.000 --> 00:02.000\nRetried line one.\n\n00:02.000 --> 00:04.000\nRetried line two.\n');
+		return;
+	}
+	// Downloads: a file served without CORS headers (the browser refuses to read it), and a file that stops half way until the test releases it.
+	if (url.pathname === '/media/nocors.wav') {
+		res.removeHeader('access-control-allow-origin');
+		res.writeHead(200, { 'content-type': 'audio/wav', 'content-length': WAV.length }).end(req.method === 'HEAD' ? undefined : WAV);
+		return;
+	}
+	if (url.pathname === '/media/slow-release') {
+		gates.get(url.searchParams.get('k') ?? '')?.();
+		res.writeHead(204).end();
+		return;
+	}
+	if (url.pathname === '/media/slow.wav') {
+		const key = url.searchParams.get('k') ?? '';
+		res.writeHead(200, { 'content-type': 'audio/wav', 'content-length': WAV.length });
+		if (req.method === 'HEAD') return void res.end();
+		res.write(WAV.subarray(0, 20_000));
+		gates.set(key, () => res.end(WAV.subarray(20_000)));
+		req.on('close', () => gates.delete(key));
 		return;
 	}
 	if (url.pathname === '/media/test.wav') {
