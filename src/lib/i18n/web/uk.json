@@ -1069,5 +1069,10 @@
  "Nice work!": "Чудова робота!",
  "Correct answer:": "Правильна відповідь:",
  "Use '{word}' in a story!": "Використайте '{word}' в історії!",
- "Blank": "Пропуск"
+ "Blank": "Пропуск",
+ "You already know all the words here!": "Ви вже знаєте всі слова тут!",
+ "Keep reading to reinforce your knowledge.": "Читайте далі, щоб закріпити знання.",
+ "You've explored all the new words!": "Ви опрацювали всі нові слова!",
+ "Great job: keep reading to master them.": "Чудово: читайте далі, щоб опанувати їх.",
+ "Seen before": "Вже траплялося"
 }

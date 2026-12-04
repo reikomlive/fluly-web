@@ -1069,5 +1069,10 @@
  "Nice work!": "Kerja bagus!",
  "Correct answer:": "Jawaban yang benar:",
  "Use '{word}' in a story!": "Pakai '{word}' dalam sebuah cerita!",
- "Blank": "Kosong"
+ "Blank": "Kosong",
+ "You already know all the words here!": "Kamu sudah tahu semua kata di sini!",
+ "Keep reading to reinforce your knowledge.": "Teruslah membaca untuk memperkuat pengetahuanmu.",
+ "You've explored all the new words!": "Kamu sudah menjelajahi semua kata baru!",
+ "Great job: keep reading to master them.": "Kerja bagus: teruslah membaca untuk menguasainya.",
+ "Seen before": "Pernah dilihat"
 }

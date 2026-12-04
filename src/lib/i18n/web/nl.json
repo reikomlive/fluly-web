@@ -1069,5 +1069,10 @@
  "Nice work!": "Goed gedaan!",
  "Correct answer:": "Juiste antwoord:",
  "Use '{word}' in a story!": "Gebruik '{word}' in een verhaal!",
- "Blank": "Leeg"
+ "Blank": "Leeg",
+ "You already know all the words here!": "Je kent hier al alle woorden!",
+ "Keep reading to reinforce your knowledge.": "Blijf lezen om je kennis te versterken.",
+ "You've explored all the new words!": "Je hebt alle nieuwe woorden verkend!",
+ "Great job: keep reading to master them.": "Goed gedaan: blijf lezen om ze te beheersen.",
+ "Seen before": "Eerder gezien"
 }

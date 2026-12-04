@@ -1069,5 +1069,10 @@
  "Nice work!": "عمل رائع!",
  "Correct answer:": "الإجابة الصحيحة:",
  "Use '{word}' in a story!": "استخدم '{word}' في قصة!",
- "Blank": "فراغ"
+ "Blank": "فراغ",
+ "You already know all the words here!": "أنت تعرف كل الكلمات هنا!",
+ "Keep reading to reinforce your knowledge.": "واصل القراءة لتعزيز معرفتك.",
+ "You've explored all the new words!": "لقد استكشفت كل الكلمات الجديدة!",
+ "Great job: keep reading to master them.": "عمل رائع: واصل القراءة لإتقانها.",
+ "Seen before": "شوهدت سابقًا"
 }

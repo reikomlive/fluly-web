@@ -1069,5 +1069,10 @@
  "Nice work!": "잘했어요!",
  "Correct answer:": "정답:",
  "Use '{word}' in a story!": "'{word}'을(를) 이야기에 사용해 보세요!",
- "Blank": "빈칸"
+ "Blank": "빈칸",
+ "You already know all the words here!": "여기 있는 단어를 모두 알고 있어요!",
+ "Keep reading to reinforce your knowledge.": "계속 읽으며 지식을 다져 보세요.",
+ "You've explored all the new words!": "새 단어를 모두 살펴봤어요!",
+ "Great job: keep reading to master them.": "잘했어요. 계속 읽으며 익혀 보세요.",
+ "Seen before": "본 적 있음"
 }

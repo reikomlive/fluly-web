@@ -1073,5 +1073,10 @@
  "Nice work!": "Magaling!",
  "Correct answer:": "Tamang sagot:",
  "Use '{word}' in a story!": "Gamitin ang '{word}' sa isang kuwento!",
- "Blank": "Patlang"
+ "Blank": "Patlang",
+ "You already know all the words here!": "Alam mo na ang lahat ng salita rito!",
+ "Keep reading to reinforce your knowledge.": "Ipagpatuloy ang pagbabasa para patatagin ang kaalaman mo.",
+ "You've explored all the new words!": "Natingnan mo na ang lahat ng bagong salita!",
+ "Great job: keep reading to master them.": "Magaling: ipagpatuloy ang pagbabasa para makabisado ang mga ito.",
+ "Seen before": "Nakita na dati"
 }

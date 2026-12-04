@@ -1069,5 +1069,10 @@
  "Nice work!": "बहुत बढ़िया!",
  "Correct answer:": "सही उत्तर:",
  "Use '{word}' in a story!": "किसी कहानी में '{word}' का उपयोग करें!",
- "Blank": "खाली जगह"
+ "Blank": "खाली जगह",
+ "You already know all the words here!": "आप यहाँ के सभी शब्द पहले से जानते हैं!",
+ "Keep reading to reinforce your knowledge.": "अपना ज्ञान मजबूत करने के लिए पढ़ते रहें।",
+ "You've explored all the new words!": "आपने सभी नए शब्द देख लिए हैं!",
+ "Great job: keep reading to master them.": "बहुत बढ़िया: इन्हें पक्का करने के लिए पढ़ते रहें।",
+ "Seen before": "पहले देखा"
 }

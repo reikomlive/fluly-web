@@ -1069,5 +1069,10 @@
  "Nice work!": "Muito bem!",
  "Correct answer:": "Resposta correta:",
  "Use '{word}' in a story!": "Use '{word}' numa história!",
- "Blank": "Lacuna"
+ "Blank": "Lacuna",
+ "You already know all the words here!": "Você já conhece todas as palavras daqui!",
+ "Keep reading to reinforce your knowledge.": "Continue lendo para reforçar o que você sabe.",
+ "You've explored all the new words!": "Você explorou todas as palavras novas!",
+ "Great job: keep reading to master them.": "Ótimo trabalho: continue lendo para dominá-las.",
+ "Seen before": "Já vista"
 }

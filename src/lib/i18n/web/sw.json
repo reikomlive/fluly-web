@@ -1069,5 +1069,10 @@
  "Nice work!": "Kazi nzuri!",
  "Correct answer:": "Jibu sahihi:",
  "Use '{word}' in a story!": "Tumia '{word}' katika hadithi!",
- "Blank": "Nafasi"
+ "Blank": "Nafasi",
+ "You already know all the words here!": "Tayari unajua maneno yote hapa!",
+ "Keep reading to reinforce your knowledge.": "Endelea kusoma ili kuimarisha maarifa yako.",
+ "You've explored all the new words!": "Umechunguza maneno yote mapya!",
+ "Great job: keep reading to master them.": "Kazi nzuri: endelea kusoma ili kuyamudu.",
+ "Seen before": "Imeonekana awali"
 }

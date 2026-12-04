@@ -1069,5 +1069,10 @@
  "Nice work!": "দারুণ কাজ!",
  "Correct answer:": "সঠিক উত্তর:",
  "Use '{word}' in a story!": "একটি গল্পে '{word}' ব্যবহার করুন!",
- "Blank": "ফাঁকা"
+ "Blank": "ফাঁকা",
+ "You already know all the words here!": "এখানকার সব শব্দ আপনি জানেন!",
+ "Keep reading to reinforce your knowledge.": "আপনার জ্ঞান দৃঢ় করতে পড়তে থাকুন।",
+ "You've explored all the new words!": "আপনি সব নতুন শব্দ দেখে ফেলেছেন!",
+ "Great job: keep reading to master them.": "দারুণ কাজ: আয়ত্ত করতে পড়তে থাকুন।",
+ "Seen before": "আগে দেখা"
 }

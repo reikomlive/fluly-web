@@ -1069,5 +1069,10 @@
  "Nice work!": "よくできました！",
  "Correct answer:": "正解:",
  "Use '{word}' in a story!": "「{word}」を物語で使ってみよう！",
- "Blank": "空欄"
+ "Blank": "空欄",
+ "You already know all the words here!": "ここの単語はすべて知っています！",
+ "Keep reading to reinforce your knowledge.": "知識を定着させるため、読み続けましょう。",
+ "You've explored all the new words!": "新しい単語をすべて確認しました！",
+ "Great job: keep reading to master them.": "よくできました。読み続けて身につけましょう。",
+ "Seen before": "見たことがある"
 }

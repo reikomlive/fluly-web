@@ -1069,5 +1069,10 @@
  "Nice work!": "Aferin!",
  "Correct answer:": "Doğru cevap:",
  "Use '{word}' in a story!": "'{word}' kelimesini bir hikâyede kullan!",
- "Blank": "Boşluk"
+ "Blank": "Boşluk",
+ "You already know all the words here!": "Buradaki tüm kelimeleri zaten biliyorsun!",
+ "Keep reading to reinforce your knowledge.": "Bilgini pekiştirmek için okumaya devam et.",
+ "You've explored all the new words!": "Tüm yeni kelimeleri keşfettin!",
+ "Great job: keep reading to master them.": "Harika: ustalaşmak için okumaya devam et.",
+ "Seen before": "Daha önce görüldü"
 }

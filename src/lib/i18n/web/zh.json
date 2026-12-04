@@ -1069,5 +1069,10 @@
  "Nice work!": "做得好！",
  "Correct answer:": "正确答案：",
  "Use '{word}' in a story!": "在故事中使用“{word}”！",
- "Blank": "空白"
+ "Blank": "空白",
+ "You already know all the words here!": "这里的单词你都已经认识了！",
+ "Keep reading to reinforce your knowledge.": "继续阅读，巩固你的知识。",
+ "You've explored all the new words!": "你已经浏览了所有新单词！",
+ "Great job: keep reading to master them.": "做得好：继续阅读，掌握它们。",
+ "Seen before": "见过"
 }

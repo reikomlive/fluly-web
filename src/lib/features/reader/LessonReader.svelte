@@ -14,6 +14,7 @@
 	import Icon from '$lib/ui/Icon.svelte';
 	import { ReaderController } from './reader.svelte';
 	import SentenceTranslation from './SentenceTranslation.svelte';
+	import VocabBanner from './VocabBanner.svelte';
 	import { WordHighlighter } from './highlights';
 	import { hitWord, rangeFor, wordTokens } from './word-hit';
 	import { shouldShowReaderTutorial } from '$lib/domain/tutorial';
@@ -658,6 +659,10 @@
 		{/if}
 	</nav>
 </div>
+
+{#if !preferences.sentenceMode}
+	<VocabBanner unknown={reader.unknownCount} tapped={reader.tappedUnknownCount} explored={reader.explored} />
+{/if}
 
 <section class="finish" aria-labelledby="finish-h" data-testid="finish" data-complete={reader.completed}>
 	<h2 id="finish-h">{reader.completed ? t('Lesson complete') : t('Finish this lesson')}</h2>
