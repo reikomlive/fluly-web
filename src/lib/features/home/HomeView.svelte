@@ -35,6 +35,7 @@
 	import ImportButton from '../library/ImportButton.svelte';
 	import LessonFinder from './LessonFinder.svelte';
 	import { knownWords } from './known.svelte';
+	import type { TatoebaSet } from './tatoeba-client';
 
 	const t = i18n.t;
 	onMount(() => void import('$lib/analytics/analytics.svelte').then((m) => m.startAnalytics()));
@@ -52,7 +53,10 @@
 	let filterOpen = $state(false);
 	// HomeScreen._updateFilters runs over every lesson of the language (all.json); until it arrives, the pool and the first page of every section
 	const loadedCards = $derived([...new Map([...allCards, ...pool, ...Object.values(heads).flat()].map((c) => [c.id, c])).values()]);
-	const filtered = $derived(isFiltering(filters) ? filterLessons(loadedCards, filters) : []);
+	// LessonRepository.fetchTatoebaPlaylists: the Tatoeba playlist cards of the signed-in learner's language pair (Guided courses tabs and the filters).
+	let tatoeba = $state.raw<TatoebaSet | null>(null);
+	// _updateFilters filters [the Tatoeba cards, ...the lessons], the first id winning.
+	const filtered = $derived(isFiltering(filters) ? filterLessons([...new Map([...(tatoeba?.reps ?? []), ...loadedCards].map((c) => [c.id, c])).values()], filters) : []);
 	const choose = (patch: Partial<HomeFilters>) => {
 		filters = { ...filters, ...patch };
 		filterOpen = false;
@@ -92,6 +96,22 @@
 		if (q.trim() === '' && !remote) return;
 		remoteLoad ??= import('./remote-search.svelte').then((m) => (remote = m.createRemoteSearch()));
 		void remoteLoad.then((r) => r.update(q, n));
+	});
+
+	// Flutter loads the playlists for a signed-in person only (HomeScreen._loadTatoebaPlaylists); a pair with no file has none.
+	$effect(() => {
+		const l = learner;
+		const native = session.profile?.nativeLanguage || 'en';
+		if (!l?.signedIn) {
+			tatoeba = null;
+			return;
+		}
+		let stale = false;
+		void import('./tatoeba-client').then((m) => m.loadTatoebaSet(native, l.language)).then((set) => !stale && (tatoeba = set));
+		return () => {
+			stale = true;
+			tatoeba = null;
+		};
 	});
 
 	let loadedFor = '';
@@ -315,7 +335,7 @@
 		{#if learner?.signedIn}<RecommendedVideos {ranked} {planLesson} />{/if}
 		{#if learner && homeManifest?.sections.guided}
 			{#key learner.language}
-				<GuidedCourses title={t('Guided courses')} language={learner.language} uid={learner.uid} initial={heads.guided ?? []} count={homeManifest.sections.guided.count} pages={homeManifest.sections.guided.pages} pool={loadedCards} seeAll="/home/browse?type=guided" />
+				<GuidedCourses title={t('Guided courses')} language={learner.language} uid={learner.uid} initial={heads.guided ?? []} count={homeManifest.sections.guided.count} pages={homeManifest.sections.guided.pages} pool={loadedCards} seeAll="/home/browse?type=guided" tatoeba={tatoeba?.reps ?? []} />
 			{/key}
 		{/if}
 		{#if learner && homeManifest?.sections.native}

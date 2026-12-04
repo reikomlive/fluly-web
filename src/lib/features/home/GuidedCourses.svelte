@@ -10,8 +10,10 @@
 	import { loadPage } from './catalog-client';
 	import ScrollRow from './ScrollRow.svelte';
 
-	let { title, language, uid, initial, count, pages, pool, seeAll }: {
+	let { title, language, uid, initial, count, pages, pool, seeAll, tatoeba = [] }: {
 		title: string; language: string; uid: string | null; initial: LessonCard[]; count: number; pages: number; pool?: readonly LessonCard[]; seeAll: string;
+		/** The Tatoeba playlist cards of the learner's language pair (one per level): they head the level tabs, after the Guided Lessons cards (`_buildDisplayList`). */
+		tatoeba?: readonly LessonCard[];
 	} = $props();
 	const t = i18n.t;
 	/** The tab ids are the app's labels: a level tab compares with the lesson's difficulty. */
@@ -28,7 +30,14 @@
 	let nextPage = 1;
 
 	const hasMore = $derived(tab !== 'Imported' && guided.length < count && nextPage <= pages);
-	const shown = $derived(dedupeSeries(tab === 'Imported' ? imported : tab === 'All' ? guided : guided.filter((l) => l.difficulty.toLowerCase() === tab.toLowerCase())));
+	const shown = $derived.by(() => {
+		if (tab === 'Imported') return dedupeSeries(imported);
+		const rows = dedupeSeries(tab === 'All' ? guided : guided.filter((l) => l.difficulty.toLowerCase() === tab.toLowerCase()));
+		// The generated Guided Lessons cards first, then the Tatoeba playlist of the level (not on All), then the rest.
+		const generated = rows.filter((c) => c.owner === 'system_generated');
+		const level = tab === 'All' ? [] : tatoeba.filter((c) => c.difficulty === tab.toLowerCase());
+		return [...generated, ...level, ...rows.filter((c) => c.owner !== 'system_generated')];
+	});
 	const episodes = $derived([...guided, ...(pool ?? [])]);
 
 	async function more(): Promise<void> {

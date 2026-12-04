@@ -8,6 +8,7 @@
 	import { session } from '$lib/state/session.svelte';
 	import { knownWords } from './known.svelte';
 	import { loadSeriesEpisodes } from './catalog-client';
+	import { isTatoebaCard } from '$lib/domain/tatoeba-id';
 
 	let { card, pool, list, onupdate, onremove }: { card: LessonCard; /** The playlist this card is listed in: the lesson opens with it beside the reader. */ list?: ListRef; /** The lessons loaded around this card: a video series card lists its episodes from them (showPlaylistBottomSheet). */ pool?: readonly LessonCard[]; onupdate?: (id: string, patch: Partial<LessonCard>) => void; onremove?: (id: string) => void } = $props();
 	const t = i18n.t;
@@ -36,6 +37,18 @@
 		if (episodes.length < 2 && pool) episodes = episodesOf(card, pool);
 		void goto(lessonHref(episodes.length < 2 ? card.id : episodes[0].id, null, episodes.length >= 2));
 	}
+	// A Tatoeba playlist card is Flutter's TextLessonCard (title, a preview of the sentences, "% known"), not a thumbnail card. It opens the first part
+	// with the playlist and starts it (openPlaylistFirstLesson); a playlist of one part opens that lesson.
+	const text = $derived(isTatoebaCard(card));
+	const preview = $derived((card.text ?? '').replace(/\s+/g, ' '));
+	async function openTatoeba(e: MouseEvent) {
+		if (!text || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+		e.preventDefault();
+		const { loadTatoebaSet } = await import('./tatoeba-client');
+		const set = await loadTatoebaSet(session.profile?.nativeLanguage || 'en', card.language);
+		const episodes = (card.seriesId && set?.bySeries[card.seriesId]) || [];
+		void goto(lessonHref(episodes.length < 2 ? card.id : episodes[0].id, null, episodes.length >= 2));
+	}
 	const kind = $derived(card.mediaKind === 'video' ? 'Video' : card.mediaKind === 'none' ? 'Reading' : 'Audio');
 	// "% known" and new words (text_lesson_card.dart), for signed-in learners once the card is near the screen.
 	$effect(() => knownWords.watch(tileEl, card));
@@ -53,7 +66,20 @@
 </script>
 
 <div class="wrap">
-<a class="tile" href={lessonHref(card.id, list ?? null)} bind:this={tileEl} onclick={openSeries} data-testid="lesson-card">
+<a class="tile" href={lessonHref(card.id, list ?? null)} bind:this={tileEl} onclick={text ? openTatoeba : openSeries} data-testid="lesson-card" data-text={text ? '' : undefined}>
+	{#if text}
+		<span class="body textbody">
+			<span class="title">{card.title}</span>
+			<span class="preview" data-testid="card-preview">{preview}</span>
+			{#if known}
+				<span class="known" data-testid="card-known">
+					<span class="pct">{t('{percent}% known', { percent: known.percent })}</span>
+					<span class="bar" aria-hidden="true"><span class="fill" style:inline-size={`${known.ratio * 100}%`}></span></span>
+					<span class="new">{t('{count} New', { count: known.newCount })}</span>
+				</span>
+			{/if}
+		</span>
+	{:else}
 	<span class="thumb" data-ready={ready ? '' : undefined}>
 		{#if image}<img src={image} alt="" loading="lazy" decoding="async" width="320" height="180" use:watchLoad onload={() => (readyFor = image)} onerror={() => (readyFor = image)} />{/if}
 		<span class="badge-kind" aria-hidden="true">{kind}</span>
@@ -73,6 +99,7 @@
 			</span>
 		{/if}
 	</span>
+	{/if}
 </a>
 <button type="button" class="more" bind:this={moreBtn} aria-label={t('Options for {name}', { name: card.title })} aria-haspopup="dialog" onclick={openMenu} data-testid="lesson-menu">
 	<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><circle cx="12" cy="5" r="1.8" /><circle cx="12" cy="12" r="1.8" /><circle cx="12" cy="19" r="1.8" /></svg>
@@ -245,6 +272,28 @@
 		display: -webkit-box;
 		-webkit-line-clamp: 2;
 		line-clamp: 2;
+		-webkit-box-orient: vertical;
+		overflow: hidden;
+		overflow-wrap: anywhere;
+	}
+	/* The text card: the sentences read like the lesson's text, fading out at the bottom (text_lesson_card.dart). */
+	.tile[data-text] {
+		grid-template-rows: 1fr;
+		min-block-size: 14.5rem;
+	}
+	.textbody {
+		grid-template-rows: auto 1fr auto;
+	}
+	.textbody .title {
+		padding-inline-end: 2.5rem;
+	}
+	.preview {
+		color: var(--c-muted);
+		font-size: 0.8125rem;
+		line-height: 1.4;
+		display: -webkit-box;
+		-webkit-line-clamp: 5;
+		line-clamp: 5;
 		-webkit-box-orient: vertical;
 		overflow: hidden;
 		overflow-wrap: anywhere;
