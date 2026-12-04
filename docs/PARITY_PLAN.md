@@ -99,7 +99,7 @@ Flutter paths are under `packages/shared_ui/lib` unless written in full.
 16. AI Rewrite of a lesson to a level (M), server-side; 2 per day free (`rewriteUsageCount`, `lastRewriteDate`).
 
 ### C. Small
-17. "My Practice" on the own profile lists only my voice notes, empty state "Record a voice note".
+17. (done, PENDING) "My Practice" on the own profile lists only my voice notes, empty state "Record a voice note".
 18. (done, PENDING) Practice partner preference sheet in People (writes `practicePartnerGenderPreference`).
 19. "Go live" in the chat composer and live stories bar opens Create room directly (`/speak?create=1`).
 20. Live-call limit: "Support Live Chat" dialog with "Upgrade to Pro" instead of "Unable to join room."
