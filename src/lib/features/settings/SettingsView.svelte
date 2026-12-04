@@ -22,6 +22,7 @@
 	import type { PublicUserCard } from '$lib/domain/social';
 	import { changeLanguage, writeProfile } from '../home/home-actions';
 	import { unblockPerson } from '../safety/safety';
+	import { toast } from '$lib/ui/toast';
 
 	const t = i18n.t;
 	let s = $state<Settings | null>(null);
@@ -125,6 +126,34 @@
 		}
 		exporting = false;
 	}
+
+	// Push alerts (SettingsScreen) and the daily reminder (ReminderTimeTile): both live on users/{uid}, so they follow the person across devices.
+	let pushSupported = $state<boolean | null>(null);
+	let pushBusy = $state(false);
+	const pushOn = $derived(session.profile?.doc?.notificationsEnabled === true);
+	onMount(() => void getBackend().then((b) => b.pushSupported()).then((v) => (pushSupported = v), () => (pushSupported = false)));
+	async function togglePush(e: Event & { currentTarget: HTMLInputElement }) {
+		const box = e.currentTarget;
+		const enable = box.checked;
+		pushBusy = true;
+		try {
+			const ok = await (await import('../push/push')).applyPush(enable);
+			if (enable && !ok) {
+				const denied = (await (await getBackend()).pushPermission()) === 'denied';
+				toast(denied ? t('Allow notifications for this app in your device settings, then try again.') : t('Could not enable notifications in this browser.'), 5000);
+			}
+		} finally {
+			pushBusy = false;
+			box.checked = pushOn; // the switch shows what the profile says
+		}
+	}
+	const DEFAULT_REMINDER_HOUR = 19;
+	const remEnabled = $derived(session.profile?.doc?.streakRemindersEnabled !== false);
+	const remHour = $derived.by(() => {
+		const h = session.profile?.doc?.streakReminderHour;
+		return typeof h === 'number' && Number.isInteger(h) && h >= 0 && h <= 23 ? h : DEFAULT_REMINDER_HOUR;
+	});
+	const hourLabel = (h: number) => new Intl.DateTimeFormat(i18n.locale, { hour: 'numeric' }).format(new Date(2000, 0, 1, h));
 	const refresh = () => {
 		s = loadSettings(browserPrefs());
 		applyAppearance();
@@ -215,6 +244,25 @@
 				<span class="hint">{t('Step-by-step guide')}</span>
 				{#if tutorialReset}<p role="status" data-testid="set-tutorial-done">{t('Tutorial reset. Go to Home to start it.')}</p>{/if}
 			</div>
+			{#if session.status === 'signed-in' && session.profile}
+				<label class="inline sw" data-testid="set-push-row">
+					<input type="checkbox" role="switch" checked={pushOn} disabled={pushBusy || (pushSupported === false && !pushOn)} onchange={togglePush} data-testid="set-push" />
+					<span class="two">{t('Push alerts')}<small>{pushSupported === false && !pushOn ? t('Notifications are not available in this browser.') : t('Messages and new episodes from followed shows')}</small></span>
+				</label>
+				{#if pushOn}
+					<label class="inline sw" data-testid="set-reminder-row">
+						<input type="checkbox" role="switch" checked={remEnabled} onchange={(e) => writeProfile({ streakRemindersEnabled: e.currentTarget.checked })} data-testid="set-reminder" />
+						<span class="two">{t('Daily reminder')}<small data-testid="set-reminder-text">{remEnabled ? t('Every day at {time}. Tap to change.', { time: hourLabel(remHour) }) : t('Off')}</small></span>
+					</label>
+					{#if remEnabled}
+						<label>{t('Reminders are sent on the hour')}
+							<select value={String(remHour)} onchange={(e) => writeProfile({ streakReminderHour: Number(e.currentTarget.value) })} data-testid="set-reminder-hour">
+								{#each Array.from({ length: 24 }, (_, h) => h) as h (h)}<option value={String(h)}>{hourLabel(h)}</option>{/each}
+							</select>
+						</label>
+					{/if}
+				{/if}
+			{/if}
 			<div>
 				<Button onclick={retakeOnboarding} data-testid="set-onboarding">{t('Retake Onboarding')}</Button>
 				<span class="hint">{t('Reset preferences')}</span>
@@ -448,6 +496,13 @@
 	label {
 		display: grid;
 		gap: var(--space-1);
+	}
+	label.sw {
+		align-items: flex-start;
+	}
+	label.sw input {
+		margin-block-start: 0.2rem;
+		accent-color: var(--c-accent);
 	}
 	label.inline {
 		display: inline-flex;

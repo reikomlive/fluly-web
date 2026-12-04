@@ -53,6 +53,12 @@ export interface FakeSeed {
 	notificationWriteFail?: boolean;
 	/** blockUser / unblockUser / reportUser reject with permission-denied. */
 	safetyFail?: boolean;
+	/** Web push: is it supported (default true), the starting permission (default 'default'), what the permission prompt answers (default 'granted'), and the failures. */
+	pushSupported?: boolean;
+	pushPermission?: 'granted' | 'denied' | 'default';
+	pushPrompt?: 'granted' | 'denied';
+	pushToken?: string | null;
+	pushRegisterFail?: boolean;
 	/** recommendationProfiles topic documents by `${uid}:${languageKey}`, and lesson_history ids by uid (newest first). */
 	interestTopics?: Record<string, Array<{ id: string; data: Record<string, unknown> }>>;
 	recentLessons?: Record<string, string[]>;
@@ -196,6 +202,8 @@ export interface FakeState {
 	notificationQueries: Array<{ uid: string; types: string[]; limit: number | null }>;
 	safetyWrites: Array<{ kind: 'block' | 'unblock' | 'report'; me: string; target: string; reason?: string }>;
 	bugReports: Array<Record<string, unknown>>;
+	/** Web push calls: the permission now, tokens sent to register-push / remove-push, deleteToken calls, permission prompts shown. */
+	push: { permission: 'granted' | 'denied' | 'default'; registered: string[]; removed: string[]; deleted: number; prompts: number };
 	leaderboardQueries: Array<{ q: unknown; cursor: unknown }>;
 	placementSaves: Array<{ uid: string; code: string; profile: Record<string, unknown>; attempt: Record<string, unknown> }>;
 	placementPriors: Array<{ uid: string; code: string; doc: Record<string, unknown> }>;
@@ -363,6 +371,7 @@ export function createFakeBackend(): Backend {
 		followWrites: [],
 		safetyWrites: [],
 		bugReports: [],
+		push: { permission: seed.pushPermission ?? 'default', registered: [], removed: [], deleted: 0, prompts: 0 },
 		notificationReads: [],
 		notificationQueries: [],
 		communityLog: [],
@@ -720,6 +729,32 @@ export function createFakeBackend(): Backend {
 		async submitBugReport(r) {
 			if (seed.safetyFail) throw Object.assign(new Error('Missing or insufficient permissions.'), { code: 'permission-denied' });
 			state.bugReports.push({ ...structuredClone(r), status: 'open' });
+		},
+		async pushSupported() {
+			return seed.pushSupported ?? true;
+		},
+		async pushPermission() {
+			return state.push.permission;
+		},
+		async pushRequestPermission() {
+			if (state.push.permission === 'default') {
+				state.push.prompts += 1;
+				state.push.permission = seed.pushPrompt ?? 'granted';
+			}
+			return state.push.permission;
+		},
+		async pushToken() {
+			return state.push.permission === 'granted' ? (seed.pushToken === undefined ? 'fake-fcm-token' : seed.pushToken) : null;
+		},
+		async pushRegisterToken(token) {
+			if (seed.pushRegisterFail) throw new Error('The service is temporarily unavailable.');
+			state.push.registered.push(token);
+		},
+		async pushRemoveToken(token) {
+			state.push.removed.push(token);
+		},
+		async pushDeleteToken() {
+			state.push.deleted += 1;
 		},
 		async exportUserData(uid) {
 			const profile = seed.userDocs?.[uid] ?? (users[uid]?.profile as Profile | undefined)?.doc ?? {};

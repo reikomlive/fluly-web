@@ -741,5 +741,7 @@
  "Correct major mistakes and keep conversation flowing.": "बड़ी ग़लतियाँ सुधारें और बातचीत चलती रहने दें।",
  "Correct mistakes that affect clarity or sound unnatural.": "वे ग़लतियाँ सुधारें जो स्पष्टता पर असर डालें या अस्वाभाविक लगें।",
  "Point out grammar and word choice errors directly.": "व्याकरण और शब्द-चयन की ग़लतियाँ सीधे बताएँ।",
- "Include stylistic suggestions for native-level precision.": "मूल वक्ता जैसी सटीकता के लिए शैली संबंधी सुझाव भी दें।"
+ "Include stylistic suggestions for native-level precision.": "मूल वक्ता जैसी सटीकता के लिए शैली संबंधी सुझाव भी दें।",
+ "Could not enable notifications in this browser.": "इस ब्राउज़र में सूचनाएँ चालू नहीं की जा सकीं।",
+ "Notifications are not available in this browser.": "इस ब्राउज़र में सूचनाएँ उपलब्ध नहीं हैं।"
 }

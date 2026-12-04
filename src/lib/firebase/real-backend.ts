@@ -809,6 +809,44 @@ export function createRealBackend(): Backend {
 			await f.addDoc(f.collection(db, 'bug_reports'), { ...r, status: 'open', createdAt: f.serverTimestamp() });
 		},
 
+		async pushSupported() {
+			if (!import.meta.env.PROD || typeof navigator === 'undefined' || !('serviceWorker' in navigator) || typeof Notification === 'undefined') return false;
+			try {
+				return await (await import('firebase/messaging')).isSupported();
+			} catch {
+				return false;
+			}
+		},
+
+		async pushPermission() {
+			return typeof Notification === 'undefined' ? 'default' : Notification.permission;
+		},
+
+		async pushRequestPermission() {
+			return typeof Notification === 'undefined' ? 'denied' : await Notification.requestPermission();
+		},
+
+		async pushToken() {
+			const [app, m] = await Promise.all([getApp(), import('firebase/messaging')]);
+			// The app's own worker (/service-worker.js) receives the push: no second worker is registered.
+			if (!(await navigator.serviceWorker.getRegistration('/'))) await navigator.serviceWorker.register('/service-worker.js', { scope: '/' });
+			const serviceWorkerRegistration = await navigator.serviceWorker.ready;
+			return (await m.getToken(m.getMessaging(app), { serviceWorkerRegistration })) || null;
+		},
+
+		async pushRegisterToken(token) {
+			await (await import('../features/web-tools/web-tools')).webTools('register-push', { token });
+		},
+
+		async pushRemoveToken(token) {
+			await (await import('../features/web-tools/web-tools')).webTools('remove-push', { token });
+		},
+
+		async pushDeleteToken() {
+			const [app, m] = await Promise.all([getApp(), import('firebase/messaging')]);
+			await m.deleteToken(m.getMessaging(app));
+		},
+
 		async exportUserData(uid) {
 			const [db, f] = await Promise.all([getDb(), import('firebase/firestore')]);
 			const iso = (v: unknown): unknown => {

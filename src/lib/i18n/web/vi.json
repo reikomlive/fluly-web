@@ -741,5 +741,7 @@
  "Correct major mistakes and keep conversation flowing.": "Sửa các lỗi lớn và giữ cho cuộc trò chuyện trôi chảy.",
  "Correct mistakes that affect clarity or sound unnatural.": "Sửa các lỗi làm giảm sự rõ ràng hoặc nghe không tự nhiên.",
  "Point out grammar and word choice errors directly.": "Chỉ ra trực tiếp lỗi ngữ pháp và cách dùng từ.",
- "Include stylistic suggestions for native-level precision.": "Thêm gợi ý về văn phong để chính xác như người bản xứ."
+ "Include stylistic suggestions for native-level precision.": "Thêm gợi ý về văn phong để chính xác như người bản xứ.",
+ "Could not enable notifications in this browser.": "Không thể bật thông báo trong trình duyệt này.",
+ "Notifications are not available in this browser.": "Thông báo không khả dụng trong trình duyệt này."
 }

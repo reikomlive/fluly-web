@@ -11,6 +11,7 @@ import { build, version } from '$service-worker';
 import {
 	MAX_CATALOG_ENTRIES, MAX_LESSON_ENTRIES, OFFLINE_URL, cacheNames, isCatalogData, isImmutableAsset, isLessonData, isLessonPage, isStorable, lessonKey, shouldHandle, staleCaches
 } from '$lib/sw/rules';
+import { parsePush, pickWindow, safePath } from '$lib/sw/push';
 
 const sw = self as unknown as ServiceWorkerGlobalScope;
 const names = cacheNames(version);
@@ -86,4 +87,45 @@ sw.addEventListener('fetch', (event) => {
 	} else if (isCatalogData(url.pathname)) {
 		event.respondWith(staleWhileRevalidate(request, names.catalog, MAX_CATALOG_ENTRIES, event));
 	}
+});
+
+// Push alerts (FCM web push, the same payload the Flutter app's firebase-messaging-sw.js shows): a notification when the browser delivers one,
+// and a click focuses a window of the app (or opens one) at the route named in the payload's data.
+sw.addEventListener('push', (event) => {
+	let json: unknown = null;
+	try {
+		json = event.data ? event.data.json() : null;
+	} catch {
+		json = null;
+	}
+	const { view, data } = parsePush(json, sw.location.origin);
+	event.waitUntil(
+		sw.registration.showNotification(view.title, {
+			body: view.body,
+			icon: '/favicon.svg',
+			...(view.image ? { image: view.image } : {}),
+			data: { ...data, target: view.target }
+		})
+	);
+});
+
+sw.addEventListener('notificationclick', (event) => {
+	event.notification.close();
+	const target = safePath((event.notification.data as { target?: unknown } | null)?.target, sw.location.origin) ?? '/';
+	event.waitUntil(
+		(async () => {
+			const windows = await sw.clients.matchAll({ type: 'window', includeUncontrolled: true });
+			const existing = pickWindow(windows, sw.location.origin);
+			if (existing) {
+				try {
+					const focused = await existing.focus();
+					if (target !== '/') await focused.navigate(target);
+					return;
+				} catch {
+					// an uncontrolled window cannot be navigated: open a new one instead
+				}
+			}
+			await sw.clients.openWindow(target);
+		})()
+	);
 });

@@ -209,6 +209,18 @@ export interface Backend {
 	submitBugReport(r: { title: string; description: string; severity: 'low' | 'medium' | 'high' | 'critical'; userId: string; userEmail: string | null }): Promise<void>;
 	/** ProfileDataExporter: users/{uid} with its vocabulary and masteryEvidence subcollections, timestamps as ISO strings. */
 	exportUserData(uid: string): Promise<{ profile: Record<string, unknown>; vocabulary: Record<string, unknown>[]; masteryEvidence: Record<string, unknown>[] }>;
+	/**
+	 * Web push (PushTokenService, web branch). `pushSupported`: firebase/messaging isSupported() and the app's own service worker can be used
+	 * (false in dev, where no worker is registered). `pushToken` gets this browser's FCM token with the app's /service-worker.js registration;
+	 * `pushRegisterToken` / `pushRemoveToken` are the web-tools 'register-push' / 'remove-push' actions; `pushDeleteToken` is the SDK's deleteToken.
+	 */
+	pushSupported(): Promise<boolean>;
+	pushPermission(): Promise<'granted' | 'denied' | 'default'>;
+	pushRequestPermission(): Promise<'granted' | 'denied' | 'default'>;
+	pushToken(): Promise<string | null>;
+	pushRegisterToken(token: string): Promise<void>;
+	pushRemoveToken(token: string): Promise<void>;
+	pushDeleteToken(): Promise<void>;
 	/** MasteryService.record: `users/{uid}/masteryEvidence/{id}` (merge; with `firstAttemptOnly` only when it does not exist yet, in a transaction). Never rejects, like Flutter. */
 	recordMasteryEvidence(uid: string, ev: { id: string; data: Record<string, unknown> }, firstAttemptOnly: boolean): Promise<boolean>;
 	/** MasteryService.watchEvidence: `users/{uid}/masteryEvidence` where language == code, at most 400 (Timestamps as {seconds}). */

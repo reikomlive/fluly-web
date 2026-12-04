@@ -148,6 +148,12 @@ class Session {
 
 	async signOut(): Promise<void> {
 		const backend = await this.start();
+		// PushTokenService.unregister: this browser stops receiving this account's alerts; a failure never blocks signing out.
+		try {
+			if (this.user && (await backend.pushPermission()) === 'granted') await (await import('../features/push/push')).unregisterForSignOut();
+		} catch {
+			// ignored
+		}
 		await backend.signOut();
 		// Clear the landing-page hint now: the auth callback that does it too can arrive after a navigation.
 		writeSignedInHint(false);

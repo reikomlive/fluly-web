@@ -741,5 +741,7 @@
  "Correct major mistakes and keep conversation flowing.": "Büyük hataları düzelt ve sohbetin akışını koru.",
  "Correct mistakes that affect clarity or sound unnatural.": "Anlaşılırlığı etkileyen veya doğal durmayan hataları düzelt.",
  "Point out grammar and word choice errors directly.": "Dil bilgisi ve kelime seçimi hatalarını doğrudan belirt.",
- "Include stylistic suggestions for native-level precision.": "Anadil düzeyinde kesinlik için üslup önerileri de ekle."
+ "Include stylistic suggestions for native-level precision.": "Anadil düzeyinde kesinlik için üslup önerileri de ekle.",
+ "Could not enable notifications in this browser.": "Bu tarayıcıda bildirimler etkinleştirilemedi.",
+ "Notifications are not available in this browser.": "Bildirimler bu tarayıcıda kullanılamıyor."
 }

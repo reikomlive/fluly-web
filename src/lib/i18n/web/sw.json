@@ -741,5 +741,7 @@
  "Correct major mistakes and keep conversation flowing.": "Sahihisha makosa makubwa na uendeleze mazungumzo.",
  "Correct mistakes that affect clarity or sound unnatural.": "Sahihisha makosa yanayoathiri uwazi au yanayosikika si ya kawaida.",
  "Point out grammar and word choice errors directly.": "Onyesha moja kwa moja makosa ya sarufi na uchaguzi wa maneno.",
- "Include stylistic suggestions for native-level precision.": "Ongeza mapendekezo ya mtindo kwa usahihi wa mzawa."
+ "Include stylistic suggestions for native-level precision.": "Ongeza mapendekezo ya mtindo kwa usahihi wa mzawa.",
+ "Could not enable notifications in this browser.": "Imeshindikana kuwasha arifa katika kivinjari hiki.",
+ "Notifications are not available in this browser.": "Arifa hazipatikani katika kivinjari hiki."
 }

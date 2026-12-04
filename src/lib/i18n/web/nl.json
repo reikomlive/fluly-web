@@ -741,5 +741,7 @@
  "Correct major mistakes and keep conversation flowing.": "Verbeter grote fouten en houd het gesprek op gang.",
  "Correct mistakes that affect clarity or sound unnatural.": "Verbeter fouten die de duidelijkheid aantasten of onnatuurlijk klinken.",
  "Point out grammar and word choice errors directly.": "Wijs grammatica- en woordkeuzefouten direct aan.",
- "Include stylistic suggestions for native-level precision.": "Voeg stilistische suggesties toe voor de precisie van een moedertaalspreker."
+ "Include stylistic suggestions for native-level precision.": "Voeg stilistische suggesties toe voor de precisie van een moedertaalspreker.",
+ "Could not enable notifications in this browser.": "Meldingen kunnen in deze browser niet worden ingeschakeld.",
+ "Notifications are not available in this browser.": "Meldingen zijn niet beschikbaar in deze browser."
 }

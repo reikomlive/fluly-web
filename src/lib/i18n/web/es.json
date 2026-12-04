@@ -741,5 +741,7 @@
  "Correct major mistakes and keep conversation flowing.": "Corrige los errores importantes y mantiene la conversación fluida.",
  "Correct mistakes that affect clarity or sound unnatural.": "Corrige los errores que afectan la claridad o suenan poco naturales.",
  "Point out grammar and word choice errors directly.": "Señala directamente los errores de gramática y de elección de palabras.",
- "Include stylistic suggestions for native-level precision.": "Incluye sugerencias de estilo para una precisión de nativo."
+ "Include stylistic suggestions for native-level precision.": "Incluye sugerencias de estilo para una precisión de nativo.",
+ "Could not enable notifications in this browser.": "No se pudieron activar las notificaciones en este navegador.",
+ "Notifications are not available in this browser.": "Las notificaciones no están disponibles en este navegador."
 }

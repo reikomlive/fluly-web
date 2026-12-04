@@ -132,13 +132,131 @@ test.describe('/settings', () => {
 		expect(file.suggestedFilename()).toBe('fluly_export.json');
 	});
 
-	test('accessibility: axe finds no WCAG A/AA violations on /settings', async ({ page }) => {
-		const { default: AxeBuilder } = await import('@axe-core/playwright');
+	test('push alerts: turning on asks permission, registers this browser, writes notificationsEnabled and shows the daily reminder', async ({ page }) => {
 		await seedFake(page, seed());
 		await page.goto('/settings');
+		const sw = page.getByTestId('set-push');
+		await expect(sw).toHaveAttribute('role', 'switch');
+		await expect(sw).toBeEnabled();
+		await expect(page.getByTestId('set-reminder')).toHaveCount(0);
+		await sw.check();
+		await expect.poll(async () => (await fake(page)).profileUpdates).toEqual([{ uid: 'u1', fields: { notificationsEnabled: true } }]);
+		expect((await fake(page)).push).toMatchObject({ permission: 'granted', registered: ['fake-fcm-token'], prompts: 1 });
+		expect(await page.evaluate(() => localStorage.getItem('flutter.push_opt_in_asked_u1'))).toBe('true');
+		await expect(page.getByTestId('set-reminder')).toBeChecked(); // default on
+		await expect(page.getByTestId('set-reminder-text')).toHaveText(/^Every day at 7\s?PM\. Tap to change\.$/);
+		await expect(page.getByTestId('set-reminder-hour')).toHaveValue('19');
+		await page.getByTestId('set-reminder-hour').selectOption('8');
+		await expect(page.getByTestId('set-reminder-text')).toHaveText(/at 8\s?AM/);
+		await page.getByTestId('set-reminder').uncheck();
+		await expect(page.getByTestId('set-reminder-text')).toHaveText('Off');
+		await expect(page.getByTestId('set-reminder-hour')).toHaveCount(0);
+		await expect.poll(async () => (await fake(page)).profileUpdates.slice(1)).toEqual([
+			{ uid: 'u1', fields: { streakReminderHour: 8 } },
+			{ uid: 'u1', fields: { streakRemindersEnabled: false } }
+		]);
+		await sw.uncheck();
+		await expect.poll(async () => (await fake(page)).push).toMatchObject({ removed: ['fake-fcm-token'], deleted: 1 });
+		expect((await fake(page)).profileUpdates.at(-1)).toEqual({ uid: 'u1', fields: { notificationsEnabled: false } });
+		await expect(page.getByTestId('set-reminder')).toHaveCount(0);
+	});
+
+	test('push alerts: a blocked permission keeps the switch off and says what to do', async ({ page }) => {
+		await seedFake(page, seed({ pushPermission: 'denied' }));
+		await page.goto('/settings');
+		await page.getByTestId('set-push').check();
+		await expect(page.getByTestId('toast')).toHaveText('Allow notifications for this app in your device settings, then try again.');
+		await expect(page.getByTestId('set-push')).not.toBeChecked();
+		expect((await fake(page)).profileUpdates).toEqual([]);
+		expect((await fake(page)).push.registered).toEqual([]);
+	});
+
+	test('push alerts: a failed registration keeps the switch off', async ({ page }) => {
+		await seedFake(page, seed({ pushRegisterFail: true }));
+		await page.goto('/settings');
+		await page.getByTestId('set-push').check();
+		await expect(page.getByTestId('toast')).toHaveText('Could not enable notifications in this browser.');
+		await expect(page.getByTestId('set-push')).not.toBeChecked();
+		expect((await fake(page)).profileUpdates).toEqual([]);
+	});
+
+	test('push alerts: an unsupported browser disables the switch with an explanation', async ({ page }) => {
+		await seedFake(page, seed({ pushSupported: false }));
+		await page.goto('/settings');
+		await expect(page.getByTestId('set-push')).toBeDisabled();
+		await expect(page.getByTestId('set-push-row')).toContainText('Notifications are not available in this browser.');
+	});
+
+	test('the reminder settings come from the profile', async ({ page }) => {
+		await seedFake(page, { sessionUid: 'u1', users: { u1: { email: 'a@b.c', profile: { ...profile, doc: { notificationsEnabled: true, streakRemindersEnabled: false, streakReminderHour: 6 } } } } });
+		await page.goto('/settings');
+		await expect(page.getByTestId('set-push')).toBeChecked();
+		await expect(page.getByTestId('set-reminder')).not.toBeChecked();
+		await page.getByTestId('set-reminder').check();
+		await expect(page.getByTestId('set-reminder-text')).toHaveText(/at 6\s?AM/);
+		await expect.poll(async () => (await fake(page)).profileUpdates).toEqual([{ uid: 'u1', fields: { streakRemindersEnabled: true } }]);
+	});
+
+	test('sign out removes this browser from push first', async ({ page }) => {
+		await seedFake(page, seed({ pushPermission: 'granted' }));
+		await page.goto('/settings');
+		await expect(page.getByTestId('set-push')).toBeVisible();
+		// sign out reloads the start page and with it the fake: keep what the fake recorded
+		await page.evaluate(() => addEventListener('pagehide', () => sessionStorage.setItem('push-at-exit', JSON.stringify((window as any).__flulyFake.push))));
+		await page.getByTestId('set-signout').click();
+		await expect(page).toHaveURL(/\/$/);
+		expect(JSON.parse((await page.evaluate(() => sessionStorage.getItem('push-at-exit'))) ?? '{}')).toMatchObject({ removed: ['fake-fcm-token'], deleted: 1 });
+	});
+
+	test('accessibility: axe finds no WCAG A/AA violations on /settings', async ({ page }) => {
+		const { default: AxeBuilder } = await import('@axe-core/playwright');
+		await seedFake(page, { sessionUid: 'u1', users: { u1: { email: 'a@b.c', profile: { ...profile, doc: { notificationsEnabled: true } } } } });
+		await page.goto('/settings');
 		await expect(page.getByTestId('set-theme')).toBeVisible();
+		await expect(page.getByTestId('set-reminder')).toBeVisible();
 		const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
 		expect(r.violations.map((v) => `${v.id} ${v.nodes.map((n) => n.target).join(' ')}`)).toEqual([]);
+	});
+});
+
+test.describe('push opt-in on the home (PushOptInService.onHomeOpened)', () => {
+	test('asks once after 3 s: Turn on registers the browser and sets notificationsEnabled', async ({ page }) => {
+		await seedFake(page, seed());
+		await page.goto('/home');
+		const dlg = page.getByTestId('push-prompt');
+		await expect(dlg).toBeVisible({ timeout: 10_000 });
+		await expect(dlg).toContainText('Stay on track');
+		await expect(dlg).toContainText('Get push alerts for messages from people you chat with and new episodes from shows you follow.');
+		await page.getByTestId('push-turn-on').click();
+		await expect.poll(async () => (await fake(page)).profileUpdates.filter((u: any) => 'notificationsEnabled' in u.fields)).toEqual([{ uid: 'u1', fields: { notificationsEnabled: true } }]);
+		expect((await fake(page)).push.registered).toEqual(['fake-fcm-token']);
+		await page.reload();
+		await page.waitForTimeout(4500);
+		await expect(dlg).toHaveCount(0); // asked on this device already
+	});
+
+	test('Not now sets the asked flag and changes nothing else', async ({ page }) => {
+		await seedFake(page, seed());
+		await page.goto('/home');
+		await page.getByTestId('push-not-now').click({ timeout: 10_000 });
+		expect(await page.evaluate(() => localStorage.getItem('flutter.push_opt_in_asked_u1'))).toBe('true');
+		expect((await fake(page)).push).toMatchObject({ registered: [], prompts: 0 });
+		expect((await fake(page)).profileUpdates.filter((u: any) => 'notificationsEnabled' in u.fields)).toEqual([]);
+	});
+
+	test('a person who has push on gets the token refreshed silently, no dialog', async ({ page }) => {
+		await seedFake(page, { sessionUid: 'u1', pushPermission: 'granted', users: { u1: { email: 'a@b.c', profile: { ...profile, doc: { notificationsEnabled: true } } } } });
+		await page.goto('/home');
+		await expect.poll(async () => (await fake(page))?.push.registered).toEqual(['fake-fcm-token']);
+		await page.waitForTimeout(4000);
+		await expect(page.getByTestId('push-prompt')).toHaveCount(0);
+	});
+
+	test('no dialog when the browser cannot do push', async ({ page }) => {
+		await seedFake(page, seed({ pushSupported: false }));
+		await page.goto('/home');
+		await page.waitForTimeout(4000);
+		await expect(page.getByTestId('push-prompt')).toHaveCount(0);
 	});
 });
 void ready;

@@ -741,5 +741,7 @@
  "Correct major mistakes and keep conversation flowing.": "Виправляти великі помилки й не переривати розмову.",
  "Correct mistakes that affect clarity or sound unnatural.": "Виправляти помилки, що заважають розумінню або звучать неприродно.",
  "Point out grammar and word choice errors directly.": "Прямо вказувати на помилки в граматиці й доборі слів.",
- "Include stylistic suggestions for native-level precision.": "Додавати стилістичні поради для точності на рівні носія."
+ "Include stylistic suggestions for native-level precision.": "Додавати стилістичні поради для точності на рівні носія.",
+ "Could not enable notifications in this browser.": "Не вдалося ввімкнути сповіщення в цьому браузері.",
+ "Notifications are not available in this browser.": "Сповіщення недоступні в цьому браузері."
 }

@@ -745,5 +745,7 @@
  "Correct major mistakes and keep conversation flowing.": "Itama ang malalaking pagkakamali at panatilihing tuloy-tuloy ang usapan.",
  "Correct mistakes that affect clarity or sound unnatural.": "Itama ang mga pagkakamaling nakaaapekto sa linaw o hindi natural pakinggan.",
  "Point out grammar and word choice errors directly.": "Ituro nang diretso ang mga mali sa gramatika at pagpili ng salita.",
- "Include stylistic suggestions for native-level precision.": "Magdagdag ng mga mungkahi sa estilo para sa katumpakang tulad ng katutubong nagsasalita."
+ "Include stylistic suggestions for native-level precision.": "Magdagdag ng mga mungkahi sa estilo para sa katumpakang tulad ng katutubong nagsasalita.",
+ "Could not enable notifications in this browser.": "Hindi ma-enable ang mga notification sa browser na ito.",
+ "Notifications are not available in this browser.": "Hindi available ang mga notification sa browser na ito."
 }
