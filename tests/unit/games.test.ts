@@ -69,9 +69,9 @@ describe('results, leaderboard, parsing, words', () => {
 	});
 	it('words: this language, translated, unique; a small fallback for fr, es, de', () => {
 		const v = [{ word: 'a', translation: 'x', language: 'fr' }, { word: 'A', translation: 'y', language: 'fr' }, { word: 'b', translation: '...', language: 'fr' }, { word: 'c', translation: 'z', language: 'es' }];
-		expect(pickWords(v, 'fr', (a) => a)).toEqual([{ word: 'a', translation: 'x' }]);
+		expect(pickWords(v, 'fr', (a) => a).map((w) => w.word)).toEqual(['a', 'Maintenant', 'Toujours', 'Maison']); // one word is not a game: the built-in list follows
 		expect(pickWords([], 'fr').length).toBe(3);
-		expect(pickWords([], 'ja')).toEqual([]);
+		expect(pickWords([], 'ja').map((w) => w.word)).toEqual(['Learn', 'Success', 'Game']);
 		const many = Array.from({ length: 30 }, (_, i) => ({ word: `w${i}`, translation: 't', language: 'fr' }));
 		expect(pickWords(many, 'fr')).toHaveLength(10);
 	});

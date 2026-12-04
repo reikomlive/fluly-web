@@ -1,7 +1,8 @@
 // WordDuelBloc: one player's side of a duel, driven by the session document.
-import { advanceUpdate, abandonUpdate, answerUpdate, COUNTDOWN_SECONDS, isSmartMatch, leaderboardUpdate, nowTs, outcomeFor, parseSession, pickWords, resultDoc, ROUND_SECONDS, RESULT_SECONDS, seedUpdate, timeoutUpdate, joinUpdate, type DuelSession } from '$lib/domain/games';
+import { advanceUpdate, abandonUpdate, answerUpdate, COUNTDOWN_SECONDS, isSmartMatch, leaderboardUpdate, nowTs, outcomeFor, parseSession, pickWords, vocabularyWords, WORDS_PER_GAME, resultDoc, ROUND_SECONDS, RESULT_SECONDS, seedUpdate, timeoutUpdate, joinUpdate, type DuelSession } from '$lib/domain/games';
 import { getBackend, type Backend } from '$lib/firebase/backend';
 import { loadVocabulary } from '../vocab/vocabulary-service';
+import { duelLessonWords, realSources } from './fallback-words';
 import { leaderboardPath, resultPath, sessionPath } from './game-paths';
 
 export type DuelPhase = 'loading' | 'waiting' | 'countdown' | 'round' | 'roundResult' | 'over' | 'abandoned' | 'error';
@@ -53,7 +54,10 @@ export class DuelGame {
 			if (!s) throw new Error('missing');
 			if (s.player1.userId === this.me && s.rounds.length === 0) {
 				const vocab = await loadVocabulary(b, this.me).catch(() => []);
-				const words = pickWords(vocab, s.languageCode);
+				// Vocabulary first; with fewer than 10 words, lesson words (translated); the built-in list only when that leaves under 2.
+				const mine = vocabularyWords(vocab, s.languageCode);
+				const lesson = mine.length >= WORDS_PER_GAME ? [] : await duelLessonWords(realSources(b), this.me, s.languageCode, s.difficultyLevel, new Set(mine.map((w) => w.word.toLowerCase())), WORDS_PER_GAME - mine.length).catch(() => []);
+				const words = pickWords(vocab, s.languageCode, undefined, lesson);
 				if (words.length < 2) {
 					await b.gameUpdate(sessionPath(this.sessionId), abandonUpdate(this.me)).catch(() => {});
 					this.error = 'Add some words to your vocabulary first.';

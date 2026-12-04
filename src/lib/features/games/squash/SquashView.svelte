@@ -41,7 +41,18 @@
 		if (session.status !== 'signed-in' || words !== null || !session.user) return;
 		const uid = session.user.uid;
 		const lang = language;
-		void getBackend().then((b) => loadVocabulary(b, uid)).catch(() => []).then((items) => (words = squashWords(items, lang)));
+		const level = session.profile?.languageLevels?.[lang] ?? 'B1';
+		const native = session.profile?.nativeLanguage ?? 'en';
+		void getBackend()
+			.then(async (b) => {
+				const mine = squashWords(await loadVocabulary(b, uid).catch(() => []), lang);
+				if (mine.length > 0) return mine;
+				// An empty vocabulary: words of lessons at my level, translated, then the built-in list.
+				const { squashFallbackWords, realSources } = await import('../fallback-words');
+				return squashFallbackWords(realSources(b), uid, lang, native, level).catch(() => []);
+			})
+			.catch(() => [])
+			.then((list) => (words = list));
 	});
 
 	function shuffled<T>(a: T[]): T[] {

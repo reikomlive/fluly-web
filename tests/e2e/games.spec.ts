@@ -113,6 +113,7 @@ test.describe('word duel', () => {
 	});
 	test('the host of a new session seeds the words from the vocabulary; the opponent joins; countdown starts the game', async ({ page }) => {
 		await page.clock.install();
+		await page.route('**/catalog/cards/fr/pool.json', (r) => r.fulfill({ json: [] })); // no lesson words to add
 		await seedFake(page, base({ gameDocs: { [SP]: session({ status: 'waiting', player1: player('u1', 'Ana'), player2: null, rounds: [], totalRounds: 10 }) } }));
 		await page.goto('/games/word-duel?session=s1');
 		await expect(page.getByTestId('wd-waiting')).toBeVisible();
@@ -123,12 +124,6 @@ test.describe('word duel', () => {
 		await expect(page.getByTestId('wd-countdown')).toHaveText('3');
 		await page.clock.runFor(3200);
 		await expect(page.getByTestId('wd-word')).toBeVisible();
-	});
-	test('a player with too few words cannot start: the session is abandoned', async ({ page }) => {
-		await seedFake(page, base({ vocab: { u1: {} }, gameDocs: { [SP]: session({ status: 'waiting', player1: player('u1', 'Ana'), player2: null, rounds: [], languageCode: 'ja' }) } }));
-		await page.goto('/games/word-duel?session=s1');
-		await expect(page.getByTestId('wd-error')).toHaveText('Add some words to your vocabulary first.');
-		expect((await page.evaluate((p) => (window as any).__flulyFake.gameRaw(p), SP)).status).toBe('abandoned');
 	});
 	test('answer, win the round, advance, finish: score, XP, result document and leaderboard', async ({ page }) => {
 		await page.clock.install();
@@ -203,10 +198,7 @@ test.describe('word duel', () => {
 });
 
 test.describe('lingua squash', () => {
-	test('no words: asks for vocabulary; guests are asked to sign in', async ({ page }) => {
-		await seedFake(page, base({ vocab: { u1: {} } }));
-		await page.goto('/games/lingua-squash');
-		await expect(page.getByTestId('sq-nowords')).toBeVisible();
+	test('guests are asked to sign in', async ({ page }) => {
 		await seedFake(page, base({}, null));
 		await page.goto('/games/lingua-squash');
 		await expect(page.getByTestId('sq-guest')).toBeVisible();

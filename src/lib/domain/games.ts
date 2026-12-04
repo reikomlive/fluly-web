@@ -1,5 +1,7 @@
 // Games: GamePlayer, GameChallenge, WordDuelSession and DuelRound (shared_models game, word_duel_session.dart), the transaction bodies of
 // WordDuelService and the matchmaking rules of MatchmakingService, written as pure functions over plain documents.
+import { builtinWords } from './fallback-words';
+
 type Raw = Record<string, unknown>;
 type Ts = { seconds: number; nanoseconds?: number };
 
@@ -227,15 +229,23 @@ export interface DuelWord {
 	word: string;
 	translation: string;
 }
-const FALLBACK: Record<string, DuelWord[]> = {
-	fr: [{ word: 'Maintenant', translation: 'Now' }, { word: 'Toujours', translation: 'Always' }, { word: 'Maison', translation: 'House' }],
-	es: [{ word: 'Tiempo', translation: 'Time' }, { word: 'Verdad', translation: 'Truth' }, { word: 'Gente', translation: 'People' }],
-	de: [{ word: 'Welt', translation: 'World' }, { word: 'Freund', translation: 'Friend' }, { word: 'Glück', translation: 'Luck' }]
-};
-/** `_prepareMatchWords` from the learner's vocabulary: this language, translated, unique by word, shuffled, at most 10; a tiny list for fr, es and de when empty. */
-export function pickWords(vocab: ReadonlyArray<{ word: string; translation: string; language: string }>, language: string, shuffle: <T>(a: T[]) => T[] = (a) => a.sort(() => Math.random() - 0.5)): DuelWord[] {
+/** The learner's saved words for this language that have a translation, unique by word (`_prepareMatchWords` step 1). */
+export function vocabularyWords(vocab: ReadonlyArray<{ word: string; translation: string; language: string }>, language: string): DuelWord[] {
 	const seen = new Set<string>();
-	const pool = vocab.filter((v) => v.language.toLowerCase() === language.toLowerCase() && v.translation.trim() !== '' && v.translation !== '...').filter((v) => !seen.has(v.word.toLowerCase()) && !!seen.add(v.word.toLowerCase()));
-	if (pool.length === 0) return FALLBACK[language.toLowerCase()] ?? [];
-	return shuffle(pool.map((v) => ({ word: v.word, translation: v.translation }))).slice(0, WORDS_PER_GAME);
+	return vocab
+		.filter((v) => v.language.toLowerCase() === language.toLowerCase() && v.translation.trim() !== '' && v.translation !== '...')
+		.filter((v) => !seen.has(v.word.toLowerCase()) && !!seen.add(v.word.toLowerCase()))
+		.map((v) => ({ word: v.word, translation: v.translation }));
+}
+/**
+ * `_prepareMatchWords`: the learner's vocabulary, then `lessonWords` (already translated), unique by word, shuffled, at most 10.
+ * With fewer than 2 words (a game needs two rounds) the built-in list for the language is added.
+ */
+export function pickWords(vocab: ReadonlyArray<{ word: string; translation: string; language: string }>, language: string, shuffle: <T>(a: T[]) => T[] = (a) => a.sort(() => Math.random() - 0.5), lessonWords: readonly DuelWord[] = []): DuelWord[] {
+	const seen = new Set<string>();
+	const pool = [...vocabularyWords(vocab, language), ...lessonWords].filter((v) => !seen.has(v.word.toLowerCase()) && !!seen.add(v.word.toLowerCase()));
+	const picked = shuffle(pool).slice(0, WORDS_PER_GAME);
+	if (picked.length >= 2) return picked;
+	for (const f of builtinWords(language)) if (picked.length < WORDS_PER_GAME && !seen.has(f.word.toLowerCase())) picked.push(f);
+	return picked;
 }
