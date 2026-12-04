@@ -47,13 +47,25 @@
 	onMount(() => {
 		let chunk: Promise<typeof import('$lib/features/offline/OfflineBanner.svelte')> | undefined;
 		const get = () => (chunk ??= import('$lib/features/offline/OfflineBanner.svelte'));
-		const load = () => void get().then((m) => (Offline = m.default));
-		if (navigator.onLine) addEventListener('offline', load, { once: true });
-		else load();
+		// A failed fetch (the connection is gone and the chunk was never warmed) is forgotten and the listeners stay, so the next
+		// offline or online event tries again; once the banner is loaded they are no longer needed.
+		const load = () =>
+			void get().then(
+				(m) => {
+					Offline = m.default;
+					removeEventListener('offline', load);
+					removeEventListener('online', load);
+				},
+				() => (chunk = undefined)
+			);
+		if (!navigator.onLine) load();
+		addEventListener('offline', load);
+		addEventListener('online', load);
 		const warm = setTimeout(() => void get().catch(() => (chunk = undefined)), import.meta.env.MODE === 'e2e' ? 0 : 10_000);
 		return () => {
 			clearTimeout(warm);
 			removeEventListener('offline', load);
+			removeEventListener('online', load);
 		};
 	});
 
