@@ -43,6 +43,8 @@ test.describe('profile routes', () => {
 	test('public profile sections: location, About Me, languages, lessons, badges and references', async ({ page }) => {
 		const refs = [{ authorName: 'Carla', authorPhotoUrl: 'https://img.example/c.png', text: 'Patient and clear', rating: 5 }, { authorName: 'Dev', text: 'Fun to practice with', rating: 4 }];
 		await seedFake(page, seed({ userDocs: { u2: { ...other, nativeLanguage: 'de', isOnline: true, createdAt: new Date().toISOString(), lessonsCompleted: 9, references: refs } } }));
+		// A real 1x1 PNG: an unreachable photo makes the avatar fall back to initials (and removes the <img>).
+		await page.route('https://img.example/**', (r) => r.fulfill({ contentType: 'image/png', body: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=', 'base64') }));
 		await page.goto('/profile-details/u2');
 		await expect(page.getByTestId('pp-location')).toContainText('Berlin, Germany');
 		await expect(page.getByRole('heading', { name: 'About Me' })).toBeVisible();
