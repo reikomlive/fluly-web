@@ -78,7 +78,7 @@ Flutter paths are under `packages/shared_ui/lib` unless written in full.
    list, instead of "Add some words to your vocabulary first."
 5. Lesson search (done, b95de94). Library page search; below 5 local hits query `lessons` by `title_lower` prefix for system authors
    (`screens/discover/library_search_delegate.dart:110-170`).
-6. Inbox recommended partners (M). `screens/inbox/widgets/inbox_recommended_partners_section.dart`: top 5 by recommendation score,
+6. Inbox recommended partners (done, bcc0801). `screens/inbox/widgets/inbox_recommended_partners_section.dart`: top 5 by recommendation score,
    "Complete your profile" card, links to `/people`; header group_add icon.
 7. Public profile content (S-M). `screens/people/profile_details_screen.dart`: location, About Me, Languages (native + learns with
    level), References, Online/New badges, Lessons stat.
