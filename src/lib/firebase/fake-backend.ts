@@ -220,6 +220,7 @@ export interface FakeState {
 	interestWrites: Array<{ uid: string; languageKey: string; writes: Array<{ docId: string; topic: string; increments: Record<string, number> }> }>;
 	/** Playlist writes in the order they were made (the document is updated in seed.playlistDocs too). */
 	playlistWrites: Array<{ op: 'replaceOrder' | 'remove' | 'rename' | 'delete' | 'add' | 'create' | 'downloads'; uid: string; playlistId: string; lessonIds?: string[]; lessonId?: string; name?: string; doc?: Record<string, unknown> }>;
+	pronunciationCounterWrites: Array<{ uid: string; pronunciationsCompleted: number; todayPronunciationsCompleted: number; lastPronunciationDate: string }>;
 	speakingCounterWrites: Array<{ uid: string; todaySpeakingPracticesCompleted: number; lastSpeakingPracticeDate: string }>;
 	speakingAttempts: Array<{ uid: string; data: Record<string, unknown> }>;
 	lessonCounterWrites: Array<{ uid: string; lessonsCompleted: number; todayLessonsCompleted: number; lastLessonDate: string }>;
@@ -410,6 +411,7 @@ export function createFakeBackend(): Backend {
 		playlistWrites: [],
 		lessonCounterWrites: [],
 		speakingCounterWrites: [],
+		pronunciationCounterWrites: [],
 		speakingAttempts: [],
 		activityLog: [],
 		streak: Object.fromEntries(Object.entries(seed.streakDocs ?? {}).map(([uid, d]) => [uid, { state: structuredClone(d), days: {}, events: {}, transactions: 0, skipped: 0 }])),
@@ -656,6 +658,9 @@ export function createFakeBackend(): Backend {
 				const doc = { ...(u.profile?.doc as Record<string, unknown> | undefined), todaySpeakingPracticesCompleted: c.todaySpeakingPracticesCompleted, lastSpeakingPracticeDate: { seconds: Math.floor(c.lastSpeakingPracticeDate.getTime() / 1000), nanoseconds: 0 } };
 				u.profile = { ...DEFAULT_PROFILE, ...(u.profile ?? {}), doc };
 			}
+		},
+		async setPronunciationCounters(uid, c) {
+			state.pronunciationCounterWrites.push({ uid, pronunciationsCompleted: c.pronunciationsCompleted, todayPronunciationsCompleted: c.todayPronunciationsCompleted, lastPronunciationDate: c.lastPronunciationDate.toISOString() });
 		},
 		async addContentSpeakingAttempt(uid, data) {
 			state.speakingAttempts.push({ uid, data: structuredClone(data) });

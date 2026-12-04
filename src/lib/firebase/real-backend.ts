@@ -679,6 +679,15 @@ export function createRealBackend(): Backend {
 			);
 		},
 
+		async setPronunciationCounters(uid, c) {
+			const [db, f] = await Promise.all([getDb(), import('firebase/firestore')]);
+			await f.setDoc(
+				f.doc(db, 'users', uid),
+				{ pronunciationsCompleted: c.pronunciationsCompleted, todayPronunciationsCompleted: c.todayPronunciationsCompleted, lastPronunciationDate: f.Timestamp.fromDate(c.lastPronunciationDate) },
+				{ merge: true }
+			);
+		},
+
 		async addContentSpeakingAttempt(uid, data) {
 			try {
 				const [db, f] = await Promise.all([getDb(), import('firebase/firestore')]);

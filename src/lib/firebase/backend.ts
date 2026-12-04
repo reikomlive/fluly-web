@@ -170,6 +170,8 @@ export interface Backend {
 	setLessonCounters(uid: string, c: { lessonsCompleted: number; todayLessonsCompleted: number; lastLessonDate: Date }): Promise<void>;
 	/** AuthBloc._onAuthIncrementSpeakingPracticesCompleted: `users/{uid}` merge of todaySpeakingPracticesCompleted and lastSpeakingPracticeDate. */
 	setSpeakingCounters(uid: string, c: { todaySpeakingPracticesCompleted: number; lastSpeakingPracticeDate: Date }): Promise<void>;
+	/** AuthBloc._onAuthIncrementPronunciationsCompleted: `users/{uid}` merge of pronunciationsCompleted, todayPronunciationsCompleted and lastPronunciationDate. */
+	setPronunciationCounters(uid: string, c: { pronunciationsCompleted: number; todayPronunciationsCompleted: number; lastPronunciationDate: Date }): Promise<void>;
 	/** ContentSpeakingPracticeService.saveAttempt: add to `users/{uid}/contentSpeakingAttempts` (placeholders resolved). Never rejects, like Flutter. */
 	addContentSpeakingAttempt(uid: string, data: Record<string, unknown>): Promise<void>;
 	/** `_logActivitySession`: users/{uid}/activity_log/{dateId} merge {date: now, totalMinutes += minutes, totalXP += xp, lastActive: server time, lessonsInteracted: arrayUnion([lessonId])}. */
