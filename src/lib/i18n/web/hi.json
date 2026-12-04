@@ -1124,5 +1124,8 @@
  "Cache cleared. Lessons will reload fresh.": "कैश साफ़ हो गया। पाठ नए सिरे से लोड होंगे।",
  "Could not clear the cache.": "कैश साफ़ नहीं किया जा सका।",
  "Lessons saved by this browser for faster loading are removed and load fresh next time. Offline downloads, settings, vocabulary and sign-in are kept.": "तेज़ लोडिंग के लिए इस ब्राउज़र में सहेजे गए पाठ हटा दिए जाएँगे और अगली बार नए सिरे से लोड होंगे। ऑफ़लाइन डाउनलोड, सेटिंग, शब्दावली और साइन-इन बने रहेंगे।",
- "Up next": "अगला"
+ "Up next": "अगला",
+ "Collapse playlist": "प्लेलिस्ट समेटें",
+ "Expand playlist": "प्लेलिस्ट फैलाएं",
+ "Next: {title}": "अगला: {title}"
 }

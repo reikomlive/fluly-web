@@ -329,7 +329,7 @@ test.describe('the Playlist button', () => {
 		await expect(toggle(page)).toBeFocused();
 	});
 
-	test('1440px: it hides and shows the panel, the reader stays centered, the choice is remembered', async ({ page }) => {
+	test('1440px: it collapses and expands the panel, the reader stays centered, the choice is remembered', async ({ page }) => {
 		await page.setViewportSize({ width: 1440, height: 900 });
 		await mockCatalog(page, AUDIO);
 		await page.goto(listUrl);
@@ -338,16 +338,19 @@ test.describe('the Playlist button', () => {
 		await expect(toggle(page)).toHaveAttribute('aria-expanded', 'true');
 		const viewportCenter = await page.evaluate(() => document.documentElement.clientWidth / 2);
 		await toggle(page).click();
-		await expect(panel(page)).toHaveCount(0);
+		await expect(panel(page)).toBeVisible();
+		await expect(page.getByTestId('series-episode').first()).toBeHidden();
 		await expect(toggle(page)).toHaveAttribute('aria-expanded', 'false');
 		await settle(page);
 		expect(Math.abs(center(await box(page, 'article.lesson')) - viewportCenter)).toBeLessThanOrEqual(3);
 		await page.reload();
 		await ready(page);
 		await expect(toggle(page)).toBeVisible();
-		await expect(panel(page)).toHaveCount(0);
+		await expect(page.getByTestId('playlist-collapse')).toHaveAccessibleName('Expand playlist');
+		await expect(page.getByTestId('series-episode').first()).toBeHidden();
 		await toggle(page).click();
-		await expect(panel(page)).toBeVisible();
+		await expect(page.getByTestId('series-episode').first()).toBeVisible();
+		await expect(page.getByTestId('playlist-collapse')).toHaveAccessibleName('Collapse playlist');
 		await settle(page);
 		expect(Math.abs(center(await box(page, 'article.lesson')) - viewportCenter)).toBeLessThanOrEqual(3);
 		const b = await box(page, '[data-testid="playlist-toggle"]');
@@ -369,4 +372,113 @@ test.describe('the Playlist button', () => {
 		await expect(page.getByTestId('playlist-sheet')).toHaveCount(0);
 		await expect(toggle(page)).toBeFocused();
 	});
+});
+
+test.describe('collapsing the playlist panel', () => {
+	const lessonUrl = '/lesson/fx_audio_en?list=audio&listlang=en';
+	const chevron = (page: Page) => page.getByTestId('playlist-collapse');
+	const rows = (page: Page) => page.getByTestId('series-episode').first();
+	async function open(page: Page, width = 1440) {
+		await page.setViewportSize({ width, height: 900 });
+		await mockCatalog(page, AUDIO);
+		await page.goto(lessonUrl);
+		await ready(page);
+		await expect(panel(page)).toBeVisible();
+		await settle(page);
+	}
+
+	test('the chevron collapses to the header and a Next line, expands again, and keeps focus', async ({ page }) => {
+		await open(page);
+		await expect(chevron(page)).toHaveAccessibleName('Collapse playlist');
+		await expect(chevron(page)).toHaveAttribute('aria-controls', 'playlist-body');
+		await expect(rows(page)).toBeVisible();
+		await expect(page.getByTestId('playlist-next')).toBeVisible();
+		await expect(page.getByTestId('playlist-next-line')).toHaveCount(0);
+		const full = (await panel(page).boundingBox())!;
+		await chevron(page).focus();
+		await page.keyboard.press('Enter');
+		await expect(rows(page)).toBeHidden();
+		await expect(page.getByTestId('playlist-next')).toBeHidden();
+		await expect(chevron(page)).toBeFocused();
+		await expect(chevron(page)).toHaveAccessibleName('Expand playlist');
+		await expect(page.getByTestId('playlist-title')).toHaveText('Podcasts and audio');
+		await expect(page.getByTestId('playlist-count')).toHaveText('2 Lessons');
+		await expect(page.getByTestId('playlist-position')).toHaveText('1 / 2');
+		await expect(page.getByTestId('playlist-next-line')).toHaveText('Next: Second Audio');
+		await settle(page);
+		const small = (await panel(page).boundingBox())!;
+		expect(small.height).toBeLessThan(full.height / 2);
+		expect(small.y).toBeLessThanOrEqual(1);
+		expect(small.x).toBe(full.x);
+		await page.keyboard.press('Space');
+		await expect(rows(page)).toBeVisible();
+		await expect(chevron(page)).toBeFocused();
+		await expect(page.getByTestId('playlist-next-line')).toHaveCount(0);
+		await settle(page);
+		expect((await panel(page).boundingBox())!.height).toBeCloseTo(full.height, 0);
+	});
+
+	test('the header card expands it too; the last lesson has no Next line; the state survives a reload', async ({ page }) => {
+		await open(page);
+		await chevron(page).click();
+		await expect(rows(page)).toBeHidden();
+		await page.reload();
+		await ready(page);
+		await expect(rows(page)).toBeHidden();
+		await page.getByTestId('playlist-title').click();
+		await expect(rows(page)).toBeVisible();
+		await page.reload();
+		await ready(page);
+		await expect(rows(page)).toBeVisible();
+		await page.goto('/lesson/fx_audio_2?list=audio&listlang=en');
+		await ready(page);
+		await chevron(page).click();
+		await expect(page.getByTestId('playlist-position')).toHaveText('2 / 2');
+		await expect(page.getByTestId('playlist-next-line')).toHaveCount(0);
+	});
+
+	test('the old hidden value of the former Playlist button opens collapsed', async ({ page }) => {
+		await page.addInitScript(() => localStorage.setItem('fluly.web.readerPlaylist', 'hidden'));
+		await open(page);
+		await expect(rows(page)).toBeHidden();
+		await expect(page.getByTestId('playlist-toggle')).toHaveAttribute('aria-expanded', 'false');
+	});
+
+	test('the reader stays centered and clear of the panel in both states, in both directions', async ({ page }) => {
+		for (const dir of ['ltr', 'rtl'] as const) {
+			await page.addInitScript((d) => localStorage.setItem('flutter.languageCode', d === 'rtl' ? '"ar"' : '"en"'), dir);
+			await open(page);
+			await expect(page.locator('html')).toHaveAttribute('dir', dir);
+			const viewportCenter = await page.evaluate(() => document.documentElement.clientWidth / 2);
+			for (const collapse of [false, true]) {
+				if (collapse) {
+					await chevron(page).click();
+					await expect(rows(page)).toBeHidden();
+					await settle(page);
+				}
+				const reader = await box(page, 'article.lesson');
+				const side = (await panel(page).boundingBox())!;
+				expect(Math.abs(center(reader) - viewportCenter)).toBeLessThanOrEqual(3);
+				if (dir === 'ltr') expect(reader.x + reader.width).toBeLessThanOrEqual(side.x);
+				else expect(reader.x).toBeGreaterThanOrEqual(side.x + side.width);
+			}
+			await page.evaluate(() => localStorage.removeItem('fluly.web.readerPlaylist'));
+		}
+	});
+
+	for (const scheme of ['light', 'dark'] as const) {
+		for (const collapse of [false, true]) {
+			test(`${scheme} ${collapse ? 'collapsed' : 'expanded'}: no axe violations`, async ({ page }) => {
+				await page.emulateMedia({ colorScheme: scheme });
+				await open(page);
+				if (collapse) {
+					await chevron(page).click();
+					await expect(rows(page)).toBeHidden();
+				}
+				await settle(page);
+				const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+				expect(r.violations.map((v) => `${v.id} ${v.nodes.map((n) => n.target).join(' ')}`)).toEqual([]);
+			});
+		}
+	}
 });

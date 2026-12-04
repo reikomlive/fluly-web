@@ -1124,5 +1124,8 @@
  "Cache cleared. Lessons will reload fresh.": "Кеш очищено. Уроки завантажаться заново.",
  "Could not clear the cache.": "Не вдалося очистити кеш.",
  "Lessons saved by this browser for faster loading are removed and load fresh next time. Offline downloads, settings, vocabulary and sign-in are kept.": "Уроки, збережені цим браузером для швидшого завантаження, буде видалено, і наступного разу вони завантажаться заново. Офлайн-завантаження, налаштування, словник і вхід збережуться.",
- "Up next": "Далі"
+ "Up next": "Далі",
+ "Collapse playlist": "Згорнути плейлист",
+ "Expand playlist": "Розгорнути плейлист",
+ "Next: {title}": "Далі: {title}"
 }

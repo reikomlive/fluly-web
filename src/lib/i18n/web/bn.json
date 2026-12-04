@@ -1124,5 +1124,8 @@
  "Cache cleared. Lessons will reload fresh.": "ক্যাশ মোছা হয়েছে। পাঠগুলো নতুন করে লোড হবে।",
  "Could not clear the cache.": "ক্যাশ মোছা যায়নি।",
  "Lessons saved by this browser for faster loading are removed and load fresh next time. Offline downloads, settings, vocabulary and sign-in are kept.": "দ্রুত লোডের জন্য এই ব্রাউজারে সংরক্ষিত পাঠ মুছে যাবে এবং পরের বার নতুন করে লোড হবে। অফলাইন ডাউনলোড, সেটিংস, শব্দভান্ডার ও সাইন-ইন অক্ষত থাকবে।",
- "Up next": "এরপর"
+ "Up next": "এরপর",
+ "Collapse playlist": "প্লেলিস্ট সংকুচিত করুন",
+ "Expand playlist": "প্লেলিস্ট প্রসারিত করুন",
+ "Next: {title}": "পরবর্তী: {title}"
 }

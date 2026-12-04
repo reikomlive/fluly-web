@@ -8,7 +8,15 @@
 	import Modal from '$lib/ui/Modal.svelte';
 	import type { ListContext } from './list-context';
 
-	let { ctx, lessonId, variant = 'side', onclose, onchoose }: { ctx: ListContext; lessonId: string; variant?: 'side' | 'sheet'; onclose?: () => void; onchoose?: () => void } = $props();
+	let {
+		ctx,
+		lessonId,
+		variant = 'side',
+		collapsed = false,
+		ontoggle,
+		onclose,
+		onchoose
+	}: { ctx: ListContext; lessonId: string; variant?: 'side' | 'sheet'; collapsed?: boolean; ontoggle?: () => void; onclose?: () => void; onchoose?: () => void } = $props();
 	const t = i18n.t;
 	let list = $state<HTMLOListElement>();
 	let modal = $state<Modal>();
@@ -27,8 +35,8 @@
 	$effect(() => {
 		void index;
 		void list;
-		if (variant === 'sheet') requestAnimationFrame(center);
-		else center();
+		void collapsed;
+		if (variant === 'sheet' || !collapsed) requestAnimationFrame(center);
 	});
 	// A row opens its lesson by client navigation (the link does that); the sheet closes with it and hands focus back to its button.
 	function chosen(): void {
@@ -38,12 +46,12 @@
 	}
 </script>
 
-{#snippet meta()}
+{#snippet meta(withNext = true)}
 	<p class="meta">
 		<span data-testid="playlist-count">{countText}</span>
 		{#if index >= 0}<span data-testid="playlist-position">{t('{current} / {total}', { current: index + 1, total: ctx.items.length })}</span>{/if}
 	</p>
-	{#if next}
+	{#if next && withNext}
 		<a class="next" href={ctx.hrefOf(next.id)} onclick={chosen} data-testid="playlist-next"><span class="label">{t('Up next')}</span><span class="name">{next.title}</span></a>
 	{/if}
 {/snippet}
@@ -72,11 +80,25 @@
 	</Modal>
 {:else}
 	<aside class="side" id="playlist-side" aria-labelledby="playlist-h" data-testid="playlist-panel">
-		<header>
-			<h2 id="playlist-h" data-testid="playlist-title">{heading}</h2>
-			{@render meta()}
+		<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
+		<header class:collapsible={collapsed} onclick={(e) => collapsed && !(e.target as HTMLElement).closest('button') && ontoggle?.()}>
+			<div class="top">
+				<div class="titles">
+					<h2 id="playlist-h" data-testid="playlist-title">{heading}</h2>
+					{@render meta(false)}
+					{#if collapsed && next}<p class="nextline" data-testid="playlist-next-line">{t('Next: {title}', { title: next.title })}</p>{/if}
+				</div>
+				<button type="button" class="chev" onclick={ontoggle} aria-label={collapsed ? t('Expand playlist') : t('Collapse playlist')} aria-controls="playlist-body" data-testid="playlist-collapse">
+					<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" class:up={!collapsed}><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+				</button>
+			</div>
 		</header>
-		{@render rows()}
+		<div class="body" id="playlist-body" hidden={collapsed}>
+			{#if next}
+				<a class="next" href={ctx.hrefOf(next.id)} onclick={chosen} data-testid="playlist-next"><span class="label">{t('Up next')}</span><span class="name">{next.title}</span></a>
+			{/if}
+			{@render rows()}
+		</div>
 	</aside>
 {/if}
 
@@ -92,9 +114,87 @@
 		background: var(--c-surface);
 		border-inline-start: 1px solid var(--c-border);
 	}
+	/* Collapsed: only the header card, at the top, as tall as its content. */
+	.side:has(.body[hidden]) {
+		inset-block-end: auto;
+		border-block-end: 1px solid var(--c-border);
+	}
 	header {
 		padding: var(--space-4);
 		border-block-end: 1px solid var(--c-border);
+	}
+	.side:has(.body[hidden]) header {
+		border-block-end: 0;
+	}
+	header.collapsible {
+		cursor: pointer;
+	}
+	header.collapsible:hover {
+		background: var(--c-surface-subtle);
+	}
+	.top {
+		display: flex;
+		gap: var(--space-2);
+		align-items: flex-start;
+		justify-content: space-between;
+	}
+	.titles {
+		flex: 1;
+		min-inline-size: 0;
+	}
+	.nextline {
+		margin: var(--space-1, 0.25rem) 0 0;
+		color: var(--c-muted);
+		font-size: 0.8125rem;
+		overflow-wrap: anywhere;
+	}
+	.chev {
+		display: grid;
+		flex: none;
+		place-items: center;
+		inline-size: 2.25rem;
+		block-size: 2.25rem;
+		margin: -0.375rem;
+		color: inherit;
+		background: transparent;
+		border: 0;
+		border-radius: 50%;
+		cursor: pointer;
+	}
+	.chev:hover {
+		background: var(--c-surface-subtle);
+	}
+	.chev:focus-visible {
+		outline: 2px solid var(--c-focus);
+		outline-offset: 0;
+	}
+	.chev svg.up {
+		transform: rotate(180deg);
+	}
+	.body {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		min-block-size: 0;
+	}
+	.body[hidden] {
+		display: none;
+	}
+	.body > .next {
+		margin: var(--space-3) var(--space-4) var(--space-2);
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		.chev svg {
+			transition: transform 0.15s ease;
+		}
+		.body:not([hidden]) {
+			animation: playlist-open 0.15s ease-out;
+		}
+	}
+	@keyframes playlist-open {
+		from {
+			opacity: 0;
+		}
 	}
 	h2 {
 		margin: 0;

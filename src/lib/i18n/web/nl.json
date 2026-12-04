@@ -1124,5 +1124,8 @@
  "Cache cleared. Lessons will reload fresh.": "Cache gewist. Lessen worden opnieuw geladen.",
  "Could not clear the cache.": "De cache kon niet worden gewist.",
  "Lessons saved by this browser for faster loading are removed and load fresh next time. Offline downloads, settings, vocabulary and sign-in are kept.": "Lessen die deze browser heeft opgeslagen voor sneller laden worden verwijderd en de volgende keer opnieuw geladen. Offline downloads, instellingen, woordenschat en aanmelding blijven behouden.",
- "Up next": "Hierna"
+ "Up next": "Hierna",
+ "Collapse playlist": "Afspeellijst inklappen",
+ "Expand playlist": "Afspeellijst uitklappen",
+ "Next: {title}": "Volgende: {title}"
 }

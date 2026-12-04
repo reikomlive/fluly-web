@@ -1124,5 +1124,8 @@
  "Cache cleared. Lessons will reload fresh.": "Cache dikosongkan. Pelajaran akan dimuat semula.",
  "Could not clear the cache.": "Cache tidak dapat dikosongkan.",
  "Lessons saved by this browser for faster loading are removed and load fresh next time. Offline downloads, settings, vocabulary and sign-in are kept.": "Pelajaran yang disimpan pelayar ini untuk pemuatan lebih pantas akan dibuang dan dimuat semula pada kali seterusnya. Muat turun luar talian, tetapan, perbendaharaan kata dan log masuk dikekalkan.",
- "Up next": "Seterusnya"
+ "Up next": "Seterusnya",
+ "Collapse playlist": "Runtuhkan senarai main",
+ "Expand playlist": "Kembangkan senarai main",
+ "Next: {title}": "Seterusnya: {title}"
 }

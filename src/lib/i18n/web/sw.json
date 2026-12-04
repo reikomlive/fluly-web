@@ -1124,5 +1124,8 @@
  "Cache cleared. Lessons will reload fresh.": "Kache imefutwa. Masomo yatapakiwa upya.",
  "Could not clear the cache.": "Kache haikuweza kufutwa.",
  "Lessons saved by this browser for faster loading are removed and load fresh next time. Offline downloads, settings, vocabulary and sign-in are kept.": "Masomo yaliyohifadhiwa na kivinjari hiki ili kupakia haraka yataondolewa na kupakiwa upya wakati ujao. Vipakuliwa vya nje ya mtandao, mipangilio, msamiati na kuingia vinabaki.",
- "Up next": "Inayofuata"
+ "Up next": "Inayofuata",
+ "Collapse playlist": "Kunja orodha ya kucheza",
+ "Expand playlist": "Panua orodha ya kucheza",
+ "Next: {title}": "Inayofuata: {title}"
 }

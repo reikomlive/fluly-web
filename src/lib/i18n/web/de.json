@@ -1124,5 +1124,8 @@
  "Cache cleared. Lessons will reload fresh.": "Cache geleert. Lektionen werden neu geladen.",
  "Could not clear the cache.": "Der Cache konnte nicht geleert werden.",
  "Lessons saved by this browser for faster loading are removed and load fresh next time. Offline downloads, settings, vocabulary and sign-in are kept.": "Von diesem Browser für schnelleres Laden gespeicherte Lektionen werden entfernt und beim nächsten Mal frisch geladen. Offline-Downloads, Einstellungen, Wortschatz und Anmeldung bleiben erhalten.",
- "Up next": "Als Nächstes"
+ "Up next": "Als Nächstes",
+ "Collapse playlist": "Playlist einklappen",
+ "Expand playlist": "Playlist ausklappen",
+ "Next: {title}": "Als Nächstes: {title}"
 }
