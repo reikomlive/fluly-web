@@ -62,13 +62,14 @@
 
 <div class="dock-host">
 <div class="bar" class:docked use:dock={'learn-header-start'} role="group" aria-label={t('Learning')} data-testid="home-header">
-	<button type="button" class="circle" onclick={() => (languageOpen = true)} aria-label={t('Change language')} title={t('Change language')} data-testid="change-language">
+	<button type="button" class="circle" onclick={() => (languageOpen = true)} aria-label={`${learner.language.toUpperCase()}: ${t('Change language')}`} title={t('Change language')} data-testid="change-language">
 		<span data-testid="language-code">{learner.language.toUpperCase()}</span>
 	</button>
-	<button type="button" class="level" onclick={() => (levelOpen = true)} aria-label={t('Change Your Level')} data-testid="level-button">
+	<button type="button" class="level" onclick={() => (levelOpen = true)} title={t('Change Your Level')} data-testid="level-button">
 		<span class="top" data-testid="learning-language">
 			<span class="vh">{languageName}: </span><strong>{parts.code}</strong><span class="name">&middot; {parts.name}</span>
 			<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+			<span class="vh">, {t('Change Your Level')}</span>
 		</span>
 		<span class="sub" data-testid="words-goal">
 			{#if !learner.signedIn}{t('Start learning')}

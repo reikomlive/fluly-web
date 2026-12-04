@@ -41,7 +41,7 @@ test.describe('lesson search: Firestore fallback', () => {
 		await expect(page.getByTestId('search-count')).toHaveText('2 lessons');
 		expect(await searches(page)).toEqual(['chat']);
 		// the home header's own buttons are outside this feature: check the search bar and the results
-		const a11y = await new AxeBuilder({ page }).include('[role="search"]').include('[data-testid="search-results"]').analyze();
+		const a11y = await new AxeBuilder({ page }).analyze();
 		expect(a11y.violations).toEqual([]);
 	});
 
