@@ -1114,5 +1114,8 @@
  "300+ languages supported": "300개 이상의 언어 지원",
  "Game-based lessons that stick": "오래 남는 게임형 레슨",
  "Show password": "비밀번호 표시",
- "Hide password": "비밀번호 숨기기"
+ "Hide password": "비밀번호 숨기기",
+ "Perfect first lesson for you": "당신에게 딱 맞는 첫 레슨",
+ "Based on your {level} placement, this lesson will help you bridge any gaps.": "{level} 배치 결과를 바탕으로 이 레슨이 부족한 부분을 채워 줍니다.",
+ "Start Reading": "읽기 시작"
 }

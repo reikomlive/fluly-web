@@ -1114,5 +1114,8 @@
  "300+ languages supported": "300以上の言語に対応",
  "Game-based lessons that stick": "身につくゲーム形式のレッスン",
  "Show password": "パスワードを表示",
- "Hide password": "パスワードを非表示"
+ "Hide password": "パスワードを非表示",
+ "Perfect first lesson for you": "あなたにぴったりの最初のレッスン",
+ "Based on your {level} placement, this lesson will help you bridge any gaps.": "{level} のレベル判定に基づき、このレッスンが弱点の補強に役立ちます。",
+ "Start Reading": "読み始める"
 }

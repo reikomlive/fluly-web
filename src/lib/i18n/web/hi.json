@@ -1114,5 +1114,8 @@
  "300+ languages supported": "300+ भाषाएँ समर्थित",
  "Game-based lessons that stick": "गेम आधारित पाठ जो याद रहते हैं",
  "Show password": "पासवर्ड दिखाएँ",
- "Hide password": "पासवर्ड छिपाएँ"
+ "Hide password": "पासवर्ड छिपाएँ",
+ "Perfect first lesson for you": "आपके लिए सही पहला पाठ",
+ "Based on your {level} placement, this lesson will help you bridge any gaps.": "आपके {level} प्लेसमेंट के आधार पर यह पाठ किसी भी कमी को भरने में मदद करेगा।",
+ "Start Reading": "पढ़ना शुरू करें"
 }

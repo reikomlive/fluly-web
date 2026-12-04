@@ -16,6 +16,7 @@
 	import { session } from '$lib/state/session.svelte';
 	import Button from '$lib/ui/Button.svelte';
 	import SignInDialog from '../auth/SignInDialog.svelte';
+	import type { LessonCard } from '$lib/domain/card';
 
 	const t = i18n.t;
 	type Phase = 'loading' | 'assessing' | 'unavailable' | 'result' | 'error';
@@ -34,6 +35,8 @@
 	let error = $state('');
 	let signIn = $state(false);
 	let saving = $state(false);
+	/** PlacementTestView._suggestedLesson */
+	let suggested = $state.raw<LessonCard | null>(null);
 	let startedAt = Date.now();
 	let started = false;
 	let audio: HTMLAudioElement | null = null;
@@ -147,6 +150,7 @@
 		assessment = a;
 		phase = 'result';
 		const backend = await getBackend();
+		void suggestLesson(a, backend); // unawaited and before the save, as in the app
 		await backend.savePlacementAssessment(uid, a.language.toLowerCase(), initialAssessmentDocs(a));
 		// PlacementTestView._recordMasteryEvidence: one piece of evidence per domain, from the calibrated estimate
 		const ability = { vocabulary: 'recognitionVocabulary', grammar: 'grammarPatterns', reading: 'readingComprehension', listening: 'listeningComprehension' } as const;
@@ -160,6 +164,23 @@
 				metadata: { theta: e.theta, standardError: e.standardError, responses: e.responses, bankVersion: a.bankVersion }
 			});
 		}
+	}
+
+	async function suggestLesson(a: PlacementAssessment, backend: Awaited<ReturnType<typeof getBackend>>) {
+		try {
+			const { suggestFirstLesson } = await import('./first-lesson');
+			const card = await suggestFirstLesson({ backend, uid, language: code, level: normalizedLevel(a), overall: overallLevel(a), topics: session.profile?.topics ?? [] });
+			if (alive) suggested = card;
+		} catch {
+			// no suggestion: the result screen shows without the card
+		}
+	}
+
+	async function startSuggested() {
+		if (!assessment || !suggested) return;
+		saving = true;
+		await setLevel(normalizedLevel(assessment)); // onStartLesson: AuthLanguageLevelChanged, then the lesson
+		await goto(`/lesson/${encodeURIComponent(suggested.id)}`);
 	}
 
 	/** AuthLanguageLevelChanged: languageLevels[currentLanguage.toLowerCase()] = level, lower-casing existing keys. */
@@ -259,6 +280,21 @@
 			{/each}
 		</ul>
 		<p class="muted small">{assessment.isProvisional ? t('This is an initial range. Fluly will narrow it quietly as you learn.') : t('Fluly will keep refining these estimates from real learning activity.')} ({overallLevel(assessment)})</p>
+		{#if suggested}
+			{@const l = suggested}
+			<section class="first" aria-labelledby="pt-first-h" data-testid="pt-first-lesson">
+				<h2 id="pt-first-h" class="eyebrow">{t('Perfect first lesson for you')}</h2>
+				<button type="button" class="lesson" onclick={startSuggested} disabled={saving} data-testid="pt-first-start">
+					<span class="row">
+						<span class="chip">{l.mediaKind === 'video' ? t('Video') : l.mediaKind === 'none' ? t('Reading') : t('Audio')}</span>
+						{#if l.difficulty}<span class="chip">{l.difficulty}</span>{/if}
+					</span>
+					<span class="title">{l.title}</span>
+					<span class="muted small">{t('Based on your {level} placement, this lesson will help you bridge any gaps.', { level: normalizedLevel(assessment) })}</span>
+					<span class="go">{t('Start Reading')} <span aria-hidden="true">&rarr;</span></span>
+				</button>
+			</section>
+		{/if}
 		<Button variant="primary" onclick={() => assessment && finishWithLevel(normalizedLevel(assessment))} disabled={saving} data-testid="pt-finish">{t('Go to home')}</Button>
 	{/if}
 </section>
@@ -283,6 +319,44 @@
 	}
 	.muted {
 		color: var(--c-muted);
+	}
+	.eyebrow {
+		font-size: 0.6875rem;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--c-muted);
+	}
+	.first {
+		display: grid;
+		gap: var(--space-3);
+	}
+	.lesson {
+		display: grid;
+		gap: var(--space-2);
+		justify-items: start;
+		text-align: start;
+		padding: var(--space-4);
+		font: inherit;
+		color: inherit;
+		background: var(--c-surface);
+		border: 1px solid var(--c-border);
+		border-radius: var(--radius-lg);
+		cursor: pointer;
+	}
+	.lesson:hover {
+		border-color: var(--c-accent);
+	}
+	.lesson .row {
+		display: flex;
+		gap: var(--space-2);
+	}
+	.title {
+		font-size: 1.125rem;
+		font-weight: 700;
+	}
+	.go {
+		color: var(--c-link);
+		font-weight: 700;
 	}
 	.small {
 		font-size: 0.8125rem;

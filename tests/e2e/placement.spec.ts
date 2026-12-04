@@ -112,4 +112,35 @@ test.describe('/placement-test', () => {
 		const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
 		expect(r.violations.map((v) => `${v.id} ${v.nodes.map((n) => n.target).join(' ')}`)).toEqual([]);
 	});
+	const lessonCard = (id: string) => ({ id, title: `Lesson ${id}`, language: 'es', type: 'video', owner: 'system_course', imageUrl: null, difficulty: 'A1', genre: '', seriesId: null, seriesTitle: null, seriesIndex: null, tags: [], durationSeconds: null, createdAt: null, createdAtKind: 'missing', mediaKind: 'video' });
+
+	test('the result recommends a perfect first lesson (the app\'s SmartRecommender), which saves the level and opens the lesson', async ({ page }) => {
+		await page.route('**/catalog/cards/es/pool.json', (r) => r.fulfill({ json: [lessonCard('es_first')] }));
+		await seedFake(page, seed({ placementBanks: { es: bank } }));
+		await page.goto('/placement-test?lang=es&level=A1');
+		await answerAll(page, 5);
+		const first = page.getByTestId('pt-first-lesson');
+		await expect(first).toBeVisible();
+		await expect(first.getByRole('heading', { name: 'Perfect first lesson for you' })).toBeVisible();
+		await expect(first).toContainText('Lesson es_first');
+		await expect(first).toContainText('placement, this lesson will help you bridge any gaps.');
+		await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running' || a.effect?.getTiming().iterations === Infinity));
+		const { default: AxeBuilder } = await import('@axe-core/playwright');
+		expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+		await page.evaluate(() => (document.documentElement.dataset.theme = 'dark'));
+		expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+		await page.getByTestId('pt-first-start').click();
+		await expect(page).toHaveURL(/\/lesson\/es_first$/);
+		const upd = (await fake(page)).profileUpdates;
+		expect(upd[0].fields.languageLevels).toMatchObject({ spanish: expect.stringMatching(/^(a1|a2|b1|b2|c1|c2)$/) });
+	});
+
+	test('without lessons for the language the result has no first lesson card', async ({ page }) => {
+		await page.route('**/catalog/cards/es/pool.json', (r) => r.fulfill({ json: [] }));
+		await seedFake(page, seed({ placementBanks: { es: bank } }));
+		await page.goto('/placement-test?lang=es&level=A1');
+		await answerAll(page, 5);
+		await expect(page.getByTestId('pt-level')).toBeVisible();
+		await expect(page.getByTestId('pt-first-lesson')).toHaveCount(0);
+	});
 });
