@@ -102,7 +102,7 @@ Flutter paths are under `packages/shared_ui/lib` unless written in full.
 17. (done, PENDING) "My Practice" on the own profile lists only my voice notes, empty state "Record a voice note".
 18. (done, PENDING) Practice partner preference sheet in People (writes `practicePartnerGenderPreference`).
 19. (done, PENDING) "Go live" in the chat composer and live stories bar opens Create room directly (`/speak?create=1`).
-20. Live-call limit: "Support Live Chat" dialog with "Upgrade to Pro" instead of "Unable to join room."
+20. (done, PENDING) Live-call limit: "Support Live Chat" dialog with "Upgrade to Pro" instead of "Unable to join room."
 21. Progress "Sessions this week" x/4 days chip with weekday dots.
 22. Online/offline banner in the app layout.
 23. Admin link in LearnNav for admins.

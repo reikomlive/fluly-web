@@ -168,6 +168,41 @@ test.describe('a live room', () => {
 		expect(seen.at(-1)).toMatchObject({ pw: 'sesame%2042' });
 		expect(seen.every((x) => !x.url.includes('sesame') && !!x.auth && !x.url.includes('username'))).toBe(true);
 	});
+	test('a join refused for the live-call limit shows Support Live Chat with Upgrade to Pro (not "Unable to join room."); Close returns focus to Join', async ({ page }) => {
+		const { default: AxeBuilder } = await import('@axe-core/playwright');
+		await page.addInitScript(() => ((window as any).__flulyLiveFail = 'Request failed: Participant limit exceeded'));
+		await seedFake(page, base());
+		await mockToken(page);
+		await page.goto('/speak/room/abc23');
+		await page.getByTestId('rv-join').click();
+		const dlg = page.getByTestId('rv-limit');
+		await expect(dlg).toBeVisible();
+		await expect(dlg.getByRole('heading', { name: 'Support Live Chat' })).toBeVisible();
+		await expect(dlg).toContainText('Live chat is currently unavailable due to high server maintenance costs.');
+		await expect(dlg).toContainText('Please upgrade to Premium to help support this feature and unlock unlimited access.');
+		await expect(page.getByText('Unable to join room.')).toBeHidden();
+		await expect(page.getByTestId('rv-limit-upgrade')).toHaveText('Upgrade to Pro');
+		await expect(page.getByTestId('rv-limit-upgrade')).toHaveAttribute('href', '/premium');
+		await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running' || a.effect?.getTiming().iterations === Infinity));
+		const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+		expect(r.violations.map((v) => `${v.id} ${v.nodes.map((n) => n.target).join(' ')}`)).toEqual([]);
+		await page.keyboard.press('Escape');
+		await expect(dlg).toHaveCount(0);
+		await expect(page.getByTestId('rv-join')).toBeFocused();
+		await page.getByTestId('rv-join').click();
+		await expect(dlg).toBeVisible();
+		await dlg.getByTestId('rv-limit-upgrade').click();
+		await expect(page).toHaveURL(/\/premium$/);
+	});
+	test('a join that fails for another reason still says "Unable to join room."', async ({ page }) => {
+		await page.addInitScript(() => ((window as any).__flulyLiveFail = 'Something else broke'));
+		await seedFake(page, base());
+		await mockToken(page);
+		await page.goto('/speak/room/abc23');
+		await page.getByTestId('rv-join').click();
+		await expect(page.getByTestId('rv-problem')).toHaveText('Unable to join room.');
+		await expect(page.getByTestId('rv-limit')).toHaveCount(0);
+	});
 	test('a legacy room (public password) is checked here', async ({ page }) => {
 		await seedFake(page, base({ rooms: [room('abc23', { isPaid: true, password: 'sesame' })] }));
 		const calls = await mockToken(page);

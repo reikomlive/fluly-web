@@ -31,11 +31,11 @@ import {
 import { getLangCode } from '$lib/domain/language';
 import { getBackend, type Backend } from '$lib/firebase/backend';
 import { session } from '$lib/state/session.svelte';
-import { banFromLiveRoom, fetchLiveKitToken, RoomBannedError, RoomBlockedError, TooManyAttemptsError, WrongPasswordError } from './token';
+import { banFromLiveRoom, fetchLiveKitToken, RoomBannedError, isLiveLimitError, RoomBlockedError, TooManyAttemptsError, WrongPasswordError } from './token';
 import { createTransport, LIVEKIT_URL, type LiveParticipant, type RoomTransport } from './transport';
 
 export type RoomPhase = 'loading' | 'missing' | 'lobby' | 'connecting' | 'live' | 'ended';
-export type JoinProblem = 'banned' | 'full' | 'blocked' | 'password' | 'throttled' | 'mic' | 'camera' | 'screen' | 'failed' | null;
+export type JoinProblem = 'banned' | 'full' | 'blocked' | 'password' | 'throttled' | 'mic' | 'camera' | 'screen' | 'limit' | 'failed' | null;
 
 export class RoomSession {
 	room = $state.raw<ChatRoom | null>(null);
@@ -266,6 +266,7 @@ export class RoomSession {
 			else if (e instanceof WrongPasswordError) this.problem = 'password';
 			else if (e instanceof TooManyAttemptsError) this.problem = 'throttled';
 			else if (msg === 'BANNED_USER') this.problem = 'banned';
+			else if (isLiveLimitError(e)) this.problem = 'limit';
 			else {
 				this.problem = 'failed';
 				this.problemDetail = msg;

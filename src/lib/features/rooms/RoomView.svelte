@@ -17,6 +17,15 @@
 	const t = i18n.t;
 	const rs = new RoomSession(roomId);
 	let typed = $state('');
+	// "Support Live Chat": shown each time a join fails because the call server is at capacity; Close returns focus to Join (the dialog is unmounted by {#if})
+	let limitOpen = $state(false);
+	$effect(() => {
+		if (rs.problem === 'limit') limitOpen = true;
+	});
+	function closeLimit() {
+		limitOpen = false;
+		queueMicrotask(() => document.querySelector<HTMLElement>('[data-testid="rv-join"]')?.focus());
+	}
 	let text = $state('');
 	let confirmKick = $state<string | null>(null);
 	let confirmClose = $state(false);
@@ -188,9 +197,19 @@
 			<Button variant="primary" onclick={() => rs.join(typed)} disabled={rs.phase === 'connecting' || full} data-testid="rv-join">{rs.phase === 'connecting' ? t('Connecting...') : t('Join')}</Button>
 		{/if}
 		{#if rs.problem}
-			<p role="alert" data-testid="rv-problem">
+			<p role="alert" data-testid="rv-problem" hidden={rs.problem === 'limit'}>
 				{rs.problem === 'banned' ? t('You are banned') : rs.problem === 'full' ? t('This room is full.') : rs.problem === 'blocked' ? t("You can't join this room.") : rs.problem === 'password' ? t('Incorrect access code') : rs.problem === 'throttled' ? t('Too many attempts. Wait a few minutes and try again.') : rs.problem === 'mic' ? t('Microphone permission required') : t('Unable to join room.')}
 			</p>
+			{#if rs.problem === 'limit' && limitOpen}
+				<Modal title={t('Support Live Chat')} onclose={closeLimit} testid="rv-limit">
+					<p>{t('Live chat is currently unavailable due to high server maintenance costs.')}</p>
+					<p>{t('Please upgrade to Premium to help support this feature and unlock unlimited access.')}</p>
+					<div class="limit-actions">
+						<Button variant="quiet" onclick={closeLimit} data-testid="rv-limit-close">{t('Close')}</Button>
+						<a class="btn primary" href="/premium" data-testid="rv-limit-upgrade">{t('Upgrade to Pro')}</a>
+					</div>
+				</Modal>
+			{/if}
 			{#if rs.problem === 'banned'}
 				{#if rs.requestSent}<p role="status">{t('Request sent.')}</p>{:else}<Button onclick={() => rs.requestEntry()} data-testid="rv-request">{t('Request Entry')}</Button>{/if}
 			{/if}
@@ -440,6 +459,14 @@
 {/if}
 
 <style>
+	.limit-actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-2);
+		justify-content: flex-end;
+		align-items: center;
+		margin-block-start: var(--space-4);
+	}
 	.room {
 		display: grid;
 		gap: var(--space-3);

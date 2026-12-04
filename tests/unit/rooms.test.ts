@@ -169,3 +169,14 @@ describe('room leftovers: report, other rooms, live statistics', async () => {
 		expect(liveStats({ memberCount: 1, inCall: 0, messages: 0, joinedAt: null, spokenSeconds: 0 }).minutes).toBe(0);
 	});
 });
+
+describe('isLiveLimitError (the Flutter join error check)', async () => {
+	const { isLiveLimitError } = await import('../../src/lib/features/rooms/token');
+	it('matches "limit exceeded" and "connectexception" in any case, and nothing else', () => {
+		expect(isLiveLimitError(new Error('Participant LIMIT EXCEEDED'))).toBe(true);
+		expect(isLiveLimitError('ConnectException: failed')).toBe(true);
+		expect(isLiveLimitError(Object.assign(new Error('x'), { name: 'ConnectException' }))).toBe(true);
+		expect(isLiveLimitError(new Error('Server Error (500)'))).toBe(false);
+		expect(isLiveLimitError(null)).toBe(false);
+	});
+});

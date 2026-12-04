@@ -58,3 +58,9 @@ export async function banFromLiveRoom(a: { roomId: string; targetUid: string; id
 	});
 	if (res.status !== 200) throw new Error(`Server Error (${res.status})`);
 }
+
+/** The call server is at capacity: Flutter's _handleJoinError checks the error text for "limit exceeded" or "connectexception" (any case). */
+export function isLiveLimitError(e: unknown): boolean {
+	const text = (e instanceof Error ? `${e.name}: ${e.message}` : String(e)).toLowerCase();
+	return text.includes('limit exceeded') || text.includes('connectexception');
+}
