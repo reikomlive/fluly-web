@@ -51,7 +51,7 @@
 
 	/** One go: the local pick, then (thin signal, or Deep Analysis) the AI's choice among the candidates; any failure leaves the local pick. */
 	async function find(deep = false) {
-		const input = { level, topics: learner.rec.topics, mood: mood.trim(), seen };
+		const input = { level, topics: learner.rec.topics, mood: mood.trim().slice(0, 300), seen };
 		const plan = recommendPlan(cards, learner.language, input);
 		const mine = ++ticket;
 		let r = plan.local;
@@ -273,7 +273,7 @@
 				</div>
 				<label class="free">
 					<span>{t('Or describe what you want to learn')}</span>
-					<textarea rows="2" bind:value={text} oninput={() => (chip = null)} placeholder={t('e.g. "a short news story about food culture"')} data-testid="finder-text"></textarea>
+					<textarea rows="2" maxlength="300" bind:value={text} oninput={() => (chip = null)} placeholder={t('e.g. "a short news story about food culture"')} data-testid="finder-text"></textarea>
 				</label>
 				{#if failed}<p class="err" role="alert" data-testid="finder-error">{t("Couldn't find a match.")}</p>{/if}
 				<Button variant="primary" class="cta" onclick={() => void find()} data-testid="finder-find">{t('Find my perfect lesson')}</Button>
