@@ -424,6 +424,11 @@ export interface Backend {
 	addXpOnUnload(uid: string, xp: number, idToken: string): Promise<boolean>;
 	/** `StreakTracker._logReminderEvent`: `users/{uid}/streakEvents/{id}` set {...data, createdAt: server time}. Never rejects (reminders must not affect learning). */
 	logStreakReminderEvent(uid: string, id: string, data: Record<string, unknown>): Promise<void>;
+	/**
+	 * ActivityHeartbeat.beat: one batch, merge-set `users/{uid}` {lastActiveAt: server time, ...write.user} and
+	 * `users/{uid}/activeDays/{write.dayId}` {...write.day, lastSeenAt: server time, opens: increment(1)}. Rejects on a rules error or offline.
+	 */
+	recordActivity(uid: string, write: import('../domain/activity-heartbeat').HeartbeatWrite): Promise<void>;
 	/** GuestProgressStore.migrateToFirebase; true when finished (or nothing to do). */
 	migrateGuest(uid: string, journal: Journal, guestId: string): Promise<boolean>;
 	// ---- behavioural interest signals (RecommendationSignalService), shared with the mobile apps ----

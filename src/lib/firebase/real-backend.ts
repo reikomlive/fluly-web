@@ -1704,6 +1704,19 @@ export function createRealBackend(): Backend {
 			}
 		},
 
+		async recordActivity(uid, write) {
+			const [db, f] = await Promise.all([getDb(), import('firebase/firestore')]);
+			const batch = f.writeBatch(db);
+			const userRef = f.doc(db, 'users', uid);
+			batch.set(userRef, { lastActiveAt: f.serverTimestamp(), ...write.user }, { merge: true });
+			batch.set(
+				f.doc(userRef, 'activeDays', write.dayId),
+				{ ...write.day, lastSeenAt: f.serverTimestamp(), opens: f.increment(1) },
+				{ merge: true }
+			);
+			await batch.commit();
+		},
+
 		async logStreakReminderEvent(uid, id, data) {
 			try {
 				const [db, f] = await Promise.all([getDb(), import('firebase/firestore')]);

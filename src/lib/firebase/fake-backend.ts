@@ -151,6 +151,7 @@ export interface FakeState {
 	/** XP sent by the keepalive path (page hidden or closing), with the token it carried. */
 	xpUnloads: Array<{ uid: string; xp: number; idToken: string }>;
 	/** Reminder events written to users/{uid}/streakEvents (StreakTracker._logReminderEvent). */
+	activityBeats: Array<{ uid: string; write: import('../domain/activity-heartbeat').HeartbeatWrite }>;
 	reminderEvents: Array<{ uid: string; id: string; data: Record<string, unknown> }>;
 	usage: Record<string, Record<string, unknown> | null>;
 	migrations: Array<{ uid: string; guestId: string; journal: Journal }>;
@@ -358,6 +359,7 @@ export function createFakeBackend(): Backend {
 		vocabWrites: [],
 		xp: {},
 		xpUnloads: [],
+		activityBeats: [],
 		reminderEvents: [],
 		usage: structuredClone((seed.usage ?? {}) as FakeState['usage']),
 		migrations: [],
@@ -1451,6 +1453,9 @@ export function createFakeBackend(): Backend {
 			state.xp[uid] = (state.xp[uid] ?? 0) + xp;
 			state.xpUnloads.push({ uid, xp, idToken });
 			return Promise.resolve(true);
+		},
+		async recordActivity(uid, write) {
+			state.activityBeats.push({ uid, write: structuredClone(write) });
 		},
 		async logStreakReminderEvent(uid, id, data) {
 			state.reminderEvents.push({ uid, id, data: structuredClone(data) });

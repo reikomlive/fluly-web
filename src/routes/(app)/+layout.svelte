@@ -49,6 +49,8 @@
 	onMount(() => {
 		// App screens boot language preferences here; the lesson page does it with its lazily loaded reader.
 		if (!location.pathname.startsWith('/lesson/')) void import('$lib/state/boot').then((m) => m.bootPreferences());
+		// Activity heartbeat (lastActiveAt, activeDays): its code is fetched 3 s after load, never in the first load; it lives as long as the tab.
+		const beat = setTimeout(() => void import('$lib/features/activity/heartbeat.svelte').then((m) => m.startActivityHeartbeat()), 3000);
 		const stop = loadReaderOnDemand(() => void import('$lib/analytics/analytics.svelte').then((m) => m.startAnalytics()), null);
 		const onHide = () => void import('$lib/analytics/analytics.svelte').then((m) => m.startAnalytics()?.flush());
 		const visibility = () => document.visibilityState === 'hidden' && onHide();
@@ -56,6 +58,7 @@
 		addEventListener('pagehide', onHide);
 		return () => {
 			stop();
+			clearTimeout(beat);
 			document.removeEventListener('visibilitychange', visibility);
 			removeEventListener('pagehide', onHide);
 		};
