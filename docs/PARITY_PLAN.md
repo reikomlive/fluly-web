@@ -95,7 +95,7 @@ Flutter paths are under `packages/shared_ui/lib` unless written in full.
 12. (done, d700156 b62755a 6f25803 166c323 79b00e2) Recommended "See all" screen (M), series episodes sheet from Home cards (M), genre rows and Guided level tabs on Home (M/S).
 13. (done, b3c2112) Share a lesson to recent chats (S): reuse the Send to sheet from `features/inbox/SharedLessonCard.svelte`.
 14. (done, c0cc57f) Speak feed sections (M): practice preview and people preview between rooms; "{Language} suggestions" header.
-15. Profile suggestion card (M). `widgets/contextual_profile_prompt.dart` + `services/profile/profile_prompt_policy.dart` limits.
+15. (done, c91ca70) Profile suggestion card (M). `widgets/contextual_profile_prompt.dart` + `services/profile/profile_prompt_policy.dart` limits.
 16. AI Rewrite of a lesson to a level (M), server-side; 2 per day free (`rewriteUsageCount`, `lastRewriteDate`).
 
 ### C. Small
