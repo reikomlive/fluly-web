@@ -5,7 +5,7 @@ import { lessonHref, listKey, resolvePlaylistTarget, type ListRef } from '$lib/d
 import { episodesOf } from '$lib/domain/series';
 import { session } from '$lib/state/session.svelte';
 import { loadPool, loadSeriesEpisodes } from '../home/catalog-client';
-import { loadOwnPlaylist, loadSectionUntil } from '../playlist/playlist-source';
+import { loadOwnPlaylist, loadSectionCards } from '../playlist/playlist-source';
 
 export interface ListContext {
 	kind: 'playlist' | 'series';
@@ -57,12 +57,7 @@ async function loadPlaylist(ref: ListRef, lang: string, lessonId: string, fallba
 	let cards: LessonCard[];
 	if (target.kind === 'section') {
 		const section: Section = target.section;
-		const got = await loadSectionUntil(ref.lang || lang, section, (c) => {
-			if (ids.length > 0) return ids.every((id) => c.some((x) => x.id === id));
-			const at = c.findIndex((x) => x.id === lessonId);
-			return at >= 0 && at < c.length - 1;
-		});
-		cards = got.cards;
+		cards = await loadSectionCards(ref.lang || lang, section, ids);
 		title = SECTION_TITLES[section];
 	} else {
 		await session.whenResolved();

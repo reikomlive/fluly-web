@@ -19,7 +19,7 @@
 	import { currentLearner } from '../home/learner.svelte';
 	import LessonCardTile from '../home/LessonCardTile.svelte';
 	import { createWriteQueue, removeLesson, replaceOrder } from './playlist-editor';
-	import { loadOwnPlaylist } from './playlist-source';
+	import { loadOwnPlaylist, loadSectionCards } from './playlist-source';
 
 	const t = i18n.t;
 	const TITLES: Record<Section, string> = { guided: 'Guided courses', audio: 'Podcasts and audio', stories: 'Stories', native: 'Native videos', other: 'More lessons' };
@@ -79,10 +79,17 @@
 	async function loadSection(lang: string) {
 		state_ = 'loading';
 		const m = await loadManifest(lang);
-		pages = m?.sections[section as Section]?.pages ?? 0;
+		const total = m?.sections[section as Section]?.pages ?? 0;
 		name = t(TITLES[section as Section]);
-		if (pages === 0) return void (state_ = 'missing');
-		await more(lang);
+		if (total === 0) return void (state_ = 'missing');
+		if (idsParam.length > 0) {
+			// A saved selection: its lessons come from every card of the language, not from the pages loaded so far.
+			pages = 0;
+			cards = await loadSectionCards(lang, section as Section, idsParam);
+		} else {
+			pages = total;
+			await more(lang);
+		}
 		state_ = 'ready';
 	}
 

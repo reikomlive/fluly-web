@@ -15,6 +15,7 @@ test.describe('desktop media workspace', () => {
 
 	test('a video of a series: the episodes column (centered reader), the current one highlighted, the active sentence big under the video', async ({ page }) => {
 		await page.route('**/catalog/cards/en/pool.json', (r) => r.fulfill({ json: pool }));
+		await page.route('**/catalog/cards/en/all.json', (r) => r.fulfill({ json: pool }));
 		await page.goto('/lesson/fs_video');
 		await ready(page);
 		const side = page.getByTestId('playlist-panel');
@@ -43,6 +44,7 @@ test.describe('desktop media workspace', () => {
 
 	test('a lesson outside any series gets no column, and an ai_generated series is ignored', async ({ page }) => {
 		await page.route('**/catalog/cards/en/pool.json', (r) => r.fulfill({ json: [card('fs_video', 1, 'ai_generated_1'), card('b', 2, 'ai_generated_1')] }));
+		await page.route('**/catalog/cards/en/all.json', (r) => r.fulfill({ json: [card('fs_video', 1, 'ai_generated_1'), card('b', 2, 'ai_generated_1')] }));
 		await page.goto('/lesson/fs_video');
 		await ready(page);
 		await page.waitForTimeout(300);
@@ -52,6 +54,7 @@ test.describe('desktop media workspace', () => {
 	test('a narrow window has no episode list in the page: the Playlist button opens it as a sheet', async ({ page }) => {
 		await page.setViewportSize({ width: 800, height: 800 });
 		await page.route('**/catalog/cards/en/pool.json', (r) => r.fulfill({ json: pool }));
+		await page.route('**/catalog/cards/en/all.json', (r) => r.fulfill({ json: pool }));
 		await page.goto('/lesson/fs_video');
 		await ready(page);
 		const button = page.getByTestId('playlist-toggle');
@@ -64,6 +67,7 @@ test.describe('desktop media workspace', () => {
 
 	test('text lessons keep the normal layout', async ({ page }) => {
 		await page.route('**/catalog/cards/en/pool.json', (r) => r.fulfill({ json: pool }));
+		await page.route('**/catalog/cards/en/all.json', (r) => r.fulfill({ json: pool }));
 		await page.goto('/lesson/fx_story_en');
 		await ready(page);
 		await expect(page.getByTestId('playlist-panel')).toHaveCount(0);

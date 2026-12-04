@@ -11,6 +11,7 @@ async function catalog(page: Page) {
 	await page.route('**/catalog/cards/fr/manifest.json', (r) => r.fulfill({ json: { language: 'fr', total: 70, pageSize: 50, sections: { stories: { count: 70, pages: 2 } } } }));
 	await page.route('**/catalog/cards/fr/stories/1.json', (r) => r.fulfill({ json: stories.slice(0, 50) }));
 	await page.route('**/catalog/cards/fr/stories/2.json', (r) => r.fulfill({ json: stories.slice(50) }));
+	await page.route('**/catalog/cards/fr/all.json', (r) => r.fulfill({ json: stories }));
 }
 const own = { title: 'Mine', language: 'fr', content: 'Un. Deux.', sentences: ['Un.', 'Deux.'] };
 
@@ -34,6 +35,15 @@ test.describe('/playlist/:type', () => {
 		const titles = await page.getByTestId('lesson-card').locator('.title').allInnerTexts();
 		expect(titles).toEqual(['Lesson story_03', 'Lesson story_01']);
 		await expect(page.getByTestId('pl-count')).toContainText('2');
+	});
+
+	test('?ids finds lessons that are far past the first page (all.json), not only the loaded pages', async ({ page }) => {
+		await seedFake(page, { sessionUid: null, users: {} });
+		await catalog(page);
+		await page.goto('/playlist/stories?lang=fr&ids=story_60,story_01');
+		await expect(page.getByTestId('lesson-card')).toHaveCount(2);
+		expect(await page.getByTestId('lesson-card').locator('.title').allInnerTexts()).toEqual(['Lesson story_60', 'Lesson story_01']);
+		await expect(page.getByTestId('pl-more')).toHaveCount(0);
 	});
 
 	test('a signed-in playlist id lists its lessons in stored order and skips the ones that cannot load', async ({ page }) => {

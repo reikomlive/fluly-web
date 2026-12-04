@@ -89,6 +89,7 @@ test.describe('global now-playing bar', () => {
 		});
 		await page.route('**/catalog/cards/en/manifest.json', (r) => r.fulfill({ json: { language: 'en', total: 1, pageSize: 50, sections: { audio: { count: 1, pages: 1 } } } }));
 		await page.route('**/catalog/cards/en/pool.json', (r) => r.fulfill({ json: [card] }));
+		await page.route('**/catalog/cards/en/all.json', (r) => r.fulfill({ json: [card] }));
 		await page.route('**/catalog/cards/en/audio/head.json', (r) => r.fulfill({ json: [card] }));
 		await page.goto('/lesson/fx_audio_en');
 		await ready(page);

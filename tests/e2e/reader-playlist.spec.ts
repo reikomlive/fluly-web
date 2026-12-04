@@ -25,6 +25,7 @@ async function mockCatalog(page: Page, pool: ReturnType<typeof card>[]) {
 	}
 	await page.route('**/catalog/cards/en/manifest.json', (r) => r.fulfill({ json: { language: 'en', total: pool.length, pageSize: 50, sections } }));
 	await page.route('**/catalog/cards/en/pool.json', (r) => r.fulfill({ json: pool }));
+	await page.route('**/catalog/cards/en/all.json', (r) => r.fulfill({ json: pool }));
 	await page.route('**/catalog/cards/en/pool-words.json', (r) => r.fulfill({ json: {} }));
 	await page.route('**/catalog/cards/en/*/head.json', (r) => r.fulfill({ json: pool.filter((c) => SEC[c.owner] === r.request().url().split('/').at(-2)) }));
 	await page.route(/\/catalog\/cards\/en\/\w+\/\d+\.json$/, (r) => r.fulfill({ json: pool.filter((c) => SEC[c.owner] === r.request().url().split('/').at(-2)) }));
@@ -86,6 +87,20 @@ test.describe('opening a playlist', () => {
 		await expect(page.getByTestId('playlist-position')).toHaveText('2 / 2');
 		await expect(page.getByTestId('series-episode').nth(1)).toHaveAttribute('aria-current', 'page');
 		await expect(page.getByTestId('playlist-next')).toHaveCount(0);
+	});
+
+	test('a section playlist shows the real total and Next works past the first page', async ({ page }) => {
+		const many = Array.from({ length: 120 }, (_, i) => card(i === 49 ? 'fx_audio_en' : `pod${String(i).padStart(3, '0')}`, { title: `Pod ${i}` }));
+		await mockCatalog(page, many.slice(0, 3));
+		await page.route('**/catalog/cards/en/all.json', (r) => r.fulfill({ json: many }));
+		await signedIn(page);
+		await page.goto('/lesson/fx_audio_en?list=audio&listlang=en');
+		await expect(panel(page)).toBeVisible();
+		await expect(page.getByTestId('playlist-count')).toHaveText('120 Lessons');
+		await expect(page.getByTestId('playlist-position')).toHaveText('50 / 120');
+		await expect(page.getByTestId('playlist-next')).toContainText('Pod 50');
+		await expect(page.getByTestId('playlist-next')).toHaveAttribute('href', '/lesson/pod050?list=audio&listlang=en');
+		await expect(page.getByTestId('series-episode')).toHaveCount(120);
 	});
 
 	test('a lesson opened from a playlist row (not Play all) does not start by itself', async ({ page }) => {
