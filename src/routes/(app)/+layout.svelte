@@ -164,7 +164,7 @@
 	/* Holds the site header's place (its colour and height) for the moment before it loads. */
 	.header-space {
 		block-size: var(--learn-header-h, 4.125rem);
-		background: #1e1b4b;
+		background: var(--c-bg);
 	}
 	/* Desktop: the Learn sidebar on the left (an icon rail below 1200px), the screen on the right. */
 	@media (min-width: 769px) {

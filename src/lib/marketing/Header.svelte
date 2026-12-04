@@ -513,14 +513,58 @@
   }
 
   /* A dark app theme (Settings) darkens the bar: deep indigo for Branded Dark, the theme's own grey panel for Standard Dark. */
-  :global(:root[data-theme='dark']) .site-header,
-  :global(:root[data-theme='dark']) .site-header.in-app,
-  :global(:root[data-theme='dark']) .site-header.in-app .main-nav.active {
+  :global(:root[data-theme='dark']) .site-header:not(.in-app) {
     background-color: #11102a;
   }
-  :global(:root[data-theme-style='standardDark']) .site-header,
-  :global(:root[data-theme-style='standardDark']) .site-header.in-app,
-  :global(:root[data-theme-style='standardDark']) .site-header.in-app .main-nav.active {
+  :global(:root[data-theme-style='standardDark']) .site-header:not(.in-app) {
     background-color: #181818;
+  }
+
+  /* ── In the app: one bar with the tab row under it. Header, placeholder and tab row all use the theme's --c-bg (branded light,
+     branded dark, standard light, standard dark), and the text uses the theme's text tokens, so contrast follows the theme. ── */
+  .site-header.in-app,
+  .site-header.in-app .main-nav.active {
+    background-color: var(--c-bg);
+  }
+  .site-header.in-app {
+    border-bottom: 0;
+  }
+  .site-header.in-app .main-nav.active {
+    border-bottom: 1px solid var(--c-border);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  .site-header.in-app .logo {
+    color: var(--c-text);
+  }
+  .site-header.in-app .brand .app-slot-start:not(:empty) {
+    border-inline-start-color: var(--c-border);
+  }
+  .site-header.in-app .main-nav a {
+    color: var(--c-muted);
+  }
+  .site-header.in-app .main-nav a::after {
+    background-color: var(--c-text);
+  }
+  .site-header.in-app .main-nav a:hover,
+  .site-header.in-app[data-current='learn'] .main-nav > ul > li > a[href='/home'] {
+    color: var(--c-text);
+  }
+  .site-header.in-app .hamburger-line {
+    background-color: var(--c-muted);
+  }
+  .site-header.in-app .mobile-menu-toggle:hover .hamburger-line {
+    background-color: var(--c-text);
+  }
+  .site-header.in-app .nav-dropdown-menu {
+    background: var(--c-surface-elevated);
+    border-color: var(--c-border);
+  }
+  .site-header.in-app .nav-dropdown-menu a {
+    color: var(--c-muted);
+  }
+  .site-header.in-app .nav-dropdown-menu a:hover {
+    background: var(--c-accent-soft);
+    color: var(--c-text);
   }
 </style>

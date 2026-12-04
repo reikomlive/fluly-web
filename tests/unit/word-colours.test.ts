@@ -49,9 +49,9 @@ describe('word tint contrast (WCAG AA 4.5:1 for the text on its tint)', () => {
 		['explicit dark', ":root[data-theme='dark']", '--c-bg', '--c-text'],
 		['standard light', ":root[data-theme-style='standardLight']", '--c-bg', '--c-text'],
 		['standard dark', ":root[data-theme-style='standardDark']", '--c-bg', '--c-text'],
-		['reader sepia', ":root[data-reader-theme='sepia'] .lesson .text", 'background', 'color'],
-		['reader dark', ":root[data-reader-theme='dark'] .lesson .text", 'background', 'color'],
-		['reader light', ":root[data-reader-theme='light'] .lesson .text", 'background', 'color']
+		['reader sepia', ":root:has(.shell.reading)[data-reader-theme='sepia']", '--c-bg', '--c-text'],
+		['reader dark', ":root:has(.shell.reading)[data-reader-theme='dark']", '--c-bg', '--c-text'],
+		['reader light', ":root:has(.shell.reading)[data-reader-theme='light']", '--c-bg', '--c-text']
 	];
 	for (const [name, selector, bgKey, textKey] of themes) {
 		it(name, () => {
