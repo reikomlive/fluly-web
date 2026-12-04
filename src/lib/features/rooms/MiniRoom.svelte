@@ -8,10 +8,12 @@
 	import { nowPlaying } from '$lib/state/now-playing.svelte';
 	import { session as auth } from '$lib/state/session.svelte';
 	import { toast } from '$lib/ui/toast';
+	import LeaveConfirm from './LeaveConfirm.svelte';
 
 	let { reading = false }: { reading?: boolean } = $props();
 	const t = i18n.t;
 	const rs = $derived(activeCall.session);
+	let confirm = $state(false);
 	const speaker = $derived(rs?.participants.find((p) => p.speaking) ?? null);
 	const href = $derived(rs ? `/speak/room/${encodeURIComponent(rs.roomId)}` : '/speak');
 
@@ -28,6 +30,10 @@
 	$effect(() => {
 		if (auth.status === 'guest' && rs) void rs.leave();
 	});
+	async function end() {
+		confirm = false;
+		await rs?.endCall();
+	}
 </script>
 
 {#if rs}
@@ -52,11 +58,12 @@
 			<a class="btn" {href} aria-label={t('Return to room')} data-testid="mini-return">
 				<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-8 8M10 20H4v-6M4 20l8-8" /></svg>
 			</a>
-			<button type="button" class="leave" onclick={() => rs.leave()} aria-label={t('Leave')} data-testid="mini-leave">
+			<button type="button" class="leave" onclick={() => (confirm = true)} aria-label={t('Leave')} data-testid="mini-leave">
 				<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
 			</button>
 		</div>
 	</section>
+	{#if confirm}<LeaveConfirm isHost={rs.isHost} onconfirm={end} oncancel={() => (confirm = false)} />{/if}
 {/if}
 
 <style>

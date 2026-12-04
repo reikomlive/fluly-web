@@ -125,6 +125,8 @@ test.describe('a live room', () => {
 		await expect(page.getByTestId('rv-msgs')).toContainText('Ana Salut');
 		expect(JSON.parse((await live(page)).find((x) => x.op === 'sendChat')!.args)).toMatchObject({ text: 'Salut', senderId: 'u1' });
 		await page.getByTestId('rv-leave').click();
+		await expect(page.getByTestId('rv-leave-dialog')).toContainText('Leave Room?');
+		await page.getByTestId('rv-leave-confirm').click();
 		await expect(page.getByTestId('rv-ended')).toHaveText('left');
 		expect((await fake(page)).roomLog.map((x: any) => x.op)).toContain('leaveRoom');
 		expect((await live(page)).map((x) => x.op)).toContain('disconnect');
@@ -279,8 +281,10 @@ test.describe('a live room', () => {
 		const ops = (await fake(page)).roomLog.map((x: any) => x.op);
 		expect(ops).toEqual(expect.arrayContaining(['joinRoom', 'resolveRejoin', 'kickFromRoom']));
 		expect(calls.some((c) => c.url.includes('banUser'))).toBe(true);
-		await page.getByTestId('rv-close').click();
-		await page.getByTestId('rv-close-confirm').click();
+		await page.getByTestId('rv-leave').click();
+		await expect(page.getByTestId('rv-leave-dialog')).toContainText('End Session?');
+		await expect(page.getByTestId('rv-leave-dialog')).toContainText('This will disconnect everyone.');
+		await page.getByTestId('rv-leave-confirm').click();
 		await expect(page.getByTestId('rv-ended')).toBeVisible();
 		await expect.poll(async () => (await fake(page)).roomLog.map((x: any) => x.op)).toContain('deleteRoom');
 	});

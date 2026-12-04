@@ -11,6 +11,7 @@
 	import Modal from '$lib/ui/Modal.svelte';
 	import { RoomSession } from './room-session.svelte';
 	import type { LiveParticipant } from './transport';
+	import LeaveConfirm from './LeaveConfirm.svelte';
 	import RoomYouTube from './RoomYouTube.svelte';
 	import Whiteboard from './Whiteboard.svelte';
 
@@ -37,7 +38,7 @@
 	}
 	let text = $state('');
 	let confirmKick = $state<string | null>(null);
-	let confirmClose = $state(false);
+	let confirmLeave = $state(false);
 	let notice = $state('');
 	let menu = $state(false);
 	let requests = $state(false);
@@ -255,8 +256,7 @@
 					<Button onclick={() => (menu = true)} data-testid="rv-menu">{t('Settings')}</Button>
 					{#if rs.isHost && rs.pendingRequests > 0}<span class="dot" data-testid="rv-menu-dot"><span class="sr">{t('Requests')}</span></span>{/if}
 				</span>
-				<Button onclick={() => rs.leave()} data-testid="rv-leave">{t('Leave')}</Button>
-				{#if rs.isHost}<Button variant="quiet" onclick={() => (confirmClose = true)} data-testid="rv-close">{t('Close room')}</Button>{/if}
+				<Button onclick={() => (confirmLeave = true)} data-testid="rv-leave">{t('Leave')}</Button>
 			</div>
 		</header>
 		{#if rs.audioBlocked}<Button variant="primary" onclick={() => rs.enableAudio()} data-testid="rv-audio">{t('Enable room audio')}</Button>{/if}
@@ -346,7 +346,7 @@
 			<Button onclick={invite} data-testid="rv-invite">{t('Invite')}</Button>
 			<Button onclick={() => ((menu = false), (stats = true))} data-testid="rv-stats">{t('Live Performance')}</Button>
 			<Button onclick={() => ((menu = false), (reporting = { reason: 'Spam', description: '', sending: false }))} data-testid="rv-report">{t('Report')}</Button>
-			<Button onclick={() => ((menu = false), rs.leave())}>{t('Leave')}</Button>
+			<Button onclick={() => ((menu = false), (confirmLeave = true))} data-testid="rv-menu-leave">{t('Leave')}</Button>
 			<Button variant="quiet" onclick={() => (menu = false)}>{t('Close')}</Button>
 		</div>
 	</Modal>
@@ -478,11 +478,8 @@
 		<div class="row"><Button variant="quiet" onclick={() => (confirmKick = null)}>{t('Cancel')}</Button><Button variant="primary" onclick={doKick} data-testid="rv-kick-confirm">{t('Remove')}</Button></div>
 	</Modal>
 {/if}
-{#if confirmClose}
-	<Modal title={t('Close room')} onclose={() => (confirmClose = false)} testid="rv-close-dialog">
-		<p>{t('Everyone is disconnected and the room is deleted.')}</p>
-		<div class="row"><Button variant="quiet" onclick={() => (confirmClose = false)}>{t('Cancel')}</Button><Button variant="primary" onclick={() => rs.closeRoom()} data-testid="rv-close-confirm">{t('Close room')}</Button></div>
-	</Modal>
+{#if confirmLeave}
+	<LeaveConfirm isHost={rs.isHost} onconfirm={() => ((confirmLeave = false), void rs.endCall())} oncancel={() => (confirmLeave = false)} />
 {/if}
 
 <style>

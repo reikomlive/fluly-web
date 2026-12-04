@@ -124,4 +124,59 @@ test.describe('the call outlives the room page', () => {
 		await page.reload();
 		await expect(page.getByTestId('mini-room')).toHaveCount(0);
 	});
+
+	test('Leave asks first: Cancel and Escape keep the call and return focus; the settings menu asks too', async ({ page }) => {
+		await seedFake(page, base());
+		await join(page);
+		await page.getByTestId('rv-leave').click();
+		await expect(page.getByTestId('rv-leave-dialog')).toContainText('Stop watching?');
+		await page.getByTestId('rv-leave-cancel').click();
+		await expect(page.getByTestId('rv-leave-dialog')).toHaveCount(0);
+		await expect(page.getByTestId('rv-leave')).toBeFocused();
+		await page.getByTestId('rv-leave').click();
+		await page.keyboard.press('Escape');
+		await expect(page.getByTestId('rv-leave-dialog')).toHaveCount(0);
+		await expect(page.getByTestId('rv-leave')).toBeFocused();
+		expect(await count(page, 'disconnect')).toBe(0);
+		await page.getByTestId('rv-menu').click();
+		await page.getByTestId('rv-menu-leave').click();
+		await expect(page.getByTestId('rv-leave-dialog')).toBeVisible();
+		await page.getByTestId('rv-leave-confirm').click();
+		await expect(page.getByTestId('rv-ended')).toHaveText('left');
+		expect(await count(page, 'disconnect')).toBe(1);
+		expect(await calls(page, 'leaveRoom')).toBe(1);
+	});
+
+	test('Leave in the mini player asks first, then disconnects and removes my entry', async ({ page }) => {
+		const { default: AxeBuilder } = await import('@axe-core/playwright');
+		await seedFake(page, base());
+		await join(page);
+		await navigate(page, '/home');
+		await page.getByTestId('mini-leave').click();
+		await expect(page.getByTestId('rv-leave-dialog')).toContainText('Leave Room?');
+		await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running' || a.effect?.getTiming().iterations === Infinity));
+		const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).include('[data-testid="rv-leave-dialog"]').analyze();
+		expect(r.violations.map((v) => v.id)).toEqual([]);
+		await page.getByTestId('rv-leave-cancel').click();
+		await expect(page.getByTestId('mini-leave')).toBeFocused();
+		expect(await count(page, 'disconnect')).toBe(0);
+		await page.getByTestId('mini-leave').click();
+		await page.getByTestId('rv-leave-confirm').click();
+		await expect(page.getByTestId('mini-room')).toHaveCount(0);
+		expect(await count(page, 'disconnect')).toBe(1);
+		await expect.poll(() => calls(page, 'leaveRoom')).toBe(1);
+		expect(await calls(page, 'deleteRoom')).toBe(0);
+	});
+
+	test('the host is asked to end the session for everyone, which also deletes the room', async ({ page }) => {
+		await seedFake(page, base({ sessionUid: 'host', users: { host: { email: 'h@b.c', profile: { ...profile, displayName: 'Hana' } } } }));
+		await join(page);
+		await navigate(page, '/home');
+		await page.getByTestId('mini-leave').click();
+		await expect(page.getByTestId('rv-leave-dialog')).toContainText('End Session?');
+		await expect(page.getByTestId('rv-leave-confirm')).toHaveText('End Session');
+		await page.getByTestId('rv-leave-confirm').click();
+		await expect(page.getByTestId('mini-room')).toHaveCount(0);
+		await expect.poll(() => calls(page, 'deleteRoom')).toBe(1);
+	});
 });

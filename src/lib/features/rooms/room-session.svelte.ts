@@ -445,6 +445,11 @@ export class RoomSession {
 		return this.backend ? this.backend.resolveRejoin(this.roomId, uid, approve) : Promise.resolve();
 	}
 
+	/** LeaveConfirmDialog: the host ends the session for everyone (DeleteRoomEvent), anybody else leaves. */
+	endCall(): Promise<void> {
+		return this.isHost ? this.closeRoom() : this.leave();
+	}
+
 	async closeRoom(): Promise<void> {
 		await this.leave();
 		await this.backend?.deleteRoom(this.roomId).catch(() => {});
