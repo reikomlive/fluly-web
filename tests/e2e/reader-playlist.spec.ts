@@ -152,6 +152,38 @@ test.describe('layout', () => {
 		expect(bar.x + bar.width).toBeLessThanOrEqual(side.x);
 	});
 
+	for (const width of [1100, 1120, 1280, 1440]) {
+		test(`${width}px: the panel header is clear of the top buttons, and everything in the lesson stays left of the panel`, async ({ page }) => {
+			await page.setViewportSize({ width, height: 800 });
+			await open(page);
+			const side = (await panel(page).boundingBox())!;
+			const head = (await page.getByTestId('playlist-title').boundingBox())!;
+			const meta = (await page.getByTestId('playlist-count').boundingBox())!;
+			const buttons = page.locator('.account .btn, .account a, .account button');
+			const count = await buttons.count();
+			expect(count).toBeGreaterThan(0);
+			for (let i = 0; i < count; i++) {
+				const b = await buttons.nth(i).boundingBox();
+				if (!b) continue;
+				for (const h of [head, meta]) {
+					const apart = b.x + b.width <= h.x || h.x + h.width <= b.x || b.y + b.height <= h.y || h.y + h.height <= b.y;
+					expect(apart, `button ${i} overlaps the panel header`).toBe(true);
+				}
+				expect(b.x + b.width).toBeLessThanOrEqual(side.x + 1);
+			}
+			for (const sel of ['article.lesson', '[data-testid="finish"]', '[data-testid="lesson-bar"]', '[data-testid="vocab-banner"]', '.lesson [data-media]']) {
+				const loc = page.locator(sel).first();
+				if ((await loc.count()) === 0 || !(await loc.isVisible())) continue;
+				const b = (await loc.boundingBox())!;
+				expect(b.x + b.width, `${sel} runs under the panel`).toBeLessThanOrEqual(side.x + 1);
+				expect(b.x, sel).toBeGreaterThanOrEqual(0);
+			}
+			await page.locator('[data-testid="finish"]').scrollIntoViewIfNeeded();
+			const fin = (await page.locator('[data-testid="finish"]').boundingBox())!;
+			expect(fin.x + fin.width).toBeLessThanOrEqual(side.x + 1);
+		});
+	}
+
 	test('a width that cannot hold both: the reader shrinks equally on both sides and never touches the panel', async ({ page }) => {
 		await page.setViewportSize({ width: 1120, height: 800 });
 		await open(page);
