@@ -1,4 +1,3 @@
-import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page } from '@playwright/test';
 import { seedFake, test } from './helpers';
 
@@ -35,7 +34,7 @@ const pool = [
 	card('pod2', 'A1', 'system_podcast', { type: 'audio', mediaKind: 'audio', seriesId: 'pod', seriesTitle: 'Podcast', seriesIndex: 2 })
 ];
 
-test.describe('Series episodes sheet', () => {
+test.describe('Series cards', () => {
 	test.beforeEach(async ({ page }) => {
 		await page.route('https://i.ytimg.com/**', (r) => r.fulfill({ status: 204 }));
 		await mockCatalog(page, pool);
@@ -43,36 +42,14 @@ test.describe('Series episodes sheet', () => {
 	});
 	const cardOf = (page: Page, id: string) => page.locator(`a[data-testid="lesson-card"][href="/lesson/${id}"]`).first();
 
-	test('a video series card opens the episodes in order, the tapped one highlighted; an episode opens its lesson', async ({ page }) => {
+	test('a video series card opens the first episode in the series order and starts it, whichever episode the card shows', async ({ page }) => {
 		await page.goto('/home');
 		const row = page.getByTestId('row-native');
 		const ep2 = row.locator('a[data-testid="lesson-card"][href="/lesson/ep2"]');
 		await expect(ep2.getByTestId('series-badge')).toHaveText('Part 2');
 		await ep2.click();
-		const sheet = page.getByTestId('series-sheet');
-		await expect(sheet).toBeVisible();
-		await expect(page).toHaveURL(/\/home$/);
-		await expect(sheet.getByRole('heading', { name: 'Chaîne Un' })).toBeVisible();
-		await expect(page.getByTestId('series-count')).toHaveText('3 videos');
-		await expect(sheet.getByTestId('series-episode')).toHaveText(['Part 1: Lesson ep1', 'Part 2: Lesson ep2', 'Part 3: Lesson ep3']);
-		await expect(sheet.locator('[aria-current="true"]')).toHaveText('Part 2: Lesson ep2');
-		await sheet.getByTestId('series-episode').nth(2).click();
-		await expect(page).toHaveURL(/\/lesson\/ep3$/);
-	});
-
-	test('Escape closes the sheet and focus returns to the card; the keyboard opens it with Enter', async ({ page }) => {
-		await page.goto('/home');
-		// Immersion shows one card per series: the first loaded episode, ep2
-		const ep1 = page.getByTestId('row-native').locator('a[data-testid="lesson-card"][href="/lesson/ep2"]');
-		await expect(ep1).toBeVisible();
-		await ep1.focus();
-		await page.keyboard.press('Enter');
-		await expect(page.getByTestId('series-sheet')).toBeVisible();
-		await page.keyboard.press('Escape');
+		await expect(page).toHaveURL(/\/lesson\/ep1\?play=1$/);
 		await expect(page.getByTestId('series-sheet')).toHaveCount(0);
-		await expect(ep1).toBeFocused();
-		const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
-		expect(r.violations.map((v) => v.id)).toEqual([]);
 	});
 
 	test('a single episode, a plain video and an audio series go straight to the lesson; a modified click keeps the link', async ({ page }) => {
@@ -95,13 +72,12 @@ test.describe('Series episodes sheet', () => {
 		await expect(page.getByTestId('series-sheet')).toHaveCount(0);
 	});
 
-	test('the sheet opens from the Recommended videos row and from the See all list too', async ({ page }) => {
+	test('the first episode opens from the Recommended videos row and from the See all list too', async ({ page }) => {
 		await page.goto('/home');
 		await page.getByTestId('row-videos').locator('a[data-testid="lesson-card"][href^="/lesson/ep"]').first().click();
-		await expect(page.getByTestId('series-sheet')).toBeVisible();
-		await page.keyboard.press('Escape');
+		await expect(page).toHaveURL(/\/lesson\/ep1\?play=1$/);
 		await page.goto('/home?videos=recommended');
 		await page.getByTestId('rv-list').locator('a[data-testid="lesson-card"][href^="/lesson/ep"]').first().click();
-		await expect(page.getByTestId('series-count')).toHaveText('3 videos');
+		await expect(page).toHaveURL(/\/lesson\/ep1\?play=1$/);
 	});
 });

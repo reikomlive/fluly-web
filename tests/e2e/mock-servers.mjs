@@ -22,6 +22,13 @@ const PODCAST = {
 	content: STR('One small step. Two small steps. Three small steps.')
 };
 
+const demoEpisode = (title, index) => ({
+	title: STR(title), language: STR('en'), type: STR('video'), userId: STR('someone'), isPublic: { booleanValue: true },
+	videoUrl: STR('http://localhost:4390/media/test.wav'), seriesId: STR('s_demo'), seriesTitle: STR('Demo Series'), seriesIndex: { integerValue: String(index) },
+	transcript: arr([line('One small step.', 0, 1), line('Two small steps.', 1, 2), line('Three small steps.', 2, 3.5)]),
+	content: STR('One small step. Two small steps. Three small steps.')
+});
+
 const docs = {
 	// Podcast practice: curated checks (the second one outside the 3.5 s episode is dropped), pilot checks, and transcript vocabulary only.
 	'lessons/fs_pod_curated': {
@@ -41,12 +48,10 @@ const docs = {
 		])
 	},
 	// A video lesson (the media is the test audio) with a transcript: fullscreen subtitles and the desktop workspace.
-	'lessons/fs_video': {
-		title: STR('Video Lesson'), language: STR('en'), type: STR('video'), userId: STR('someone'), isPublic: { booleanValue: true },
-		videoUrl: STR('http://localhost:4390/media/test.wav'), seriesId: STR('s_demo'), seriesTitle: STR('Demo Series'), seriesIndex: { integerValue: '2' },
-		transcript: arr([line('One small step.', 0, 1), line('Two small steps.', 1, 2), line('Three small steps.', 2, 3.5)]),
-		content: STR('One small step. Two small steps. Three small steps.')
-	},
+	'lessons/fs_video': demoEpisode('Video Lesson', 2),
+	// The other episodes of that series (the playlist panel, a series opened from Home, Play all).
+	'lessons/fs_first': demoEpisode('Episode 1', 1),
+	'lessons/fs_other': demoEpisode('Episode 3', 3),
 	// Audio that is not a podcast: no practice button.
 	'lessons/fs_not_pod': { ...PODCAST, title: STR('Plain Audio'), userId: STR('someone') },
 	// Lesson speaking practice: a text lesson with enough lines for the five tasks.

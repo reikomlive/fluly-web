@@ -106,7 +106,7 @@ test.describe('playlist editing (PlaylistContentSheet)', () => {
 		await page.goto('/playlist/pl1');
 		await open(page, 'Bravo');
 		await page.getByTestId('pl-act-play').click();
-		await expect(page).toHaveURL(/\/lesson\/b$/);
+		await expect(page).toHaveURL(/\/lesson\/b\?list=pl1&play=1$/);
 	});
 
 	test('catalog sections and ?ids= views are read only (no options, no drag)', async ({ page }) => {

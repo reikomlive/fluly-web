@@ -47,7 +47,7 @@ test.describe('/playlist/:type', () => {
 		await expect(page.getByTestId('lesson-card')).toHaveCount(2);
 		expect(await page.getByTestId('lesson-card').locator('.title').allInnerTexts()).toEqual(['Bravo', 'Alpha']);
 		await expect(page.getByTestId('lesson-card')).toHaveCount(2);
-		await expect(page.getByTestId('lesson-card').first()).toHaveAttribute('href', '/lesson/b');
+		await expect(page.getByTestId('lesson-card').first()).toHaveAttribute('href', '/lesson/b?list=pl1');
 	});
 
 	test('catalog lessons stored in a playlist are found in the playlist language, in stored order, next to own lessons', async ({ page }) => {
