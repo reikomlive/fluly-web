@@ -2,7 +2,7 @@
 	// /practice: PracticeScreen. Posts to correct (in my native language) and community posts (in the language I learn, preferring the ones
 	// that use my learning words), merged newest first, 10 per page from each source. Write a post, correct somebody's, read corrections, delete mine.
 	// Voice notes are not recorded here: uploading them needs a storage endpoint the web does not have (see backend-patches/README.md).
-	import { learningWords, mergePosts, newCorrectionDoc, newPracticePostDoc, parseCorrection, parsePracticePost, type PracticeCorrection, type PracticePost } from '$lib/domain/practice';
+	import { learningWords, mergePosts, newCorrectionDoc, newPracticePostDoc, parseCorrection, parsePracticePost, practiceShareLink, practiceShareText, type PracticeCorrection, type PracticePost } from '$lib/domain/practice';
 	import { timeAgo } from '$lib/domain/community';
 	import { onDestroy } from 'svelte';
 	import { getBackend } from '$lib/firebase/backend';
@@ -14,6 +14,7 @@
 	import Icon from '$lib/ui/Icon.svelte';
 	import SkeletonPosts from '$lib/ui/SkeletonPosts.svelte';
 	import SignInDialog from '../auth/SignInDialog.svelte';
+	import LessonShareBody from '../inbox/LessonShareBody.svelte';
 	import { uploadVoiceNote, VoiceRecorder } from './voice';
 	import { loadVocabulary } from '../vocab/vocabulary-service';
 
@@ -35,6 +36,7 @@
 	let corrected = $state('');
 	let feedback = $state('');
 	let confirmDelete = $state<PracticePost | null>(null);
+	let sharing = $state.raw<PracticePost | null>(null);
 	let message = $state('');
 	let signIn = $state(false);
 	let busy = $state(false);
@@ -343,6 +345,7 @@
 						<div class="actions">
 							<button type="button" class="ghost" onclick={() => openCorrections(p)} data-testid="pr-corrections"><Icon name="comment" size={18} />{p.correctionCount === 0 ? t('No corrections yet') : t('{count} Corrections', { count: p.correctionCount })}</button>
 							<span class="spacer"></span>
+							<button type="button" class="icon-btn" onclick={() => (sharing = p)} aria-label={t('Share')} title={t('Share')} data-testid="pr-share"><Icon name="share" size={18} /></button>
 							{#if p.userId !== me}<Button variant="primary" class="sm" onclick={() => ((message = ''), (correcting = p))} data-testid="pr-correct"><Icon name="pen" size={16} />{t('Correct')}</Button>{/if}
 							{#if p.userId === me}<button type="button" class="icon-btn danger" onclick={() => (confirmDelete = p)} aria-label={t('Delete Post')} title={t('Delete Post')} data-testid="pr-delete"><Icon name="trash" size={18} /></button>{/if}
 						</div>
@@ -412,6 +415,11 @@
 			{/each}
 		</ul>
 		<div class="row end"><Button variant="primary" onclick={closeCorrections}>{t('Close')}</Button></div>
+	</Modal>
+{/if}
+{#if sharing}
+	<Modal title={t('Share')} onclose={() => (sharing = null)} testid="pr-share-dialog" sheet dismissible>
+		<LessonShareBody title={`Practice Post by ${sharing.displayName}`} text={practiceShareText(sharing)} link={practiceShareLink(sharing.id)} onclose={() => (sharing = null)} onsystemshare={() => (sharing = null)} />
 	</Modal>
 {/if}
 {#if confirmDelete}
@@ -571,6 +579,9 @@
 		color: color-mix(in srgb, var(--c-accent) 65%, var(--c-text));
 		background: var(--c-accent-soft);
 		border-radius: 999px;
+	}
+	:global([data-theme='dark']) .lang {
+		color: color-mix(in srgb, var(--c-accent-light) 30%, var(--c-text));
 	}
 	.content {
 		font-size: 1.05rem;

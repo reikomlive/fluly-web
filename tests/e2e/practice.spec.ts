@@ -192,3 +192,27 @@ test.describe('voice notes', () => {
 		await expect(page.getByTestId('pr-text')).toBeVisible();
 	});
 });
+
+test.describe('/practice share (Round 6 polish)', () => {
+	test('Share sends Flutter\'s practice text with the fluly.io link to a recent chat; axe is clean in light and dark at 360px', async ({ page }) => {
+		const { default: AxeBuilder } = await import('@axe-core/playwright');
+		const chats = [{ id: 'cat_u1', data: { participants: ['u1', 'cat'], lastMessage: 'Salut', lastMessageTime: ts(600), lastSenderId: 'cat', isRead: true, unreadCount: 0, participantData: { u1: { name: 'Ana', photo: null }, cat: { name: 'Name cat', photo: null } } } }];
+		await seedFake(page, base({ chats }));
+		await page.setViewportSize({ width: 360, height: 740 });
+		await page.goto('/practice');
+		await expect(page.getByTestId('pr-share')).toHaveCount(3);
+		expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+		for (const theme of ['light', 'dark']) {
+			await page.evaluate((th) => (document.documentElement.dataset.theme = th), theme);
+			await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running' || a.effect?.getTiming().iterations === Infinity));
+			const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+			expect(r.violations.map((v) => `${theme} ${v.id} ${v.nodes.map((n) => n.target).join(' ')}`)).toEqual([]);
+		}
+		await page.getByTestId('pr-share').first().click();
+		await expect(page.getByTestId('pr-share-dialog')).toBeVisible();
+		await page.getByTestId('share-target').filter({ hasText: 'Name cat' }).click();
+		const sent = (await fake(page)).chatLog.filter((x: any) => x.op === 'sendChatMessage');
+		expect(sent).toHaveLength(1);
+		expect(sent[0].args.text).toBe('Otto shared a practice post:\n\n"Text help1"\n\nCheck it out on Fluly!');
+	});
+});
