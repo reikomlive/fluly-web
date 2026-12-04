@@ -139,7 +139,28 @@ test.describe('lesson options menu', () => {
 		await expect(page.getByTestId('new-playlist-add')).toBeDisabled();
 	});
 
-	test('Share uses the share sheet when there is one, with the lesson link', async ({ page }) => {
+	const chatDoc = (other: string, name: string, secAgo: number) => ({ id: ['u1', other].sort().join('_'), data: { participants: ['u1', other], lastMessage: 'Salut', lastMessageTime: { seconds: Math.floor(Date.now() / 1000) - secAgo, nanoseconds: 0 }, lastSenderId: other, isRead: true, unreadCount: 0, participantData: { u1: { name: 'Ana', photo: null }, [other]: { name, photo: null } } } });
+	const chats = [chatDoc('bob', 'Bob Lee', 60), chatDoc('cat', 'Cat Ross', 600), chatDoc('blocked1', 'Blocked One', 900)];
+
+	test('Share lists recent chats (not blocked people); one tap sends the lesson text, says Sent to, closes and returns focus', async ({ page }) => {
+		await seedFake(page, signedIn({ userLessons: { a: own('a') }, chats, users: { u1: { email: 'a@b.c', profile: { ...profile, doc: { blockedUsers: ['blocked1'] } } } } }));
+		await page.goto('/library');
+		await menuOf(page, 'Mine a').click();
+		await page.getByTestId('opt-share').click();
+		const dlg = page.getByTestId('lesson-options');
+		await expect(dlg.getByRole('heading', { name: 'Share' })).toBeVisible();
+		await expect(page.getByTestId('share-target')).toHaveText(['Bob Lee', 'Cat Ross']);
+		await page.getByTestId('share-target').filter({ hasText: 'Cat Ross' }).click();
+		await expect(page.getByTestId('toast')).toHaveText('Sent to Cat Ross');
+		await expect(dlg).toHaveCount(0);
+		await expect(menuOf(page, 'Mine a')).toBeFocused();
+		const sent = (await fake(page)).chatLog.filter((x: any) => x.op === 'sendChatMessage');
+		expect(sent).toHaveLength(1);
+		expect(sent[0].args).toMatchObject({ chatId: 'cat_u1', senderId: 'u1', text: 'Check out this lesson: Mine a\n\nhttps://fluly.io/lesson/a' });
+	});
+
+	test('Share with no conversations says so; the system share and Copy Link stay available', async ({ page, context }) => {
+		await context.grantPermissions(['clipboard-read', 'clipboard-write']);
 		await page.addInitScript(() => {
 			(window as any).__shared = null;
 			navigator.share = async (d) => void ((window as any).__shared = d);
@@ -148,19 +169,24 @@ test.describe('lesson options menu', () => {
 		await page.goto('/library');
 		await menuOf(page, 'Mine a').click();
 		await page.getByTestId('opt-share').click();
+		await expect(page.getByTestId('share-none')).toHaveText('No conversations yet.');
+		await page.getByTestId('share-copy').click();
+		await expect(page.getByTestId('share-note')).toHaveText('Link copied!');
+		expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('https://fluly.io/lesson/a');
+		await page.getByTestId('share-out').click();
 		await expect(page.getByTestId('lesson-options')).toHaveCount(0);
-		expect(await page.evaluate(() => (window as any).__shared)).toMatchObject({ title: 'Mine a', url: 'https://fluly.io/lesson/a' });
+		expect(await page.evaluate(() => (window as any).__shared)).toMatchObject({ title: 'Mine a', text: 'Check out this lesson: Mine a\n\nhttps://fluly.io/lesson/a' });
 	});
 
-	test('Share copies the link when the browser has no share sheet', async ({ page, context }) => {
-		await context.grantPermissions(['clipboard-read', 'clipboard-write']);
-		await page.addInitScript(() => Object.defineProperty(navigator, 'share', { value: undefined, configurable: true }));
-		await seedFake(page, signedIn({ userLessons: { a: own('a') } }));
+	test('the Share sheet has no accessibility violations', async ({ page }) => {
+		await seedFake(page, signedIn({ userLessons: { a: own('a') }, chats }));
 		await page.goto('/library');
 		await menuOf(page, 'Mine a').click();
 		await page.getByTestId('opt-share').click();
-		await expect(page.getByTestId('toast')).toHaveText('Link copied!');
-		expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('https://fluly.io/lesson/a');
+		await expect(page.getByTestId('share-target')).toHaveCount(3);
+		await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running' || a.effect?.getTiming().iterations === Infinity));
+		const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+		expect(r.violations.map((v) => `${v.id} ${v.nodes.map((n) => n.target).join(' ')}`)).toEqual([]);
 	});
 
 	test('a bundled lesson is Save & Copy: it fetches the lesson and saves a favourite copy', async ({ page }) => {

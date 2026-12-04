@@ -2,13 +2,13 @@
 	// The ⋮ menu of a lesson card (showLessonOptions): Favorite or Save & Copy, Add to playlist, Share, and for the owner
 	// Publish/Unpublish and Delete. The same Firestore writes as the Flutter app. Loaded on first use, never with a lesson page.
 	import { cardImage, type LessonCard } from '$lib/domain/card';
-	import { lessonShareLink, lessonShareText } from '$lib/domain/chat';
-	import { isCreatedByMe, menuEntries, playlistThumbnail, publishBlocked, viewToLessonDoc, type LessonAction } from '$lib/domain/lesson-actions';
+		import { isCreatedByMe, menuEntries, playlistThumbnail, publishBlocked, viewToLessonDoc, type LessonAction } from '$lib/domain/lesson-actions';
 	import type { LessonView } from '$lib/domain/lesson-view';
 	import { getBackend, type PlaylistSummary } from '$lib/firebase/backend';
 	import { i18n } from '$lib/state/i18n.svelte';
 	import Button from '$lib/ui/Button.svelte';
 	import Modal from '$lib/ui/Modal.svelte';
+	import LessonShareBody from '../inbox/LessonShareBody.svelte';
 	import { toast } from '$lib/ui/toast';
 
 	let {
@@ -20,7 +20,7 @@
 	}: { card: LessonCard; uid: string | null; onclose: () => void; onupdate?: (id: string, patch: Partial<LessonCard>) => void; onremove?: (id: string) => void } = $props();
 	const t = i18n.t;
 
-	type View = 'menu' | 'playlist' | 'publish' | 'delete';
+	type View = 'menu' | 'playlist' | 'publish' | 'delete' | 'share';
 	let view = $state<View>('menu');
 	let busy = $state(false);
 	let message = $state('');
@@ -39,7 +39,7 @@
 
 	function pick(a: LessonAction) {
 		message = '';
-		if (a === 'share') void share();
+		if (a === 'share') view = 'share';
 		else if (a === 'favorite') void favorite();
 		else if (a === 'playlist') void openPlaylists();
 		else if (a === 'publish') {
@@ -112,26 +112,6 @@
 		}
 	}
 
-	async function share() {
-		const url = lessonShareLink(card.id);
-		try {
-			if (typeof navigator.share === 'function') {
-				await navigator.share({ title: card.title, text: lessonShareText(card.title, card.id), url });
-				return onclose();
-			}
-		} catch (e) {
-			if ((e as { name?: string }).name === 'AbortError') return onclose(); // the person cancelled
-		}
-		try {
-			await navigator.clipboard.writeText(url);
-			toast(t('Link copied!'));
-		} catch {
-			message = url; // nothing could copy it: show the link to copy by hand
-			return;
-		}
-		onclose();
-	}
-
 	let stopWatch = () => {};
 	async function openPlaylists() {
 		if (!uid) return;
@@ -172,7 +152,7 @@
 	}
 
 	const title = $derived(
-		view === 'publish' ? t('Share to Community?') : view === 'delete' ? t('Delete Lesson?') : view === 'playlist' ? t('Select Playlist') : card.title
+		view === 'share' ? t('Share') : view === 'publish' ? t('Share to Community?') : view === 'delete' ? t('Delete Lesson?') : view === 'playlist' ? t('Select Playlist') : card.title
 	);
 </script>
 
@@ -191,6 +171,8 @@
 			{/each}
 		</ul>
 		{#if message}<p role="alert" class="err" data-testid="opt-message">{message}</p>{/if}
+	{:else if view === 'share'}
+		<LessonShareBody lessonId={card.id} title={card.title} {onclose} onsystemshare={onclose} />
 	{:else if view === 'playlist'}
 		<form class="new" onsubmit={(e) => (e.preventDefault(), void createPlaylist())}>
 			<label class="sr" for="new-pl">{t('Create new playlist...')}</label>
