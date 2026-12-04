@@ -246,4 +246,56 @@ test.describe('auth routes', () => {
 		const { default: AxeBuilder } = await import('@axe-core/playwright');
 		expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 	});
+	test('wide screens split brand panel and form (login and email form); below 900px or 580px tall only the form shows', async ({ page }) => {
+		await seedFake(page, { sessionUid: null, users: {} });
+		await page.setViewportSize({ width: 1200, height: 800 });
+		await page.goto('/login');
+		await expect(page.getByTestId('auth-brand')).toBeVisible();
+		await expect(page.getByTestId('auth-headline')).toHaveText('Welcome back');
+		const brand = (await page.getByTestId('auth-brand').boundingBox())!;
+		const form = (await page.getByTestId('google').boundingBox())!;
+		expect(brand.x + brand.width).toBeLessThanOrEqual(form.x);
+		await page.goto('/login/email?mode=register');
+		await expect(page.getByTestId('auth-headline')).toHaveText('Start your journey.');
+		await page.getByTestId('toggle').click();
+		await expect(page.getByTestId('auth-headline')).toHaveText('Welcome back');
+		await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running' || a.effect?.getTiming().iterations === Infinity));
+		const { default: AxeBuilder } = await import('@axe-core/playwright');
+		expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+		await page.evaluate(() => (document.documentElement.dataset.theme = 'dark'));
+		await page.getByTestId('password').fill('x');
+		await page.waitForTimeout(400);
+		expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+		await page.evaluate(() => delete document.documentElement.dataset.theme);
+		await page.setViewportSize({ width: 899, height: 800 });
+		await expect(page.getByTestId('auth-brand')).toBeHidden();
+		await page.setViewportSize({ width: 1200, height: 560 });
+		await expect(page.getByTestId('auth-brand')).toBeHidden();
+		await page.setViewportSize({ width: 360, height: 740 });
+		for (const id of ['auth-split', 'email', 'show-password', 'submit']) {
+			const box = (await page.getByTestId(id).boundingBox())!;
+			expect(box.x + box.width, id).toBeLessThanOrEqual(360);
+		}
+	});
+
+	test('the password toggle shows and hides it (aria-pressed, a changing name) and keeps the caret', async ({ page }) => {
+		await seedFake(page, { sessionUid: null, users: {} });
+		await page.goto('/login/email');
+		const pw = page.getByTestId('password');
+		const eye = page.getByTestId('show-password');
+		await expect(eye).toHaveText('Show password');
+		await expect(eye).toHaveAttribute('aria-pressed', 'false');
+		await pw.fill('secret123');
+		await pw.evaluate((el: HTMLInputElement) => el.setSelectionRange(3, 3));
+		await eye.focus();
+		await page.keyboard.press('Enter');
+		await expect(pw).toHaveAttribute('type', 'text');
+		await expect(eye).toHaveText('Hide password');
+		await expect(eye).toHaveAttribute('aria-pressed', 'true');
+		expect(await pw.evaluate((el: HTMLInputElement) => [el.selectionStart, el.selectionEnd])).toEqual([3, 3]);
+		await page.keyboard.press('Space');
+		await expect(pw).toHaveAttribute('type', 'password');
+		await expect(eye).toHaveAttribute('aria-pressed', 'false');
+		expect(await pw.inputValue()).toBe('secret123');
+	});
 });

@@ -7,6 +7,7 @@
 	import { i18n } from '$lib/state/i18n.svelte';
 	import Button from '$lib/ui/Button.svelte';
 	import Modal from '$lib/ui/Modal.svelte';
+	import AuthSplit from '$lib/features/auth/AuthSplit.svelte';
 
 	const t = i18n.t;
 	let isLogin = $state(page.url.searchParams.get('mode') !== 'register');
@@ -19,6 +20,8 @@
 	let unverified = $state(false);
 	/** Flutter's SIGN UP snackbar action: shown when sign-in failed because the account may not exist. */
 	let offerSignUp = $state(false);
+	let showPassword = $state(false);
+	let pwInput: HTMLInputElement | undefined;
 	let resetOpen = $state(false);
 	let resetEmail = $state('');
 	let resetBusy = $state(false);
@@ -58,6 +61,15 @@
 			else error = t('Registration failed.');
 		}
 		busy = false;
+	}
+
+	/** Flutter's visibility icon. Switching the input type can move the caret in some browsers, so the selection is put back. */
+	async function togglePassword() {
+		const start = pwInput?.selectionStart ?? null;
+		const end = pwInput?.selectionEnd ?? null;
+		showPassword = !showPassword;
+		await tick();
+		if (pwInput && start !== null && end !== null) pwInput.setSelectionRange(start, end);
 	}
 
 	async function resend() {
@@ -105,16 +117,26 @@
 	<meta name="robots" content="noindex" />
 </svelte:head>
 
-<section class="page">
+<AuthSplit
+	headline={isLogin ? t('Welcome back') : t('Start your journey.')}
+	sub={isLogin ? t('Pick up right where you left off.') : t('The most natural way to learn a language.')}
+	benefits={isLogin
+		? [t('Resume your learning streak'), t('Access 300+ languages'), t('Track vocabulary progress')]
+		: [t('Free to get started'), t('300+ languages supported'), t('Game-based lessons that stick')]}
+>
 	<form onsubmit={submit} aria-labelledby="h">
 		<h1 id="h">{isLogin ? t('Sign in') : t('Create account')}</h1>
 		{#if !isLogin}
 			<label>{t('Name')}<input autocomplete="name" required bind:value={name} data-testid="name" /></label>
 		{/if}
 		<label>{t('Email')}<input type="email" autocomplete="email" required bind:value={email} data-testid="email" /></label>
-		<label>{t('Password')}
-			<input type="password" autocomplete={isLogin ? 'current-password' : 'new-password'} required minlength="6" bind:value={password} data-testid="password" />
-		</label>
+		<div class="pw">
+			<label for="pw-input">{t('Password')}</label>
+			<div class="pw-row">
+				<input id="pw-input" bind:this={pwInput} type={showPassword ? 'text' : 'password'} autocomplete={isLogin ? 'current-password' : 'new-password'} required minlength="6" bind:value={password} data-testid="password" />
+				<button type="button" class="eye" aria-pressed={showPassword} onpointerdown={(e) => e.preventDefault()} onclick={togglePassword} data-testid="show-password">{showPassword ? t('Hide password') : t('Show password')}</button>
+			</div>
+		</div>
 		<Button type="submit" variant="primary" disabled={busy} data-testid="submit">{isLogin ? t('Sign In') : t('Create Account')}</Button>
 		{#if error}<p role="alert" class="err" data-testid="error">{error}</p>{/if}
 		{#if offerSignUp}<Button onclick={signUpInstead} data-testid="offer-signup">{t('Sign up').toLocaleUpperCase()}</Button>{/if}
@@ -129,7 +151,7 @@
 			<button type="button" class="link" onclick={() => (isLogin = !isLogin)} data-testid="toggle">{isLogin ? t('Sign up') : t('Sign in')}</button>
 		</p>
 	</form>
-</section>
+</AuthSplit>
 
 {#if resetOpen}
 	<Modal title={t('Reset Password')} onclose={() => (resetOpen = false)} testid="reset-dialog">
@@ -145,21 +167,44 @@
 {/if}
 
 <style>
-	.page {
-		display: grid;
-		place-items: center;
-		padding: var(--space-8) var(--space-4);
+	.pw-row {
+		display: flex;
+		gap: var(--space-2);
+	}
+	.pw-row input {
+		flex: 1;
+		inline-size: auto;
+	}
+	.eye {
+		min-block-size: 2.75rem;
+		padding-inline: var(--space-3);
+		font: inherit;
+		font-size: 0.875rem;
+		color: var(--c-link);
+		background: transparent;
+		border: 1px solid var(--c-border);
+		border-radius: var(--radius);
+		cursor: pointer;
+		white-space: nowrap;
+	}
+	.eye[aria-pressed='true'] {
+		background: var(--c-accent-soft);
 	}
 	form {
 		display: grid;
 		gap: var(--space-3);
 		inline-size: min(26rem, 100%);
 	}
-	label {
+	label,
+	.pw {
 		display: grid;
+		grid-template-columns: minmax(0, 1fr);
 		gap: var(--space-1);
 	}
 	input {
+		box-sizing: border-box;
+		inline-size: 100%;
+		min-inline-size: 0;
 		min-block-size: 2.75rem;
 		padding-inline: var(--space-3);
 		font: inherit;
@@ -173,7 +218,7 @@
 	}
 	.link {
 		font: inherit;
-		color: var(--c-accent);
+		color: var(--c-link);
 		background: none;
 		border: 0;
 		cursor: pointer;
@@ -191,7 +236,7 @@
 	}
 	.legal a {
 		font-weight: 700;
-		color: var(--c-accent);
+		color: var(--c-link);
 	}
 	.reset {
 		display: grid;
