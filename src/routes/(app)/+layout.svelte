@@ -27,12 +27,12 @@
 	// Service worker (offline lessons and the update prompt): registered after load and idle, its code fetched only then.
 	let update = $state<{ Prompt: typeof import('$lib/features/offline/UpdatePrompt.svelte').default; handle: import('$lib/features/offline/register').UpdateHandle } | null>(null);
 	onMount(() => {
-		// 10 s after load (immediately in the e2e build): the worker's precache and this small module stay out of the first-load budget.
+		// 10 s after load (immediately in the e2e build): the activity heartbeat and the worker (features/after-load); the worker's precache and this small module stay out of the first-load budget.
 		const go = () =>
 			setTimeout(
 				() =>
-					void import('$lib/features/offline/register').then((m) =>
-						m.registerServiceWorker((handle) => void import('$lib/features/offline/UpdatePrompt.svelte').then((p) => (update = { Prompt: p.default, handle })))
+					void import('$lib/features/after-load').then((m) =>
+						m.afterLoad((handle) => void import('$lib/features/offline/UpdatePrompt.svelte').then((p) => (update = { Prompt: p.default, handle })))
 					),
 				import.meta.env.MODE === 'e2e' ? 0 : 10_000
 			);
@@ -49,8 +49,6 @@
 	onMount(() => {
 		// App screens boot language preferences here; the lesson page does it with its lazily loaded reader.
 		if (!location.pathname.startsWith('/lesson/')) void import('$lib/state/boot').then((m) => m.bootPreferences());
-		// Activity heartbeat (lastActiveAt, activeDays): its code is fetched 3 s after load, never in the first load; it lives as long as the tab.
-		const beat = setTimeout(() => void import('$lib/features/activity/heartbeat.svelte').then((m) => m.startActivityHeartbeat()), 3000);
 		const stop = loadReaderOnDemand(() => void import('$lib/analytics/analytics.svelte').then((m) => m.startAnalytics()), null);
 		const onHide = () => void import('$lib/analytics/analytics.svelte').then((m) => m.startAnalytics()?.flush());
 		const visibility = () => document.visibilityState === 'hidden' && onHide();
@@ -58,7 +56,6 @@
 		addEventListener('pagehide', onHide);
 		return () => {
 			stop();
-			clearTimeout(beat);
 			document.removeEventListener('visibilitychange', visibility);
 			removeEventListener('pagehide', onHide);
 		};
