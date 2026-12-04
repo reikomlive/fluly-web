@@ -57,9 +57,9 @@ voice choice of Flutter's settings sheet is skipped: the web has no voice select
 Sentence added in f0b2414), listening mode (done, 711f299), cloze (done, 02bd929; the practice nudge links to /practice instead of Flutter's
 dialog), desktop media workspace with series sidebar (done, 96ac9f0; video lessons only, audio keeps the normal layout), fullscreen subtitles (done,
 f7f8a1d), completion block (done, 05ae526), vocab progress banner (done, b0ca561). Visual polish: Journey quests (icons, chest,
-detail dialog, at-risk streak) (done, f529ed7), leaderboard league card and trophies (done, 95260a2), public profile hero (done, b42c03d); left for a later round: community and forum cards (avatars,
-follow, share), practice share, games visuals (duel timer bar, challenge countdown sheet), quiz visuals, login split layout and
-show-password, placement "perfect first lesson", loading skeletons.
+detail dialog, at-risk streak) (done, f529ed7), leaderboard league card and trophies (done, 95260a2), public profile hero (done, b42c03d); community and forum cards (avatars, follow, lesson share) (done, 91dd71a; Flutter's forum share icon is inert, so forum posts have Follow only),
+practice share (done, 88b9c59), games visuals (duel timer bar, challenge sheet with avatar, pulse and error-colored Decline, now also on the Game Hub) (done, c5bc40a),
+quiz visuals (done, 122aa20); left for a later round: login split layout and show-password, placement "perfect first lesson", loading skeletons.
 
 ## Round 7: gaps found by the second audit (2026-12-04)
 Three read-only audits compared Flutter with the web again and listed what Rounds 1 to 6 do not. Ordered by value to a learner.
