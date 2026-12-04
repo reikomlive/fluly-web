@@ -56,7 +56,7 @@
 		todayPlanView({ guest, user: todayPlanUser(learner.language, session.profile?.doc ?? {}), vocabulary: vocab.values(), reviewLimit, lesson, resumeId })
 	);
 	const target = $derived(
-		view.action === 'speaking' ? '/speak' : view.action === 'review' ? '/vocabulary' : view.action === 'explore' ? '/home/browse' : `/lesson/${encodeURIComponent(lesson?.id ?? resumeId ?? '')}`
+		view.action === 'speaking' ? `/lesson/${encodeURIComponent(lesson?.id ?? '')}?speak=single` : view.action === 'review' ? '/vocabulary' : view.action === 'explore' ? '/home/browse' : `/lesson/${encodeURIComponent(lesson?.id ?? resumeId ?? '')}`
 	);
 	const label = $derived(
 		view.action === 'speaking'

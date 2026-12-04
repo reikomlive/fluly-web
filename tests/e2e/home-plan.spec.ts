@@ -51,15 +51,14 @@ test.describe('today plan', () => {
 		await expect(page.getByRole('heading', { name: "Today's lesson" })).toHaveCount(0);
 	});
 
-	test('speaking step after the lesson: Practice speaking opens /speak, Review sits beside it', async ({ page }) => {
+	test('speaking step after the lesson: Practice speaking opens speaking practice on the lesson, Review sits beside it', async ({ page }) => {
 		await open(page, seed(LESSON_DONE));
 		const plan = page.getByTestId('today-plan');
 		await expect(plan).toHaveAttribute('data-step', 'speaking');
 		await expect(plan.getByTestId('plan-cta')).toHaveText('Practice speaking');
 		await expect(plan.getByTestId('plan-step-lesson')).toHaveAttribute('data-done', 'true');
 		await expect(plan.getByTestId('plan-review')).toHaveAttribute('href', '/vocabulary');
-		await plan.getByTestId('plan-cta').click();
-		await expect(page).toHaveURL(/\/speak$/);
+		await expect(plan.getByTestId('plan-cta')).toHaveAttribute('href', '/lesson/a1_story?speak=single');
 	});
 
 	test('vocabulary step: Review N words opens /vocabulary', async ({ page }) => {

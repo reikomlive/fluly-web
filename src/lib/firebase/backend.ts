@@ -166,6 +166,10 @@ export interface Backend {
 	runStreakAction<T>(uid: string, plan: (stateDoc: Record<string, unknown> | null, userDoc: Record<string, unknown> | null) => ActionPlan<T> | null): Promise<T | null>;
 	/** AuthIncrementLessonsCompleted: `users/{uid}` merge {lessonsCompleted, todayLessonsCompleted, lastLessonDate: Timestamp}. */
 	setLessonCounters(uid: string, c: { lessonsCompleted: number; todayLessonsCompleted: number; lastLessonDate: Date }): Promise<void>;
+	/** AuthBloc._onAuthIncrementSpeakingPracticesCompleted: `users/{uid}` merge of todaySpeakingPracticesCompleted and lastSpeakingPracticeDate. */
+	setSpeakingCounters(uid: string, c: { todaySpeakingPracticesCompleted: number; lastSpeakingPracticeDate: Date }): Promise<void>;
+	/** ContentSpeakingPracticeService.saveAttempt: add to `users/{uid}/contentSpeakingAttempts` (placeholders resolved). Never rejects, like Flutter. */
+	addContentSpeakingAttempt(uid: string, data: Record<string, unknown>): Promise<void>;
 	/** `_logActivitySession`: users/{uid}/activity_log/{dateId} merge {date: now, totalMinutes += minutes, totalXP += xp, lastActive: server time, lessonsInteracted: arrayUnion([lessonId])}. */
 	logActivitySession(uid: string, dateId: string, a: { minutes: number; xp: number; lessonId: string }): Promise<void>;
 	/** PlacementItemBankService.loadApprovedBank: `placementItemBanks/{code}/items` where reviewStatus == approvedHuman (Timestamps as {seconds, nanoseconds}). */

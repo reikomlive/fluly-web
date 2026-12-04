@@ -19,7 +19,7 @@
 		// First interaction or Play loads the reader. Signed-in returners (hint) and lessons with a saved position also load it on idle.
 		loadReaderOnDemand(
 			() => void import('./LessonReader.svelte').then((m) => (Reader = m.default)),
-			readSignedInHint() || hasResumeFor(view.id) ? 1500 : null
+			new URLSearchParams(location.search).has('speak') ? 0 : readSignedInHint() || hasResumeFor(view.id) ? 1500 : null
 		)
 	);
 	const origin = PUBLIC_SITE_ORIGIN || 'https://fluly.io';

@@ -42,6 +42,16 @@ const docs = {
 	},
 	// Audio that is not a podcast: no practice button.
 	'lessons/fs_not_pod': { ...PODCAST, title: STR('Plain Audio'), userId: STR('someone') },
+	// Lesson speaking practice: a text lesson with enough lines for the five tasks.
+	'lessons/fs_speak': {
+		title: STR('Speak Lesson'), language: STR('en'), type: STR('text'), userId: STR('someone'), isPublic: { booleanValue: true },
+		content: STR('The scientists announced a remarkable discovery in Madrid. The research team studied the ancient material for several years. Their results could change how communities protect local history.'),
+		sentences: arr([
+			STR('The scientists announced a remarkable discovery in Madrid.'),
+			STR('The research team studied the ancient material for several years.'),
+			STR('Their results could change how communities protect local history.')
+		])
+	},
 	'lessons/fs_lesson': {
 		title: STR('Firestore Lesson'), language: STR('en'), type: STR('text'), userId: STR('someone'),
 		content: STR('Served by Firestore. Second sentence here.'),

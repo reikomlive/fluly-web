@@ -219,6 +219,8 @@ export interface FakeState {
 	interestWrites: Array<{ uid: string; languageKey: string; writes: Array<{ docId: string; topic: string; increments: Record<string, number> }> }>;
 	/** Playlist writes in the order they were made (the document is updated in seed.playlistDocs too). */
 	playlistWrites: Array<{ op: 'replaceOrder' | 'remove' | 'rename' | 'delete' | 'add' | 'create'; uid: string; playlistId: string; lessonIds?: string[]; lessonId?: string; name?: string }>;
+	speakingCounterWrites: Array<{ uid: string; todaySpeakingPracticesCompleted: number; lastSpeakingPracticeDate: string }>;
+	speakingAttempts: Array<{ uid: string; data: Record<string, unknown> }>;
 	lessonCounterWrites: Array<{ uid: string; lessonsCompleted: number; todayLessonsCompleted: number; lastLessonDate: string }>;
 	activityLog: Array<{ uid: string; dateId: string; minutes: number; xp: number; lessonId: string }>;
 	/** What the streak transactions stored (Firestore paths relative to users/{uid}). */
@@ -406,6 +408,8 @@ export function createFakeBackend(): Backend {
 		interestWrites: [],
 		playlistWrites: [],
 		lessonCounterWrites: [],
+		speakingCounterWrites: [],
+		speakingAttempts: [],
 		activityLog: [],
 		streak: Object.fromEntries(Object.entries(seed.streakDocs ?? {}).map(([uid, d]) => [uid, { state: structuredClone(d), days: {}, events: {}, transactions: 0, skipped: 0 }])),
 		vocabPages: [],
@@ -642,6 +646,17 @@ export function createFakeBackend(): Backend {
 				const doc = { ...(u.profile?.doc as Record<string, unknown> | undefined), lessonsCompleted: c.lessonsCompleted, todayLessonsCompleted: c.todayLessonsCompleted, lastLessonDate: { seconds: Math.floor(c.lastLessonDate.getTime() / 1000), nanoseconds: 0 } };
 				u.profile = { ...DEFAULT_PROFILE, ...(u.profile ?? {}), doc };
 			}
+		},
+		async setSpeakingCounters(uid, c) {
+			state.speakingCounterWrites.push({ uid, todaySpeakingPracticesCompleted: c.todaySpeakingPracticesCompleted, lastSpeakingPracticeDate: c.lastSpeakingPracticeDate.toISOString() });
+			const u = users[uid];
+			if (u) {
+				const doc = { ...(u.profile?.doc as Record<string, unknown> | undefined), todaySpeakingPracticesCompleted: c.todaySpeakingPracticesCompleted, lastSpeakingPracticeDate: { seconds: Math.floor(c.lastSpeakingPracticeDate.getTime() / 1000), nanoseconds: 0 } };
+				u.profile = { ...DEFAULT_PROFILE, ...(u.profile ?? {}), doc };
+			}
+		},
+		async addContentSpeakingAttempt(uid, data) {
+			state.speakingAttempts.push({ uid, data: structuredClone(data) });
 		},
 		async logActivitySession(uid, dateId, a) {
 			state.activityLog.push({ uid, dateId, minutes: a.minutes, xp: a.xp, lessonId: a.lessonId });

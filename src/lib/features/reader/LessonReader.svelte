@@ -54,6 +54,24 @@
 		PodcastPractice ??= (await import('./PodcastPractice.svelte')).default;
 		practiceOpen = true;
 	}
+	// Lesson speaking practice (ContentSpeakingPracticeScreen): the dialog loads on first use; `?speak=1` (the Today plan: `?speak=single`) opens it on arrival.
+	let SpeakingPractice = $state<typeof import('../speaking/SpeakingPractice.svelte').default | null>(null);
+	let speakingOpen = $state(false);
+	let speakingSingle = $state(false);
+	async function openSpeaking(single = false) {
+		pb.pause();
+		SpeakingPractice ??= (await import('../speaking/SpeakingPractice.svelte')).default;
+		speakingSingle = single;
+		speakingOpen = true;
+	}
+	onMount(() => {
+		const url = new URL(location.href);
+		const speak = url.searchParams.get('speak');
+		if (speak === null) return;
+		url.searchParams.delete('speak');
+		history.replaceState(history.state, '', url);
+		void openSpeaking(speak === 'single');
+	});
 	// First-time guide (TutorialBloc): coach marks over the reader, only while the shared Flutter flags say the flow is active.
 	let Coach = $state<typeof import('./ReaderTutorial.svelte').default | null>(null);
 	let announce = $state('');
@@ -528,6 +546,7 @@
 
 <!-- Reading mode keeps the account at the top right of the page, opposite the way back; it scrolls away with the title. -->
 <div class="account">
+	<Button variant="quiet" onclick={() => openSpeaking()} data-testid="speaking-open">{t('AI practice')}</Button>
 	{#if practiceChecks.length > 0}
 		<Button variant="quiet" onclick={openPractice} data-testid="podcast-practice-open">{t(practiceLabel(practiceChecks[0]))}</Button>
 	{/if}
@@ -547,6 +566,7 @@
 		<div><dt>{t('XP earned')}</dt><dd data-testid="finish-xp">{reader.xpTotal}</dd></div>
 		{#if session.status === 'signed-in' && reader.streakNow !== null}<div><dt>{t('Streak')}</dt><dd data-testid="finish-streak">{reader.streakNow}</dd></div>{/if}
 	</dl>
+	{#if reader.completed}<Button onclick={() => openSpeaking()} data-testid="finish-speak">{t('Speak about this lesson')}</Button>{/if}
 	<Button variant="primary" onclick={finish} data-testid="finish-btn">{reader.explored ? t('Finish Lesson') : t('Finish Anyway')}</Button>
 </section>
 
@@ -574,6 +594,9 @@
 {/if}
 {#if Coach && textEl}
 	<Coach {textEl} lang={view.lang} modeEl={() => document.querySelector<HTMLElement>('[data-tutorial="mode"]')} ondone={() => (Coach = null)} />
+{/if}
+{#if SpeakingPractice && speakingOpen}
+	<SpeakingPractice {view} vocabulary={reader.vocabulary.values()} single={speakingSingle} onclose={() => (speakingOpen = false)} />
 {/if}
 {#if PodcastPractice && practiceOpen}
 	<PodcastPractice {view} checks={practiceChecks} onclose={() => (practiceOpen = false)} />

@@ -16,6 +16,10 @@
 		wide = false
 	}: { title: string; onclose?: () => void; blocking?: boolean; children: Snippet; testid?: string; sheet?: boolean; dismissible?: boolean; wide?: boolean } = $props();
 	let dialog: HTMLDialogElement;
+	/** Closes the dialog the way Escape does: the browser gives focus back to what opened it, then `onclose` runs. */
+	export function close(): void {
+		dialog.close();
+	}
 	onMount(() => dialog.showModal());
 
 	// A tap on the backdrop: the dialog itself is the target, and the point is outside its box (its padding is inside). Both

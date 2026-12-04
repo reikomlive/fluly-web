@@ -665,6 +665,24 @@ export function createRealBackend(): Backend {
 			);
 		},
 
+		async setSpeakingCounters(uid, c) {
+			const [db, f] = await Promise.all([getDb(), import('firebase/firestore')]);
+			await f.setDoc(
+				f.doc(db, 'users', uid),
+				{ todaySpeakingPracticesCompleted: c.todaySpeakingPracticesCompleted, lastSpeakingPracticeDate: f.Timestamp.fromDate(c.lastSpeakingPracticeDate) },
+				{ merge: true }
+			);
+		},
+
+		async addContentSpeakingAttempt(uid, data) {
+			try {
+				const [db, f] = await Promise.all([getDb(), import('firebase/firestore')]);
+				await f.addDoc(f.collection(db, 'users', uid, 'contentSpeakingAttempts'), materialize(f, data));
+			} catch {
+				// "Content speaking attempt persistence failed" is only logged in Flutter
+			}
+		},
+
 		async logActivitySession(uid, dateId, a) {
 			const [db, f] = await Promise.all([getDb(), import('firebase/firestore')]);
 			await f.setDoc(

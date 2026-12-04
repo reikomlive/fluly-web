@@ -11,7 +11,10 @@ interface Rec {
 }
 type Ctor = new () => Rec;
 
-export const speechSupported = (): boolean => typeof window !== 'undefined' && import.meta.env.MODE !== 'e2e' && !!((window as unknown as { SpeechRecognition?: Ctor }).SpeechRecognition ?? (window as unknown as { webkitSpeechRecognition?: Ctor }).webkitSpeechRecognition);
+/** Whether the browser has a recognizer at all (a test build included: a spec stubs `SpeechRecognition`). */
+export const recognitionAvailable = (): boolean => typeof window !== 'undefined' && !!((window as unknown as { SpeechRecognition?: Ctor }).SpeechRecognition ?? (window as unknown as { webkitSpeechRecognition?: Ctor }).webkitSpeechRecognition);
+
+export const speechSupported = (): boolean => import.meta.env.MODE !== 'e2e' && recognitionAvailable();
 
 export class Listener {
 	private rec: Rec | null = null;

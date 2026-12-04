@@ -3,6 +3,19 @@
 const t = (s: string): string => s;
 
 export const DYNAMIC_KEYS: readonly string[] = [
+	// SpeakingPractice (task and feedback texts come from $lib/domain/speaking)
+	t('Retell what happened'), t('Give your opinion'), t('Role-play the situation'), t('Repeat a key line'), t('Shadow the speaker'),
+	t('Explain the main events or ideas in your own words.'), t('Explain the main events or ideas. Try to use: {words}.'),
+	t('What did you find interesting, surprising, useful, or questionable about “{title}”? Explain why.'),
+	t('Imagine a friend asks you about “{title}”. Respond naturally, explain the situation, and ask them one related question.'),
+	t('Listen, then repeat the line clearly at your own pace.'), t('Listen again, then match the speaker’s rhythm, linking, and emphasis.'),
+	t('Gentle'), t('Moderate'), t('Strict'), t('Every mistake'),
+	t('Transcript estimate'), t('AI transcript estimate'), t('Transcript match'),
+	t('No speech was recognized. Try once more in a quieter place.'),
+	t('Good start. Try again and include one highlighted lesson phrase.'), t('Good speaking practice. You connected your answer to the lesson vocabulary.'),
+	t('The speech recognizer matched the model phrase closely.'), t('Most of the model phrase appeared in the transcript.'), t('Some words matched. Try the phrase once more.'),
+	t('The transcript differs from the model phrase. Try a shorter group.'), t('The speech recognizer did not catch much of the model phrase. Try again or check your microphone.'),
+	t('Listen once more and copy one short sound group at a time.'), t('Compare your recognized words with the model line and repeat the missing or changed groups.'),
 	// PodcastPractice (the button and dialog title come from practiceLabel)
 	t('Listen and understand'), t('Vocabulary'),
 	// SettingsView
