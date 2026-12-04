@@ -82,7 +82,7 @@ Flutter paths are under `packages/shared_ui/lib` unless written in full.
    "Complete your profile" card, links to `/people`; header group_add icon.
 7. Public profile content (done, 5459026). `screens/people/profile_details_screen.dart`: location, About Me, Languages (native + learns with
    level), References, Online/New badges, Lessons stat.
-8. Activity heartbeat (S). `services/logger/activity_heartbeat.dart`: `users/{uid}` lastActiveAt/tzOffsetMinutes/appLocale and
+8. Activity heartbeat (done, b0dbcf4). `services/logger/activity_heartbeat.dart`: `users/{uid}` lastActiveAt/tzOffsetMinutes/appLocale and
    `users/{uid}/activeDays/{date}` opens; feeds retention and reminder timing.
 9. Email login (S). Terms & Privacy agreement line, Reset Password dialog with its own email field, "SIGN UP" offer when no account.
 
