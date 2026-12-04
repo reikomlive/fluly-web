@@ -1,18 +1,21 @@
 <script lang="ts">
 	// Choose a profile picture and save it (see photo-upload.ts). `avatar`: the big picture with a camera button, as in Edit profile.
 	// `button`: a preview and a "Choose a photo" button, as in the profile suggestion sheet. Errors are shown here and never leave the component.
-	import { changeProfilePhoto, PhotoError } from './photo-upload';
+	import { changeProfilePhoto, PhotoError, uploadProfileImage } from './photo-upload';
 	import { i18n } from '$lib/state/i18n.svelte';
 	import { session } from '$lib/state/session.svelte';
 	import Avatar from '$lib/ui/Avatar.svelte';
 	import Button from '$lib/ui/Button.svelte';
 
-	let { variant = 'avatar', onsaved, busy = $bindable(false) }: { variant?: 'avatar' | 'button'; onsaved?: (url: string) => void; busy?: boolean } = $props();
+	// `standalone`: only upload the picture and hand its URL to `onsaved`, without changing the account's own photo (the tutor profile's picture);
+	// `shown` is the picture to preview then.
+	let { variant = 'avatar', onsaved, busy = $bindable(false), standalone = false, shown = null, onfail }: { variant?: 'avatar' | 'button'; onsaved?: (url: string) => void; busy?: boolean; standalone?: boolean; shown?: string | null; onfail?: (e: unknown) => void } = $props();
 	const t = i18n.t;
 	let input: HTMLInputElement;
 	let message = $state('');
 	let error = $state('');
 	const photo = $derived.by(() => {
+		if (standalone) return shown;
 		const d = (session.profile?.doc ?? {}) as Record<string, unknown>;
 		return typeof d.photoUrl === 'string' && d.photoUrl ? d.photoUrl : (session.user?.photoUrl ?? null);
 	});
@@ -36,14 +39,15 @@
 		error = '';
 		message = t('Uploading photo...');
 		try {
-			const url = await changeProfilePhoto(file, uid);
+			const url = standalone ? await uploadProfileImage(file) : await changeProfilePhoto(file, uid);
 			// the person may have switched account while the picture travelled
-			if (session.user?.uid === uid) session.mergeProfileDoc({ photoUrl: url });
+			if (!standalone && session.user?.uid === uid) session.mergeProfileDoc({ photoUrl: url });
 			message = t('Photo updated.');
 			onsaved?.(url);
 		} catch (e) {
 			message = '';
 			error = describe(e);
+			onfail?.(e);
 		} finally {
 			busy = false;
 		}

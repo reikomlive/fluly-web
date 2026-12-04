@@ -24,6 +24,9 @@ export const DYNAMIC_KEYS: readonly string[] = [
 	// Smart Lesson Finder mood chips (domain/smart-recommender.ts MOODS), also read by the scoring in English
 	t('Challenge me'), t('Something fun'), t('Short & quick'), t('I feel motivated'), t('Easy mode today'), t('Real-world topic'),
 	t('Video'), t('Reading'),
+	// Tutor profile: the days and specialties come from tables in domain/tutors.ts
+	t('Monday'), t('Tuesday'), t('Wednesday'), t('Thursday'), t('Friday'), t('Saturday'), t('Sunday'),
+	t('IELTS'), t('Business'), t('Conversation'), t('Grammar'), t('Kids'), t('Exam Prep'),
 	// Library, Home and Playlist section titles
 	t('Guided courses'), t('Podcasts and audio'), t('Stories'), t('Native videos'), t('More lessons'), t('Community lessons'),
 	// The Home's Immersion row and the course rows (domain/facets.ts), whose titles come from a table

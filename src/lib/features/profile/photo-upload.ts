@@ -73,13 +73,18 @@ export async function uploadPhotoBytes(blob: Blob, ext: string, contentType: str
 	}
 }
 
-/** The whole path for a picked file: rules, shrink, upload, then photoUrl on the profile document and the Auth user. Returns the new URL. Throws PhotoError. */
-export async function changeProfilePhoto(file: File, uid: string, o: UploadOptions = {}): Promise<string> {
+/** Check, shrink and upload a picked file; returns the public URL without touching the profile. Throws PhotoError. */
+export async function uploadProfileImage(file: File, o: UploadOptions = {}): Promise<string> {
 	const check = checkPhoto(file);
 	if (!check.ok) throw new PhotoError(check.reason, check.size);
 	const { blob, ext } = await preparePhoto(file, check.ext);
 	const type = ext === check.ext ? check.contentType : blob.type || check.contentType;
-	const url = await uploadPhotoBytes(blob, ext, type, o);
+	return uploadPhotoBytes(blob, ext, type, o);
+}
+
+/** The whole path for a picked file: rules, shrink, upload, then photoUrl on the profile document and the Auth user. Returns the new URL. Throws PhotoError. */
+export async function changeProfilePhoto(file: File, uid: string, o: UploadOptions = {}): Promise<string> {
+	const url = await uploadProfileImage(file, o);
 	const { getBackend } = await import('$lib/firebase/backend');
 	const backend = await getBackend();
 	try {
