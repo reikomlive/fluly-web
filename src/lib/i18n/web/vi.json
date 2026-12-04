@@ -825,5 +825,10 @@
  "Listen once more and copy one short sound group at a time.": "Hãy nghe thêm một lần và lặp lại từng nhóm âm ngắn một.",
  "Compare your recognized words with the model line and repeat the missing or changed groups.": "Hãy so sánh các từ được nhận dạng với câu mẫu và lặp lại các nhóm bị thiếu hoặc thay đổi.",
  "No internet connection": "Không có kết nối internet",
- "Back online": "Đã trực tuyến trở lại"
+ "Back online": "Đã trực tuyến trở lại",
+ "Popular suggestions": "Gợi ý phổ biến",
+ "{language} suggestions": "Gợi ý {language}",
+ "Practice posts are unavailable right now.": "Hiện không có bài đăng luyện tập.",
+ "Listen to this learner’s recording.": "Hãy nghe bản ghi âm của người học này.",
+ "Shared a practice post.": "Đã chia sẻ một bài đăng luyện tập."
 }

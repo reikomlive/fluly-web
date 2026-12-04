@@ -829,5 +829,10 @@
  "Listen once more and copy one short sound group at a time.": "Making muli at kopyahin ang isang maikling grupo ng tunog sa bawat pagkakataon.",
  "Compare your recognized words with the model line and repeat the missing or changed groups.": "Ihambing ang mga nakilalang salita sa modelong linya at ulitin ang mga kulang o nagbagong grupo.",
  "No internet connection": "Walang koneksyon sa internet",
- "Back online": "Online na ulit"
+ "Back online": "Online na ulit",
+ "Popular suggestions": "Mga sikat na mungkahi",
+ "{language} suggestions": "Mga mungkahi sa {language}",
+ "Practice posts are unavailable right now.": "Hindi available ang mga post sa pagsasanay ngayon.",
+ "Listen to this learner’s recording.": "Pakinggan ang recording ng mag-aaral na ito.",
+ "Shared a practice post.": "Nagbahagi ng post sa pagsasanay."
 }

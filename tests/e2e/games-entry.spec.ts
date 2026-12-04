@@ -13,6 +13,8 @@ const base = (extra: Record<string, unknown> = {}, uid: string | null = 'u1') =>
 	rooms: [room('r1', 1), room('r2', 2), room('r3', 3)],
 	...extra
 });
+/** The feed's items in order, ignoring the sections' own testids on rooms. */
+const feed = (page: Page) => page.locator('[data-testid="rm-list"] > li').evaluateAll((els) => els.map((e) => (['games', 'practice', 'people'].find((k) => e.querySelector(`[data-testid="${k}-row"]`)) ?? 'room')));
 const raw = (page: Page, p: string) => page.evaluate((x) => (window as any).__flulyFake.gameRaw(x), p);
 
 test.describe('/speak games entry', () => {
@@ -20,8 +22,8 @@ test.describe('/speak games entry', () => {
 		await seedFake(page, base());
 		await page.goto('/speak');
 		await expect(page.getByTestId('games-row')).toBeVisible();
-		const kinds = await page.locator('[data-testid="rm-list"] > li').evaluateAll((els) => els.map((e) => (e.querySelector('[data-testid="games-row"]') ? 'games' : 'room')));
-		expect(kinds).toEqual(['room', 'room', 'games', 'room']);
+		const kinds = await feed(page);
+		expect(kinds).toEqual(['room', 'room', 'games', 'room', 'practice', 'people']); // the Help Others and People rows follow the last room
 		await expect(page.getByTestId('ge-duel')).toContainText('Word Duel');
 		await expect(page.getByTestId('ge-squash')).toHaveAttribute('href', '/games/lingua-squash');
 		await expect(page.getByTestId('ge-all')).toHaveAttribute('href', '/game-hub');
@@ -30,8 +32,8 @@ test.describe('/speak games entry', () => {
 		await seedFake(page, base({ rooms: [room('r1', 1)] }));
 		await page.goto('/speak');
 		await expect(page.getByTestId('games-row')).toBeVisible();
-		const kinds = await page.locator('[data-testid="rm-list"] > li').evaluateAll((els) => els.map((e) => (e.querySelector('[data-testid="games-row"]') ? 'games' : 'room')));
-		expect(kinds).toEqual(['room', 'games']);
+		const kinds = await feed(page);
+		expect(kinds).toEqual(['room', 'games', 'practice', 'people']);
 	});
 	test('guests do not get the games row', async ({ page }) => {
 		await seedFake(page, base({}, null));

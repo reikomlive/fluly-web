@@ -825,5 +825,10 @@
  "Listen once more and copy one short sound group at a time.": "再听一遍，每次跟读一小组发音。",
  "Compare your recognized words with the model line and repeat the missing or changed groups.": "把识别出的词与示范句比较，并重复缺少或改变的部分。",
  "No internet connection": "没有网络连接",
- "Back online": "已恢复网络连接"
+ "Back online": "已恢复网络连接",
+ "Popular suggestions": "热门推荐",
+ "{language} suggestions": "{language}推荐",
+ "Practice posts are unavailable right now.": "暂时无法使用练习帖子。",
+ "Listen to this learner’s recording.": "听听这位学习者的录音。",
+ "Shared a practice post.": "分享了一条练习帖子。"
 }

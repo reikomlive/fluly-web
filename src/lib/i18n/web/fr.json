@@ -825,5 +825,10 @@
  "Listen once more and copy one short sound group at a time.": "Écoutez encore une fois et copiez un petit groupe de sons à la fois.",
  "Compare your recognized words with the model line and repeat the missing or changed groups.": "Comparez les mots reconnus avec la phrase modèle et répétez les groupes manquants ou modifiés.",
  "No internet connection": "Pas de connexion internet",
- "Back online": "De nouveau en ligne"
+ "Back online": "De nouveau en ligne",
+ "Popular suggestions": "Suggestions populaires",
+ "{language} suggestions": "Suggestions en {language}",
+ "Practice posts are unavailable right now.": "Les publications de pratique ne sont pas disponibles pour le moment.",
+ "Listen to this learner’s recording.": "Écoutez l’enregistrement de cet apprenant.",
+ "Shared a practice post.": "A partagé une publication de pratique."
 }

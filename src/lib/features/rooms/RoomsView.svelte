@@ -26,12 +26,31 @@
 	let error = $state('');
 	let form = $state({ title: '', description: '', language: '', level: 'Any', maxMembers: 5, password: '' });
 
-	// The "Must-Play Games" row and the challenge sheet load only for signed-in people.
-	let Games = $state.raw<Component | null>(null);
+	// Signed-in people get three sections between the rooms (live_explore_tab.dart): "Must-Play Games" after item 2, "Help Others" after item 5 and
+	// "People" after item 8. Each is fetched on its own; with fewer rooms than a position, they follow the last room in that order.
+	const SECTIONS = [
+		{ id: 'games', at: 2, load: () => import('../games/GamesEntry.svelte') },
+		{ id: 'practice', at: 5, load: () => import('./PracticePreview.svelte') },
+		{ id: 'people', at: 8, load: () => import('./PeoplePreview.svelte') }
+	] as const;
+	let loadedSections = $state.raw<Record<string, Component>>({});
 	$effect(() => {
-		if (session.status === 'signed-in' && !Games) void import('../games/GamesEntry.svelte').then((m) => (Games = m.default));
+		if (session.status !== 'signed-in') return;
+		for (const s of SECTIONS) if (!loadedSections[s.id]) void s.load().then((m) => (loadedSections = { ...loadedSections, [s.id]: m.default as Component }));
 	});
-	const gamesRow = $derived(session.status === 'signed-in' ? Games : null);
+	const inserts = $derived(session.status === 'signed-in' ? SECTIONS.flatMap((s) => (loadedSections[s.id] ? [{ id: s.id, at: s.at, C: loadedSections[s.id] }] : [])) : []);
+	// The "{Language} suggestions" header above the feed ("Popular suggestions" for guests).
+	const suggestions = $derived.by(() => {
+		const code = session.status === 'signed-in' ? session.profile?.currentLanguage : '';
+		if (!code) return t('Popular suggestions');
+		let name = code;
+		try {
+			name = new Intl.DisplayNames(['en'], { type: 'language' }).of(code) ?? code;
+		} catch {
+			// an unknown code is shown as it is
+		}
+		return t('{language} suggestions', { language: name });
+	});
 
 	const shown = $derived(visibleRooms(rooms, { query, level, paid, blocked: blockedIds(session.profile?.doc) }));
 
@@ -113,6 +132,7 @@
 		<select bind:value={level} aria-label={t('Language Level')} data-testid="rm-level">{#each LEVELS as l (l)}<option value={l}>{l === 'Any' ? t('Any level') : l}</option>{/each}</select>
 		<select bind:value={paid} aria-label={t('Access')} data-testid="rm-paid"><option value="">{t('Free and password rooms')}</option><option value="Free">{t('Free')}</option><option value="Paid">{t('Password')}</option></select>
 	</div>
+	<p class="suggest" data-testid="rm-suggestions"><span aria-hidden="true">✨</span> {suggestions}</p>
 	{#if !loaded}
 		<p class="muted" role="status">{t('Loading...')}</p>
 	{:else if failed}
@@ -129,12 +149,11 @@
 						<span class:full={Math.max(r.memberCount, r.members.length) >= r.maxMembers}>{Math.max(r.memberCount, r.members.length)} / {r.maxMembers}{#if r.isPaid} · {t('Password')}{/if}</span>
 					</a>
 				</li>
-				{#if i === 1 && gamesRow}{@const G = gamesRow}<li class="games-li"><G /></li>{/if}
+				{#each inserts as ins (ins.id)}{#if Math.min(ins.at, shown.length) === i + 1}{@const C = ins.C}<li class="section-li"><C /></li>{/if}{/each}
 			{/each}
-			{#if shown.length < 2 && gamesRow}{@const G = gamesRow}<li class="games-li"><G /></li>{/if}
 		</ul>
 	{/if}
-	{#if loaded && (failed || shown.length === 0) && gamesRow}{@const G = gamesRow}<div class="games-li"><G /></div>{/if}
+	{#if loaded && (failed || shown.length === 0)}{#each inserts as ins (ins.id)}{@const C = ins.C}<div class="section-li"><C /></div>{/each}{/if}
 </section>
 
 {#if create}
@@ -156,6 +175,7 @@
 <style>
 	.rooms {
 		display: grid;
+		grid-template-columns: minmax(0, 1fr);
 		gap: var(--space-3);
 		max-inline-size: 44rem;
 		margin-inline: auto;
@@ -201,8 +221,17 @@
 	.muted {
 		color: var(--c-muted);
 	}
+	.suggest {
+		font-size: 0.9375rem;
+		font-weight: 900;
+	}
+	.section-li {
+		display: grid;
+		min-inline-size: 0;
+	}
 	.list {
 		display: grid;
+		grid-template-columns: minmax(0, 1fr);
 		gap: var(--space-2);
 		margin: 0;
 		padding: 0;
