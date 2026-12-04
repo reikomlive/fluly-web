@@ -478,7 +478,7 @@ Flutter splits zh/ja/th/lo/km/my and any CJK/Thai text into single characters, s
 ### 8.1 Budgets for the first public lesson page (`/lesson/:id`, guest, cold cache)
 | Metric | Budget | Measured by |
 |---|---|---|
-| Initial JS, compressed (everything before first interaction) | **≤ 60 KB** gzip | Lighthouse "JS transferred" + `vite build` report, enforced in CI |
+| Initial JS, compressed (everything before first interaction) | **≤ 60 KB** gzip; the scripts enforce 58 KB (raised from 55 KB on 2026-12-04: 55.0 was reached, almost all of it Svelte/SvelteKit runtime plus the route list, and builds of the same code vary by about 30 bytes) | Lighthouse "JS transferred" + `vite build` report, enforced in CI |
 | Lazy chunks | playback ≤ 15 KB, word card ≤ 20 KB, Firebase Auth ≤ 60 KB, Firestore ≤ 180 KB (raised from 110 KB: the full SDK measures 173.6 KB gzip) | build report |
 | CSS | ≤ 15 KB gzip, inlined critical | build report |
 | HTML | ≤ 60 KB gzip for 95% of lessons | build report |

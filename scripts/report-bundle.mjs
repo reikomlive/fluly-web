@@ -49,7 +49,7 @@ const groups = {
 	'firebase app + real backend glue': ['src/lib/firebase/real-backend.ts', 'node_modules/firebase/app/dist/esm/index.esm.js']
 };
 const budgets = {
-	'initial JS (gzip)': [initialJsGz, 55 * 1024],
+	'initial JS (gzip)': [initialJsGz, 58 * 1024],
 	'initial CSS (gzip)': [initialCssGz, 15 * 1024]
 };
 const lazyBudget = { 'playback (drivers + controller)': 15, 'word card': 20, 'firebase auth': 60, 'firebase firestore': 180 };

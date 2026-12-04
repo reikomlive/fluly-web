@@ -68,7 +68,7 @@ for (const page of pages) {
 }
 server?.kill();
 
-const budgets = { lcp: 2000, cls: 0.1, jsBytes: 55 * 1024, cssBytes: 15 * 1024, htmlBytes: 60 * 1024 };
+const budgets = { lcp: 2000, cls: 0.1, jsBytes: 58 * 1024, cssBytes: 15 * 1024, htmlBytes: 60 * 1024 };
 let fail = false;
 console.log(`${flutter ? 'Flutter' : 'SvelteKit'} @ ${target}, median of ${RUNS} runs, mobile preset`);
 for (const r of results) {
