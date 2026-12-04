@@ -80,7 +80,7 @@ Flutter paths are under `packages/shared_ui/lib` unless written in full.
    (`screens/discover/library_search_delegate.dart:110-170`).
 6. Inbox recommended partners (done, bcc0801). `screens/inbox/widgets/inbox_recommended_partners_section.dart`: top 5 by recommendation score,
    "Complete your profile" card, links to `/people`; header group_add icon.
-7. Public profile content (S-M). `screens/people/profile_details_screen.dart`: location, About Me, Languages (native + learns with
+7. Public profile content (done, 5459026). `screens/people/profile_details_screen.dart`: location, About Me, Languages (native + learns with
    level), References, Online/New badges, Lessons stat.
 8. Activity heartbeat (S). `services/logger/activity_heartbeat.dart`: `users/{uid}` lastActiveAt/tzOffsetMinutes/appLocale and
    `users/{uid}/activeDays/{date}` opens; feeds retention and reminder timing.
