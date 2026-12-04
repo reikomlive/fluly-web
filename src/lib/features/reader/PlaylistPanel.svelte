@@ -1,44 +1,59 @@
 <script lang="ts">
-	// The playlist beside a lesson, as on YouTube: its title, how many lessons, "3 / 12", an "Up next" link and one row per lesson with the current
-	// one highlighted and scrolled into view. On wide screens a fixed column at the inline end (the reader stays centered, see styles/reader.css);
-	// on narrow screens it sits below the lesson. Loaded only when the lesson has a playlist or belongs to a series.
+	// The playlist of a lesson, as on YouTube: its title, how many lessons, "3 / 12", an "Up next" link and one row per lesson with the current
+	// one highlighted and scrolled into view. Two variants of the same list: `side` is a fixed column at the inline end on wide screens (the reader
+	// stays centered, see styles/reader.css); `sheet` is a dialog (a bottom sheet on phones) opened from the reader's Playlist button below 1100px,
+	// closed again when a row is chosen. Loaded only when the lesson has a playlist or belongs to a series.
 	import { cardImage } from '$lib/domain/card';
 	import { i18n } from '$lib/state/i18n.svelte';
+	import Modal from '$lib/ui/Modal.svelte';
 	import type { ListContext } from './list-context';
 
-	let { ctx, lessonId }: { ctx: ListContext; lessonId: string } = $props();
+	let { ctx, lessonId, variant = 'side', onclose, onchoose }: { ctx: ListContext; lessonId: string; variant?: 'side' | 'sheet'; onclose?: () => void; onchoose?: () => void } = $props();
 	const t = i18n.t;
-	let list: HTMLOListElement;
+	let list = $state<HTMLOListElement>();
+	let modal = $state<Modal>();
 	const index = $derived(ctx.items.findIndex((c) => c.id === lessonId));
 	const next = $derived(index >= 0 ? (ctx.items[index + 1] ?? null) : null);
 	const heading = $derived(ctx.titleIsKey ? t(ctx.title) : ctx.title);
 	const countText = $derived(ctx.kind === 'series' ? t('{count} Videos', { count: ctx.items.length }) : `${ctx.items.length} ${t('Lessons')}`);
 
-	// The list scrolls inside itself (not the page) so that the current item is in view, in the middle when it can be.
+	// The list scrolls inside itself (not the page) so that the current item is in view, in the middle when it can be. A dialog is laid out
+	// only once it is open, so the sheet measures a frame later.
+	function center(): void {
+		const row = list?.querySelector<HTMLElement>('[aria-current="page"]');
+		if (!list || !row) return;
+		list.scrollTop = Math.max(0, row.offsetTop - (list.clientHeight - row.offsetHeight) / 2);
+	}
 	$effect(() => {
 		void index;
-		const row = list?.querySelector<HTMLElement>('[aria-current="page"]');
-		if (!row) return;
-		list.scrollTop = Math.max(0, row.offsetTop - (list.clientHeight - row.offsetHeight) / 2);
+		void list;
+		if (variant === 'sheet') requestAnimationFrame(center);
+		else center();
 	});
+	// A row opens its lesson by client navigation (the link does that); the sheet closes with it and hands focus back to its button.
+	function chosen(): void {
+		if (variant !== 'sheet') return;
+		onchoose?.();
+		modal?.close();
+	}
 </script>
 
-<aside class="side" aria-labelledby="playlist-h" data-testid="playlist-panel">
-	<header>
-		<h2 id="playlist-h" data-testid="playlist-title">{heading}</h2>
-		<p class="meta">
-			<span data-testid="playlist-count">{countText}</span>
-			{#if index >= 0}<span data-testid="playlist-position">{t('{current} / {total}', { current: index + 1, total: ctx.items.length })}</span>{/if}
-		</p>
-		{#if next}
-			<a class="next" href={ctx.hrefOf(next.id)} data-testid="playlist-next"><span class="label">{t('Up next')}</span><span class="name">{next.title}</span></a>
-		{/if}
-	</header>
+{#snippet meta()}
+	<p class="meta">
+		<span data-testid="playlist-count">{countText}</span>
+		{#if index >= 0}<span data-testid="playlist-position">{t('{current} / {total}', { current: index + 1, total: ctx.items.length })}</span>{/if}
+	</p>
+	{#if next}
+		<a class="next" href={ctx.hrefOf(next.id)} onclick={chosen} data-testid="playlist-next"><span class="label">{t('Up next')}</span><span class="name">{next.title}</span></a>
+	{/if}
+{/snippet}
+
+{#snippet rows()}
 	<ol bind:this={list}>
 		{#each ctx.items as c, i (c.id)}
 			{@const image = cardImage(c)}
 			<li>
-				<a href={ctx.hrefOf(c.id)} aria-current={c.id === lessonId ? 'page' : undefined} data-testid="series-episode">
+				<a href={ctx.hrefOf(c.id)} onclick={chosen} aria-current={c.id === lessonId ? 'page' : undefined} data-testid="series-episode">
 					<span class="num" aria-hidden="true">{i + 1}</span>
 					<span class="pic" aria-hidden="true">{#if image}<img src={image} alt="" loading="lazy" decoding="async" width="80" height="45" />{/if}</span>
 					<span class="name">{c.title}</span>
@@ -46,7 +61,24 @@
 			</li>
 		{/each}
 	</ol>
-</aside>
+{/snippet}
+
+{#if variant === 'sheet'}
+	<Modal bind:this={modal} title={heading} {onclose} sheet dismissible wide testid="playlist-sheet">
+		<div class="sheet" id="playlist-sheet" data-testid="playlist-panel">
+			<div class="head">{@render meta()}</div>
+			{@render rows()}
+		</div>
+	</Modal>
+{:else}
+	<aside class="side" id="playlist-side" aria-labelledby="playlist-h" data-testid="playlist-panel">
+		<header>
+			<h2 id="playlist-h" data-testid="playlist-title">{heading}</h2>
+			{@render meta()}
+		</header>
+		{@render rows()}
+	</aside>
+{/if}
 
 <style>
 	.side {
@@ -152,20 +184,19 @@
 		min-inline-size: 0;
 		overflow-wrap: anywhere;
 	}
-	/* Narrow screens: the playlist follows the lesson, in the same column. */
-	@media (max-width: 1099.98px) {
-		.side {
-			position: static;
-			max-inline-size: var(--measure);
-			margin: 0 auto calc(var(--lesson-bar-h, 4.5rem) + 1rem);
-			border: 1px solid var(--c-border);
-			border-radius: var(--radius-md, 0.75rem);
-			inline-size: calc(100% - 2 * var(--space-4));
-		}
-		ol {
-			flex: none;
-			max-block-size: 26rem;
-			padding-block-end: 0;
-		}
+	/* The sheet: the same rows in a dialog, the list scrolling inside it. */
+	.sheet {
+		display: flex;
+		flex-direction: column;
+		min-block-size: 0;
+	}
+	.head {
+		padding-block-end: var(--space-3);
+		border-block-end: 1px solid var(--c-border);
+	}
+	.sheet ol {
+		flex: none;
+		max-block-size: min(26rem, 55dvh);
+		padding: 0;
 	}
 </style>

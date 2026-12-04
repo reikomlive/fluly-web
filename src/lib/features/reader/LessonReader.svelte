@@ -1,3 +1,8 @@
+<script lang="ts" module>
+	// Set when a row of the playlist sheet was chosen: the next lesson page (a new reader) gives focus back to the Playlist button.
+	let refocusToggle = false;
+</script>
+
 <script lang="ts">
 	// Client-side enhancement of the server-rendered lesson text: playback, word taps, highlights,
 	// keyboard navigation, sign-in. Everything heavy is a dynamic import.
@@ -324,15 +329,45 @@
 	// A separate chunk, fetched only when there is something to list. `data-reader-list` tells the CSS to keep the reader centered clear of the column.
 	let Panel = $state<typeof import('./PlaylistPanel.svelte').default | null>(null);
 	let listCtx = $state.raw<import('./list-context').ListContext | null>(null);
+	// From 1100px the list is a column beside the reader that the Playlist button hides or shows (remembered); below it the button opens it as a sheet.
+	let wide = $state(false);
+	let listShown = $state(true);
+	let sheetOpen = $state(false);
+	const LIST_KEY = 'fluly.web.readerPlaylist';
+	function toggleList(): void {
+		if (wide) {
+			listShown = !listShown;
+			try {
+				localStorage.setItem(LIST_KEY, listShown ? 'shown' : 'hidden');
+			} catch {
+				/* private mode: the choice lasts for this page */
+			}
+		} else sheetOpen = !sheetOpen;
+	}
+	// A row chosen in the sheet navigates; the router then resets focus to the page, so the Playlist button of the new lesson takes it back.
 	$effect(() => {
-		if (!listCtx || fullscreen) return;
+		if (!listCtx || !refocusToggle) return;
+		refocusToggle = false;
+		setTimeout(() => document.querySelector<HTMLElement>('[data-testid="playlist-toggle"]')?.focus(), 50);
+	});
+	$effect(() => {
+		if (!listCtx || fullscreen || !wide || !listShown) return;
 		const root = document.documentElement;
 		root.setAttribute('data-reader-list', '');
 		return () => root.removeAttribute('data-reader-list');
 	});
 	onMount(() => {
+		const mq = matchMedia('(min-width: 1100px)');
+		wide = mq.matches;
+		const onwide = (e: MediaQueryListEvent) => (wide = e.matches);
+		mq.addEventListener('change', onwide);
+		try {
+			listShown = localStorage.getItem(LIST_KEY) !== 'hidden';
+		} catch {
+			/* default: shown */
+		}
 		const ref = parseListRef(page.url.searchParams);
-		if (!ref && !hasVideoFrame) return;
+		if (!ref && !hasVideoFrame) return () => mq.removeEventListener('change', onwide);
 		void import('./list-context')
 			.then((m) => m.resolveListContext({ lessonId: view.id, lang: view.lang, ref, isVideo: hasVideoFrame, fallbackTitle: (k) => (k === 'series' ? t('Series Playlist') : t('Playlist')) }))
 			.then(async (ctx) => {
@@ -341,6 +376,7 @@
 				listCtx = ctx;
 			})
 			.catch(() => undefined);
+		return () => mq.removeEventListener('change', onwide);
 	});
 	function toggleFullscreen(): void {
 		fullscreen = !fullscreen;
@@ -742,6 +778,11 @@
 	<Button variant="quiet" onclick={() => (listening = !listening)} aria-pressed={listening} aria-label={t('Listening mode')} data-testid="listening-toggle">
 		<svg class="line" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8.5a6 6 0 0 1 12 0c0 3-2 4-3 6-.7 1.5-1 3.5-3.5 3.5a2.5 2.5 0 0 1-2.5-2.5" /><path d="M9 8.5a3 3 0 0 1 6 0" />{#if !listening}<path d="M3 3l18 18" />{/if}</svg>
 	</Button>
+	{#if listCtx && !fullscreen}
+		<Button variant="quiet" onclick={toggleList} aria-label={t('Playlist')} aria-expanded={wide ? listShown : sheetOpen} aria-controls={wide ? 'playlist-side' : 'playlist-sheet'} data-testid="playlist-toggle">
+			<svg class="line" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h13M3 12h9M3 18h7M15 13v7l6-3.5z" /></svg>
+		</Button>
+	{/if}
 	<Button variant="quiet" onclick={openTools} aria-label={t('Reader tools')} aria-haspopup="dialog" data-testid="tools-open">
 		<svg class="line" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10" /><circle cx="16" cy="7" r="2" /><circle cx="8" cy="17" r="2" /></svg>
 	</Button>
@@ -795,7 +836,11 @@
 	<ReaderTools onclose={() => (toolsOpen = false)} onspeaking={() => openSpeaking()} onappearance={openAppearance} oncloze={view.chunks.length > 0 ? startCloze : undefined} {captions} oncaptions={canCaption ? setCaptions : undefined} autoMark={reader.autoMarkMode} onautomark={(m) => void reader.setAutoMarkMode(m)} />
 {/if}
 {#if Panel && listCtx && !fullscreen}
-	<Panel ctx={listCtx} lessonId={view.id} />
+	{#if wide}
+		{#if listShown}<Panel ctx={listCtx} lessonId={view.id} />{/if}
+	{:else if sheetOpen}
+		<Panel ctx={listCtx} lessonId={view.id} variant="sheet" onchoose={() => (refocusToggle = true)} onclose={() => (sheetOpen = false)} />
+	{/if}
 {/if}
 {#if Cloze && cloze}
 	<Cloze bind:this={clozeEl} session={cloze} lang={view.lang} dir={view.dir} signedIn={session.status === 'signed-in'} onplay={playCloze} onnext={clozeNext} onclose={exitCloze} />

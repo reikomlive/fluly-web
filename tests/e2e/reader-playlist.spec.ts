@@ -196,15 +196,15 @@ test.describe('layout', () => {
 		expect(reader.width).toBeGreaterThan(480);
 	});
 
-	test('below 1100px the playlist follows the lesson instead, and nothing scrolls sideways at 360px', async ({ page }) => {
+	test('below 1100px there is no list after the lesson, and nothing scrolls sideways at 360px', async ({ page }) => {
 		for (const width of [1099, 800, 360]) {
 			await page.setViewportSize({ width, height: 800 });
-			await open(page);
-			const reader = await box(page, article);
-			const side = (await panel(page).boundingBox())!;
-			expect(side.y).toBeGreaterThanOrEqual(reader.y + reader.height - 1);
-			expect(side.width).toBeLessThanOrEqual(width);
-			expect(await panel(page).evaluate((el) => getComputedStyle(el).position)).toBe('static');
+			await mockCatalog(page, AUDIO);
+			await page.goto(lessonUrl);
+			await ready(page);
+			await expect(page.getByTestId('playlist-toggle')).toBeVisible();
+			await page.waitForTimeout(200);
+			await expect(panel(page)).toHaveCount(0);
 			expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
 		}
 	});
@@ -238,8 +238,18 @@ test.describe('layout', () => {
 			test(`${scheme} ${width}px: the panel is a labelled landmark, the current item is marked, no axe violations`, async ({ page }) => {
 				await page.emulateMedia({ colorScheme: scheme });
 				await page.setViewportSize({ width, height: 800 });
-				await open(page);
-				await expect(page.getByRole('complementary', { name: 'Podcasts and audio' })).toBeVisible();
+				if (width < 1100) {
+					await mockCatalog(page, AUDIO);
+					await page.goto(lessonUrl);
+					await ready(page);
+					await page.getByTestId('playlist-toggle').click();
+					await expect(panel(page)).toBeVisible();
+					await settle(page);
+					await expect(page.getByRole('dialog', { name: 'Podcasts and audio' })).toBeVisible();
+				} else {
+					await open(page);
+					await expect(page.getByRole('complementary', { name: 'Podcasts and audio' })).toBeVisible();
+				}
 				await expect(page.locator('[aria-current="page"]')).toHaveCount(1);
 				// keyboard: the rows are links in the tab order
 				const row = page.getByTestId('series-episode').nth(1);
@@ -262,5 +272,101 @@ test.describe('layout', () => {
 		const current = page.locator('[aria-current="page"]');
 		await expect(current).toBeInViewport();
 		await expect(page.getByTestId('series-episode').first()).not.toBeInViewport();
+	});
+});
+
+test.describe('the Playlist button', () => {
+	const toggle = (page: Page) => page.getByTestId('playlist-toggle');
+	const listUrl = '/lesson/fx_audio_en?list=audio&listlang=en';
+
+	test('appears for a series video and for ?list=, not for a lone lesson, at any width', async ({ page }) => {
+		for (const width of [390, 800, 1440]) {
+			await page.setViewportSize({ width, height: 800 });
+			await mockCatalog(page, EPISODES);
+			await page.goto('/lesson/fs_video');
+			await ready(page);
+			await expect(toggle(page)).toBeVisible();
+			await expect(toggle(page)).toHaveAccessibleName('Playlist');
+			await mockCatalog(page, AUDIO);
+			await page.goto(listUrl);
+			await ready(page);
+			await expect(toggle(page)).toBeVisible();
+			await page.goto('/lesson/fx_audio_en');
+			await ready(page);
+			await page.waitForTimeout(300);
+			await expect(toggle(page)).toHaveCount(0);
+		}
+	});
+
+	test('390px: it opens the sheet, a row navigates and closes it, focus returns to the button', async ({ page }) => {
+		await page.setViewportSize({ width: 390, height: 800 });
+		await mockCatalog(page, AUDIO);
+		await page.goto(listUrl);
+		await ready(page);
+		await expect(toggle(page)).toHaveAttribute('aria-expanded', 'false');
+		await toggle(page).click();
+		const sheet = page.getByTestId('playlist-sheet');
+		await expect(sheet).toBeVisible();
+		await expect(toggle(page)).toHaveAttribute('aria-expanded', 'true');
+		await expect(sheet.getByRole('heading', { name: 'Podcasts and audio' })).toBeVisible();
+		await expect(page.getByTestId('playlist-count')).toHaveText('2 Lessons');
+		await expect(page.getByTestId('playlist-position')).toHaveText('1 / 2');
+		await expect(page.getByTestId('playlist-next')).toContainText('Second Audio');
+		await expect(page.getByTestId('series-episode').first()).toHaveAttribute('aria-current', 'page');
+		await page.evaluate(() => ((window as any).__noReload = 'same-document'));
+		await page.getByTestId('series-episode').nth(1).click();
+		await expect(page).toHaveURL(/\/lesson\/fx_audio_2\?list=audio&listlang=en$/);
+		await expect(sheet).toHaveCount(0);
+		expect(await page.evaluate(() => (window as any).__noReload)).toBe('same-document');
+		await expect(toggle(page)).toBeFocused();
+		await expect(toggle(page)).toHaveAttribute('aria-expanded', 'false');
+		// Escape closes it too, with focus on the button
+		await toggle(page).click();
+		await expect(sheet).toBeVisible();
+		await expect(page.getByTestId('playlist-position')).toHaveText('2 / 2');
+		await page.keyboard.press('Escape');
+		await expect(sheet).toHaveCount(0);
+		await expect(toggle(page)).toBeFocused();
+	});
+
+	test('1440px: it hides and shows the panel, the reader stays centered, the choice is remembered', async ({ page }) => {
+		await page.setViewportSize({ width: 1440, height: 900 });
+		await mockCatalog(page, AUDIO);
+		await page.goto(listUrl);
+		await ready(page);
+		await expect(panel(page)).toBeVisible();
+		await expect(toggle(page)).toHaveAttribute('aria-expanded', 'true');
+		const viewportCenter = await page.evaluate(() => document.documentElement.clientWidth / 2);
+		await toggle(page).click();
+		await expect(panel(page)).toHaveCount(0);
+		await expect(toggle(page)).toHaveAttribute('aria-expanded', 'false');
+		await settle(page);
+		expect(Math.abs(center(await box(page, 'article.lesson')) - viewportCenter)).toBeLessThanOrEqual(3);
+		await page.reload();
+		await ready(page);
+		await expect(toggle(page)).toBeVisible();
+		await expect(panel(page)).toHaveCount(0);
+		await toggle(page).click();
+		await expect(panel(page)).toBeVisible();
+		await settle(page);
+		expect(Math.abs(center(await box(page, 'article.lesson')) - viewportCenter)).toBeLessThanOrEqual(3);
+		const b = await box(page, '[data-testid="playlist-toggle"]');
+		expect(b.x + b.width).toBeLessThanOrEqual((await panel(page).boundingBox())!.x + 1);
+	});
+
+	test('right to left: the sheet opens and a row closes it', async ({ page }) => {
+		await page.addInitScript(() => localStorage.setItem('flutter.languageCode', '"ar"'));
+		await page.setViewportSize({ width: 360, height: 800 });
+		await mockCatalog(page, AUDIO);
+		await page.goto(listUrl);
+		await ready(page);
+		await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+		await toggle(page).click();
+		await expect(page.getByTestId('playlist-sheet')).toBeVisible();
+		await settle(page);
+		expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+		await page.getByTestId('series-episode').nth(1).click();
+		await expect(page.getByTestId('playlist-sheet')).toHaveCount(0);
+		await expect(toggle(page)).toBeFocused();
 	});
 });
