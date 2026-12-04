@@ -1,5 +1,6 @@
 import { browser, building } from '$app/environment';
 import { error } from '@sveltejs/kit';
+import { parseTatoebaId } from '$lib/domain/tatoeba-id';
 import type { LessonView } from '$lib/domain/lesson-view';
 import type { RemoteLesson } from '$lib/features/reader/public-lesson';
 
@@ -21,5 +22,7 @@ export const load = async ({ params, fetch }): Promise<LessonPageData> => {
 		if (building) error(404, 'This lesson was not found.');
 		return { id, lesson: null, remote: null };
 	}
+	// A Tatoeba playlist episode is cut from the static sentence file of the person's language pair, never read from Firestore.
+	if (parseTatoebaId(id)) return { id, lesson: null, remote: import('$lib/features/reader/tatoeba-lesson').then((m) => m.loadTatoebaLesson(id)) };
 	return { id, lesson: null, remote: import('$lib/features/reader/public-lesson').then((m) => m.loadRemoteLesson(id)) };
 };

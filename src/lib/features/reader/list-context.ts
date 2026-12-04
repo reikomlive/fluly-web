@@ -3,6 +3,7 @@
 import type { LessonCard, Section } from '$lib/domain/card';
 import { lessonHref, listKey, resolvePlaylistTarget, type ListRef } from '$lib/domain/playlist';
 import { episodesOf } from '$lib/domain/series';
+import { parseTatoebaId } from '$lib/domain/tatoeba-id';
 import { session } from '$lib/state/session.svelte';
 import { loadPool, loadSeriesEpisodes } from '../home/catalog-client';
 import { loadOwnPlaylist, loadSectionCards } from '../playlist/playlist-source';
@@ -21,7 +22,8 @@ let last: { key: string; value: Promise<ListContext | null> } | null = null;
 
 export function resolveListContext(args: { lessonId: string; lang: string; ref: ListRef | null; isVideo: boolean; seriesId?: string | null; fallbackTitle: (kind: 'playlist' | 'series') => string }): Promise<ListContext | null> {
 	const { lessonId, lang, ref, isVideo } = args;
-	if (!ref && !isVideo) return Promise.resolve(null);
+	// A Tatoeba episode is a text lesson but always part of its playlist (Flutter hands the playlist over when it opens one).
+	if (!ref && !isVideo && !parseTatoebaId(lessonId)) return Promise.resolve(null);
 	// A series is the same list for each of its episodes; a playlist is one list for every lesson in it.
 	const key = ref ? `list|${listKey(ref)}|${lang}` : `series|${lang}`;
 	if (last && last.key === key && ref) return last.value;
@@ -33,6 +35,12 @@ export function resolveListContext(args: { lessonId: string; lang: string; ref: 
 async function loadSeries(lang: string, lessonId: string, ownSeriesId: string | null | undefined, fallbackTitle: string): Promise<ListContext | null> {
 	// The series file has every episode; the "For you" pool is only a sample of the catalog, so it is the fallback (a lesson that has no
 	// series id of its own, or a series with no file).
+	// A Tatoeba playlist: its episodes are cut from the person's pair file (not in the catalog's series files).
+	if (ownSeriesId && /^tatoeba_/.test(ownSeriesId) && parseTatoebaId(lessonId)) {
+		const items = await (await import('./tatoeba-lesson')).loadTatoebaSeries(ownSeriesId, lang);
+		const card = items.find((c) => c.id === lessonId);
+		return items.length >= 2 && card ? seriesContext(items, card, fallbackTitle) : null;
+	}
 	if (ownSeriesId && !ownSeriesId.startsWith('ai_generated_')) {
 		const items = await loadSeriesEpisodes(lang, ownSeriesId);
 		if (items.length >= 2 && items.some((c) => c.id === lessonId)) return seriesContext(items, items.find((c) => c.id === lessonId)!, fallbackTitle);

@@ -10,6 +10,7 @@
 	import { replaceState } from '$app/navigation';
 	import { page } from '$app/state';
 	import { parseListRef } from '$lib/domain/playlist';
+	import { parseTatoebaId } from '$lib/domain/tatoeba-id';
 	import type { LessonView } from '$lib/domain/lesson-view';
 	import { generateCleanId } from '$lib/domain/language';
 	import { i18n } from '$lib/state/i18n.svelte';
@@ -367,7 +368,7 @@
 			/* default: expanded */
 		}
 		const ref = parseListRef(page.url.searchParams);
-		if (!ref && !hasVideoFrame) return () => mq.removeEventListener('change', onwide);
+		if (!ref && !hasVideoFrame && !parseTatoebaId(view.id)) return () => mq.removeEventListener('change', onwide);
 		void import('./list-context')
 			.then((m) => m.resolveListContext({ lessonId: view.id, lang: view.lang, ref, isVideo: hasVideoFrame, seriesId: view.seriesId, fallbackTitle: (k) => (k === 'series' ? t('Series Playlist') : t('Playlist')) }))
 			.then(async (ctx) => {

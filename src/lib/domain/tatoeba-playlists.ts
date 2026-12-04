@@ -10,7 +10,8 @@ import { languageFlag } from './flags';
 import type { Lesson } from './lesson';
 import { toTatoebaCode, type PairRow } from './tatoeba';
 
-export type TatoebaBand = 'beginner' | 'intermediate' | 'advanced';
+import { type TatoebaBand } from './tatoeba-id';
+export { isTatoebaCard, parseTatoebaId, type TatoebaBand } from './tatoeba-id';
 export const BANDS: readonly TatoebaBand[] = ['beginner', 'intermediate', 'advanced'];
 
 /** TatoebaDifficultyThresholds. */
@@ -112,12 +113,6 @@ const label = (band: TatoebaBand): string => band[0].toUpperCase() + band.slice(
 const EN_DASH = String.fromCharCode(0x2013);
 export const TATOEBA_CREATED_AT = '2024-01-01T00:00:00.000Z';
 export const tatoebaSeriesId = (target: string, band: TatoebaBand): string => `tatoeba_${target}_${band}`;
-/** `tatoeba_<lang>_<band>_part<N>` to its parts, or null for any other id. */
-export function parseTatoebaId(id: string): { target: string; band: TatoebaBand; part: number } | null {
-	const m = /^tatoeba_([a-z0-9-]+)_(beginner|intermediate|advanced)_part(\d+)$/.exec(id);
-	return m ? { target: m[1], band: m[2] as TatoebaBand, part: Number(m[3]) } : null;
-}
-
 export interface TatoebaPlaylist {
 	band: TatoebaBand;
 	/** The episodes of the playlist; the first is the card. */
@@ -179,6 +174,3 @@ export function buildPlaylists(file: Partial<PlaylistFile>, native: string, targ
 	}
 	return out;
 }
-
-/** A card of a Tatoeba playlist episode (what GuidedCoursesSection builds a TextLessonCard for: `lesson.source == 'tatoeba'`). */
-export const isTatoebaCard = (c: { id: string; genre: string }): boolean => c.genre === 'sentence_practice' && parseTatoebaId(c.id) !== null;
