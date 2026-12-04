@@ -2,6 +2,7 @@
 	// Port of PodcastPracticeButton's dialog: one check at a time, answers locked until its clip has played to the end.
 	// The clip plays on its own audio element (Flutter's own just_audio player), apart from the episode.
 	import { onDestroy } from 'svelte';
+	import { offlineSrc } from '../downloads/offline-src';
 	import type { LessonView } from '$lib/domain/lesson-view';
 	import { getLangCode } from '$lib/domain/language';
 	import { clipRange, evidenceFor, fallbackDurationSeconds, practiceLabel, type PodcastCheck } from '$lib/domain/podcast-study';
@@ -86,7 +87,9 @@
 			loadingClip = false;
 			a.play().catch(fail);
 		}, { once: true });
-		a.src = view.mediaUrl ?? '';
+		void offlineSrc(view.id, view.mediaUrl ?? '').then((src) => {
+			if (mine === run) a.src = src;
+		});
 	}
 
 	function answer(option: string): void {

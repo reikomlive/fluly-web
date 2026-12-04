@@ -4,6 +4,7 @@ import type { LessonView } from '../../domain/lesson-view';
 import { extractYouTubeVideoId } from '../../domain/youtube';
 import { youtubeIdForLesson } from '../../domain/media';
 import { sentenceAt } from '../../domain/transcript';
+import { offlineSrc } from '../downloads/offline-src';
 import type { MediaDriver } from './drivers';
 import type { Tts } from './tts';
 
@@ -132,8 +133,11 @@ export class PlaybackController {
 			const drivers = await import('./drivers');
 			if (yt && container) this.driver = await drivers.createYouTubeDriver(yt, container, () => this.hooks.onYouTubeEnded?.());
 			else if (yt) throw new Error('no container');
-			else
-				this.driver = drivers.createElementDriver(url, this.view.mediaKind === 'video' ? 'video' : 'audio', container);
+			else {
+				// A downloaded episode plays from the stored file, also without a connection (features/downloads).
+				const src = this.view.mediaKind === 'audio' ? await offlineSrc(this.view.id, url) : url;
+				this.driver = drivers.createElementDriver(src, this.view.mediaKind === 'video' ? 'video' : 'audio', container);
+			}
 			await this.driver.ready;
 			this.driver.setRate(this.rate);
 			this.startLoop();
