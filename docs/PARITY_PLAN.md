@@ -69,7 +69,7 @@ Flutter paths are under `packages/shared_ui/lib` unless written in full.
    `speaking-feedback`, keep the local fallback). Writes `users/{uid}/contentSpeakingAttempts`, `todaySpeakingPracticesCompleted` and
    `lastSpeakingPracticeDate`, mastery `spokenProduction`, streak `pronunciationPractice`. Entry points: reader tools "AI practice",
    completion "Speak about this lesson", Today plan speaking step (today it goes to `/speak`, so the step can never complete on the web).
-2. Podcast practice (M). `screens/podcast/podcast_practice_button.dart` + `packages/learning_core/lib/src/podcast/podcast_study_builder.dart`:
+2. Podcast practice (done, 87fe940). `screens/podcast/podcast_practice_button.dart` + `packages/learning_core/lib/src/podcast/podcast_study_builder.dart`:
    approved comprehension checks, else practice checks, else 3 transcript cloze checks; clip playback gates the answers; mastery
    `firstAttemptOnly`. Button in the reader header for podcasts.
 3. Push alerts and daily reminder (in progress): Settings switches, "Stay on track" prompt on Home, SW push, remove-push on sign out.
