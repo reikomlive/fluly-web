@@ -49,15 +49,17 @@ test.describe('desktop media workspace', () => {
 		await expect(page.getByTestId('playlist-panel')).toHaveCount(0);
 	});
 
-	test('a narrow window puts the episodes below the lesson, not beside it', async ({ page }) => {
+	test('a narrow window has no episode list in the page: the Playlist button opens it as a sheet', async ({ page }) => {
 		await page.setViewportSize({ width: 800, height: 800 });
 		await page.route('**/catalog/cards/en/pool.json', (r) => r.fulfill({ json: pool }));
 		await page.goto('/lesson/fs_video');
 		await ready(page);
-		const side = page.getByTestId('playlist-panel');
-		await expect(side).toBeVisible();
-		const lesson = (await page.locator('article.lesson').boundingBox())!;
-		expect((await side.boundingBox())!.y).toBeGreaterThanOrEqual(lesson.y + lesson.height - 1);
+		const button = page.getByTestId('playlist-toggle');
+		await expect(button).toBeVisible();
+		await expect(page.getByTestId('playlist-panel')).toHaveCount(0);
+		await button.click();
+		await expect(page.getByTestId('playlist-panel')).toBeVisible();
+		await expect(page.getByTestId('playlist-sheet')).toBeVisible();
 	});
 
 	test('text lessons keep the normal layout', async ({ page }) => {
