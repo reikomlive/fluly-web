@@ -408,6 +408,16 @@ export interface Backend {
 	reportContent(r: { reporterId: string; contentId: string; contentType: string; reason: string; description: string }): Promise<void>;
 	/** ReportRoomEvent: `reports` add {roomId, reporterId, reason, description, timestamp (server), status: 'pending'}, as RoomBloc writes it. Rejects on a refusal. */
 	reportRoom(r: { roomId: string; reporterId: string; reason: string; description: string }): Promise<void>;
+	/** SpeakService.getTutors: `tutors` (at most 100), each {id, data}. */
+	getTutors(): Promise<VocabularyDocRaw[]>;
+	/** SpeakService.createTutorProfile: `tutors/{id}` set with merge (the rules allow only the owner, id == uid). Rejects on a refusal. */
+	saveTutor(id: string, data: Record<string, unknown>): Promise<void>;
+	/** SpeakService.deleteTutorProfile: `tutors/{id}` delete (owner only). Rejects on a refusal. */
+	deleteTutor(id: string): Promise<void>;
+	/** SpeakService.reportTutor: `reports` add {targetId, type: 'tutor_profile', reporterId, reason, timestamp (server), status: 'pending'}. Rejects on a refusal. */
+	reportTutor(r: { targetId: string; reporterId: string; reason: string }): Promise<void>;
+	/** SpeakService.toggleFavorite: `users/{me}` favoriteTutors arrayUnion or arrayRemove of the tutor id. Rejects on a refusal. */
+	setFavoriteTutor(me: string, tutorId: string, on: boolean): Promise<void>;
 	/** saveLessonToLibrary: false (nothing written) when the person already has a copy by the same original author and title. */
 	saveLessonToLibrary(lesson: Record<string, unknown>, uid: string, opts?: { favorite?: boolean }): Promise<boolean>;
 	/** Options menu: `lessons/{id}` update of one or more of {isFavorite, isPublic} (LessonUpdateRequested). Rejects when the rules refuse it (only the owner may). */

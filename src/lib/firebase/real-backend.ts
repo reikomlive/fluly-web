@@ -1650,6 +1650,27 @@ export function createRealBackend(): Backend {
 			const [db, f] = await Promise.all([getDb(), import('firebase/firestore')]);
 			await f.addDoc(f.collection(db, 'reports'), { roomId: r.roomId, reporterId: r.reporterId, reason: r.reason, description: r.description, timestamp: f.serverTimestamp(), status: 'pending' });
 		},
+		async getTutors() {
+			const [db, f] = await Promise.all([getDb(), import('firebase/firestore')]);
+			const snap = await f.getDocs(f.query(f.collection(db, 'tutors'), f.limit(100)));
+			return snap.docs.map((d) => ({ id: d.id, data: plainDoc(d.data()) }));
+		},
+		async saveTutor(id, data) {
+			const [db, f] = await Promise.all([getDb(), import('firebase/firestore')]);
+			await f.setDoc(f.doc(db, 'tutors', id), data, { merge: true });
+		},
+		async deleteTutor(id) {
+			const [db, f] = await Promise.all([getDb(), import('firebase/firestore')]);
+			await f.deleteDoc(f.doc(db, 'tutors', id));
+		},
+		async reportTutor(r) {
+			const [db, f] = await Promise.all([getDb(), import('firebase/firestore')]);
+			await f.addDoc(f.collection(db, 'reports'), { targetId: r.targetId, type: 'tutor_profile', reporterId: r.reporterId, reason: r.reason, timestamp: f.serverTimestamp(), status: 'pending' });
+		},
+		async setFavoriteTutor(me, tutorId, on) {
+			const [db, f] = await Promise.all([getDb(), import('firebase/firestore')]);
+			await f.updateDoc(f.doc(db, 'users', me), { favoriteTutors: on ? f.arrayUnion(tutorId) : f.arrayRemove(tutorId) });
+		},
 		async reportContent(r) {
 			try {
 				const [db, f] = await Promise.all([getDb(), import('firebase/firestore')]);

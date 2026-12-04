@@ -115,6 +115,10 @@ export interface FakeSeed {
 	/** rooms (each {id, data}); roomWritesFail makes room writes reject with permission-denied. */
 	rooms?: Array<{ id: string; data: Record<string, unknown> }>;
 	roomWritesFail?: boolean;
+	/** tutors (each {id, data}); tutorWritesFail makes tutor writes, reports and favorites reject with permission-denied; tutorsFail makes the list reject. */
+	tutors?: Array<{ id: string; data: Record<string, unknown> }>;
+	tutorWritesFail?: boolean;
+	tutorsFail?: boolean;
 	/** whiteboard objects by "roomId/ownerUid" */
 	boards?: Record<string, Array<{ id: string; data: Record<string, unknown> }>>;
 	/** failBank: loading the bank rejects. */
@@ -327,6 +331,11 @@ export function createFakeBackend(): Backend {
 			return op === '==' ? n(x) === n(tv) : Number(n(x)) > Number(n(tv));
 		});
 	const rooms: Array<{ id: string; data: Record<string, unknown> }> = structuredClone(seed.rooms ?? []);
+	const tutors: Array<{ id: string; data: Record<string, unknown> }> = structuredClone(seed.tutors ?? []);
+	const tutorWrite = (op: string, args: unknown) => {
+		state.roomLog.push({ op, args: structuredClone(args) });
+		if (seed.tutorWritesFail) throw Object.assign(new Error('Missing or insufficient permissions.'), { code: 'permission-denied' });
+	};
 	const roomCbs = new Set<() => void>();
 	const emitRooms = () => roomCbs.forEach((cb) => cb());
 	// whiteboards: "roomId/owner" -> objects
@@ -1261,6 +1270,34 @@ export function createFakeBackend(): Backend {
 		},
 		async reportRoom(r) {
 			state.roomLog.push({ op: 'reportRoom', args: structuredClone(r) });
+		},
+		async getTutors() {
+			if (seed.tutorsFail) throw new Error('unavailable');
+			return structuredClone(tutors);
+		},
+		async saveTutor(id, data) {
+			tutorWrite('saveTutor', { id, data });
+			const i = tutors.findIndex((x) => x.id === id);
+			if (i >= 0) tutors[i] = { id, data: { ...tutors[i].data, ...structuredClone(data) } };
+			else tutors.unshift({ id, data: structuredClone(data) });
+		},
+		async deleteTutor(id) {
+			tutorWrite('deleteTutor', { id });
+			const i = tutors.findIndex((x) => x.id === id);
+			if (i >= 0) tutors.splice(i, 1);
+		},
+		async reportTutor(r) {
+			tutorWrite('reportTutor', r);
+		},
+		async setFavoriteTutor(me, tutorId, on) {
+			tutorWrite('setFavoriteTutor', { me, tutorId, on });
+			const u = users[me];
+			if (u) {
+				const cur = new Set(((u.profile?.doc as { favoriteTutors?: string[] } | undefined)?.favoriteTutors ?? []) as string[]);
+				if (on) cur.add(tutorId);
+				else cur.delete(tutorId);
+				u.profile = { ...DEFAULT_PROFILE, ...(u.profile ?? {}), doc: { ...(u.profile?.doc as object | undefined), favoriteTutors: [...cur] } };
+			}
 		},
 		async reportContent(r) {
 			state.communityLog.push({ op: 'reportContent', args: structuredClone(r) });
