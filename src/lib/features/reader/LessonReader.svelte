@@ -1069,6 +1069,12 @@
 		gap: var(--space-2);
 		align-items: center;
 	}
+	/* Beside the fixed playlist panel the buttons sit left of it, not over its header. */
+	@media (min-width: 1100px) {
+		:global(html[data-reader-list]:not([data-reader-fs])) .account {
+			inset-inline-end: calc(var(--reader-list-w) + var(--space-3));
+		}
+	}
 	.account :global(.btn) {
 		min-block-size: 2.375rem;
 		padding-inline: 0.85rem;
