@@ -173,9 +173,12 @@ export interface AiCandidate {
 /** What web-tools accepts of a lesson (ids of 64 word characters, a title, short genre and level); a lesson that does not fit is left out. */
 export function toCandidates(cards: readonly LessonCard[]): AiCandidate[] {
 	const out: AiCandidate[] = [];
+	const seen = new Set<string>();
 	for (const c of cards) {
+		if (seen.has(c.id)) continue;
 		const title = c.title.replace(/\s+/g, ' ').trim().slice(0, 120);
 		if (!/^[\w.:~-]{1,64}$/.test(c.id) || title === '') continue;
+		seen.add(c.id);
 		out.push({ id: c.id, title, genre: c.genre.slice(0, 40), level: c.difficulty.slice(0, 16), type: c.type.slice(0, 12) });
 	}
 	return out;

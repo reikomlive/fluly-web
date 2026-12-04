@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { LessonCard } from '../../src/lib/domain/card';
 import { explainKey, explainPrefKey, parseExplanation, saveExplanation, savedExplanation, takeFreeExplanation } from '../../src/lib/domain/explain';
-import { buildRewrittenLessonDoc, MAX_REWRITE_CONTENT, parseRewrite, REWRITE_LEVELS, rewriteSource } from '../../src/lib/domain/rewrite';
+import { buildRewrittenLessonDoc, MAX_REWRITE_CONTENT, parseRewrite, REWRITE_LEVELS, rewriteIsCut, rewriteSource } from '../../src/lib/domain/rewrite';
 import { aiRecommendation, deepCandidates, parseChoice, recommendPlan, toCandidates, type ScoreInput } from '../../src/lib/domain/smart-recommender';
 import { menuEntries } from '../../src/lib/domain/lesson-actions';
 import { MemoryPrefs } from '../../src/lib/storage/prefs';
@@ -33,6 +33,9 @@ describe('AI Rewrite', () => {
 		expect(rewriteSource({ content: '', sentences: ['One.', 'Two.'] })).toBe('One. Two.');
 		expect(rewriteSource({ content: '', sentences: [] })).toBeNull();
 		expect(rewriteSource({ content: 'x'.repeat(MAX_REWRITE_CONTENT + 50) })?.length).toBe(MAX_REWRITE_CONTENT);
+		expect(rewriteIsCut({ content: 'x'.repeat(MAX_REWRITE_CONTENT + 1) })).toBe(true);
+		expect(rewriteIsCut({ content: 'x'.repeat(MAX_REWRITE_CONTENT) })).toBe(false);
+		expect(rewriteIsCut({ content: '', sentences: ['y'.repeat(MAX_REWRITE_CONTENT), 'z'] })).toBe(true);
 	});
 	it('the new lesson is a favorite AI text titled with its level, naming the original author', () => {
 		const doc = buildRewrittenLessonDoc({ title: 'Le chat', language: 'fr', genre: 'news', imageUrl: 'i.jpg', seriesId: 's', seriesTitle: 'S', seriesIndex: 2, userId: 'old' }, 'Nouveau texte.', { id: 'n1', uid: 'me', level: 'B1', originalAuthorId: 'old', now: NOW });
@@ -97,6 +100,9 @@ describe('the finder AI step', () => {
 	it('sends only lessons the server accepts', () => {
 		const out = toCandidates([c('ok1', { title: '  A  title ', genre: 'g'.repeat(50) }), c('bad id!'), c('empty', { title: '  ' }), c('x'.repeat(65))]);
 		expect(out).toEqual([{ id: 'ok1', title: 'A title', genre: 'g'.repeat(40), level: 'A1', type: 'text' }]);
+	});
+	it('sends a lesson id once', () => {
+		expect(toCandidates([c('a'), c('b'), c('a', { title: 'Again' })]).map((x) => x.id)).toEqual(['a', 'b']);
 	});
 	it('uses the AI choice only when it is one of the lessons sent', () => {
 		const sent = [{ id: 'a' }, { id: 'b' }];
