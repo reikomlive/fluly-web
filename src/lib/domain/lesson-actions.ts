@@ -3,7 +3,7 @@
 import { cardImage, type LessonCard } from './card';
 import type { LessonView } from './lesson-view';
 
-export type LessonAction = 'publish' | 'favorite' | 'playlist' | 'share' | 'delete';
+export type LessonAction = 'publish' | 'download' | 'bulk' | 'favorite' | 'playlist' | 'share' | 'delete';
 
 export interface LessonMenuEntry {
 	action: LessonAction;
@@ -22,14 +22,20 @@ export function isCreatedByMe(card: Pick<LessonCard, 'owner' | 'originalAuthorId
 }
 
 /**
- * Flutter's order: Publish/Unpublish (owner), Favorite/Unfavorite or Save & Copy, Playlist, Share, Delete (owner).
- * Guests only get Share: the other actions need an account (Flutter does nothing for them).
+ * Flutter's order: Publish/Unpublish (owner), Download and Bulk download (direct audio that may be saved, `downloads`), Favorite/Unfavorite
+ * or Save & Copy, Playlist, Share, Delete (owner). Guests get Download and Share: the other actions need an account (Flutter does nothing for them).
  */
-export function menuEntries(card: Pick<LessonCard, 'owner' | 'isFavorite' | 'isPublic'>, uid: string | null): LessonMenuEntry[] {
+export function menuEntries(card: Pick<LessonCard, 'owner' | 'isFavorite' | 'isPublic'>, uid: string | null, downloads: { label: string; bulk: boolean } | null = null): LessonMenuEntry[] {
 	const owner = isOwnLesson(card, uid);
 	const out: LessonMenuEntry[] = [];
 	if (uid) {
 		if (owner) out.push({ action: 'publish', label: card.isPublic ? 'Unpublish' : 'Publish' });
+	}
+	if (downloads) {
+		out.push({ action: 'download', label: downloads.label });
+		if (downloads.bulk) out.push({ action: 'bulk', label: 'Bulk download' });
+	}
+	if (uid) {
 		out.push({ action: 'favorite', label: owner ? (card.isFavorite ? 'Unfavorite' : 'Favorite') : 'Save & Copy' });
 		out.push({ action: 'playlist', label: 'Playlist' });
 	}

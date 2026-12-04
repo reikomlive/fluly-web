@@ -219,7 +219,7 @@ export interface FakeState {
 	/** writeInterestTopics calls (the topic documents they merged). */
 	interestWrites: Array<{ uid: string; languageKey: string; writes: Array<{ docId: string; topic: string; increments: Record<string, number> }> }>;
 	/** Playlist writes in the order they were made (the document is updated in seed.playlistDocs too). */
-	playlistWrites: Array<{ op: 'replaceOrder' | 'remove' | 'rename' | 'delete' | 'add' | 'create'; uid: string; playlistId: string; lessonIds?: string[]; lessonId?: string; name?: string }>;
+	playlistWrites: Array<{ op: 'replaceOrder' | 'remove' | 'rename' | 'delete' | 'add' | 'create' | 'downloads'; uid: string; playlistId: string; lessonIds?: string[]; lessonId?: string; name?: string; doc?: Record<string, unknown> }>;
 	speakingCounterWrites: Array<{ uid: string; todaySpeakingPracticesCompleted: number; lastSpeakingPracticeDate: string }>;
 	speakingAttempts: Array<{ uid: string; data: Record<string, unknown> }>;
 	lessonCounterWrites: Array<{ uid: string; lessonsCompleted: number; todayLessonsCompleted: number; lastLessonDate: string }>;
@@ -1291,6 +1291,35 @@ export function createFakeBackend(): Backend {
 			state.playlistWrites.push({ op: 'add', uid, playlistId, lessonId: lesson.id });
 			notifyPlaylists(uid);
 		},
+		async addLessonsToDownloadsPlaylist(uid, language, lessons) {
+			if (seed.playlistWritesFail) throw Object.assign(new Error('Missing or insufficient permissions.'), { code: 'permission-denied' });
+			const { downloadsPlaylistDoc } = await import('../domain/downloads');
+			const d = downloadsPlaylistDoc(language, lessons);
+			const docs = (seed.playlistDocs ??= {});
+			const key = `${uid}/${d.id}`;
+			const p = (docs[key] ??= { name: d.name, kind: d.kind, language, lessonIds: [] });
+			for (const id of d.lessonIds) if (!p.lessonIds.includes(id)) p.lessonIds.push(id);
+			p.thumbnailUrl = d.thumbnailUrl;
+			state.playlistWrites.push({ op: 'downloads', uid, playlistId: d.id, lessonIds: [...d.lessonIds], doc: { ...d } });
+			notifyPlaylists(uid);
+		},
+		async addLessonsToPlaylist(uid, playlistId, lessons) {
+			const p = materialisePlaylist(uid, playlistId);
+			if (seed.playlistWritesFail) throw Object.assign(new Error('Missing or insufficient permissions.'), { code: 'permission-denied' });
+			if (!p) throw Object.assign(new Error('not found'), { code: 'not-found' });
+			for (const l of lessons) if (!p.lessonIds.includes(l.id)) p.lessonIds.push(l.id);
+			p.thumbnailUrl = lessons[0]?.imageUrl ?? '';
+			state.playlistWrites.push({ op: 'add', uid, playlistId, lessonIds: lessons.map((l) => l.id) });
+			notifyPlaylists(uid);
+		},
+		async createPlaylistWithLessons(uid, name, language, lessons) {
+			if (seed.playlistWritesFail) throw Object.assign(new Error('Missing or insufficient permissions.'), { code: 'permission-denied' });
+			const id = `new_${Object.keys(seed.playlistDocs ?? {}).length + 1}`;
+			(seed.playlistDocs ??= {})[`${uid}/${id}`] = { name: name.trim(), language, lessonIds: lessons.map((l) => l.id), thumbnailUrl: lessons[0]?.imageUrl ?? '' };
+			state.playlistWrites.push({ op: 'create', uid, playlistId: id, lessonIds: lessons.map((l) => l.id), name: name.trim() });
+			notifyPlaylists(uid);
+			return id;
+		},
 		async createPlaylistWithLesson(uid, name, lesson) {
 			if (seed.playlistWritesFail) throw Object.assign(new Error('Missing or insufficient permissions.'), { code: 'permission-denied' });
 			const id = `new_${Object.keys(seed.playlistDocs ?? {}).length + 1}`;
@@ -1435,7 +1464,7 @@ export function createFakeBackend(): Backend {
 			return (hit?.docs ?? []).map((d) => ({ id: d.id, data: structuredClone(d.data) }));
 		},
 		async listPlaylists(uid, language) {
-			return (seed.playlists?.[uid] ?? []).filter((p) => p.language === language).map((p) => ({ id: p.id, name: p.name, kind: p.kind ?? null }));
+			return playlistsFor(uid, language).map((p) => ({ id: p.id, name: p.name, kind: p.kind }));
 		},
 		async sendAnalyticsBatch(id, payload) {
 			if (state.analyticsFail) return 'retry';

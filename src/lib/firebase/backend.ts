@@ -416,6 +416,12 @@ export interface Backend {
 	addLessonToPlaylist(uid: string, playlistId: string, lesson: { id: string; imageUrl: string | null }): Promise<void>;
 	/** createPlaylistWithLessons: a new `users/{uid}/playlists/{newId}` {id, name, language, createdAt, updatedAt, lessonIds: [id], thumbnailUrl}; resolves to its id. */
 	createPlaylistWithLesson(uid: string, name: string, lesson: { id: string; language: string; imageUrl: string | null }): Promise<string>;
+	/** addLessonsToDownloadsPlaylist: `users/{uid}/playlists/downloads_<language>` set (merge) {id, name: 'Downloads', language, kind: 'downloads', updatedAt: server time, lessonIds: arrayUnion(ids), thumbnailUrl: first image or ''}. Failures are swallowed by the caller (the audio stays available offline). */
+	addLessonsToDownloadsPlaylist(uid: string, language: string, lessons: Array<{ id: string; imageUrl: string | null }>): Promise<void>;
+	/** addLessonsToExistingPlaylist for several lessons: one set (merge) {updatedAt, lessonIds: arrayUnion(ids), thumbnailUrl: first image or ''}. */
+	addLessonsToPlaylist(uid: string, playlistId: string, lessons: Array<{ id: string; imageUrl: string | null }>): Promise<void>;
+	/** createPlaylistWithLessons: a new `users/{uid}/playlists/{newId}` {id, name, language, createdAt, updatedAt, lessonIds, thumbnailUrl: first image or ''}; resolves to its id. */
+	createPlaylistWithLessons(uid: string, name: string, language: string, lessons: Array<{ id: string; imageUrl: string | null }>): Promise<string>;
 	/** The import dialog's save (LessonRepository.saveOrUpdateLesson, `lessons/{doc.id}` set with merge); the rules need `userId` to be the caller. Same document as saveGeneratedLesson. */
 	saveImportedLesson(doc: Record<string, unknown>): Promise<void>;
 	/** The AI story creator's save (`saveOrUpdateLesson`): `lessons/{doc.id}` set with the whole document; the rules need `userId` to be the caller. */

@@ -1694,6 +1694,39 @@ export function createRealBackend(): Backend {
 			return ref.id;
 		},
 
+		async addLessonsToDownloadsPlaylist(uid, language, lessons) {
+			const [db, f, { downloadsPlaylistDoc }] = await Promise.all([getDb(), import('firebase/firestore'), import('../domain/downloads')]);
+			const d = downloadsPlaylistDoc(language, lessons);
+			if (d.lessonIds.length === 0) return;
+			await f.setDoc(
+				f.doc(db, 'users', uid, 'playlists', d.id),
+				{ id: d.id, name: d.name, language: d.language, kind: d.kind, updatedAt: f.serverTimestamp(), lessonIds: f.arrayUnion(...d.lessonIds), thumbnailUrl: d.thumbnailUrl },
+				{ merge: true }
+			);
+		},
+
+		async addLessonsToPlaylist(uid, playlistId, lessons) {
+			const ids = [...new Set(lessons.map((l) => l.id).filter((id) => id !== ''))];
+			if (ids.length === 0) return;
+			const [db, f] = await Promise.all([getDb(), import('firebase/firestore')]);
+			await f.setDoc(f.doc(db, 'users', uid, 'playlists', playlistId), { updatedAt: f.serverTimestamp(), lessonIds: f.arrayUnion(...ids), thumbnailUrl: lessons[0]?.imageUrl ?? '' }, { merge: true });
+		},
+
+		async createPlaylistWithLessons(uid, name, language, lessons) {
+			const [db, f] = await Promise.all([getDb(), import('firebase/firestore')]);
+			const ref = f.doc(f.collection(db, 'users', uid, 'playlists'));
+			await f.setDoc(ref, {
+				id: ref.id,
+				name: name.trim(),
+				language,
+				createdAt: f.serverTimestamp(),
+				updatedAt: f.serverTimestamp(),
+				lessonIds: [...new Set(lessons.map((l) => l.id).filter((id) => id !== ''))],
+				thumbnailUrl: lessons[0]?.imageUrl ?? ''
+			});
+			return ref.id;
+		},
+
 		async saveImportedLesson(doc) {
 			const [db, f] = await Promise.all([getDb(), import('firebase/firestore')]);
 			await f.setDoc(f.doc(db, 'lessons', String(doc.id)), doc, { merge: true });
