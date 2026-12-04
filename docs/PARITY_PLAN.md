@@ -90,13 +90,13 @@ Flutter paths are under `packages/shared_ui/lib` unless written in full.
 10. (done, 1498d9d edee26b 62ef49d 6312817) Offline audio downloads (L). Flutter Web has IndexedDB downloads (`services/audio/offline_audio_service_web.dart`): lesson menu
     download/remove with progress, bulk podcast download, download manager sheet (storage limit, auto cleanup), Downloads playlist,
     reader plays the stored blob.
-11. (done: e83574a ed73a2d d9ce264; Deep Analysis and the AI fallback b2b8192, server action `lesson-analysis` written bb68171 in the monorepo, deploy pending) Smart Lesson Finder FAB on Home (M-L). `screens/home/widgets/overlays/smart_fab/*`: moods/topics, local scoring, AI only when
+11. (done: e83574a ed73a2d d9ce264; Deep Analysis and the AI fallback b2b8192, server action `lesson-analysis` written bb68171 18a9268 in the monorepo, deploy pending) Smart Lesson Finder FAB on Home (M-L). `screens/home/widgets/overlays/smart_fab/*`: moods/topics, local scoring, AI only when
     scores are thin (server side), tips. Pronunciation nudge snackbar.
 12. (done, d700156 b62755a 6f25803 166c323 79b00e2) Recommended "See all" screen (M), series episodes sheet from Home cards (M), genre rows and Guided level tabs on Home (M/S).
 13. (done, b3c2112) Share a lesson to recent chats (S): reuse the Send to sheet from `features/inbox/SharedLessonCard.svelte`.
 14. (done, c0cc57f) Speak feed sections (M): practice preview and people preview between rooms; "{Language} suggestions" header.
 15. (done, c91ca70) Profile suggestion card (M). `widgets/contextual_profile_prompt.dart` + `services/profile/profile_prompt_policy.dart` limits.
-16. (done, b2b8192; server action `rewrite` written bb68171, deploy pending) AI Rewrite of a lesson to a level (M), server-side; 2 per day free (`rewriteUsageCount`, `lastRewriteDate`).
+16. (done, b2b8192; server action `rewrite` written bb68171 18a9268, deploy pending) AI Rewrite of a lesson to a level (M), server-side; 2 per day free (`rewriteUsageCount`, `lastRewriteDate`).
 
 ### C. Small
 17. (done, 95369e9) "My Practice" on the own profile lists only my voice notes, empty state "Record a voice note".
@@ -107,6 +107,6 @@ Flutter paths are under `packages/shared_ui/lib` unless written in full.
 22. (done, 2e43b55) Online/offline banner in the app layout.
 23. (done, 70248fa) Admin link in LearnNav for admins.
 24. (done, 3950f7f) "Download the app" button on Home for mobile browsers; `?tab=practice` deep link maps to `/speak`.
-25. (done, b2b8192; server action `explain-word` written bb68171, deploy pending) AI word explanation in the word card (low; on Flutter Web only reachable from the fullscreen card).
+25. (done, b2b8192; server action `explain-word` written bb68171 18a9268, deploy pending) AI word explanation in the word card (low; on Flutter Web only reachable from the fullscreen card).
 
 Not gaps: mobile-only reader overlays, Tatoeba playlists, review prompt, update prompts, app badge, Snapstack export.
