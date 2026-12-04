@@ -1078,5 +1078,16 @@
  "Keep reading to reinforce your knowledge.": "Ipagpatuloy ang pagbabasa para patatagin ang kaalaman mo.",
  "You've explored all the new words!": "Natingnan mo na ang lahat ng bagong salita!",
  "Great job: keep reading to master them.": "Magaling: ipagpatuloy ang pagbabasa para makabisado ang mga ito.",
- "Seen before": "Nakita na dati"
+ "Seen before": "Nakita na dati",
+ "Lesson Complete!": "Tapos na ang aralin!",
+ "Learned": "Natutunan",
+ "Day Streak": "Araw na tuloy-tuloy",
+ "XP Gained": "Nakuhang XP",
+ "Master Explorer!": "Master Explorer!",
+ "Lesson Cleared": "Natapos ang aralin",
+ "Earn More XP": "Kumita ng higit pang XP",
+ "You almost know every word in this lesson. Maximum XP awarded!": "Halos alam mo na ang bawat salita sa araling ito. Ibinigay ang pinakamataas na XP!",
+ "You've finished the lesson using Auto-Mark. To earn full exploration XP, try tapping words manually next time!": "Natapos mo ang aralin gamit ang Auto-Mark. Para makuha ang buong exploration XP, subukang i-tap nang mano-mano ang mga salita sa susunod!",
+ "Tap all unknown words and set status to 'Learning' or 'Known' to unlock max XP for this lesson.": "I-tap ang lahat ng hindi kilalang salita at itakda ang status sa 'Natututo' o 'Alam' para makuha ang pinakamataas na XP ng araling ito.",
+ "You started a {count}-day streak today!": "Nagsimula ka ngayon ng {count}-araw na streak!"
 }

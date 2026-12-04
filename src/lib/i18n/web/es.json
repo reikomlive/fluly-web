@@ -1074,5 +1074,16 @@
  "Keep reading to reinforce your knowledge.": "Sigue leyendo para reforzar lo que sabes.",
  "You've explored all the new words!": "¡Has explorado todas las palabras nuevas!",
  "Great job: keep reading to master them.": "Buen trabajo: sigue leyendo para dominarlas.",
- "Seen before": "Vista antes"
+ "Seen before": "Vista antes",
+ "Lesson Complete!": "¡Lección completada!",
+ "Learned": "Aprendidas",
+ "Day Streak": "Días de racha",
+ "XP Gained": "XP ganados",
+ "Master Explorer!": "¡Explorador experto!",
+ "Lesson Cleared": "Lección superada",
+ "Earn More XP": "Gana más XP",
+ "You almost know every word in this lesson. Maximum XP awarded!": "Casi conoces todas las palabras de esta lección. ¡XP máximos concedidos!",
+ "You've finished the lesson using Auto-Mark. To earn full exploration XP, try tapping words manually next time!": "Terminaste la lección con el marcado automático. Para ganar todo el XP de exploración, ¡prueba a tocar las palabras tú mismo la próxima vez!",
+ "Tap all unknown words and set status to 'Learning' or 'Known' to unlock max XP for this lesson.": "Toca todas las palabras desconocidas y ponles el estado 'Aprendizaje' o 'Conocida' para desbloquear el XP máximo de esta lección.",
+ "You started a {count}-day streak today!": "¡Hoy empezaste una racha de {count} días!"
 }

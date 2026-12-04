@@ -1074,5 +1074,16 @@
  "Keep reading to reinforce your knowledge.": "Endelea kusoma ili kuimarisha maarifa yako.",
  "You've explored all the new words!": "Umechunguza maneno yote mapya!",
  "Great job: keep reading to master them.": "Kazi nzuri: endelea kusoma ili kuyamudu.",
- "Seen before": "Imeonekana awali"
+ "Seen before": "Imeonekana awali",
+ "Lesson Complete!": "Somo limekamilika!",
+ "Learned": "Yaliyojifunzwa",
+ "Day Streak": "Siku mfululizo",
+ "XP Gained": "XP zilizopatikana",
+ "Master Explorer!": "Mchunguzi bingwa!",
+ "Lesson Cleared": "Somo limekamilishwa",
+ "Earn More XP": "Pata XP zaidi",
+ "You almost know every word in this lesson. Maximum XP awarded!": "Unajua karibu kila neno katika somo hili. XP ya juu zaidi imetolewa!",
+ "You've finished the lesson using Auto-Mark. To earn full exploration XP, try tapping words manually next time!": "Umemaliza somo kwa kutumia Alama otomatiki. Ili kupata XP kamili ya uchunguzi, jaribu kugusa maneno mwenyewe wakati ujao!",
+ "Tap all unknown words and set status to 'Learning' or 'Known' to unlock max XP for this lesson.": "Gusa maneno yote usiyoyajua na uweke hali 'Inajifunza' au 'Inajulikana' ili kupata XP ya juu zaidi ya somo hili.",
+ "You started a {count}-day streak today!": "Leo umeanza mfululizo wa siku {count}!"
 }

@@ -14,6 +14,7 @@
 	import Icon from '$lib/ui/Icon.svelte';
 	import { ReaderController } from './reader.svelte';
 	import SentenceTranslation from './SentenceTranslation.svelte';
+	import CompletionBlock from './CompletionBlock.svelte';
 	import VocabBanner from './VocabBanner.svelte';
 	import { WordHighlighter } from './highlights';
 	import { hitWord, rangeFor, wordTokens } from './word-hit';
@@ -660,20 +661,10 @@
 	</nav>
 </div>
 
+<CompletionBlock {reader} title={view.title} signedIn={session.status === 'signed-in'} hidden={preferences.sentenceMode && pb.activeIndex < view.chunks.length - 1} onfinish={finish} onspeak={() => openSpeaking()} />
 {#if !preferences.sentenceMode}
 	<VocabBanner unknown={reader.unknownCount} tapped={reader.tappedUnknownCount} explored={reader.explored} />
 {/if}
-
-<section class="finish" aria-labelledby="finish-h" data-testid="finish" data-complete={reader.completed}>
-	<h2 id="finish-h">{reader.completed ? t('Lesson complete') : t('Finish this lesson')}</h2>
-	<dl>
-		<div><dt>{t('Words learned')}</dt><dd data-testid="finish-words">{reader.learnedCount}</dd></div>
-		<div><dt>{t('XP earned')}</dt><dd data-testid="finish-xp">{reader.xpTotal}</dd></div>
-		{#if session.status === 'signed-in' && reader.streakNow !== null}<div><dt>{t('Streak')}</dt><dd data-testid="finish-streak">{reader.streakNow}</dd></div>{/if}
-	</dl>
-	{#if reader.completed}<Button onclick={() => openSpeaking()} data-testid="finish-speak">{t('Speak about this lesson')}</Button>{/if}
-	<Button variant="primary" onclick={finish} data-testid="finish-btn">{reader.explored ? t('Finish Lesson') : t('Finish Anyway')}</Button>
-</section>
 
 <div class="visually-hidden" role="status" aria-live="polite">{announce}</div>
 
@@ -722,36 +713,6 @@
 {/if}
 
 <style>
-	.finish {
-		display: grid;
-		gap: var(--space-3);
-		max-inline-size: 40rem;
-		margin: var(--space-6) auto calc(var(--lesson-bar-h, 4.5rem) + var(--space-4));
-		padding: var(--space-6);
-		background: linear-gradient(135deg, var(--c-surface), var(--c-surface-elevated));
-		border: 1px solid var(--c-border-strong);
-		border-radius: var(--radius-lg);
-		box-shadow: var(--c-shadow);
-	}
-	.finish h2,
-	.finish dl {
-		margin: 0;
-	}
-	.finish dl {
-		display: flex;
-		flex-wrap: wrap;
-		gap: var(--space-6);
-	}
-	.finish dt {
-		color: var(--c-muted);
-		font-size: 0.8125rem;
-	}
-	.finish dd {
-		margin: 0;
-		font-size: 1.375rem;
-		font-weight: 800;
-		color: var(--c-gold);
-	}
 	.toast {
 		position: fixed;
 		inset-inline: var(--space-4);

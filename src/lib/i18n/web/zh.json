@@ -1074,5 +1074,16 @@
  "Keep reading to reinforce your knowledge.": "继续阅读，巩固你的知识。",
  "You've explored all the new words!": "你已经浏览了所有新单词！",
  "Great job: keep reading to master them.": "做得好：继续阅读，掌握它们。",
- "Seen before": "见过"
+ "Seen before": "见过",
+ "Lesson Complete!": "课程完成！",
+ "Learned": "已学",
+ "Day Streak": "连续天数",
+ "XP Gained": "获得的 XP",
+ "Master Explorer!": "探索大师！",
+ "Lesson Cleared": "课程通关",
+ "Earn More XP": "赚取更多 XP",
+ "You almost know every word in this lesson. Maximum XP awarded!": "你几乎认识这节课的每个单词。已获得最高 XP！",
+ "You've finished the lesson using Auto-Mark. To earn full exploration XP, try tapping words manually next time!": "你使用自动标记完成了课程。要获得完整的探索 XP，下次请试着手动点按单词！",
+ "Tap all unknown words and set status to 'Learning' or 'Known' to unlock max XP for this lesson.": "点按所有生词，并将状态设为“学习中”或“已掌握”，即可解锁本课的最高 XP。",
+ "You started a {count}-day streak today!": "你今天开启了 {count} 天连胜！"
 }

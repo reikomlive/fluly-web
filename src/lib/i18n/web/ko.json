@@ -1074,5 +1074,16 @@
  "Keep reading to reinforce your knowledge.": "계속 읽으며 지식을 다져 보세요.",
  "You've explored all the new words!": "새 단어를 모두 살펴봤어요!",
  "Great job: keep reading to master them.": "잘했어요. 계속 읽으며 익혀 보세요.",
- "Seen before": "본 적 있음"
+ "Seen before": "본 적 있음",
+ "Lesson Complete!": "레슨 완료!",
+ "Learned": "학습함",
+ "Day Streak": "연속 일수",
+ "XP Gained": "획득 XP",
+ "Master Explorer!": "마스터 탐험가!",
+ "Lesson Cleared": "레슨 클리어",
+ "Earn More XP": "XP 더 얻기",
+ "You almost know every word in this lesson. Maximum XP awarded!": "이 레슨의 거의 모든 단어를 알고 있어요. 최대 XP가 지급되었습니다!",
+ "You've finished the lesson using Auto-Mark. To earn full exploration XP, try tapping words manually next time!": "자동 표시로 레슨을 마쳤어요. 탐색 XP를 모두 받으려면 다음에는 단어를 직접 탭해 보세요!",
+ "Tap all unknown words and set status to 'Learning' or 'Known' to unlock max XP for this lesson.": "모르는 단어를 모두 탭하고 상태를 '학습 중' 또는 '아는 단어'로 설정하면 이 레슨의 최대 XP를 받을 수 있어요.",
+ "You started a {count}-day streak today!": "오늘 {count}일 연속 기록을 시작했어요!"
 }

@@ -1074,5 +1074,16 @@
  "Keep reading to reinforce your knowledge.": "আপনার জ্ঞান দৃঢ় করতে পড়তে থাকুন।",
  "You've explored all the new words!": "আপনি সব নতুন শব্দ দেখে ফেলেছেন!",
  "Great job: keep reading to master them.": "দারুণ কাজ: আয়ত্ত করতে পড়তে থাকুন।",
- "Seen before": "আগে দেখা"
+ "Seen before": "আগে দেখা",
+ "Lesson Complete!": "পাঠ সম্পূর্ণ!",
+ "Learned": "শেখা হয়েছে",
+ "Day Streak": "দিনের ধারা",
+ "XP Gained": "অর্জিত XP",
+ "Master Explorer!": "দক্ষ অনুসন্ধানকারী!",
+ "Lesson Cleared": "পাঠ সম্পন্ন",
+ "Earn More XP": "আরও XP অর্জন করুন",
+ "You almost know every word in this lesson. Maximum XP awarded!": "এই পাঠের প্রায় প্রতিটি শব্দই আপনি জানেন। সর্বোচ্চ XP দেওয়া হয়েছে!",
+ "You've finished the lesson using Auto-Mark. To earn full exploration XP, try tapping words manually next time!": "আপনি অটো-মার্ক ব্যবহার করে পাঠ শেষ করেছেন। পুরো এক্সপ্লোরেশন XP পেতে পরের বার শব্দে নিজে ট্যাপ করে দেখুন!",
+ "Tap all unknown words and set status to 'Learning' or 'Known' to unlock max XP for this lesson.": "সব অজানা শব্দে ট্যাপ করে অবস্থা 'শেখা হচ্ছে' বা 'জানা' করুন, এই পাঠের সর্বোচ্চ XP পেতে।",
+ "You started a {count}-day streak today!": "আজ আপনি {count} দিনের ধারা শুরু করেছেন!"
 }
