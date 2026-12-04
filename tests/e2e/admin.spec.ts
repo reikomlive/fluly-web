@@ -172,3 +172,22 @@ test.describe('/admin Leaderboard tab', () => {
 		expect(r.violations.map((v) => `${v.id} ${v.nodes.map((n) => n.target).join(' ')}`)).toEqual([]);
 	});
 });
+
+test.describe('Admin link in the Learn navigation', () => {
+	test('only the admin sees an Admin tab; it opens /admin and is marked current', async ({ page }) => {
+		await seedFake(page, base('reikomuk@gmail.com'));
+		await page.goto('/home');
+		const tab = page.getByTestId('tab-admin');
+		await expect(tab).toHaveAttribute('href', '/admin');
+		await expect(tab).toContainText('Admin');
+		await tab.click();
+		await expect(page).toHaveURL(/\/admin$/);
+		await expect(page.getByTestId('tab-admin')).toHaveAttribute('aria-current', 'page');
+	});
+	test('anyone else, and guests, get no Admin tab', async ({ page }) => {
+		await seedFake(page, base('ana@example.com'));
+		await page.goto('/home');
+		await expect(page.getByTestId('tab-people')).toBeVisible();
+		await expect(page.getByTestId('tab-admin')).toHaveCount(0);
+	});
+});

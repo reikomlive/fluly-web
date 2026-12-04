@@ -3,7 +3,9 @@
 	// on medium screens, a sideways-scrolling row on phones. The app layout fetches this component after the page has
 	// loaded, so none of it is in any page's first load.
 	import { page } from '$app/state';
+	import { isAdmin } from '$lib/domain/admin';
 	import { i18n } from '$lib/state/i18n.svelte';
+	import { session } from '$lib/state/session.svelte';
 
 	const t = i18n.t;
 	// [id, label, href, icon path (24 x 24, stroked)]
@@ -18,8 +20,10 @@
 		['community', 'Community', '/community/feed', 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm13 10v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75'],
 		['people', 'People', '/people', 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3a14 14 0 0 1 0 18 14 14 0 0 1 0-18']
 	] as const;
+	// Flutter adds the Admin destination only when AppConstants.isAdmin(email); the /admin page checks again and the rules decide what the data allows.
+	const admin = $derived(session.status === 'signed-in' && isAdmin(session.user?.email));
 	const path = $derived(page.url.pathname);
-	const current = $derived(TABS.find(([, , href]) => path === href || path.startsWith(href.replace(/\/feed$/, '') + '/'))?.[0] ?? (path === '/community' ? 'community' : ''));
+	const current = $derived(TABS.find(([, , href]) => path === href || path.startsWith(href.replace(/\/feed$/, '') + '/'))?.[0] ?? (path === '/community' ? 'community' : path.startsWith('/admin') ? 'admin' : ''));
 
 	// The Inbox badge needs the session and a chat listener: loaded on app screens only, never on a lesson page.
 	let inbox = $state<typeof import('$lib/features/inbox/unread.svelte') | null>(null);
@@ -41,6 +45,12 @@
 			{#if id === 'inbox' && inbox && inbox.unread.count > 0}<span class="badge" data-testid="tab-inbox-badge">{inbox.unread.count}</span>{:else if id === 'inbox' && inbox && inbox.unread.notifications > 0}<span class="dot" data-testid="tab-inbox-dot"><span class="sr">{t('Unread')}</span></span>{/if}
 		</a>
 	{/each}
+	{#if admin}
+		<a href="/admin" aria-current={current === 'admin' ? 'page' : undefined} data-testid="tab-admin">
+			<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6zm0 6a2 2 0 1 1 0 4 2 2 0 0 1 0-4zm-3.5 7a3.5 3.5 0 0 1 7 0" /></svg>
+			<span class="label">{t('Admin')}</span>
+		</a>
+	{/if}
 	<!-- Back to the landing page: a separate document, so a full load. -->
 	<a href="/" class="site-link" data-sveltekit-reload data-testid="tab-site">
 		<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6" /></svg>
