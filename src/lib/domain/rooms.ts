@@ -118,7 +118,18 @@ export function shortRoomId(length = 5, random: () => number = Math.random): str
 	return out;
 }
 
-export const LEVELS = ['Any', 'A1', 'A2', 'B1', 'B2', 'C1', 'C2'] as const;
+/** Flutter's "Unlimited" member limit is stored as 50 (CreateRoomSheet: `_isUnlimited ? 50 : count`). */
+export const UNLIMITED_SEATS = 50;
+/** The levels a room is created with (CreateRoomSheet._levels; the stored `level` is this English word, which the app's level filter matches). */
+export const CREATE_LEVELS = ['Beginner', 'Intermediate', 'Advanced', 'Native'] as const;
+/** The list filter: the app's four levels, and the CEFR codes older web rooms were made with. */
+export const LEVELS = ['Any', ...CREATE_LEVELS, 'A1', 'A2', 'B1', 'B2', 'C1', 'C2'] as const;
+/** CreateRoomSheet's slider: 2 to 20 people, 3 to start; "Unlimited" is stored as 50 (UNLIMITED_SEATS). */
+export const SEAT_RANGE = { min: 2, max: 20, start: 3 } as const;
+/** A room's access code: exactly four digits (CreateRoomSheet: "Access code must be exactly 4 digits"). */
+export const accessCodeOk = (code: string): boolean => /^\d{4}$/.test(code.trim());
+/** The seat limit written to the room: Unlimited is 50, else the slider value kept within its range. */
+export const seatLimit = (unlimited: boolean, n: number): number => (unlimited ? UNLIMITED_SEATS : Math.min(SEAT_RANGE.max, Math.max(SEAT_RANGE.min, Math.trunc(n) || SEAT_RANGE.start)));
 
 /** CreateRoomEvent -> the document written by `createRoom` (ChatRoom.toMap; times are int milliseconds as Flutter writes them). */
 export function newRoomDoc(a: { id: string; hostId: string; hostName: string | null; hostAvatarUrl: string | null; xp: number; title: string; description: string; language: string; level: string; maxMembers: number; password: string; now?: number }): Raw {
@@ -175,8 +186,6 @@ export function visibleRooms(rooms: ChatRoom[], f: { query?: string; level?: str
 	});
 }
 
-/** Flutter's "Unlimited" member limit is stored as 50 (CreateRoomSheet: `_isUnlimited ? 50 : count`). */
-export const UNLIMITED_SEATS = 50;
 export const isUnlimited = (max: number): boolean => max >= UNLIMITED_SEATS;
 
 export type CardCell = { kind: 'member'; member: RoomMember; isHost: boolean } | { kind: 'others'; count: number } | { kind: 'empty' };

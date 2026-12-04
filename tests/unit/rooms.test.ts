@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { blockedFromRoom, chatPayload, grantBoardUpdate, joinCheck, joinUpdate, kickUpdate, leaveUpdate, liveSpeakingEvidence, myYoutubeRequest, newRoomDoc, parseChatPayload, parseRoom, participantName, needsPassword, passwordOk, playYoutubeUpdate, resolveRejoinUpdate, roomCardModel, roomFeature, roomInfoUpdate, shortRoomId, stopFeatureUpdate, storedMember, visibleRooms, youtubeLinkProblem, youtubeRequest, youtubeSync, youtubeSyncUpdate } from '../../src/lib/domain/rooms';
+import { accessCodeOk, CREATE_LEVELS, seatLimit, UNLIMITED_SEATS, blockedFromRoom, chatPayload, grantBoardUpdate, joinCheck, joinUpdate, kickUpdate, leaveUpdate, liveSpeakingEvidence, myYoutubeRequest, newRoomDoc, parseChatPayload, parseRoom, participantName, needsPassword, passwordOk, playYoutubeUpdate, resolveRejoinUpdate, roomCardModel, roomFeature, roomInfoUpdate, shortRoomId, stopFeatureUpdate, storedMember, visibleRooms, youtubeLinkProblem, youtubeRequest, youtubeSync, youtubeSyncUpdate } from '../../src/lib/domain/rooms';
 
 const NOW = 1_800_000_000_000;
 const room = (id: string, o: Record<string, unknown> = {}) => parseRoom(id, { hostId: 'h', title: 'Talk', language: 'French', level: 'A2', memberCount: 1, maxMembers: 3, hostName: 'Hana', members: [{ uid: 'h', displayName: 'Hana', joinedAt: NOW, isHost: true, xp: 10.7 }], createdAt: NOW, ...o }, NOW);
@@ -204,5 +204,28 @@ describe('room card model (RoomCard.build)', () => {
 		expect(roomCardModel(room('a', { bannedUserIds: ['u'] }), 'u').join).toBe('banned');
 		expect(roomCardModel(room('a', full), '').join).toBe('full');
 		expect(roomCardModel(room('a', {}), 'u', true).join).toBe('in-call');
+	});
+});
+
+describe('creating a room (CreateRoomSheet, read back by the app)', () => {
+	const doc = (o: Record<string, unknown> = {}) => newRoomDoc({ id: 'abcde', hostId: 'h', hostName: 'Hana', hostAvatarUrl: null, xp: 4, title: 'Talk', description: '', language: 'French', level: 'Beginner', maxMembers: seatLimit(false, 3), password: '', now: NOW, ...o });
+	it('a web-created room parses back with the fields the app reads', () => {
+		const r = parseRoom('abcde', doc({ language: 'German', level: 'Advanced', maxMembers: seatLimit(true, 3), password: '4821' }), NOW);
+		expect(r).toMatchObject({ language: 'German', level: 'Advanced', maxMembers: 50, memberCount: 1, isPaid: true, hasPassword: true, password: null, hostId: 'h', roomType: 'audio', isActive: true });
+		expect(r.members).toEqual([{ uid: 'h', displayName: 'Hana', avatarUrl: null, joinedAt: NOW, isHost: true, xp: 4 }]);
+		expect(roomCardModel(r, 'x').unlimited).toBe(true);
+	});
+	it('level, seat limit and access code rules', () => {
+		expect(CREATE_LEVELS).toEqual(['Beginner', 'Intermediate', 'Advanced', 'Native']);
+		expect(seatLimit(false, 8)).toBe(8);
+		expect(seatLimit(false, 99)).toBe(20);
+		expect(seatLimit(false, 1)).toBe(2);
+		expect(seatLimit(false, NaN)).toBe(3);
+		expect(seatLimit(true, 5)).toBe(UNLIMITED_SEATS);
+		expect(['1234', ' 0001 '].map(accessCodeOk)).toEqual([true, true]);
+		expect(['123', '12345', 'abcd', '12 4', ''].map(accessCodeOk)).toEqual([false, false, false, false, false]);
+	});
+	it('without a code the room is free and has no secret flag', () => {
+		expect(doc()).toMatchObject({ isPaid: false, hasPassword: false, maxMembers: 3 });
 	});
 });

@@ -969,5 +969,15 @@
  "End Session & Delete Room": "セッションを終了してルームを削除",
  "This will remove the room for everyone": "全員のルームが削除されます",
  "Room options": "ルームのオプション",
- "Joining...": "参加中..."
+ "Joining...": "参加中...",
+ "Create Conversation": "会話を作成",
+ "Go Live": "ライブ開始",
+ "Room Language": "ルームの言語",
+ "Target Proficiency": "対象レベル",
+ "Member Limit": "参加人数の上限",
+ "Paid Session": "有料セッション",
+ "Require an access code to join.": "参加にはアクセスコードが必要です。",
+ "Set 4-digit Access Code": "4桁のアクセスコードを設定",
+ "Access code must be exactly 4 digits": "アクセスコードはちょうど4桁にしてください",
+ "Password rooms are a Premium feature.": "パスワード付きルームはPremium機能です。"
 }

@@ -969,5 +969,15 @@
  "End Session & Delete Room": "Завершити сесію й видалити кімнату",
  "This will remove the room for everyone": "Кімнату буде видалено для всіх",
  "Room options": "Параметри кімнати",
- "Joining...": "Приєднання..."
+ "Joining...": "Приєднання...",
+ "Create Conversation": "Створити розмову",
+ "Go Live": "Почати ефір",
+ "Room Language": "Мова кімнати",
+ "Target Proficiency": "Цільовий рівень",
+ "Member Limit": "Ліміт учасників",
+ "Paid Session": "Платна сесія",
+ "Require an access code to join.": "Для входу потрібен код доступу.",
+ "Set 4-digit Access Code": "Задайте 4-значний код доступу",
+ "Access code must be exactly 4 digits": "Код доступу має складатися рівно з 4 цифр",
+ "Password rooms are a Premium feature.": "Кімнати з паролем доступні в Premium."
 }

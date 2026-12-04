@@ -969,5 +969,15 @@
  "End Session & Delete Room": "Oturumu bitir ve odayı sil",
  "This will remove the room for everyone": "Bu işlem odayı herkes için kaldırır",
  "Room options": "Oda seçenekleri",
- "Joining...": "Katılıyor..."
+ "Joining...": "Katılıyor...",
+ "Create Conversation": "Sohbet oluştur",
+ "Go Live": "Canlı yayına geç",
+ "Room Language": "Oda dili",
+ "Target Proficiency": "Hedef seviye",
+ "Member Limit": "Üye sınırı",
+ "Paid Session": "Ücretli oturum",
+ "Require an access code to join.": "Katılmak için erişim kodu gerekir.",
+ "Set 4-digit Access Code": "4 haneli erişim kodu belirle",
+ "Access code must be exactly 4 digits": "Erişim kodu tam olarak 4 haneli olmalıdır",
+ "Password rooms are a Premium feature.": "Parolalı odalar bir Premium özelliğidir."
 }

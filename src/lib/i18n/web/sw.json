@@ -969,5 +969,15 @@
  "End Session & Delete Room": "Maliza kikao na futa chumba",
  "This will remove the room for everyone": "Hii itaondoa chumba kwa kila mtu",
  "Room options": "Chaguo za chumba",
- "Joining...": "Inajiunga..."
+ "Joining...": "Inajiunga...",
+ "Create Conversation": "Unda mazungumzo",
+ "Go Live": "Anza moja kwa moja",
+ "Room Language": "Lugha ya chumba",
+ "Target Proficiency": "Kiwango lengwa",
+ "Member Limit": "Kikomo cha wanachama",
+ "Paid Session": "Kikao cha malipo",
+ "Require an access code to join.": "Inahitaji msimbo wa kuingia ili kujiunga.",
+ "Set 4-digit Access Code": "Weka msimbo wa kuingia wa tarakimu 4",
+ "Access code must be exactly 4 digits": "Msimbo wa kuingia lazima uwe na tarakimu 4 kamili",
+ "Password rooms are a Premium feature.": "Vyumba vyenye nenosiri ni kipengele cha Premium."
 }

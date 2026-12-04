@@ -973,5 +973,15 @@
  "End Session & Delete Room": "Tapusin ang sesyon at burahin ang silid",
  "This will remove the room for everyone": "Aalisin nito ang silid para sa lahat",
  "Room options": "Mga opsyon ng silid",
- "Joining...": "Sumasali..."
+ "Joining...": "Sumasali...",
+ "Create Conversation": "Gumawa ng usapan",
+ "Go Live": "Mag-live",
+ "Room Language": "Wika ng silid",
+ "Target Proficiency": "Target na antas",
+ "Member Limit": "Limitasyon ng miyembro",
+ "Paid Session": "Bayad na sesyon",
+ "Require an access code to join.": "Kailangan ng access code para sumali.",
+ "Set 4-digit Access Code": "Magtakda ng 4-digit na access code",
+ "Access code must be exactly 4 digits": "Dapat eksaktong 4 na digit ang access code",
+ "Password rooms are a Premium feature.": "Ang mga silid na may password ay tampok ng Premium."
 }

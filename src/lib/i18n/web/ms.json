@@ -969,5 +969,15 @@
  "End Session & Delete Room": "Tamatkan sesi dan padam bilik",
  "This will remove the room for everyone": "Ini akan membuang bilik untuk semua orang",
  "Room options": "Pilihan bilik",
- "Joining...": "Menyertai..."
+ "Joining...": "Menyertai...",
+ "Create Conversation": "Cipta perbualan",
+ "Go Live": "Mula siaran langsung",
+ "Room Language": "Bahasa bilik",
+ "Target Proficiency": "Tahap sasaran",
+ "Member Limit": "Had ahli",
+ "Paid Session": "Sesi berbayar",
+ "Require an access code to join.": "Memerlukan kod akses untuk menyertai.",
+ "Set 4-digit Access Code": "Tetapkan kod akses 4 digit",
+ "Access code must be exactly 4 digits": "Kod akses mestilah tepat 4 digit",
+ "Password rooms are a Premium feature.": "Bilik berkata laluan ialah ciri Premium."
 }

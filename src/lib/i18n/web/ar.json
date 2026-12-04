@@ -969,5 +969,15 @@
  "End Session & Delete Room": "إنهاء الجلسة وحذف الغرفة",
  "This will remove the room for everyone": "سيؤدي هذا إلى إزالة الغرفة للجميع",
  "Room options": "خيارات الغرفة",
- "Joining...": "جارٍ الانضمام..."
+ "Joining...": "جارٍ الانضمام...",
+ "Create Conversation": "إنشاء محادثة",
+ "Go Live": "ابدأ البث",
+ "Room Language": "لغة الغرفة",
+ "Target Proficiency": "المستوى المستهدف",
+ "Member Limit": "الحد الأقصى للأعضاء",
+ "Paid Session": "جلسة مدفوعة",
+ "Require an access code to join.": "يتطلب رمز دخول للانضمام.",
+ "Set 4-digit Access Code": "عيّن رمز دخول من 4 أرقام",
+ "Access code must be exactly 4 digits": "يجب أن يتكون رمز الدخول من 4 أرقام بالضبط",
+ "Password rooms are a Premium feature.": "الغرف المحمية بكلمة مرور ميزة مدفوعة (Premium)."
 }

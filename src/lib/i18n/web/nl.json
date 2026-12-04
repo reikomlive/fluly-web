@@ -969,5 +969,15 @@
  "End Session & Delete Room": "Sessie beëindigen en kamer verwijderen",
  "This will remove the room for everyone": "Hiermee verdwijnt de kamer voor iedereen",
  "Room options": "Kameropties",
- "Joining...": "Deelnemen..."
+ "Joining...": "Deelnemen...",
+ "Create Conversation": "Gesprek maken",
+ "Go Live": "Live gaan",
+ "Room Language": "Taal van de kamer",
+ "Target Proficiency": "Doelniveau",
+ "Member Limit": "Ledenlimiet",
+ "Paid Session": "Betaalde sessie",
+ "Require an access code to join.": "Een toegangscode is nodig om mee te doen.",
+ "Set 4-digit Access Code": "Stel een toegangscode van 4 cijfers in",
+ "Access code must be exactly 4 digits": "De toegangscode moet precies 4 cijfers hebben",
+ "Password rooms are a Premium feature.": "Kamers met wachtwoord zijn een Premium-functie."
 }

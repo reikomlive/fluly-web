@@ -969,5 +969,15 @@
  "End Session & Delete Room": "সেশন শেষ করুন ও রুম মুছুন",
  "This will remove the room for everyone": "এটি সবার জন্য রুমটি সরিয়ে দেবে",
  "Room options": "রুমের অপশন",
- "Joining...": "যোগ দেওয়া হচ্ছে..."
+ "Joining...": "যোগ দেওয়া হচ্ছে...",
+ "Create Conversation": "কথোপকথন তৈরি করুন",
+ "Go Live": "লাইভ শুরু করুন",
+ "Room Language": "রুমের ভাষা",
+ "Target Proficiency": "লক্ষ্য দক্ষতা",
+ "Member Limit": "সদস্য সীমা",
+ "Paid Session": "পেইড সেশন",
+ "Require an access code to join.": "যোগ দিতে একটি অ্যাক্সেস কোড লাগবে।",
+ "Set 4-digit Access Code": "৪ সংখ্যার অ্যাক্সেস কোড সেট করুন",
+ "Access code must be exactly 4 digits": "অ্যাক্সেস কোড অবশ্যই ঠিক ৪ সংখ্যার হতে হবে",
+ "Password rooms are a Premium feature.": "পাসওয়ার্ড রুম একটি Premium সুবিধা।"
 }

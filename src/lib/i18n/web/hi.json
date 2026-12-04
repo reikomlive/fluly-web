@@ -969,5 +969,15 @@
  "End Session & Delete Room": "सत्र समाप्त करें और रूम हटाएं",
  "This will remove the room for everyone": "इससे रूम सभी के लिए हट जाएगा",
  "Room options": "रूम विकल्प",
- "Joining...": "जुड़ रहे हैं..."
+ "Joining...": "जुड़ रहे हैं...",
+ "Create Conversation": "बातचीत बनाएं",
+ "Go Live": "लाइव शुरू करें",
+ "Room Language": "रूम की भाषा",
+ "Target Proficiency": "लक्षित स्तर",
+ "Member Limit": "सदस्य सीमा",
+ "Paid Session": "सशुल्क सत्र",
+ "Require an access code to join.": "जुड़ने के लिए एक्सेस कोड ज़रूरी है।",
+ "Set 4-digit Access Code": "4 अंकों का एक्सेस कोड सेट करें",
+ "Access code must be exactly 4 digits": "एक्सेस कोड ठीक 4 अंकों का होना चाहिए",
+ "Password rooms are a Premium feature.": "पासवर्ड वाले रूम एक Premium सुविधा हैं।"
 }

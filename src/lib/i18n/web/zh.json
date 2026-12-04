@@ -969,5 +969,15 @@
  "End Session & Delete Room": "结束会话并删除房间",
  "This will remove the room for everyone": "这将为所有人删除该房间",
  "Room options": "房间选项",
- "Joining...": "正在加入..."
+ "Joining...": "正在加入...",
+ "Create Conversation": "创建对话",
+ "Go Live": "开始直播",
+ "Room Language": "房间语言",
+ "Target Proficiency": "目标水平",
+ "Member Limit": "成员上限",
+ "Paid Session": "付费会话",
+ "Require an access code to join.": "加入需要访问码。",
+ "Set 4-digit Access Code": "设置4位数访问码",
+ "Access code must be exactly 4 digits": "访问码必须为4位数字",
+ "Password rooms are a Premium feature.": "密码房间是Premium功能。"
 }

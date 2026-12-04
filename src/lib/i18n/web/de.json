@@ -969,5 +969,15 @@
  "End Session & Delete Room": "Sitzung beenden und Raum löschen",
  "This will remove the room for everyone": "Dadurch wird der Raum für alle entfernt",
  "Room options": "Raumoptionen",
- "Joining...": "Beitritt läuft..."
+ "Joining...": "Beitritt läuft...",
+ "Create Conversation": "Gespräch erstellen",
+ "Go Live": "Live gehen",
+ "Room Language": "Sprache des Raums",
+ "Target Proficiency": "Zielniveau",
+ "Member Limit": "Mitgliederlimit",
+ "Paid Session": "Bezahlte Sitzung",
+ "Require an access code to join.": "Zum Beitreten ist ein Zugangscode nötig.",
+ "Set 4-digit Access Code": "4-stelligen Zugangscode festlegen",
+ "Access code must be exactly 4 digits": "Der Zugangscode muss genau 4 Ziffern haben",
+ "Password rooms are a Premium feature.": "Passwortgeschützte Räume sind eine Premium-Funktion."
 }

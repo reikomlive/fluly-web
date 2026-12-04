@@ -226,11 +226,12 @@ test.describe('a live room', () => {
 		await expect(page.getByTestId('rv-people')).toBeVisible();
 	});
 	test('creating a password room writes the hash secret with the room and never the code', async ({ page }) => {
-		await seedFake(page, base({ rooms: [] }));
+		await seedFake(page, base({ rooms: [], users: { u1: { email: 'a@b.c', profile: { ...profile('a@b.c'), isPremium: true } } } })); // password rooms are for Premium
 		await page.goto('/speak');
 		await page.getByTestId('rm-create').click();
 		await page.getByTestId('rm-title').fill('Secret chat');
-		await page.getByLabel('Password (optional)').fill('1234');
+		await page.getByTestId('rm-paid-switch').check();
+		await page.getByTestId('rm-code').fill('1234');
 		await page.getByTestId('rm-submit').click();
 		await expect(page).toHaveURL(/\/speak\/room\/[a-z0-9]{5}$/);
 		const w = (await fake(page)).roomLog.find((x: any) => x.op === 'createRoom').args;

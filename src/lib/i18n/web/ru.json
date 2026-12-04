@@ -969,5 +969,15 @@
  "End Session & Delete Room": "Завершить сессию и удалить комнату",
  "This will remove the room for everyone": "Комната будет удалена для всех",
  "Room options": "Параметры комнаты",
- "Joining...": "Подключение..."
+ "Joining...": "Подключение...",
+ "Create Conversation": "Создать беседу",
+ "Go Live": "Начать эфир",
+ "Room Language": "Язык комнаты",
+ "Target Proficiency": "Целевой уровень",
+ "Member Limit": "Лимит участников",
+ "Paid Session": "Платная сессия",
+ "Require an access code to join.": "Для входа нужен код доступа.",
+ "Set 4-digit Access Code": "Задайте 4-значный код доступа",
+ "Access code must be exactly 4 digits": "Код доступа должен состоять ровно из 4 цифр",
+ "Password rooms are a Premium feature.": "Комнаты с паролем доступны в Premium."
 }

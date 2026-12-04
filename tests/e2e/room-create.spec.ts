@@ -1,0 +1,117 @@
+import { expect, type Page } from '@playwright/test';
+import { seedFake, test } from './helpers';
+
+test.use({ locale: 'en-US' });
+const fake = (page: Page) => page.evaluate(() => (window as any).__flulyFake);
+const profile = (premium: boolean) => ({ isPremium: premium, nativeLanguage: 'en', currentLanguage: 'fr', targetLanguages: ['fr'], languageLevels: { fr: 'A1' }, displayName: 'Ana', email: 'a@b.c' });
+const base = (premium = false) => ({ sessionUid: 'u1', users: { u1: { email: 'a@b.c', profile: profile(premium) } }, rooms: [] });
+const created = async (page: Page) => (await fake(page)).roomLog.find((x: any) => x.op === 'createRoom').args;
+const settled = (page: Page) => page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running' || a.effect?.getTiming().iterations === Infinity));
+
+test.describe('create room', () => {
+	test('defaults: my learning language, Beginner, 3 people; the language list has flags and search, and the choice is written as the English name', async ({ page }) => {
+		await seedFake(page, base());
+		await page.goto('/speak?create=1');
+		await expect(page.getByTestId('rm-dialog')).toBeVisible();
+		await expect(page.getByTestId('rm-lang')).toContainText('French');
+		await expect(page.getByTestId('rm-lang')).toContainText('🇫🇷');
+		await expect(page.getByTestId('rm-new-level')).toHaveValue('Beginner');
+		await expect(page.getByTestId('rm-seats-value')).toHaveText('3');
+		await page.getByTestId('rm-lang').click();
+		await expect(page.getByTestId('rm-lang-dialog')).toBeVisible();
+		expect(await page.getByTestId('rm-lang-list').getByRole('option').count()).toBeGreaterThan(30);
+		await expect(page.getByTestId('rm-lang-opt-de')).toContainText('🇩🇪');
+		await page.getByTestId('rm-lang-search').fill('german');
+		await expect(page.getByTestId('rm-lang-list').getByRole('option').first()).toContainText('German');
+		await page.keyboard.press('Enter');
+		await expect(page.getByTestId('rm-lang-dialog')).toHaveCount(0);
+		await expect(page.getByTestId('rm-lang')).toContainText('German');
+		await page.getByTestId('rm-title').fill('Kaffee');
+		await page.getByTestId('rm-new-level').selectOption('Advanced');
+		await page.getByTestId('rm-seats').fill('8');
+		await page.getByTestId('rm-submit').click();
+		await expect(page).toHaveURL(/\/speak\/room\/[a-z0-9]{5}$/);
+		const w = await created(page);
+		expect(w.data).toMatchObject({ title: 'Kaffee', language: 'German', level: 'Advanced', maxMembers: 8, isPaid: false, hasPassword: false });
+		expect(w.secret).toBeUndefined();
+	});
+	test('Unlimited hides the slider and writes 50 (Flutter), shown as Unlimited on the card', async ({ page }) => {
+		await seedFake(page, base());
+		await page.goto('/speak?create=1');
+		await page.getByTestId('rm-title').fill('Open house');
+		await page.getByTestId('rm-unlimited').check();
+		await expect(page.getByTestId('rm-seats-value')).toHaveText('Unlimited');
+		await expect(page.getByTestId('rm-seats')).toHaveCount(0);
+		await page.getByTestId('rm-submit').click();
+		await expect(page).toHaveURL(/\/speak\/room\/[a-z0-9]{5}$/);
+		expect((await created(page)).data.maxMembers).toBe(50);
+	});
+	test('not premium: the password option is locked with an upgrade hint, and nothing is hashed', async ({ page }) => {
+		await seedFake(page, base(false));
+		await page.goto('/speak?create=1');
+		await expect(page.getByTestId('rm-paid-switch')).toBeDisabled();
+		await expect(page.getByTestId('rm-paid-locked')).toContainText('Premium');
+		await expect(page.getByTestId('rm-paid-upgrade')).toHaveAttribute('href', '/premium');
+		await expect(page.getByTestId('rm-code')).toHaveCount(0);
+		await page.getByTestId('rm-title').fill('Free talk');
+		await page.getByTestId('rm-submit').click();
+		await expect(page).toHaveURL(/\/speak\/room\/[a-z0-9]{5}$/);
+		const w = await created(page);
+		expect(w.secret).toBeUndefined();
+		expect(w.data.hasPassword).toBe(false);
+	});
+	test('premium: a 4-digit code only; the room gets the hashed secret and never the code', async ({ page }) => {
+		await seedFake(page, base(true));
+		await page.goto('/speak?create=1');
+		await expect(page.getByTestId('rm-paid-locked')).toHaveCount(0);
+		await page.getByTestId('rm-title').fill('Private talk');
+		await page.getByTestId('rm-paid-switch').check();
+		await page.getByTestId('rm-code').fill('1a2b3c4');
+		await expect(page.getByTestId('rm-code')).toHaveValue('12'); // digits only, 4 characters at most
+		await page.getByTestId('rm-code').fill('12');
+		await page.getByTestId('rm-submit').click();
+		await expect(page.getByTestId('rm-error')).toHaveText('Access code must be exactly 4 digits');
+		expect((await fake(page)).roomLog.filter((x: any) => x.op === 'createRoom')).toHaveLength(0);
+		await page.getByTestId('rm-code').fill('4821');
+		await page.getByTestId('rm-submit').click();
+		await expect(page).toHaveURL(/\/speak\/room\/[a-z0-9]{5}$/);
+		const w = await created(page);
+		expect(w.data).toMatchObject({ isPaid: true, hasPassword: true });
+		expect(JSON.stringify(w.data)).not.toContain('4821');
+		expect(w.secret).toMatchObject({ alg: 'pbkdf2-sha256', keyLength: 32 });
+		expect(JSON.stringify(w.secret)).not.toContain('4821');
+	});
+	test('turning Paid Session off drops the code; Cancel returns focus to Create room', async ({ page }) => {
+		await seedFake(page, base(true));
+		await page.goto('/speak');
+		await page.getByTestId('rm-create').click();
+		await page.getByTestId('rm-title').fill('Just talk');
+		await page.getByTestId('rm-paid-switch').check();
+		await page.getByTestId('rm-code').fill('1111');
+		await page.getByTestId('rm-paid-switch').uncheck();
+		await page.getByTestId('rm-submit').click();
+		await expect(page).toHaveURL(/\/speak\/room\/[a-z0-9]{5}$/);
+		const w = await created(page);
+		expect(w.secret).toBeUndefined();
+		expect(w.data.isPaid).toBe(false);
+		await page.goto('/speak');
+		await page.getByTestId('rm-create').click();
+		await page.getByRole('button', { name: 'Cancel' }).click();
+		await expect(page.getByTestId('rm-create')).toBeFocused();
+	});
+	test('axe: the dialog (premium, code field shown) and the language picker', async ({ page }) => {
+		const { default: AxeBuilder } = await import('@axe-core/playwright');
+		await seedFake(page, base(true));
+		await page.goto('/speak?create=1');
+		await page.getByTestId('rm-paid-switch').check();
+		await settled(page);
+		let r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+		expect(r.violations.map((v) => `${v.id} ${v.nodes.map((n) => n.target).join(' ')}`)).toEqual([]);
+		await page.getByTestId('rm-lang').click();
+		await settled(page);
+		r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+		expect(r.violations.map((v) => `${v.id} ${v.nodes.map((n) => n.target).join(' ')}`)).toEqual([]);
+		await page.keyboard.press('Escape');
+		await expect(page.getByTestId('rm-lang')).toBeFocused();
+	});
+});

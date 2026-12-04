@@ -3,14 +3,13 @@
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { blockedIds } from '$lib/domain/safety';
-	import { buildRoomSecret } from '$lib/domain/room-secret';
-	import { LEVELS, newRoomDoc, parseRoom, shortRoomId, visibleRooms, type ChatRoom } from '$lib/domain/rooms';
+	import { LEVELS, parseRoom, visibleRooms, type ChatRoom } from '$lib/domain/rooms';
 	import { getBackend } from '$lib/firebase/backend';
 	import { i18n } from '$lib/state/i18n.svelte';
 	import { session } from '$lib/state/session.svelte';
 	import Button from '$lib/ui/Button.svelte';
-	import Modal from '$lib/ui/Modal.svelte';
 	import type { Component } from 'svelte';
+	import CreateRoomDialog from './CreateRoomDialog.svelte';
 	import RoomCard from './RoomCard.svelte';
 	import SignInDialog from '../auth/SignInDialog.svelte';
 
@@ -23,9 +22,6 @@
 	let paid = $state<'' | 'Free' | 'Paid'>('');
 	let create = $state(false);
 	let signIn = $state(false);
-	let busy = $state(false);
-	let error = $state('');
-	let form = $state({ title: '', description: '', language: '', level: 'Any', maxMembers: 5, password: '' });
 
 	// Signed-in people get three sections between the rooms (live_explore_tab.dart): "Must-Play Games" after item 2, "Help Others" after item 5 and
 	// "People" after item 8. Each is fetched on its own; with fewer rooms than a position, they follow the last room in that order.
@@ -79,8 +75,6 @@
 
 	function openCreate() {
 		if (session.status !== 'signed-in') return void (signIn = true);
-		form = { title: '', description: '', language: session.profile?.currentLanguage ?? '', level: 'Any', maxMembers: 5, password: '' };
-		error = '';
 		create = true;
 	}
 
@@ -98,29 +92,6 @@
 		create = false;
 		queueMicrotask(() => document.querySelector<HTMLElement>('[data-testid="rm-create"]')?.focus());
 	}
-
-	async function submit(e: SubmitEvent) {
-		e.preventDefault();
-		if (busy) return;
-		if (form.title.trim() === '') {
-			error = t('Please enter a topic.');
-			return;
-		}
-		busy = true;
-		try {
-			const b = await getBackend();
-			let id = shortRoomId(5);
-			for (let i = 0; i < 5 && (await b.roomExists(id)); i++) id = shortRoomId(5);
-			const code = form.password.trim();
-			const secret = code ? await buildRoomSecret(code) : undefined;
-			await b.createRoom(id, newRoomDoc({ id, hostId: session.user!.uid, hostName: session.profile?.displayName || null, hostAvatarUrl: session.user?.photoUrl ?? null, xp: Number(session.profile?.doc?.xp ?? 0) || 0, ...form, language: form.language || 'English' }), secret);
-			create = false;
-			await goto(`/speak/room/${id}`);
-		} catch {
-			error = t('Could not create the room. Please try again.');
-		}
-		busy = false;
-	}
 </script>
 
 <section class="rooms" aria-labelledby="rm-h">
@@ -130,7 +101,7 @@
 	</header>
 	<div class="filters">
 		<input type="search" bind:value={query} placeholder={t('Search rooms or hosts...')} aria-label={t('Search rooms or hosts...')} data-testid="rm-search" />
-		<select bind:value={level} aria-label={t('Language Level')} data-testid="rm-level">{#each LEVELS as l (l)}<option value={l}>{l === 'Any' ? t('Any level') : l}</option>{/each}</select>
+		<select bind:value={level} aria-label={t('Language Level')} data-testid="rm-level">{#each LEVELS as l (l)}<option value={l}>{l === 'Any' ? t('Any level') : t(l)}</option>{/each}</select>
 		<select bind:value={paid} aria-label={t('Access')} data-testid="rm-paid"><option value="">{t('Free and password rooms')}</option><option value="Free">{t('Free')}</option><option value="Paid">{t('Password')}</option></select>
 	</div>
 	<p class="suggest" data-testid="rm-suggestions"><span aria-hidden="true">✨</span> {suggestions}</p>
@@ -151,20 +122,7 @@
 	{#if loaded && (failed || shown.length === 0)}{#each inserts as ins (ins.id)}{@const C = ins.C}<div class="section-li"><C /></div>{/each}{/if}
 </section>
 
-{#if create}
-	<Modal title={t('Create room')} onclose={closeCreate} testid="rm-dialog">
-		<form onsubmit={submit}>
-			<label>{t('Topic')}<input bind:value={form.title} maxlength="80" data-testid="rm-title" /></label>
-			<label>{t('Description')}<textarea bind:value={form.description} rows="2" maxlength="300"></textarea></label>
-			<label>{t('Language')}<input bind:value={form.language} maxlength="40" /></label>
-			<label>{t('Language Level')}<select bind:value={form.level}>{#each LEVELS as l (l)}<option value={l}>{l === 'Any' ? t('Any level') : l}</option>{/each}</select></label>
-			<label>{t('Maximum people')}<input type="number" min="2" max="20" bind:value={form.maxMembers} /></label>
-			<label>{t('Password (optional)')}<input bind:value={form.password} maxlength="40" autocomplete="off" /></label>
-			{#if error}<p role="alert" data-testid="rm-error">{error}</p>{/if}
-			<div class="row"><Button variant="quiet" onclick={closeCreate}>{t('Cancel')}</Button><Button type="submit" variant="primary" disabled={busy} data-testid="rm-submit">{t('Create room')}</Button></div>
-		</form>
-	</Modal>
-{/if}
+{#if create}<CreateRoomDialog onclose={closeCreate} oncreated={() => (create = false)} />{/if}
 {#if signIn}<SignInDialog onclose={() => (signIn = false)} />{/if}
 
 <style>

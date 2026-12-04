@@ -969,5 +969,15 @@
  "End Session & Delete Room": "Kết thúc phiên và xóa phòng",
  "This will remove the room for everyone": "Thao tác này sẽ xóa phòng với mọi người",
  "Room options": "Tùy chọn phòng",
- "Joining...": "Đang tham gia..."
+ "Joining...": "Đang tham gia...",
+ "Create Conversation": "Tạo cuộc trò chuyện",
+ "Go Live": "Phát trực tiếp",
+ "Room Language": "Ngôn ngữ phòng",
+ "Target Proficiency": "Trình độ mục tiêu",
+ "Member Limit": "Giới hạn thành viên",
+ "Paid Session": "Phiên trả phí",
+ "Require an access code to join.": "Cần mã truy cập để tham gia.",
+ "Set 4-digit Access Code": "Đặt mã truy cập gồm 4 chữ số",
+ "Access code must be exactly 4 digits": "Mã truy cập phải có đúng 4 chữ số",
+ "Password rooms are a Premium feature.": "Phòng có mật khẩu là tính năng Premium."
 }
