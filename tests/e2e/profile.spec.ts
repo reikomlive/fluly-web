@@ -67,6 +67,42 @@ test.describe('profile routes', () => {
 		expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 	});
 
+	test('public profile hero: photo banner with the name over a scrim, badges under it, stacked full-width Follow and Message, stats card with icons; a broken or missing photo falls back to the gradient with the initial', async ({ page }) => {
+		const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=', 'base64');
+		await seedFake(page, seed({ userDocs: { u2: { ...other, photoUrl: 'https://img.example/b.png', isOnline: true, lessonsCompleted: 4 } } }));
+		await page.route('https://img.example/**', (r) => r.fulfill({ contentType: 'image/png', body: png }));
+		await page.setViewportSize({ width: 360, height: 740 });
+		await page.goto('/profile-details/u2');
+		const hero = page.getByTestId('pp-hero');
+		await expect(page.getByTestId('pp-cover')).toHaveAttribute('src', 'https://img.example/b.png');
+		expect((await hero.boundingBox())?.height).toBeCloseTo(260, 0);
+		await expect(hero.getByTestId('pp-name')).toHaveText('Bruno');
+		await expect(page.getByTestId('pp-online')).toBeVisible();
+		const f = await page.getByTestId('pp-follow').boundingBox();
+		const m = await page.getByTestId('pp-message').boundingBox();
+		expect(f!.width).toBeGreaterThan(300);
+		expect(m!.width).toBeCloseTo(f!.width, 0);
+		expect(m!.y).toBeGreaterThan(f!.y + f!.height - 1); // stacked
+		await expect(page.getByTestId('pp-stats').locator('svg')).toHaveCount(3);
+		await expect(page.getByTestId('pp-lessons')).toHaveText('4');
+		expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+		const { default: AxeBuilder } = await import('@axe-core/playwright');
+		for (const theme of ['light', 'dark']) {
+			await page.evaluate((th) => (document.documentElement.dataset.theme = th), theme);
+			await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running' || a.effect?.getTiming().iterations === Infinity));
+			const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+			expect(r.violations.map((v) => `${theme} ${v.id} ${v.nodes.map((n) => n.target).join(' ')}`)).toEqual([]);
+		}
+	});
+
+	test('public profile hero without a usable photo: gradient with the initial', async ({ page }) => {
+		await seedFake(page, seed({ userDocs: { u2: { ...other, photoUrl: 'https://img.example/missing.png' } } }));
+		await page.route('https://img.example/**', (r) => r.abort());
+		await page.goto('/profile-details/u2');
+		await expect(page.getByTestId('pp-cover-blank')).toHaveText('B');
+		await expect(page.getByTestId('pp-cover')).toHaveCount(0);
+	});
+
 	test('public profile empty states: no bio, no references, no badges, no location', async ({ page }) => {
 		await seedFake(page, seed({ userDocs: { u2: { displayName: 'Eve', targetLanguages: ['fr'] } } }));
 		await page.goto('/profile-details/u2');
