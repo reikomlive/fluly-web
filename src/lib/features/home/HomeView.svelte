@@ -275,6 +275,8 @@
 				{#if learner.signedIn}<WeekCard />{/if}
 			</div>
 		{/if}
+		<!-- Flutter's buildAppDownloadButton (kIsWeb && !isDesktop): the latest Android build, on phones only. -->
+		<a class="get-app" href="https://github.com/reikomlive/download-fluly/releases/latest/download/Fluly-arm64-v8a-release.apk" rel="noopener" data-testid="home-get-app">{t('Download for Android')} <span aria-hidden="true">↗</span></a>
 		<HomeGuide guided={heads.guided ?? []} all={loadedCards} />
 		{#if learner?.signedIn}<RecommendedVideos {ranked} {planLesson} />{/if}
 		{#if learner && homeManifest?.sections.guided}
@@ -339,6 +341,22 @@
 {#if signInOpen}<SignInDialog onclose={() => (signInOpen = false)} />{/if}
 
 <style>
+	.get-app {
+		justify-self: center;
+		padding: var(--space-3) var(--space-5, 1.5rem);
+		font-weight: 700;
+		color: var(--c-text);
+		text-decoration: none;
+		background: var(--c-surface);
+		border: 1px solid var(--c-border);
+		border-radius: 999px;
+		box-shadow: var(--c-shadow);
+	}
+	@media (min-width: 769px) {
+		.get-app {
+			display: none;
+		}
+	}
 	.row-head {
 		display: flex;
 		align-items: baseline;

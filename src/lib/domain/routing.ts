@@ -2,7 +2,7 @@
 // Flutter's "/" (app home) is "/home" here; the landing page owns "/".
 // Pure: callers pass what the router read from auth state and shared preferences.
 
-export const WEB_TABS: Record<string, string> = { home: '/home', library: '/library', review: '/vocabulary', inbox: '/inbox', practice: '/practice', admin: '/admin' };
+export const WEB_TABS: Record<string, string> = { home: '/home', library: '/library', review: '/vocabulary', inbox: '/inbox', practice: '/speak', admin: '/admin' };
 const KNOWN_TABS = ['home', 'library', 'review', 'inbox', 'practice', 'admin'];
 
 /** `_webTabLocation`: keep ?tab= unless it is missing, "home" or unknown. */

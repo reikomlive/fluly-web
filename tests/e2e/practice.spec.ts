@@ -108,12 +108,12 @@ test.describe('/practice', () => {
 		await expect(page.getByTestId('pr-post')).toHaveCount(2);
 		await expect(page.getByTestId('pr-message')).toHaveText('Post deleted successfully');
 	});
-	test('?tab=practice on /home goes to /practice; axe is clean', async ({ page }) => {
+	test('?tab=practice on /home goes to /speak (the Speak tab); axe is clean', async ({ page }) => {
 		const { default: AxeBuilder } = await import('@axe-core/playwright');
 		await seedFake(page, base());
 		await page.goto('/home?tab=practice');
-		await expect(page).toHaveURL(/\/practice$/);
-		await expect(page.getByTestId('pr-post').first()).toBeVisible();
+		await expect(page).toHaveURL(/\/speak$/);
+		await expect(page.getByTestId('rm-empty').or(page.getByTestId('rm-list'))).toBeVisible();
 		const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
 		expect(r.violations.map((v) => `${v.id} ${v.nodes.map((n) => n.target).join(' ')}`)).toEqual([]);
 	});

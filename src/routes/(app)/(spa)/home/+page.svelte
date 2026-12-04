@@ -15,7 +15,7 @@
 		if (tab === 'library') void goto('/library', { replaceState: true });
 		else if (tab === 'review') void goto('/vocabulary', { replaceState: true });
 		else if (tab === 'inbox') void goto('/inbox', { replaceState: true });
-		else if (tab === 'practice') void goto('/practice', { replaceState: true });
+		else if (tab === 'practice') void goto('/speak', { replaceState: true });
 		else if (tab === 'admin') void goto('/admin', { replaceState: true });
 	});
 
