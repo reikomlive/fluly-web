@@ -1053,5 +1053,10 @@
  "Reader tools": "Leesgereedschap",
  "More reading settings": "Meer leesinstellingen",
  "Reader appearance": "Weergave van de lezer",
- "Text size": "Tekstgrootte"
+ "Text size": "Tekstgrootte",
+ "Auto-mark while reading": "Automatisch markeren tijdens het lezen",
+ "Use the same vocabulary behavior as mobile": "Hetzelfde woordenschatgedrag als op mobiel gebruiken",
+ "New words only": "Alleen nieuwe woorden",
+ "Learning and new words": "Lerende en nieuwe woorden",
+ "All words": "Alle woorden"
 }

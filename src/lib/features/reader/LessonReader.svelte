@@ -70,7 +70,8 @@
 	let Appearance = $state<typeof import('./ReaderAppearance.svelte').default | null>(null);
 	let appearanceOpen = $state(false);
 	async function openTools() {
-		ReaderTools ??= (await import('./ReaderToolsSheet.svelte')).default;
+		const [mod] = await Promise.all([import('./ReaderToolsSheet.svelte'), reader.loadAutoMark()]);
+		ReaderTools ??= mod.default;
 		toolsOpen = true;
 	}
 	async function openAppearance() {
@@ -619,7 +620,7 @@
 {/if}
 
 {#if ReaderTools && toolsOpen}
-	<ReaderTools onclose={() => (toolsOpen = false)} onspeaking={() => openSpeaking()} onappearance={openAppearance} />
+	<ReaderTools onclose={() => (toolsOpen = false)} onspeaking={() => openSpeaking()} onappearance={openAppearance} autoMark={reader.autoMarkMode} onautomark={(m) => void reader.setAutoMarkMode(m)} />
 {/if}
 {#if Appearance && appearanceOpen}
 	<Appearance onclose={() => (appearanceOpen = false)} />

@@ -135,6 +135,8 @@ export interface FakeSeed {
 	userDocs?: Record<string, Record<string, unknown>>;
 	/** users/{uid}/preferences/reader.hasSeenStatusHint */
 	readerStatusHintSeen?: Record<string, boolean>;
+	/** users/{uid}/preferences/reader.autoMarkMode */
+	readerAutoMark?: Record<string, string>;
 	/** analyticsPreferences/{uid}.enabled */
 	analyticsEnabled?: Record<string, boolean>;
 	/** `lessons/{id}` documents of signed-in people (any userId), by id; listOwnLessons filters them and saveGeneratedLesson adds to them. */
@@ -174,6 +176,7 @@ export interface FakeState {
 	/** Every analyticsJournal write the app attempted, with the rule verdict and the auth state it was sent under. */
 	analytics: Array<{ id: string; payload: Record<string, unknown>; authUid: string | null; ruleOk: boolean }>;
 	readerHintWrites: string[];
+	readerAutoMarkWrites: Array<{ uid: string; mode: string }>;
 	analyticsPreferenceWrites: Array<{ uid: string; data: Record<string, unknown>; ruleOk: boolean }>;
 	analyticsFail: boolean;
 	vocabPages: Array<{ uid: string; cursor: unknown; size: number }>;
@@ -390,6 +393,7 @@ export function createFakeBackend(): Backend {
 		analytics: [],
 		analyticsPreferenceWrites: [],
 		readerHintWrites: [],
+		readerAutoMarkWrites: [],
 		analyticsFail: seed.analyticsFail ?? false,
 		streakFail: seed.streakFail ?? false,
 		followWrites: [],
@@ -1448,6 +1452,13 @@ export function createFakeBackend(): Backend {
 		},
 		async setReaderStatusHintSeen(uid) {
 			state.readerHintWrites.push(uid);
+		},
+		async getReaderAutoMark(uid) {
+			const written = state.readerAutoMarkWrites.filter((w) => w.uid === uid).at(-1);
+			return written?.mode ?? seed.readerAutoMark?.[uid] ?? null;
+		},
+		async setReaderAutoMark(uid, mode) {
+			state.readerAutoMarkWrites.push({ uid, mode });
 		},
 		async consumeDictionaryLookup(uid, today) {
 			const d = nextDictionaryUsage(state.usage[uid] ?? null, today);

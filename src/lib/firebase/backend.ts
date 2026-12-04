@@ -121,6 +121,10 @@ export interface Backend {
 	getReaderStatusHintSeen(uid: string): Promise<boolean>;
 	/** Merge-sets `hasSeenStatusHint: true` into `users/{uid}/preferences/reader`. */
 	setReaderStatusHintSeen(uid: string): Promise<void>;
+	/** `users/{uid}/preferences/reader.autoMarkMode` (the enum name; null when the document or field is missing or unreadable). */
+	getReaderAutoMark(uid: string): Promise<string | null>;
+	/** Merge-sets `autoMarkMode` and `autoMarkOnSwipe` (true for any mode but off) into `users/{uid}/preferences/reader`. */
+	setReaderAutoMark(uid: string, mode: string): Promise<void>;
 	/** The `usage/dictionary_limit` transaction. false = limit reached (or any error, as in Flutter). */
 	consumeDictionaryLookup(uid: string, today: string): Promise<boolean>;
 	/** `users/{uid}/lessons/{id}`: the signed-in user's own lesson (raw document), or null. */

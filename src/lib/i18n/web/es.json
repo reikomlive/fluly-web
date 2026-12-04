@@ -1053,5 +1053,10 @@
  "Reader tools": "Herramientas del lector",
  "More reading settings": "Más ajustes de lectura",
  "Reader appearance": "Apariencia del lector",
- "Text size": "Tamaño del texto"
+ "Text size": "Tamaño del texto",
+ "Auto-mark while reading": "Marcado automático al leer",
+ "Use the same vocabulary behavior as mobile": "Usa el mismo comportamiento de vocabulario que en el móvil",
+ "New words only": "Solo palabras nuevas",
+ "Learning and new words": "Palabras en aprendizaje y nuevas",
+ "All words": "Todas las palabras"
 }

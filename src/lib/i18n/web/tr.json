@@ -1053,5 +1053,10 @@
  "Reader tools": "Okuyucu araçları",
  "More reading settings": "Daha fazla okuma ayarı",
  "Reader appearance": "Okuyucu görünümü",
- "Text size": "Metin boyutu"
+ "Text size": "Metin boyutu",
+ "Auto-mark while reading": "Okurken otomatik işaretle",
+ "Use the same vocabulary behavior as mobile": "Mobildekiyle aynı kelime davranışını kullan",
+ "New words only": "Yalnızca yeni kelimeler",
+ "Learning and new words": "Öğrenilen ve yeni kelimeler",
+ "All words": "Tüm kelimeler"
 }

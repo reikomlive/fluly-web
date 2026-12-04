@@ -2,9 +2,11 @@
 	// ReaderTools sheet (reader_screen_web.dart _openReaderTools): Practice (Cloze, AI practice, Speaking, Vocabulary) and
 	// "More reading settings" (appearance in the lesson). Loaded the first time the tools button is pressed.
 	import { i18n } from '$lib/state/i18n.svelte';
+	import { AUTO_MARK_MODES, type AutoMarkMode } from '$lib/domain/auto-mark';
 	import Modal from '$lib/ui/Modal.svelte';
 
-	let { onclose, onspeaking, onappearance }: { onclose: () => void; onspeaking: () => void; onappearance: () => void } = $props();
+	let { onclose, onspeaking, onappearance, autoMark, onautomark }: { onclose: () => void; onspeaking: () => void; onappearance: () => void; autoMark: AutoMarkMode; onautomark: (mode: AutoMarkMode) => void } = $props();
+	const MODE_LABELS: Record<AutoMarkMode, string> = { off: 'Off', unknownOnly: 'New words only', learningAndNew: 'Learning and new words', all: 'All words' };
 	const t = i18n.t;
 	let modal: Modal;
 	/** Closes the sheet first (focus goes back to the tools button), then runs what was chosen. */
@@ -25,6 +27,13 @@
 	</details>
 	<details class="group" open>
 		<summary>{t('More reading settings')}</summary>
+		<fieldset class="auto">
+			<legend>{t('Auto-mark while reading')}</legend>
+			<p>{t('Use the same vocabulary behavior as mobile')}</p>
+			{#each AUTO_MARK_MODES as m (m)}
+				<label><input type="radio" name="auto-mark" value={m} checked={autoMark === m} onchange={() => choose(() => onautomark(m))} data-testid={`auto-mark-${m}`} />{t(MODE_LABELS[m])}</label>
+			{/each}
+		</fieldset>
 		<ul>
 			<li><button type="button" onclick={() => choose(onappearance)} data-testid="tools-appearance">{t('Reader appearance')}</button></li>
 		</ul>
@@ -44,6 +53,31 @@
 	summary:focus-visible,
 	li :global(button:focus-visible),
 	li :global(a:focus-visible) {
+		outline: 2px solid var(--c-focus);
+		outline-offset: 2px;
+	}
+	.auto {
+		margin: 0 0 var(--space-3);
+		padding: 0 var(--space-3);
+		border: 0;
+	}
+	.auto legend {
+		padding: 0;
+		font-weight: 600;
+	}
+	.auto p {
+		margin: 0 0 var(--space-2);
+		color: var(--c-muted);
+		font-size: 0.875rem;
+	}
+	.auto label {
+		display: flex;
+		gap: var(--space-2);
+		align-items: center;
+		min-block-size: 2.5rem;
+		cursor: pointer;
+	}
+	.auto input:focus-visible {
 		outline: 2px solid var(--c-focus);
 		outline-offset: 2px;
 	}

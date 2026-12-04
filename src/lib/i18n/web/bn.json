@@ -1053,5 +1053,10 @@
  "Reader tools": "রিডার টুলস",
  "More reading settings": "আরও পড়ার সেটিংস",
  "Reader appearance": "রিডারের চেহারা",
- "Text size": "লেখার আকার"
+ "Text size": "লেখার আকার",
+ "Auto-mark while reading": "পড়ার সময় স্বয়ংক্রিয় চিহ্নিতকরণ",
+ "Use the same vocabulary behavior as mobile": "মোবাইলের মতোই শব্দভান্ডার আচরণ ব্যবহার করুন",
+ "New words only": "শুধু নতুন শব্দ",
+ "Learning and new words": "শেখা ও নতুন শব্দ",
+ "All words": "সব শব্দ"
 }

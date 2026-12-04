@@ -12,6 +12,8 @@ export interface PlaybackHooks {
 	/** Called once per second of actual playback. */
 	onListeningSecond?: (totalSeconds: number) => void;
 	onActiveSentence?: (index: number) => void;
+	/** Next sentence, from `index` (the one being left): `_goToNextSentence` and `_playNextContinuous` run the auto-mark first. */
+	onNextSentence?: (index: number) => void;
 	/** The YouTube player reached its end (the only media end that completes a lesson on web). */
 	onYouTubeEnded?: () => void;
 	getResumeMs: () => number | null;
@@ -297,6 +299,7 @@ export class PlaybackController {
 	step(delta: number): void {
 		const n = this.view.chunks.length;
 		if (n === 0) return;
+		if (delta > 0 && this.activeIndex < n - 1) this.hooks.onNextSentence?.(this.activeIndex);
 		const next = Math.min(n - 1, Math.max(0, (this.activeIndex < 0 ? 0 : this.activeIndex) + delta));
 		if (this.hasTimedText && this.driver) this.seekToSentence(next);
 		else {

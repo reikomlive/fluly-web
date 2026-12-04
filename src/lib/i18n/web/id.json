@@ -1053,5 +1053,10 @@
  "Reader tools": "Alat pembaca",
  "More reading settings": "Pengaturan membaca lainnya",
  "Reader appearance": "Tampilan pembaca",
- "Text size": "Ukuran teks"
+ "Text size": "Ukuran teks",
+ "Auto-mark while reading": "Tandai otomatis saat membaca",
+ "Use the same vocabulary behavior as mobile": "Gunakan perilaku kosakata yang sama seperti di ponsel",
+ "New words only": "Hanya kata baru",
+ "Learning and new words": "Kata yang dipelajari dan kata baru",
+ "All words": "Semua kata"
 }

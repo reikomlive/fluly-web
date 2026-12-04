@@ -1057,5 +1057,10 @@
  "Reader tools": "Mga tool ng reader",
  "More reading settings": "Higit pang setting sa pagbabasa",
  "Reader appearance": "Hitsura ng reader",
- "Text size": "Laki ng teksto"
+ "Text size": "Laki ng teksto",
+ "Auto-mark while reading": "Auto-mark habang nagbabasa",
+ "Use the same vocabulary behavior as mobile": "Gamitin ang parehong gawi ng bokabularyo gaya sa mobile",
+ "New words only": "Mga bagong salita lang",
+ "Learning and new words": "Mga salitang pinag-aaralan at bago",
+ "All words": "Lahat ng salita"
 }

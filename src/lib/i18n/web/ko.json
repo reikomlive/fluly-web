@@ -1053,5 +1053,10 @@
  "Reader tools": "리더 도구",
  "More reading settings": "추가 읽기 설정",
  "Reader appearance": "리더 모양",
- "Text size": "글자 크기"
+ "Text size": "글자 크기",
+ "Auto-mark while reading": "읽는 동안 자동 표시",
+ "Use the same vocabulary behavior as mobile": "모바일과 같은 어휘 동작 사용",
+ "New words only": "새 단어만",
+ "Learning and new words": "학습 중인 단어와 새 단어",
+ "All words": "모든 단어"
 }

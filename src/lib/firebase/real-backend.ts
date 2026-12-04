@@ -442,6 +442,22 @@ export function createRealBackend(): Backend {
 			await f.setDoc(f.doc(db, 'users', uid, 'preferences', 'reader'), { hasSeenStatusHint: true }, { merge: true });
 		},
 
+		async getReaderAutoMark(uid) {
+			try {
+				const [db, f] = await Promise.all([getDb(), import('firebase/firestore')]);
+				const snap = await f.getDoc(f.doc(db, 'users', uid, 'preferences', 'reader'));
+				const mode = snap.exists() ? (snap.data() as { autoMarkMode?: unknown }).autoMarkMode : null;
+				return typeof mode === 'string' ? mode : null;
+			} catch {
+				return null;
+			}
+		},
+
+		async setReaderAutoMark(uid, mode) {
+			const [db, f] = await Promise.all([getDb(), import('firebase/firestore')]);
+			await f.setDoc(f.doc(db, 'users', uid, 'preferences', 'reader'), { autoMarkMode: mode, autoMarkOnSwipe: mode !== 'off' }, { merge: true });
+		},
+
 		async consumeDictionaryLookup(uid, today) {
 			try {
 				const [db, f] = await Promise.all([getDb(), import('firebase/firestore')]);

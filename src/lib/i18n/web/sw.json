@@ -1053,5 +1053,10 @@
  "Reader tools": "Zana za kisomaji",
  "More reading settings": "Mipangilio zaidi ya kusoma",
  "Reader appearance": "Mwonekano wa kisomaji",
- "Text size": "Ukubwa wa maandishi"
+ "Text size": "Ukubwa wa maandishi",
+ "Auto-mark while reading": "Alama otomatiki wakati wa kusoma",
+ "Use the same vocabulary behavior as mobile": "Tumia tabia ile ile ya msamiati kama kwenye simu",
+ "New words only": "Maneno mapya pekee",
+ "Learning and new words": "Maneno yanayojifunzwa na mapya",
+ "All words": "Maneno yote"
 }

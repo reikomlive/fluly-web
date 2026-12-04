@@ -26,6 +26,7 @@ import {
 	type VocabularyItem
 } from '../../domain/vocabulary';
 import { calculateSmartXP, currentLevel } from '../../domain/xp';
+import { autoMarkTargets, parseAutoMarkMode, type AutoMarkMode } from '../../domain/auto-mark';
 import { track } from '../../analytics/lite';
 import { readDate } from '../../domain/streak-sync';
 import { activityDateId, allWordsExplored, completionXp, nextLessonCounters, sessionXpTotal, unknownWords, vocabProgress } from '../../domain/lesson-completion';
@@ -78,6 +79,9 @@ export class ReaderController {
 	/** True while a save waits for its translation or the write (the rank buttons ignore a second tap). */
 	saving = $state(false);
 	playback: PlaybackController;
+	/** Auto-mark while reading (`_autoMarkMode`): Off until the saved choice has been read. */
+	autoMarkMode = $state<AutoMarkMode>('off');
+	private autoMarkLoaded: Promise<void> | null = null;
 
 	private backend: Backend | null = null;
 	private stopVocab: (() => void) | null = null;
@@ -135,6 +139,7 @@ export class ReaderController {
 			isWide: hooks.isWide,
 			getResumeMs: () => this.resumeMs(),
 			onActiveSentence: hooks.onActive,
+			onNextSentence: (i) => void this.autoMarkSentence(i),
 			onYouTubeEnded: () => void this.markComplete(),
 			onListeningSecond: (total) => {
 				// +2 XP per full minute of listening (reader_screen_web.dart:_startListeningTracker).
@@ -564,6 +569,99 @@ export class ReaderController {
 		this.savedMessage = 'Saved';
 		void this.showStatusHintOnce();
 		return true;
+	}
+
+	// ---- auto-mark while reading (_loadUserPreferences, _persistAutoMarkMode, _handleSwipeMarking) ----
+
+	/** The saved mode: `users/{uid}/preferences/reader.autoMarkMode` for a signed-in person, `reader_auto_mark_mode` for a guest. Read once. */
+	loadAutoMark(): Promise<void> {
+		this.autoMarkLoaded ??= (async () => {
+			if (session.status === 'unknown') await session.whenResolved();
+			const uid = session.status === 'signed-in' ? (session.user?.uid ?? null) : null;
+			let saved: unknown;
+			if (uid) {
+				this.backend ??= await getBackend();
+				saved = await this.backend.getReaderAutoMark(uid);
+			} else saved = browserPrefs().getString('reader_auto_mark_mode');
+			if (!this.destroyed) this.autoMarkMode = parseAutoMarkMode(saved);
+		})();
+		return this.autoMarkLoaded;
+	}
+
+	async setAutoMarkMode(mode: AutoMarkMode): Promise<void> {
+		this.autoMarkMode = mode;
+		this.autoMarkLoaded ??= Promise.resolve();
+		const uid = session.status === 'signed-in' ? (session.user?.uid ?? null) : null;
+		if (uid) {
+			this.backend ??= await getBackend();
+			await this.backend.setReaderAutoMark(uid, mode).catch(() => undefined);
+		} else browserPrefs().setString('reader_auto_mark_mode', mode);
+	}
+
+	/**
+	 * `_handleSwipeMarking(index)`: the words of the sentence just left that the mode allows become Known (status 5) with `xpGained` incremented by 0,
+	 * and count as explored (`_tappedUnknownWords`) without being taps. Guests have no stored translations, so nothing is written for them (as in Flutter).
+	 */
+	async autoMarkSentence(index: number): Promise<void> {
+		if (index < 0 || index >= this.view.chunks.length) return;
+		await this.loadAutoMark();
+		if (this.autoMarkMode === 'off' || this.destroyed || session.status !== 'signed-in' || !session.user) return;
+		const user = session.user;
+		const view = this.view;
+		const targets = autoMarkTargets(view.chunks[index], view.language, this.autoMarkMode, (id) => {
+			const item = this.vocabulary.get(id);
+			return item ? { status: item.status, translation: item.translation } : undefined;
+		});
+		if (targets.length === 0) return;
+		const isMedia = view.mediaKind !== 'none';
+		const starts = view.starts;
+		const active = this.playback.activeIndex;
+		const timed = isMedia && starts !== null && active >= 0 && active < starts.length;
+		const next = new Map(this.vocabulary);
+		const writes: Array<{ cleanId: string; write: ReturnType<typeof buildVocabularyWrite> }> = [];
+		for (const target of targets) {
+			const existing = next.get(target.cleanId);
+			const oldStatus = existing?.status ?? 0;
+			const baseForm = await lemmaFor(this.lang, target.word);
+			let learnedAt = existing?.learnedAt ?? null;
+			if (learnedAt === null && oldStatus === 0) learnedAt = new Date();
+			const translation = normalizeTranslation(target.translation);
+			writes.push({
+				cleanId: target.cleanId,
+				write: buildVocabularyWrite({
+					word: target.word,
+					baseForm,
+					language: view.language,
+					translation,
+					status: 5,
+					xpGained: 0,
+					isAutoMark: true,
+					learnedAt,
+					sourceVideoUrl: isMedia ? view.mediaUrl : null,
+					timestamp: timed ? starts![active] : null,
+					sentenceContext: timed ? (view.chunks[active] ?? null) : null
+				})
+			});
+			next.set(
+				target.cleanId,
+				parseVocabularyItem(
+					{
+						word: target.word, baseForm, language: view.language, translation, status: 5,
+						timesEncountered: (existing?.timesEncountered ?? 0) + 1, lastReviewed: new Date().toISOString(),
+						createdAt: existing?.createdAt.toISOString(), learnedAt: learnedAt?.toISOString()
+					},
+					target.cleanId,
+					{ userIdFromPath: user.uid }
+				)
+			);
+			this.tappedUnknown.add(target.cleanId);
+		}
+		this.vocabulary = next;
+		this.refreshPanel();
+		if (allWordsExplored(this.lessonUnknown, this.tappedUnknown) && !this.completed) void this.markComplete();
+		this.backend ??= await getBackend();
+		const backend = this.backend;
+		await Promise.allSettled(writes.map((w) => backend.saveWord(user.uid, w.cleanId, w.write)));
 	}
 
 	// ---- completion ----

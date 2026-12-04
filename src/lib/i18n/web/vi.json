@@ -1053,5 +1053,10 @@
  "Reader tools": "Công cụ đọc",
  "More reading settings": "Thêm cài đặt đọc",
  "Reader appearance": "Giao diện trình đọc",
- "Text size": "Cỡ chữ"
+ "Text size": "Cỡ chữ",
+ "Auto-mark while reading": "Tự động đánh dấu khi đọc",
+ "Use the same vocabulary behavior as mobile": "Dùng cùng cách xử lý từ vựng như trên điện thoại",
+ "New words only": "Chỉ từ mới",
+ "Learning and new words": "Từ đang học và từ mới",
+ "All words": "Tất cả từ"
 }

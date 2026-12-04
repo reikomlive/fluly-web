@@ -1053,5 +1053,10 @@
  "Reader tools": "Инструменты чтения",
  "More reading settings": "Другие настройки чтения",
  "Reader appearance": "Внешний вид чтения",
- "Text size": "Размер текста"
+ "Text size": "Размер текста",
+ "Auto-mark while reading": "Автоотметка при чтении",
+ "Use the same vocabulary behavior as mobile": "То же поведение словаря, что и на мобильном",
+ "New words only": "Только новые слова",
+ "Learning and new words": "Изучаемые и новые слова",
+ "All words": "Все слова"
 }

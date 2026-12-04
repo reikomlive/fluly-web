@@ -1053,5 +1053,10 @@
  "Reader tools": "リーダーツール",
  "More reading settings": "その他の読書設定",
  "Reader appearance": "リーダーの外観",
- "Text size": "文字サイズ"
+ "Text size": "文字サイズ",
+ "Auto-mark while reading": "読みながら自動マーク",
+ "Use the same vocabulary behavior as mobile": "モバイルと同じ語彙の動作を使う",
+ "New words only": "新しい単語のみ",
+ "Learning and new words": "学習中と新しい単語",
+ "All words": "すべての単語"
 }

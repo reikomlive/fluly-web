@@ -1053,5 +1053,10 @@
  "Reader tools": "阅读工具",
  "More reading settings": "更多阅读设置",
  "Reader appearance": "阅读器外观",
- "Text size": "文字大小"
+ "Text size": "文字大小",
+ "Auto-mark while reading": "阅读时自动标记",
+ "Use the same vocabulary behavior as mobile": "使用与手机端相同的词汇行为",
+ "New words only": "仅新单词",
+ "Learning and new words": "学习中和新单词",
+ "All words": "所有单词"
 }

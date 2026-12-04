@@ -1053,5 +1053,10 @@
  "Reader tools": "Інструменти читання",
  "More reading settings": "Інші налаштування читання",
  "Reader appearance": "Вигляд читання",
- "Text size": "Розмір тексту"
+ "Text size": "Розмір тексту",
+ "Auto-mark while reading": "Автопозначка під час читання",
+ "Use the same vocabulary behavior as mobile": "Така сама поведінка словника, як на мобільному",
+ "New words only": "Лише нові слова",
+ "Learning and new words": "Слова, що вивчаються, і нові",
+ "All words": "Усі слова"
 }
