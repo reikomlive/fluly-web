@@ -63,7 +63,7 @@ Three read-only audits compared Flutter with the web again and listed what Round
 Flutter paths are under `packages/shared_ui/lib` unless written in full.
 
 ### A. High value
-1. Lesson speaking practice (done, 14ca9b3 web, a2a0080 server; server action written, deploy pending) (L). `screens/speaking/content_speaking_practice_screen.dart`, tasks from
+1. Lesson speaking practice (done, 14ca9b3 web, 6cce9a5 server; server action written, deploy pending) (L). `screens/speaking/content_speaking_practice_screen.dart`, tasks from
    `packages/learning_core/lib/src/speaking/content_speaking_builder.dart` (retell, opinion, roleplay, repeat, shadow); TTS model sentence,
    speech to text, feedback JSON from `services/speaking/speaking_feedback_service.dart` (needs a server endpoint: web-tools
    `speaking-feedback`, keep the local fallback). Writes `users/{uid}/contentSpeakingAttempts`, `todaySpeakingPracticesCompleted` and
