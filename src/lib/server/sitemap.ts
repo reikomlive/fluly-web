@@ -37,7 +37,7 @@ export async function sitemapXml(): Promise<string> {
 		.map(
 			(p) => `
   <url>
-    <loc>${SITE}${p.path === '/' ? '' : p.path}</loc>
+    <loc>${SITE}${p.path}</loc>
     <lastmod>${p.lastmod.split('T')[0]}</lastmod>
     <changefreq>weekly</changefreq>
     <priority>${p.path === '/' ? '1.0' : '0.8'}</priority>${(p.alternates ?? []).map((a) => `\n    <xhtml:link rel="alternate" hreflang="${a.hreflang}" href="${a.href}"/>`).join('')}
