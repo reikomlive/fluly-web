@@ -35,14 +35,14 @@ test.describe('cloze practice', () => {
 		await expect(page.getByTestId('cloze-passive')).toHaveText('The old cat sat down quietly');
 		await expect.poll(() => spoken(page)).toEqual(['The old cat sat down quietly']);
 		await expect(page.getByTestId('cloze-continue')).toBeFocused();
-		await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '33');
+		await expect(page.getByTestId('cloze').getByRole('progressbar')).toHaveAttribute('aria-valuenow', '33');
 		await settle(page);
 		const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
 		expect(r.violations.map((v) => `${v.id} ${v.nodes.map((n) => n.target).join(' ')}`)).toEqual([]);
 		await page.getByTestId('cloze-continue').click();
 		await expect(page.getByTestId('cloze-passive')).toContainText('one two three');
 		await expect(page.locator('.past')).toHaveText(['The old cat sat down quietly']);
-		await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '67');
+		await expect(page.getByTestId('cloze').getByRole('progressbar')).toHaveAttribute('aria-valuenow', '67');
 		await page.getByTestId('cloze-continue').click();
 		await expect(page.getByTestId('cloze-passive')).toHaveText('Hello big world');
 		await page.getByTestId('cloze-continue').click();
