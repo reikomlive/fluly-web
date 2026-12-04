@@ -9,6 +9,7 @@
 	import Button from '$lib/ui/Button.svelte';
 	import Modal from '$lib/ui/Modal.svelte';
 	import SignInDialog from '../auth/SignInDialog.svelte';
+	import ChallengeSheet from './ChallengeSheet.svelte';
 	import GameLeaderboard from './GameLeaderboard.svelte';
 	import { Lobby } from './lobby.svelte';
 	import { myPlayerDoc } from './me';
@@ -58,21 +59,20 @@
 		mode = false;
 		if (me) void lobby.quickMatch(me, lang, level);
 	}
-	function accept(i: number) {
+	function accept() {
 		const me = myPlayerDoc();
-		if (me) void lobby.accept(lobby.incoming[i], me);
+		if (me && lobby.incoming[0]) void lobby.accept(lobby.incoming[0], me);
 	}
 </script>
 
 <section class="hub" aria-labelledby="gh-h">
 	<h1 id="gh-h">{t('Game Hub')}</h1>
 	{#if session.status === 'signed-in'}
-		{#each lobby.incoming as c, i (c.challengeId)}
-			<div class="banner" role="alert" data-testid="gh-incoming">
-				<b>{t('{name} challenged you to a Word Duel', { name: c.fromDisplayName })}</b>
-				<span class="row"><Button variant="primary" onclick={() => accept(i)} data-testid="gh-accept">{t('Accept')}</Button><Button variant="quiet" onclick={() => lobby.decline(c)} data-testid="gh-decline">{t('Decline')}</Button></span>
-			</div>
-		{/each}
+		{#if lobby.incoming[0]}
+			{#key lobby.incoming[0].challengeId}
+				<ChallengeSheet challenge={lobby.incoming[0]} onaccept={accept} ondecline={() => lobby.decline(lobby.incoming[0])} />
+			{/key}
+		{/if}
 		{#if lobby.status === 'waiting'}
 			<div class="banner" role="status" data-testid="gh-waiting"><span>{t('Waiting for a response...')}</span><Button variant="quiet" onclick={() => lobby.cancelChallenge()}>{t('Cancel')}</Button></div>
 		{/if}

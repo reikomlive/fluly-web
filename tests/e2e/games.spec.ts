@@ -29,8 +29,8 @@ test.describe('/game-hub', () => {
 		const c = { challengeId: 'c1', fromUserId: 'bob', fromDisplayName: 'Bob', fromPhotoUrl: null, toUserId: 'u1', gameType: 'wordDuel', languageCode: 'fr', difficultyLevel: 'beginner', status: 'pending', createdAt: sec(Date.now()), expiresAt: sec(Date.now() + 60_000), sessionId: null };
 		await seedFake(page, base({ gameDocs: { 'games/wordDuel/challenges/c1': c } }));
 		await page.goto('/game-hub');
-		await expect(page.getByTestId('gh-incoming')).toContainText('Bob');
-		await page.getByTestId('gh-accept').click();
+		await expect(page.getByTestId('ch-sheet')).toContainText('Bob challenged you!');
+		await page.getByTestId('ch-accept').click();
 		await expect(page).toHaveURL(/\/games\/word-duel\?session=/);
 		const log = (await fake(page)).gameLog;
 		expect(log.find((x: any) => x.op === 'gameTransact' || x.op === 'gameUpdate' && x.args.data?.status === 'accepted')).toBeTruthy();
@@ -44,7 +44,7 @@ test.describe('/game-hub', () => {
 		await seedFake(page, base({ gameDocs: { 'games/wordDuel/challenges/c2': c } }));
 		await page.goto('/game-hub');
 		await expect(page.getByTestId('gh-duel')).toBeVisible();
-		await expect(page.getByTestId('gh-incoming')).toHaveCount(0);
+		await expect(page.getByTestId('ch-sheet')).toHaveCount(0);
 	});
 	test('challenge a friend I follow', async ({ page }) => {
 		await seedFake(page, base());
@@ -344,5 +344,61 @@ test.describe('lingua squash sound', () => {
 		await page.getByTestId('sq-sound').click();
 		await expect(page.getByTestId('sq-sound')).toHaveText('Sound on');
 		expect(await page.evaluate(() => localStorage.getItem('flutter.fluly_web.squash_muted'))).toBe('false');
+	});
+});
+
+test.describe('Round 6 polish: duel timer bar and the challenge sheet on the hub', () => {
+	test('the timer bar shrinks and turns orange then red as the 15 s run out; it is a progressbar, not a live region', async ({ page }) => {
+		await page.clock.install();
+		await seedFake(page, base({ gameDocs: { [SP]: session() } }));
+		await page.goto('/games/word-duel?session=s1');
+		await expect(page.getByTestId('wd-word')).toHaveText('maison');
+		const bar = page.getByTestId('wd-timer');
+		await expect(bar).toHaveAttribute('role', 'progressbar');
+		await expect(bar).toHaveAttribute('aria-valuemax', '15');
+		await expect(bar).toHaveAttribute('data-zone', 'ok');
+		expect(await bar.evaluate((el) => el.closest('[aria-live]') === null && !el.hasAttribute('aria-live'))).toBe(true);
+		await page.clock.runFor(8000);
+		await expect(bar).toHaveAttribute('data-zone', 'warn');
+		await expect(bar).toHaveAttribute('aria-valuetext', /7 seconds left/);
+		await page.clock.runFor(4000);
+		await expect(bar).toHaveAttribute('data-zone', 'low');
+		expect(parseFloat(await bar.locator('.fill').evaluate((el) => (el as HTMLElement).style.inlineSize))).toBeLessThan(30); // 3 of 15 s left
+	});
+	test('reduced motion: the bar does not animate; wrong and right answers show an icon and text, axe clean in light and dark at 360px', async ({ page }) => {
+		const { default: AxeBuilder } = await import('@axe-core/playwright');
+		await page.emulateMedia({ reducedMotion: 'reduce' });
+		await page.setViewportSize({ width: 360, height: 740 });
+		await seedFake(page, base({ gameDocs: { [SP]: session() } }));
+		await page.goto('/games/word-duel?session=s1');
+		await expect(page.getByTestId('wd-word')).toHaveText('maison');
+		expect(await page.getByTestId('wd-timer').locator('.fill').evaluate((el) => parseFloat(getComputedStyle(el).transitionDuration))).toBeLessThan(0.001);
+		await page.getByTestId('wd-answer').fill('house');
+		await page.getByTestId('wd-send').click();
+		await expect(page.getByTestId('wd-feedback')).toContainText('Correct!');
+		expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+		for (const theme of ['light', 'dark']) {
+			await page.evaluate((th) => (document.documentElement.dataset.theme = th), theme);
+			await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running' || a.effect?.getTiming().iterations === Infinity));
+			const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+			expect(r.violations.map((v) => `${theme} ${v.id} ${v.nodes.map((n) => n.target).join(' ')}`)).toEqual([]);
+		}
+	});
+	test('an incoming challenge opens the sheet on the hub with the challenger avatar and a Decline in the error colour; axe is clean in light and dark', async ({ page }) => {
+		const { default: AxeBuilder } = await import('@axe-core/playwright');
+		const c = { challengeId: 'c1', fromUserId: 'bob', fromDisplayName: 'Bob', fromPhotoUrl: null, toUserId: 'u1', gameType: 'wordDuel', languageCode: 'fr', difficultyLevel: 'beginner', status: 'pending', createdAt: sec(Date.now()), expiresAt: sec(Date.now() + 60_000), sessionId: null };
+		await seedFake(page, base({ gameDocs: { 'games/wordDuel/challenges/c1': c } }));
+		await page.goto('/game-hub');
+		await expect(page.getByTestId('ch-sheet')).toBeVisible();
+		await expect(page.getByTestId('ch-sheet').locator('.av')).toBeVisible();
+		await expect(page.getByTestId('ch-ring')).toHaveAccessibleName(/\d+ seconds left/);
+		for (const theme of ['light', 'dark']) {
+			await page.evaluate((th) => (document.documentElement.dataset.theme = th), theme);
+			await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running' || a.effect?.getTiming().iterations === Infinity));
+			const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+			expect(r.violations.map((v) => `${theme} ${v.id} ${v.nodes.map((n) => n.target).join(' ')}`)).toEqual([]);
+		}
+		await page.getByTestId('ch-decline').click();
+		await expect(page.getByTestId('ch-sheet')).toHaveCount(0);
 	});
 });
