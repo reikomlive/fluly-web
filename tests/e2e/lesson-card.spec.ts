@@ -236,8 +236,10 @@ test.describe('word card', () => {
 			const card = await page.getByTestId('word-card').boundingBox();
 			expect(card!.x).toBeGreaterThanOrEqual(0);
 			expect(card!.x + card!.width).toBeLessThanOrEqual(360);
+			// axe measures colours: let the card's and the rank's transitions finish first
+			await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running' || a.effect?.getTiming().iterations === Infinity));
 			const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
-						expect(results.violations.map((v) => `${scheme}: ${v.id} ${v.nodes.map((n) => n.target).join(' ')}`)).toEqual([]);
+			expect(results.violations.map((v) => `${scheme}: ${v.id} ${v.nodes.map((n) => n.target).join(' ')}`)).toEqual([]);
 		}
 	});
 });

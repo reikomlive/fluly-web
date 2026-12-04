@@ -83,6 +83,8 @@ test.describe('/speak games entry', () => {
 		expect(r.violations.map((v) => `${v.id} ${v.nodes.map((n) => n.target).join(' ')}`)).toEqual([]);
 		await page.evaluate((c) => (window as any).__flulyFake.gamePatch('games/wordDuel/challenges/c9', c), challenge('c9'));
 		await expect(page.getByTestId('ch-sheet')).toBeVisible();
+		// axe measures colours: let the sheet's fade-in finish first
+		await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running' || a.effect?.getTiming().iterations === Infinity));
 		r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
 		expect(r.violations.map((v) => `${v.id} ${v.nodes.map((n) => n.target).join(' ')}`)).toEqual([]);
 		await page.keyboard.press('Escape');
