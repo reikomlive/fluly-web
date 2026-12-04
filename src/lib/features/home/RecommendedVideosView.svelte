@@ -180,7 +180,7 @@
 			</div>
 		{:else}
 			<p class="vh" role="status" data-testid="rv-count">{t('{count} lessons', { count: videos.length })}</p>
-			<div class="list" data-testid="rv-list">{#each videos as c (c.id)}<LessonCardTile card={c} />{/each}</div>
+			<div class="list" data-testid="rv-list">{#each videos as c (c.id)}<LessonCardTile card={c} pool={all} />{/each}</div>
 			{#if busy}<SkeletonCards count={4} testid="rv-skeleton-more" />{:else if !reachedMax}
 				<div class="more"><Button variant="quiet" onclick={() => void more()} data-testid="rv-more">{t('Load more recommendations')}</Button></div>
 			{/if}

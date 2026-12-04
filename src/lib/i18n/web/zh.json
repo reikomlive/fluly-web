@@ -760,5 +760,8 @@
  "Explore more practice partners": "探索更多练习伙伴",
  "Find Practice Partners": "寻找练习伙伴",
  "No recommended videos yet.": "暂无推荐视频。",
- "No videos match your search or filters.": "没有符合搜索或筛选条件的视频。"
+ "No videos match your search or filters.": "没有符合搜索或筛选条件的视频。",
+ "Part {number}": "第 {number} 集",
+ "Part {number}: {title}": "第 {number} 集：{title}",
+ "{count} videos": "{count} 个视频"
 }

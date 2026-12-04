@@ -21,7 +21,7 @@
 			<a class="see-all" href={seeAll} data-testid="see-all-videos">{t('See all')}<span class="vh"> {t('Recommended videos')}</span></a>
 		</div>
 		<div class="row" data-testid="row-videos">
-			{#each videos as c (c.id)}<div class="cell"><LessonCardTile card={c} /></div>{/each}
+			{#each videos as c (c.id)}<div class="cell"><LessonCardTile card={c} pool={ranked} /></div>{/each}
 		</div>
 	</section>
 {/if}

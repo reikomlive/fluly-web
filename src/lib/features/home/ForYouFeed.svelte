@@ -123,7 +123,7 @@
 <section aria-labelledby="fy-h" data-testid="for-you-feed">
 	<h2 id="fy-h">{t('For you')}</h2>
 	<p class="sub">{t('Picked for your level & interests')}</p>
-	<div class="grid" data-testid="for-you">{#each shown as c (c.id)}<LessonCardTile card={c} />{/each}</div>
+	<div class="grid" data-testid="for-you">{#each shown as c (c.id)}<LessonCardTile card={c} pool={ranked} />{/each}</div>
 	{#if busy}<SkeletonCards count={shown.length === 0 ? 6 : 3} testid="for-you-skeleton" />{/if}
 	{#if !done}<div class="sentinel" bind:this={sentinel} aria-hidden="true"></div>{/if}
 	{#if done && shown.length > 0}<p class="sub end" data-testid="for-you-end">{t("You're all caught up")}</p>{/if}

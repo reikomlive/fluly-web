@@ -760,5 +760,8 @@
  "Explore more practice partners": "Jelajahi lebih banyak partner latihan",
  "Find Practice Partners": "Temukan partner latihan",
  "No recommended videos yet.": "Belum ada video yang direkomendasikan.",
- "No videos match your search or filters.": "Tidak ada video yang cocok dengan pencarian atau filter Anda."
+ "No videos match your search or filters.": "Tidak ada video yang cocok dengan pencarian atau filter Anda.",
+ "Part {number}": "Bagian {number}",
+ "Part {number}: {title}": "Bagian {number}: {title}",
+ "{count} videos": "{count} video"
 }

@@ -760,5 +760,8 @@
  "Explore more practice partners": "Знайти більше партнерів для практики",
  "Find Practice Partners": "Знайти партнерів для практики",
  "No recommended videos yet.": "Рекомендованих відео поки немає.",
- "No videos match your search or filters.": "Немає відео, що відповідають пошуку або фільтрам."
+ "No videos match your search or filters.": "Немає відео, що відповідають пошуку або фільтрам.",
+ "Part {number}": "Частина {number}",
+ "Part {number}: {title}": "Частина {number}: {title}",
+ "{count} videos": "Відео: {count}"
 }

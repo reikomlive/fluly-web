@@ -266,7 +266,7 @@
 					<h2>{r.title}</h2>
 					<a class="see-all" href={`/home/browse?type=${r.id}`} data-testid={`see-all-${r.id}`}>{t('See all')}<span class="vh"> {r.title}</span></a>
 				</div>
-				<div class="grid" data-testid={`row-${r.id}`}>{#each r.items as c (c.id)}<LessonCardTile card={c} />{/each}</div>
+				<div class="grid" data-testid={`row-${r.id}`}>{#each r.items as c (c.id)}<LessonCardTile card={c} pool={loadedCards} />{/each}</div>
 			</section>
 		{/each}
 		<StoryCreator />

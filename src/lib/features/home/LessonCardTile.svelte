@@ -2,10 +2,11 @@
 	import type { Component } from 'svelte';
 	import { cardImage, type LessonCard } from '$lib/domain/card';
 	import { i18n } from '$lib/state/i18n.svelte';
+	import { episodesOf, isSeriesVideo } from '$lib/domain/series';
 	import { session } from '$lib/state/session.svelte';
 	import { knownWords } from './known.svelte';
 
-	let { card, onupdate, onremove }: { card: LessonCard; onupdate?: (id: string, patch: Partial<LessonCard>) => void; onremove?: (id: string) => void } = $props();
+	let { card, pool, onupdate, onremove }: { card: LessonCard; /** The lessons loaded around this card: a video series card lists its episodes from them (showPlaylistBottomSheet). */ pool?: readonly LessonCard[]; onupdate?: (id: string, patch: Partial<LessonCard>) => void; onremove?: (id: string) => void } = $props();
 	const t = i18n.t;
 	// The ⋮ menu (favorite, playlist, share, publish, delete) is loaded the first time it is opened.
 	let Options = $state<Component<any> | null>(null);
@@ -19,9 +20,26 @@
 		menuOpen = false;
 		queueMicrotask(() => (moreBtn?.isConnected ? moreBtn : document.querySelector<HTMLElement>('[data-testid="lesson-card"]'))?.focus());
 	}
+	// A video that belongs to a series opens its episodes (the sheet is loaded the first time) when the pool holds more than one;
+	// with a single episode, or a click with a modifier key, the link works as a link.
+	let Sheet = $state<Component<any> | null>(null);
+	let episodes = $state<LessonCard[] | null>(null);
+	let tileEl: HTMLAnchorElement;
+	const series = $derived(pool !== undefined && isSeriesVideo(card));
+	async function openSeries(e: MouseEvent) {
+		if (!series || !pool || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+		const all = episodesOf(card, pool);
+		if (all.length < 2) return;
+		e.preventDefault();
+		Sheet ??= (await import('./SeriesSheet.svelte')).default;
+		episodes = all;
+	}
+	function closeSeries() {
+		episodes = null;
+		queueMicrotask(() => (tileEl?.isConnected ? tileEl : document.querySelector<HTMLElement>('[data-testid="lesson-card"]'))?.focus());
+	}
 	const kind = $derived(card.mediaKind === 'video' ? 'Video' : card.mediaKind === 'none' ? 'Reading' : 'Audio');
 	// "% known" and new words (text_lesson_card.dart), for signed-in learners once the card is near the screen.
-	let tileEl: HTMLAnchorElement;
 	$effect(() => knownWords.watch(tileEl, card));
 	const known = $derived(knownWords.stats(card.id));
 	const minutes = $derived(card.durationSeconds ? Math.max(1, Math.round(card.durationSeconds / 60)) : null);
@@ -37,10 +55,11 @@
 </script>
 
 <div class="wrap">
-<a class="tile" href={`/lesson/${encodeURIComponent(card.id)}`} bind:this={tileEl} data-testid="lesson-card">
+<a class="tile" href={`/lesson/${encodeURIComponent(card.id)}`} bind:this={tileEl} onclick={openSeries} aria-haspopup={series ? 'dialog' : undefined} data-testid="lesson-card">
 	<span class="thumb" data-ready={ready ? '' : undefined}>
 		{#if image}<img src={image} alt="" loading="lazy" decoding="async" width="320" height="180" use:watchLoad onload={() => (readyFor = image)} onerror={() => (readyFor = image)} />{/if}
 		<span class="badge-kind" aria-hidden="true">{kind}</span>
+		{#if series}<span class="badge-part" data-testid="series-badge"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M4 7h12M4 12h12M4 17h7M17 13v6l4-3z" /></svg>{t('Part {number}', { number: card.seriesIndex ?? '?' })}</span>{/if}
 	</span>
 	<span class="body">
 		<span class="title">{card.title}</span>
@@ -61,6 +80,9 @@
 	<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><circle cx="12" cy="5" r="1.8" /><circle cx="12" cy="12" r="1.8" /><circle cx="12" cy="19" r="1.8" /></svg>
 </button>
 </div>
+{#if episodes && Sheet}
+	<Sheet current={card} {episodes} onclose={closeSeries} />
+{/if}
 {#if menuOpen && Options}
 	<Options {card} uid={session.user?.uid ?? null} onclose={closeMenu} {onupdate} {onremove} />
 {/if}
@@ -192,6 +214,28 @@
 		backdrop-filter: blur(6px);
 		border: 1px solid rgba(255, 255, 255, 0.16);
 		border-radius: 999px;
+	}
+	.badge-part {
+		position: absolute;
+		inset-block-end: var(--space-2);
+		inset-inline-end: var(--space-2);
+		display: inline-flex;
+		align-items: center;
+		gap: 0.3rem;
+		padding: 0.2rem 0.55rem;
+		font-size: 0.72rem;
+		font-weight: 700;
+		color: #ffffff;
+		background: rgba(18, 16, 48, 0.8);
+		border: 1px solid rgba(255, 255, 255, 0.3);
+		border-radius: 0.4rem;
+	}
+	.badge-part svg {
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 2.2;
+		stroke-linecap: round;
+		stroke-linejoin: round;
 	}
 	.body {
 		display: grid;
