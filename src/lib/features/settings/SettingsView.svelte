@@ -127,6 +127,16 @@
 		exporting = false;
 	}
 
+	// Usage analytics (SettingsScreen, RetentionAnalytics.enabled): the same consent key as the app, synced to analyticsPreferences/{uid} when signed in.
+	let analytics = $state<{ enabled: boolean } | null>(null);
+	onMount(() => {
+		void import('$lib/analytics/analytics.svelte').then((m) => {
+			// Shown only when tracking could start, like RetentionAnalytics.available.
+			if (m.startAnalytics()) analytics = m.analyticsState;
+		});
+	});
+	const toggleAnalytics = async (on: boolean) => (await import('$lib/analytics/analytics.svelte')).setAnalyticsEnabled(on);
+
 	// Push alerts (SettingsScreen) and the daily reminder (ReminderTimeTile): both live on users/{uid}, so they follow the person across devices.
 	let pushSupported = $state<boolean | null>(null);
 	let pushBusy = $state(false);
@@ -244,6 +254,12 @@
 				<span class="hint">{t('Step-by-step guide')}</span>
 				{#if tutorialReset}<p role="status" data-testid="set-tutorial-done">{t('Tutorial reset. Go to Home to start it.')}</p>{/if}
 			</div>
+			{#if analytics}
+				<label class="inline sw" data-testid="set-analytics-row">
+					<input type="checkbox" role="switch" checked={analytics.enabled} onchange={(e) => toggleAnalytics(e.currentTarget.checked)} data-testid="set-analytics" />
+					<span class="two">{t('Usage analytics')}<small>{t('Share app and learning activity to help improve Fluly')}</small></span>
+				</label>
+			{/if}
 			{#if session.status === 'signed-in' && session.profile}
 				<label class="inline sw" data-testid="set-push-row">
 					<input type="checkbox" role="switch" checked={pushOn} disabled={pushBusy || (pushSupported === false && !pushOn)} onchange={togglePush} data-testid="set-push" />

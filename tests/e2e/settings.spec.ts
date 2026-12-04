@@ -208,6 +208,20 @@ test.describe('/settings', () => {
 		expect(JSON.parse((await page.evaluate(() => sessionStorage.getItem('push-at-exit'))) ?? '{}')).toMatchObject({ removed: ['fake-fcm-token'], deleted: 1 });
 	});
 
+	test('usage analytics: the switch uses the app\'s consent key and saves the choice to analyticsPreferences/{uid}', async ({ page }) => {
+		await seedFake(page, seed());
+		await page.goto('/settings');
+		const sw = page.getByTestId('set-analytics');
+		await expect(sw).toBeChecked();
+		await expect(page.getByTestId('set-analytics-row')).toContainText('Share app and learning activity to help improve Fluly');
+		await sw.click();
+		await expect(sw).not.toBeChecked();
+		await expect.poll(() => lsJson(page, 'fluly_product_analytics_enabled')).toBe(false);
+		await expect.poll(async () => (await fake(page)).analyticsPreferenceWrites.map((w: any) => [w.uid, w.data.enabled])).toEqual([['u1', false]]);
+		await page.reload();
+		await expect(page.getByTestId('set-analytics')).not.toBeChecked();
+	});
+
 	test('accessibility: axe finds no WCAG A/AA violations on /settings', async ({ page }) => {
 		const { default: AxeBuilder } = await import('@axe-core/playwright');
 		await seedFake(page, { sessionUid: 'u1', users: { u1: { email: 'a@b.c', profile: { ...profile, doc: { notificationsEnabled: true } } } } });
