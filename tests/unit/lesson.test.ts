@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { mapCatalogLesson, parseDurationSeconds, parseLesson, smartChunks } from '../../src/lib/domain/lesson';
+import { lessonToMap, mapCatalogLesson, parseDurationSeconds, parseLesson, smartChunks } from '../../src/lib/domain/lesson';
 import { parseTranscript, sentenceAt } from '../../src/lib/domain/transcript';
 import { determineMediaKind, usableMediaUrl } from '../../src/lib/domain/media';
 import { extractYouTubeVideoId, getYouTubeThumbnail } from '../../src/lib/domain/youtube';
@@ -125,5 +125,36 @@ describe('youtube id', () => {
 		]) expect(extractYouTubeVideoId(u)).toBe(id);
 		expect(extractYouTubeVideoId('https://example.com/watch?v=XEkE4BZyu4Y')).toBeNull();
 		expect(getYouTubeThumbnail('nope')).toBeNull();
+	});
+});
+
+describe('lessonToMap (LessonModel.toMap)', () => {
+	const podcast = mapCatalogLesson({
+		id: 'pod_1', title: 'Episode', content: 'Hola. Adios.', sentences: ['Hola.', 'Adios.'], audioUrl: 'https://a/b.mp3', type: 'audio', difficulty: 'A2', genre: 'news',
+		source: 'system', originality: 'adapted', isPublished: true, seriesId: 's1', seriesTitle: 'Serie', seriesIndex: 3, tags: ['x'],
+		transcript: [{ text: 'Hola.', start: 0, end: 1.5 }, { text: 'Adios.', start: 1.5, end: 3 }],
+		metadata: { contentType: 'podcast_episode', durationSeconds: 3, feedUrl: 'https://f', practiceChecks: [{ q: 1 }] }
+	}, 'es', 'system_podcast')!;
+
+	it('writes the 29 fields of Flutter in its order, keeping series, source, originality, publication, metadata and the original text', () => {
+		const m = lessonToMap(podcast);
+		expect(Object.keys(m)).toEqual([
+			'id', 'userId', 'title', 'language', 'content', 'sentences', 'transcript', 'createdAt', 'progress', 'imageUrl', 'isFavorite', 'type', 'originality',
+			'difficulty', 'genre', 'source', 'originalAuthorId', 'isPublic', 'isPublished', 'tags', 'likes', 'views', 'commentCount', 'metadata', 'seriesId',
+			'seriesTitle', 'seriesIndex', 'videoUrl', 'subtitleUrl', 'isLocal'
+		]);
+		expect(m).toMatchObject({
+			userId: 'system_podcast', content: 'Hola. Adios.', originality: 'adapted', source: 'system', isPublished: true, seriesId: 's1', seriesTitle: 'Serie', seriesIndex: 3,
+			videoUrl: 'https://a/b.mp3', metadata: { contentType: 'podcast_episode', durationSeconds: 3, feedUrl: 'https://f', practiceChecks: [{ q: 1 }] }
+		});
+		expect(m.transcript).toEqual([{ text: 'Hola.', start: 0, end: 1.5 }, { text: 'Adios.', start: 1.5, end: 3 }]);
+	});
+	it('parses back to the same lesson', () => {
+		// (a lesson without a creation date is written with now, as Flutter's fromMap does when it reads one)
+		const { createdAt, createdAtKind, ...rest } = parseLesson(JSON.parse(JSON.stringify(lessonToMap(podcast))), 'pod_1');
+		const { createdAt: _c, createdAtKind: _k, ...expected } = podcast;
+		expect(rest).toEqual(expected);
+		expect(createdAt).toBeTruthy();
+		expect(createdAtKind).toBe('string');
 	});
 });

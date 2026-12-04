@@ -1,7 +1,6 @@
-// The lesson options menu (screens/home/utils/lesson_card_utils.dart showLessonOptions): which actions a person gets on a lesson card,
-// and the lesson document a "Save & Copy" writes for a bundled lesson.
+// The lesson options menu (screens/home/utils/lesson_card_utils.dart showLessonOptions): which actions a person gets on a lesson card.
+// The document a "Save & Copy" writes is the whole lesson: lessonToMap, served as /catalog/copy/<id>.json.
 import { cardImage, type LessonCard } from './card';
-import type { LessonView } from './lesson-view';
 
 export type LessonAction = 'rewrite' | 'publish' | 'download' | 'bulk' | 'favorite' | 'playlist' | 'share' | 'delete';
 
@@ -60,31 +59,3 @@ export function publishBlocked(card: Pick<LessonCard, 'isLocal' | 'mediaKind' | 
 
 /** The thumbnail a playlist keeps (`lesson.imageUrl ?? ''`). */
 export const playlistThumbnail = (card: Pick<LessonCard, 'id' | 'imageUrl'>): string => cardImage(card) ?? '';
-
-/**
- * A bundled lesson (served as a LessonView) as the document LessonModel.toMap would store, for "Save & Copy".
- * The reader only needs text, timing and media, so those are what is kept; the copy belongs to `uid` and names the original author.
- */
-export function viewToLessonDoc(view: LessonView, o: { uid: string; originalAuthorId: string; now: Date }): Record<string, unknown> {
-	const timed = view.starts !== null && view.ends !== null;
-	return {
-		userId: o.uid,
-		title: view.title,
-		language: view.language,
-		content: view.chunks.join(' '),
-		sentences: view.chunks,
-		transcript: timed ? view.chunks.map((text, i) => ({ text, start: view.starts?.[i] ?? 0, end: view.ends?.[i] ?? 0 })) : [],
-		createdAt: o.now.toISOString(),
-		progress: 0,
-		imageUrl: view.imageUrl,
-		type: view.type,
-		difficulty: view.difficulty,
-		genre: view.genre,
-		originalAuthorId: o.originalAuthorId,
-		tags: view.tags ?? [],
-		metadata: view.durationSeconds === null ? {} : { durationSeconds: view.durationSeconds },
-		seriesTitle: view.seriesTitle,
-		videoUrl: view.mediaUrl,
-		subtitleUrl: view.subtitleUrl ?? null
-	};
-}

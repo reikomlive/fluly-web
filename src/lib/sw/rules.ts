@@ -34,7 +34,8 @@ export function shouldHandle(req: Req, origin: string): boolean {
 export const isLessonPage = (pathname: string) => /^\/lesson\/[^/]+$/.test(pathname);
 /** `/catalog/lessons/<id>.json`: a bundled lesson's data (client side navigation to a lesson). Checked before isCatalogData. */
 export const isLessonData = (pathname: string) => /^\/catalog\/lessons\/[^/]+\.json$/.test(pathname);
-export const isCatalogData = (pathname: string) => /^\/catalog\/.+\.json$/.test(pathname);
+/** Catalog JSON worth keeping offline; the full lessons of Save & Copy (/catalog/copy/) are read once and not cached. */
+export const isCatalogData = (pathname: string) => /^\/catalog\/(?!copy\/).+\.json$/.test(pathname);
 export const isImmutableAsset = (pathname: string) => pathname.startsWith('/_app/immutable/');
 
 export interface Res {

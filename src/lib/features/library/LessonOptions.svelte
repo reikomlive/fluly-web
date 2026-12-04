@@ -4,8 +4,7 @@
 	import type { Component } from 'svelte';
 	import { cardImage, type LessonCard } from '$lib/domain/card';
 	import { isPodcast } from '$lib/domain/media';
-		import { isCreatedByMe, menuEntries, playlistThumbnail, publishBlocked, viewToLessonDoc, type LessonAction } from '$lib/domain/lesson-actions';
-	import type { LessonView } from '$lib/domain/lesson-view';
+		import { isCreatedByMe, menuEntries, playlistThumbnail, publishBlocked, type LessonAction } from '$lib/domain/lesson-actions';
 	import { downloadId, menuLabel, type BulkResult, type DownloadLesson } from '$lib/domain/downloads';
 	import { getBackend, type PlaylistSummary } from '$lib/firebase/backend';
 	import { i18n } from '$lib/state/i18n.svelte';
@@ -173,11 +172,11 @@
 		}
 	}
 
-	/** The lesson to copy: a bundled lesson comes as its reader view, anything else from `lessons/{id}`. */
+	/** The lesson to copy: a bundled lesson as the whole LessonModel document (build output /catalog/copy/<id>.json), anything else from `lessons/{id}`. */
 	async function copySource(): Promise<Record<string, unknown>> {
-		const res = await fetch(`/catalog/lessons/${encodeURIComponent(card.id)}.json`).catch(() => null);
-		const bundled = res?.ok ? ((await res.json().catch(() => null)) as LessonView | null) : null;
-		if (bundled) return viewToLessonDoc(bundled, { uid: uid ?? '', originalAuthorId: card.owner, now: new Date() });
+		const res = await fetch(`/catalog/copy/${encodeURIComponent(card.id)}.json`).catch(() => null);
+		const bundled = res?.ok ? ((await res.json().catch(() => null)) as Record<string, unknown> | null) : null;
+		if (bundled && typeof bundled.title === 'string') return { ...bundled, originalAuthorId: card.owner };
 		const doc = await (await getBackend()).getSharedLesson(card.id);
 		if (!doc) throw new Error('lesson not found');
 		return { ...doc.data, id: card.id };

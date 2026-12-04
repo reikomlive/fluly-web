@@ -162,6 +162,22 @@ export function parseLesson(map: unknown, docId: string): Lesson {
 }
 
 /**
+ * LessonModel.toMap (lesson_model.dart:231): every field Flutter writes for a lesson, in its order. The caller sets what a copy changes
+ * (id, userId, originalAuthorId, createdAt, isFavorite, isPublic, progress, isLocal).
+ */
+export function lessonToMap(l: Lesson): Record<string, unknown> {
+	return {
+		id: l.id, userId: l.userId, title: l.title, language: l.language, content: l.content, sentences: l.sentences,
+		transcript: l.transcript.map((t) => ({ text: t.text, start: t.start, end: t.end })),
+		createdAt: l.createdAt ?? new Date().toISOString(), progress: l.progress, imageUrl: l.imageUrl, isFavorite: l.isFavorite,
+		type: l.type, originality: l.originality, difficulty: l.difficulty, genre: l.genre, source: l.source, originalAuthorId: l.originalAuthorId,
+		isPublic: l.isPublic, isPublished: l.isPublished, tags: l.tags, likes: l.likes, views: l.views, commentCount: l.commentCount,
+		metadata: l.metadata, seriesId: l.seriesId, seriesTitle: l.seriesTitle, seriesIndex: l.seriesIndex, videoUrl: l.videoUrl,
+		subtitleUrl: l.subtitleUrl, isLocal: l.isLocal
+	};
+}
+
+/**
  * `_mapJsonToLesson`: bundled catalog JSON to Lesson. `audioUrl` becomes `videoUrl`,
  * thumbnails are normalised, and userId/language default from the catalog source.
  * Returns null for entries without an id (they are not in web-lesson-index.json).

@@ -189,17 +189,28 @@ test.describe('lesson options menu', () => {
 		expect(r.violations.map((v) => `${v.id} ${v.nodes.map((n) => n.target).join(' ')}`)).toEqual([]);
 	});
 
-	test('a bundled lesson is Save & Copy: it fetches the lesson and saves a favourite copy', async ({ page }) => {
-		await page.route('**/catalog/lessons/course_1.json', (r) =>
-			r.fulfill({ json: { id: 'course_1', title: 'Course one', language: 'fr', lang: 'fr', dir: 'ltr', type: 'text', difficulty: 'A1', genre: 'general', seriesTitle: null, imageUrl: null, mediaUrl: null, mediaKind: 'none', chunks: ['Bonjour.'], starts: null, ends: null, durationSeconds: null, description: '' } })
-		);
+	test('a bundled lesson is Save & Copy: the copy has every field of the whole lesson (series, source, originality, metadata, text and transcript), as a favourite of the person', async ({ page }) => {
+		const full = {
+			id: 'course_1', userId: 'system_course', title: 'Course one', language: 'fr', content: 'Bonjour. Salut.', sentences: ['Bonjour.', 'Salut.'],
+			transcript: [{ text: 'Bonjour.', start: 0, end: 2 }, { text: 'Salut.', start: 2, end: 4 }], createdAt: '2026-01-01T00:00:00.000Z', progress: 0,
+			imageUrl: 'https://img/x.jpg', isFavorite: false, type: 'audio', originality: 'original', difficulty: 'A1', genre: 'travel', source: 'system',
+			originalAuthorId: null, isPublic: false, isPublished: true, tags: ['a', 'b'], likes: 3, views: 9, commentCount: 1,
+			metadata: { contentType: 'podcast_episode', durationSeconds: 4, feedUrl: 'https://feed', publisher: 'Radio' }, seriesId: 'pod_series', seriesTitle: 'Serie', seriesIndex: 2,
+			videoUrl: 'https://a/b.mp3', subtitleUrl: null, isLocal: false
+		};
+		await page.route('**/catalog/copy/course_1.json', (r) => r.fulfill({ json: full }));
 		await seedFake(page, signedIn());
 		await page.goto('/home/browse');
 		await menuOf(page, 'Course one').click();
 		await expect(page.getByTestId('lesson-options').getByRole('button')).toHaveText(['AI Rewrite Pro', 'Save & Copy', 'Playlist', 'Share']);
 		await page.getByTestId('opt-favorite').click();
 		await expect(page.getByTestId('toast')).toHaveText('Saved to your library.');
-		expect((await fake(page)).communityLog).toEqual([{ op: 'saveLessonToLibrary', args: { id: undefined, uid: 'u1', favorite: true } }]);
+		expect((await fake(page)).communityLog).toEqual([{ op: 'saveLessonToLibrary', args: { id: 'course_1', uid: 'u1', favorite: true } }]);
+		const copy = await page.evaluate(() => Object.values((window as any).__flulyFakeSeed.userLessons)[0] as Record<string, unknown>);
+		const { createdAt, ...rest } = full;
+		expect(createdAt).toBeTruthy();
+		expect(copy).toMatchObject({ ...rest, id: 'copy_1', userId: 'u1', originalAuthorId: 'system_course', isFavorite: true, isPublic: false, isLocal: false, progress: 0 });
+		expect(Object.keys(copy).sort()).toEqual(expect.arrayContaining(Object.keys(full).sort()));
 	});
 
 	test('guests only get Share', async ({ page }) => {
