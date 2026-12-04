@@ -4,7 +4,7 @@ import type { LessonCard, Section } from '$lib/domain/card';
 import { lessonHref, listKey, resolvePlaylistTarget, type ListRef } from '$lib/domain/playlist';
 import { episodesOf } from '$lib/domain/series';
 import { session } from '$lib/state/session.svelte';
-import { loadPool } from '../home/catalog-client';
+import { loadPool, loadSeriesEpisodes } from '../home/catalog-client';
 import { loadOwnPlaylist, loadSectionUntil } from '../playlist/playlist-source';
 
 export interface ListContext {
@@ -19,24 +19,33 @@ export interface ListContext {
 
 let last: { key: string; value: Promise<ListContext | null> } | null = null;
 
-export function resolveListContext(args: { lessonId: string; lang: string; ref: ListRef | null; isVideo: boolean; fallbackTitle: (kind: 'playlist' | 'series') => string }): Promise<ListContext | null> {
+export function resolveListContext(args: { lessonId: string; lang: string; ref: ListRef | null; isVideo: boolean; seriesId?: string | null; fallbackTitle: (kind: 'playlist' | 'series') => string }): Promise<ListContext | null> {
 	const { lessonId, lang, ref, isVideo } = args;
 	if (!ref && !isVideo) return Promise.resolve(null);
 	// A series is the same list for each of its episodes; a playlist is one list for every lesson in it.
 	const key = ref ? `list|${listKey(ref)}|${lang}` : `series|${lang}`;
 	if (last && last.key === key && ref) return last.value;
-	const value = ref ? loadPlaylist(ref, lang, lessonId, args.fallbackTitle('playlist')) : loadSeries(lang, lessonId, args.fallbackTitle('series'));
+	const value = ref ? loadPlaylist(ref, lang, lessonId, args.fallbackTitle('playlist')) : loadSeries(lang, lessonId, args.seriesId, args.fallbackTitle('series'));
 	if (ref) last = { key, value };
 	return value;
 }
 
-async function loadSeries(lang: string, lessonId: string, fallbackTitle: string): Promise<ListContext | null> {
+async function loadSeries(lang: string, lessonId: string, ownSeriesId: string | null | undefined, fallbackTitle: string): Promise<ListContext | null> {
+	// The series file has every episode; the "For you" pool is only a sample of the catalog, so it is the fallback (a lesson that has no
+	// series id of its own, or a series with no file).
+	if (ownSeriesId && !ownSeriesId.startsWith('ai_generated_')) {
+		const items = await loadSeriesEpisodes(lang, ownSeriesId);
+		if (items.length >= 2 && items.some((c) => c.id === lessonId)) return seriesContext(items, items.find((c) => c.id === lessonId)!, fallbackTitle);
+	}
 	const pool = await loadPool(lang);
 	const card = pool.find((c) => c.id === lessonId);
 	const sid = card?.seriesId ?? '';
 	if (!card || sid === '' || sid.startsWith('ai_generated_')) return null;
 	const items = episodesOf(card, pool);
-	if (items.length < 2) return null;
+	return items.length < 2 ? null : seriesContext(items, card, fallbackTitle);
+}
+
+function seriesContext(items: LessonCard[], card: LessonCard, fallbackTitle: string): ListContext {
 	return { kind: 'series', title: card.seriesTitle || fallbackTitle, titleIsKey: !card.seriesTitle, items, hrefOf: (id) => lessonHref(id, null) };
 }
 

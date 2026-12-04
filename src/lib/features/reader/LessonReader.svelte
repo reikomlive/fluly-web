@@ -369,7 +369,7 @@
 		const ref = parseListRef(page.url.searchParams);
 		if (!ref && !hasVideoFrame) return () => mq.removeEventListener('change', onwide);
 		void import('./list-context')
-			.then((m) => m.resolveListContext({ lessonId: view.id, lang: view.lang, ref, isVideo: hasVideoFrame, fallbackTitle: (k) => (k === 'series' ? t('Series Playlist') : t('Playlist')) }))
+			.then((m) => m.resolveListContext({ lessonId: view.id, lang: view.lang, ref, isVideo: hasVideoFrame, seriesId: view.seriesId, fallbackTitle: (k) => (k === 'series' ? t('Series Playlist') : t('Playlist')) }))
 			.then(async (ctx) => {
 				if (!ctx) return;
 				Panel = (await import('./PlaylistPanel.svelte')).default;

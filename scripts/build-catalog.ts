@@ -24,5 +24,6 @@ if (!existsSync(storybooksDir)) {
 }
 const started = Date.now();
 const cardsDir = process.env.CARDS_DIR ?? resolve(root, 'static/catalog/cards');
-const { ids } = buildCatalog({ assetsDir, storybooksDir, outDir, cardsDir });
+const seriesDir = process.env.SERIES_DIR ?? resolve(root, 'static/catalog/series');
+const { ids } = buildCatalog({ assetsDir, storybooksDir, outDir, cardsDir, seriesDir });
 console.log(`catalog: ${ids.length} lessons -> ${outDir} (${Date.now() - started} ms)`);

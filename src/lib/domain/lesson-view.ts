@@ -16,6 +16,9 @@ export interface LessonView {
 	difficulty: string;
 	genre: string;
 	seriesTitle: string | null;
+	/** The series the lesson belongs to (only when it has one): the reader loads its episodes from /catalog/series/<lang>/<id>.json. */
+	seriesId?: string;
+	seriesIndex?: number;
 	/** Lesson tags (interest signals only). */
 	tags?: string[];
 	imageUrl: string | null;
@@ -60,6 +63,8 @@ export function toLessonView(lesson: Lesson): LessonView {
 		difficulty: lesson.difficulty,
 		genre: lesson.genre,
 		seriesTitle: lesson.seriesTitle,
+		...(lesson.seriesId ? { seriesId: lesson.seriesId } : {}),
+		...(lesson.seriesIndex !== null ? { seriesIndex: lesson.seriesIndex } : {}),
 		tags: lesson.tags,
 		imageUrl: lesson.imageUrl && /^https?:\/\//i.test(lesson.imageUrl) ? lesson.imageUrl : null,
 		mediaUrl: usableMediaUrl(lesson),

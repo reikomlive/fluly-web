@@ -94,6 +94,15 @@
           ]
         },
         {
+          "source": "/catalog/series/**",
+          "headers": [
+            {
+              "key": "Cache-Control",
+              "value": "public, max-age=60, s-maxage=600"
+            }
+          ]
+        },
+        {
           "regex": "^/(?:[^./]*|[^./]*\\.html|(?:about|admin|blog|community|complete\\-profile|cookies|edit_profile|features|game\\-hub|games|home|inbox|invite|journey|language|leaderboard|learn\\-more|library|login|notifications|offline|onboarding|people|placement\\-test|playlist|practice|premium|pricing|privacy|profile|profile\\-details|progress|quiz|r|settings|speak|terms|vocabulary|web\\-login|welcome)/[^.]*(?:\\.html)?)$",
           "headers": [
             {

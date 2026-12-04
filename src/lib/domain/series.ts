@@ -19,8 +19,15 @@ export function episodesOf(current: LessonCard, pool: Iterable<LessonCard>): Les
 		seen.add(l.id);
 		episodes.push(l);
 	}
-	return episodes.sort((a, b) => (a.seriesIndex ?? 0) - (b.seriesIndex ?? 0));
+	return sortEpisodes(episodes);
 }
+
+/** A series' own cards (the build's series file), each once, by index in the series; `episodesOf` for a pool that mixes series. */
+export const seriesEpisodes = (cards: Iterable<LessonCard>): LessonCard[] => {
+	const seen = new Set<string>();
+	return sortEpisodes([...cards].filter((c) => !seen.has(c.id) && seen.add(c.id)));
+};
+const sortEpisodes = (l: LessonCard[]): LessonCard[] => l.sort((a, b) => (a.seriesIndex ?? 0) - (b.seriesIndex ?? 0));
 
 /** deduplicateSeries: lessons without a series stay, a series shows only its first lesson; lessons without an id are skipped. */
 export function dedupeSeries<T extends LessonCard>(cards: Iterable<T>): T[] {

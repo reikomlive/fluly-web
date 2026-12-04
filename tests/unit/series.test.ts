@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { LessonCard } from '../../src/lib/domain/card';
-import { dedupeSeries, episodesOf, isSeriesVideo, seriesKey } from '../../src/lib/domain/series';
+import { dedupeSeries, episodesOf, isSeriesVideo, seriesEpisodes, seriesKey } from '../../src/lib/domain/series';
 
 const c = (id: string, o: Partial<LessonCard> = {}): LessonCard => ({ id, title: id, language: 'fr', type: 'video', owner: 'system_native', imageUrl: null, difficulty: 'beginner', genre: 'science', seriesId: null, seriesTitle: null, seriesIndex: null, tags: [], durationSeconds: null, createdAt: null, createdAtKind: 'missing', mediaKind: 'video', ...o });
 const ids = (x: LessonCard[]) => x.map((l) => l.id);
@@ -38,5 +38,12 @@ describe('dedupeSeries (deduplicateSeries)', () => {
 	});
 	it('is empty for no lessons', () => {
 		expect(dedupeSeries([])).toEqual([]);
+	});
+});
+
+describe('seriesEpisodes (the build\'s series file)', () => {
+	it('orders by series index and lists each lesson once', () => {
+		const l = [c('e3', { seriesId: 's', seriesIndex: 3 }), c('e1', { seriesId: 's', seriesIndex: 1 }), c('e2', { seriesId: 's', seriesIndex: 2 }), c('e1', { seriesId: 's', seriesIndex: 1 })];
+		expect(ids(seriesEpisodes(l))).toEqual(['e1', 'e2', 'e3']);
 	});
 });

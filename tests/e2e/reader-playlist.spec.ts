@@ -110,6 +110,20 @@ test.describe('opening a playlist', () => {
 		await expect(panel(page)).toBeVisible();
 	});
 
+	test('a series video that is not in the pool lists every episode from the series file, with the Playlist button', async ({ page }) => {
+		// fs_video is in no pool: the pool is only a sample of the catalog, the series file has all the episodes.
+		await mockCatalog(page, AUDIO);
+		const all = [1, 2, 3, 4].map((i) => episode(i === 2 ? 'fs_video' : `fs_ep${i}`, i));
+		await page.route('**/catalog/series/en/s_demo.json', (r) => r.fulfill({ json: all }));
+		await page.goto('/lesson/fs_video');
+		await ready(page);
+		await expect(page.getByTestId('playlist-toggle')).toBeVisible();
+		await expect(panel(page)).toBeVisible();
+		await expect(page.getByTestId('playlist-title')).toHaveText('Demo Series');
+		await expect(page.getByTestId('series-episode')).toHaveCount(4);
+		await expect(page.getByTestId('playlist-position')).toHaveText('2 / 4');
+	});
+
 	test('no playlist and no series: no panel', async ({ page }) => {
 		await mockCatalog(page, AUDIO);
 		await page.goto('/lesson/fx_audio_en');

@@ -7,6 +7,7 @@
 	import { episodesOf, isSeriesVideo } from '$lib/domain/series';
 	import { session } from '$lib/state/session.svelte';
 	import { knownWords } from './known.svelte';
+	import { loadSeriesEpisodes } from './catalog-client';
 
 	let { card, pool, list, onupdate, onremove }: { card: LessonCard; /** The playlist this card is listed in: the lesson opens with it beside the reader. */ list?: ListRef; /** The lessons loaded around this card: a video series card lists its episodes from them (showPlaylistBottomSheet). */ pool?: readonly LessonCard[]; onupdate?: (id: string, patch: Partial<LessonCard>) => void; onremove?: (id: string) => void } = $props();
 	const t = i18n.t;
@@ -26,12 +27,14 @@
 	// with a single episode, or a click with a modifier key, the link works as a link. Client navigation keeps the click's user activation, so playback may start.
 	let tileEl: HTMLAnchorElement;
 	const series = $derived(pool !== undefined && isSeriesVideo(card));
-	function openSeries(e: MouseEvent) {
-		if (!series || !pool || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-		const first = episodesOf(card, pool);
-		if (first.length < 2) return;
+	// The episodes come from the series' own file (the pool is only a sample of the catalog, so it may lack the first episode); the pool
+	// lists them for a series with no file.
+	async function openSeries(e: MouseEvent) {
+		if (!series || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
 		e.preventDefault();
-		void goto(lessonHref(first[0].id, null, true));
+		let episodes = card.seriesId ? await loadSeriesEpisodes(card.language, card.seriesId) : [];
+		if (episodes.length < 2 && pool) episodes = episodesOf(card, pool);
+		void goto(lessonHref(episodes.length < 2 ? card.id : episodes[0].id, null, episodes.length >= 2));
 	}
 	const kind = $derived(card.mediaKind === 'video' ? 'Video' : card.mediaKind === 'none' ? 'Reading' : 'Audio');
 	// "% known" and new words (text_lesson_card.dart), for signed-in learners once the card is near the screen.

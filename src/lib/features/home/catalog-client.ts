@@ -16,6 +16,9 @@ const base = (lang: string) => `/catalog/cards/${encodeURIComponent(lang.toLower
 
 export const loadManifest = (lang: string, f: typeof fetch = fetch) => get<CardManifest | null>(`${base(lang)}/manifest.json`, null, f);
 export const loadPool = (lang: string, f: typeof fetch = fetch) => get<LessonCard[]>(`${base(lang)}/pool.json`, [], f);
+/** The episodes of a series (build output catalog/series/<lang>/<id>.json, ordered); [] when the series has no file (fewer than two episodes, or not bundled). */
+export const loadSeriesEpisodes = (lang: string, seriesId: string, f: typeof fetch = fetch) =>
+	get<LessonCard[]>(`/catalog/series/${encodeURIComponent(lang.toLowerCase())}/${encodeURIComponent(seriesId)}.json`, [], f);
 /** The pool's word counts (RecLesson.freq), fetched only when the vocabulary-coverage term applies. */
 export const loadPoolWords = (lang: string, f: typeof fetch = fetch) => get<Record<string, [number, string]>>(`${base(lang)}/pool-words.json`, {}, f);
 /** `section` is a Home section or a facet path (`genre/science`, `course/story`: domain/facets.ts). */

@@ -11,6 +11,7 @@ import { SECTIONS, sectionOf, toCard, toRec, type CardManifest, type LessonCard,
 import { facetsOfCard } from '../../src/lib/domain/facets';
 import { lessonTier } from '../../src/lib/domain/recommendation';
 import { catalogFileName } from '../../src/lib/catalog-path';
+import { seriesEpisodes } from '../../src/lib/domain/series';
 
 /** Mirrors the `catalogs` tuple in stage_web_offline.py (pattern, stem prefix, owner). */
 const CATALOGS: ReadonlyArray<readonly [dir: string, filePrefix: string, stemPrefix: string, owner: string]> = [
@@ -40,7 +41,7 @@ function listFiles(dir: string, match: (name: string) => boolean): string[] {
 	return sorted(readdirSync(dir).filter(match));
 }
 
-export function buildCatalog(opts: { assetsDir: string; storybooksDir: string; outDir: string | null; cardsDir?: string | null }): BuiltCatalog {
+export function buildCatalog(opts: { assetsDir: string; storybooksDir: string; outDir: string | null; cardsDir?: string | null; seriesDir?: string | null }): BuiltCatalog {
 	const index: Record<string, IndexRecord> = {};
 	const lessons = new Map<string, Lesson>();
 	const owners = new Map<string, string>();
@@ -85,9 +86,32 @@ export function buildCatalog(opts: { assetsDir: string; storybooksDir: string; o
 		writeFileSync(join(opts.outDir, 'web-lesson-index.json'), JSON.stringify(index));
 	}
 	if (opts.cardsDir) emitCards(opts.cardsDir, lessons, owners);
+	if (opts.seriesDir) emitSeries(opts.seriesDir, lessons, owners);
 	return { ids: Object.keys(index), index };
 }
 
+
+/**
+ * One file per series with two or more episodes: <lang>/<encoded seriesId>.json, the episode cards (the card shape the reader's playlist
+ * panel uses) ordered by seriesIndex. The "For you" pool holds only a sample of the cards, so a series is found here, not there.
+ */
+function emitSeries(dir: string, lessons: Map<string, Lesson>, owners: Map<string, string>): void {
+	rmSync(dir, { recursive: true, force: true });
+	mkdirSync(dir, { recursive: true });
+	const byKey = new Map<string, LessonCard[]>();
+	for (const [id, lesson] of lessons) {
+		const sid = lesson.seriesId ?? '';
+		if (sid === '' || sid.startsWith('ai_generated_')) continue;
+		const key = `${encodeURIComponent(lesson.language.toLowerCase())}/${catalogFileName(sid)}`;
+		if (!byKey.has(key)) byKey.set(key, []);
+		byKey.get(key)!.push(toCard(lesson, owners.get(id) ?? ''));
+	}
+	for (const [key, cards] of byKey) {
+		if (cards.length < 2) continue;
+		mkdirSync(join(dir, key.slice(0, key.indexOf('/'))), { recursive: true });
+		writeFileSync(join(dir, key), JSON.stringify(seriesEpisodes(cards)));
+	}
+}
 
 export const CARD_PAGE_SIZE = 50;
 /** Cards on the first-render row of each home section. */
