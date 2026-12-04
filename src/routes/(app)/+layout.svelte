@@ -100,6 +100,12 @@
 		history.back();
 	}
 
+	// The contextual profile suggestion: its code is fetched only on Library, Inbox and Speak (it waits 8 s there, then the policy decides).
+	let ProfilePrompt = $state<typeof import('$lib/features/profile/ProfilePrompt.svelte').default | null>(null);
+	$effect(() => {
+		if (!ProfilePrompt && /^\/(library|inbox|speak)(\/|$)/.test(page.url.pathname)) void import('$lib/features/profile/ProfilePrompt.svelte').then((m) => (ProfilePrompt = m.default));
+	});
+
 	// The bar's code loads only once audio has been handed over to it.
 	let NowPlayingBar = $state<typeof import('$lib/features/playback/NowPlayingBar.svelte').default | null>(null);
 	$effect(() => {
@@ -131,6 +137,7 @@
 			{@render children()}
 		</main>
 	</div>
+	{#if ProfilePrompt}<ProfilePrompt />{/if}
 	{#if NowPlayingBar && nowPlaying.active}<NowPlayingBar />{/if}
 </div>
 

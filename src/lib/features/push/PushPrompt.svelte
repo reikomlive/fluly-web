@@ -9,29 +9,40 @@
 	import Modal from '$lib/ui/Modal.svelte';
 	import { toast } from '$lib/ui/toast';
 	import { applyPush, dismissPrompt, onHomeOpened } from './push';
+	import { pushPrompt } from './prompt-state.svelte';
 
 	const t = i18n.t;
 	let open = $state(false);
 
 	onMount(() => {
 		let gone = false;
+		pushPrompt.active = true;
 		void (async () => {
-			if (!(await onHomeOpened()) || gone) return;
-			await new Promise((r) => setTimeout(r, 3000));
-			// Don't interrupt a lesson or another screen opened in the meantime.
-			const here = page.url.pathname === '/home' && !page.url.searchParams.get('tab');
-			if (gone || !here || session.status !== 'signed-in' || document.querySelector('dialog[open]')) return;
-			open = true;
+			try {
+				if (!(await onHomeOpened()) || gone) return;
+				await new Promise((r) => setTimeout(r, 3000));
+				// Don't interrupt a lesson or another screen opened in the meantime.
+				const here = page.url.pathname === '/home' && !page.url.searchParams.get('tab');
+				if (gone || !here || session.status !== 'signed-in' || document.querySelector('dialog[open]')) return;
+				open = true;
+			} finally {
+				if (!open) pushPrompt.active = false;
+			}
 		})();
-		return () => (gone = true);
+		return () => {
+			gone = true;
+			pushPrompt.active = false;
+		};
 	});
 
 	async function turnOn() {
 		open = false;
+		pushPrompt.active = false;
 		if (!(await applyPush(true))) toast(t('Could not enable notifications in this browser.'), 5000);
 	}
 	function notNow() {
 		open = false;
+		pushPrompt.active = false;
 		dismissPrompt();
 	}
 </script>
