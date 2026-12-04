@@ -69,8 +69,7 @@
 		overflow-x: auto;
 		scrollbar-width: none;
 		padding: var(--space-2) var(--space-3);
-		background: color-mix(in srgb, var(--c-bg) 90%, transparent);
-		backdrop-filter: blur(14px);
+		background: var(--c-bg);
 		border-block-end: 1px solid var(--c-border);
 	}
 	.learn-nav::-webkit-scrollbar {

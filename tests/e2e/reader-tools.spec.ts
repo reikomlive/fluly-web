@@ -71,3 +71,42 @@ test.describe('reader tools sheet (_openReaderTools)', () => {
 		await expect(page.locator('html')).toHaveAttribute('data-reader-theme', 'sepia');
 	});
 });
+
+// Not run in the authoring session (it shares the Playwright port with another agent's run); the same checks were made by script.
+test.describe('the lesson page follows the reader theme (as the Flutter reader), other screens keep the app theme', () => {
+	const bg = (page: Page) => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+	const seed = (page: Page, style: number, reader: number | null) =>
+		page.addInitScript(([s, r]) => {
+			localStorage.setItem('flutter.appThemeStyle', String(s));
+			if (r !== null) localStorage.setItem('flutter.readerTheme', String(r));
+		}, [style, reader] as const);
+
+	for (const [reader, name, colour] of [[0, 'light', 'rgb(255, 255, 255)'], [1, 'dark', 'rgb(30, 30, 30)'], [2, 'sepia', 'rgb(244, 236, 216)']] as const) {
+		test(`reader theme ${name}: the whole page background is ${colour} in a branded dark app`, async ({ page }) => {
+			await seed(page, 3, reader);
+			await page.goto('/lesson/fx_story_en');
+			await ready(page);
+			expect(await bg(page)).toBe(colour);
+		});
+	}
+	test('no stored reader theme: a dark app gives the dark reader, a light app the light one', async ({ page }) => {
+		await seed(page, 3, null);
+		await page.goto('/lesson/fx_story_en');
+		await ready(page);
+		expect(await bg(page)).toBe('rgb(30, 30, 30)');
+		await page.goto('/home');
+		expect(await bg(page)).toBe('rgb(30, 27, 75)');
+	});
+	for (const style of [0, 1, 2, 3]) {
+		test(`app theme ${style}: the site header and the tab row are one colour`, async ({ page }) => {
+			await seed(page, style, null);
+			await page.goto('/home');
+			const header = page.locator('header.site-header');
+			const tabs = page.locator('nav.learn-nav');
+			await expect(header).toBeVisible();
+			await expect(tabs).toBeVisible();
+			const colour = (l: typeof header) => l.evaluate((e) => getComputedStyle(e).backgroundColor);
+			expect(await colour(header)).toBe(await colour(tabs));
+		});
+	}
+});

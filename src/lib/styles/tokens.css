@@ -206,11 +206,31 @@
 	--reader-line-height: 1.75;
 	--reader-font: var(--font-reading);
 }
-/* Reader theme (Settings: light, dark, sepia) only restyles the lesson text area. */
-:root[data-reader-theme='sepia'] .lesson .text {
-	background: #f4ecd8;
-	color: #3b2f1e;
-	padding: var(--space-4);
+/* Reader theme: on the lesson route (the .shell.reading page) the WHOLE page follows the reader theme, as in the Flutter reader
+   (reader_screen.dart): white, dark #1e1e1e or sepia #f4ecd8, with its own text colours (all at WCAG AA). Other screens keep the app theme.
+   With no stored readerTheme the reader follows the app theme, as Flutter's SettingsBloc does (dark app: dark reader, else light);
+   Settings writes readerTheme whenever the app theme changes (domain/settings.ts), so a stored value is the one that applies. */
+:root:has(.shell.reading):not([data-reader-theme]):not([data-theme='dark']),
+:root:has(.shell.reading)[data-reader-theme='light'] {
+	color-scheme: light;
+	--c-bg: #ffffff;
+	--c-surface: #f7f7f8;
+	--c-surface-elevated: #ffffff;
+	--c-surface-subtle: #f1f1f4;
+	--c-text: #1c1b1a;
+	--c-muted: #52525b;
+	--c-border: #e3e3e8;
+	--c-border-strong: #c4c4cc;
+	--c-link: #1d4ed8;
+	--c-focus: #1d4ed8;
+	--c-gold: #b45309;
+	--c-error: #b91c1c;
+	--c-success: #15803d;
+	--c-known: #15803d;
+	--c-new: #1d4ed8;
+	--c-active: #fff0b8;
+	--c-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+	--c-shadow-hover: 0 8px 24px rgba(0, 0, 0, 0.12);
 	--c-word-0: rgba(33, 150, 243, 0.15);
 	--c-word-1: #fff9c4;
 	--c-word-2: #fff59d;
@@ -218,10 +238,27 @@
 	--c-word-4: #ffb74d;
 	--c-word-text: #212121;
 }
-:root[data-reader-theme='dark'] .lesson .text {
-	background: #17153b;
-	color: #f0eeea;
-	padding: var(--space-4);
+:root:has(.shell.reading):not([data-reader-theme])[data-theme='dark'],
+:root:has(.shell.reading)[data-reader-theme='dark'] {
+	color-scheme: dark;
+	--c-bg: #1e1e1e;
+	--c-surface: #262626;
+	--c-surface-elevated: #2e2e2e;
+	--c-surface-subtle: #2a2a2a;
+	--c-text: #f5f5f5;
+	--c-muted: #b4b4bc;
+	--c-border: #3a3a3c;
+	--c-border-strong: #52525b;
+	--c-link: #8ab4ff;
+	--c-focus: #8ab4ff;
+	--c-gold: #fcd34d;
+	--c-error: #fca5a5;
+	--c-success: #86efac;
+	--c-known: #86efac;
+	--c-new: #93c5fd;
+	--c-active: #4a3f12;
+	--c-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+	--c-shadow-hover: 0 10px 28px rgba(0, 0, 0, 0.55);
 	--c-word-0: rgba(33, 150, 243, 0.3);
 	--c-word-1: rgba(255, 249, 196, 0.8);
 	--c-word-2: rgba(255, 245, 157, 0.8);
@@ -229,10 +266,26 @@
 	--c-word-4: rgba(255, 183, 77, 0.8);
 	--c-word-text: #212121;
 }
-:root[data-reader-theme='light'] .lesson .text {
-	background: #ffffff;
-	color: #1c1b1a;
-	padding: var(--space-4);
+:root:has(.shell.reading)[data-reader-theme='sepia'] {
+	color-scheme: light;
+	--c-bg: #f4ecd8;
+	--c-surface: #ece3c9;
+	--c-surface-elevated: #faf5e6;
+	--c-surface-subtle: #e8dfc4;
+	--c-text: #3b2f1e;
+	--c-muted: #5c4b32;
+	--c-border: rgba(59, 47, 30, 0.2);
+	--c-border-strong: rgba(59, 47, 30, 0.4);
+	--c-link: #1d4ed8;
+	--c-focus: #1d4ed8;
+	--c-gold: #92400e;
+	--c-error: #b91c1c;
+	--c-success: #166534;
+	--c-known: #166534;
+	--c-new: #1d4ed8;
+	--c-active: #f2dc9c;
+	--c-shadow: 0 2px 10px rgba(59, 47, 30, 0.12);
+	--c-shadow-hover: 0 8px 24px rgba(59, 47, 30, 0.18);
 	--c-word-0: rgba(33, 150, 243, 0.15);
 	--c-word-1: #fff9c4;
 	--c-word-2: #fff59d;

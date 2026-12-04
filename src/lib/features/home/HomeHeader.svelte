@@ -108,11 +108,11 @@
 	.dock-host:not(:has(.bar)) {
 		display: none;
 	}
-	/* In the dark site header: light text, glassy circles, a little smaller. */
+	/* In the site header (the same colour as the tab row, so the theme tokens): glassy circles, a little smaller. */
 	.bar.docked {
 		gap: var(--space-2);
 		min-block-size: 0;
-		color: #fff;
+		color: var(--c-text);
 	}
 	.docked .grow {
 		display: none;
@@ -121,38 +121,38 @@
 	.docked .icon {
 		inline-size: 2.375rem;
 		block-size: 2.375rem;
-		color: #fff;
-		background: rgba(255, 255, 255, 0.08);
-		border-color: rgba(255, 255, 255, 0.18);
+		color: var(--c-text);
+		background: var(--c-accent-soft);
+		border-color: var(--c-border);
 		box-shadow: none;
 	}
 	.docked .circle:hover,
 	.docked .icon:hover,
 	.docked .icon.on {
-		color: #fff;
-		background: rgba(168, 157, 255, 0.28);
-		border-color: rgba(168, 157, 255, 0.7);
+		color: var(--c-text);
+		background: var(--c-accent-soft);
+		border-color: var(--c-accent);
 	}
 	.docked .level {
-		color: #fff;
+		color: var(--c-text);
 		padding-block: 0.15rem;
 	}
 	.docked .level:hover {
-		background: rgba(255, 255, 255, 0.08);
+		background: var(--c-accent-soft);
 	}
 	.docked .top {
 		font-size: 0.9375rem;
 	}
 	.docked .sub {
-		color: #a5b4fc;
+		color: var(--c-muted);
 		font-size: 0.75rem;
 	}
 	.docked :global([data-testid='home-menu']:not(.gold)) {
 		inline-size: 2.375rem;
 		block-size: 2.375rem;
-		color: #fff;
-		background: rgba(255, 255, 255, 0.08);
-		border-color: rgba(255, 255, 255, 0.18);
+		color: var(--c-text);
+		background: var(--c-accent-soft);
+		border-color: var(--c-border);
 	}
 	@media (min-width: 48.0625rem) and (max-width: 73.75rem) {
 		.docked .name {

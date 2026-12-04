@@ -62,8 +62,8 @@
 		background: #1e1e1e;
 	}
 	.theme.sepia {
-		color: #4a3728;
-		background: #f5e6c8;
+		color: #3b2f1e;
+		background: #f4ecd8;
 	}
 	.theme[aria-checked='true'] {
 		border-color: var(--c-accent);
