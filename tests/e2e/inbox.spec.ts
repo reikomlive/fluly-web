@@ -176,10 +176,23 @@ test.describe('/inbox shared lessons and live stories', () => {
 		await expect(page.getByTestId('ib-room-link')).toHaveAttribute('href', '/r/AB12c');
 	});
 
+	test('Go live in the chat composer opens the create-room sheet on /speak, and the live bar entry does the same', async ({ page }) => {
+		await seedFake(page, seed());
+		await page.goto(`/inbox?chat=${chatId}`);
+		await expect(page.getByTestId('ib-golive')).toHaveAttribute('href', '/speak?create=1');
+		await expect(page.getByTestId('ib-golive')).toHaveAccessibleName('Go Live');
+		await page.getByTestId('ib-golive').click();
+		await expect(page).toHaveURL(/\/speak$/);
+		await expect(page.getByTestId('rm-dialog')).toBeVisible();
+		await page.goto('/inbox');
+		await page.getByTestId('live-go').click();
+		await expect(page.getByTestId('rm-dialog')).toBeVisible();
+	});
+
 	test('the live bar: Go live, then active rooms of people I follow first (starred), never mine, blocked hosts or closed rooms', async ({ page }) => {
 		await seedFake(page, seed({ rooms: [room('r1', 'x1', 'Xavi'), room('r2', 'f1', 'Fran'), room('r3', 'u1', 'Ana'), room('r4', 'bad', 'Bad'), room('r5', 'x2', 'Gone', { isActive: false })] }, { following: ['f1'], blockedUsers: ['bad'] }));
 		await page.goto('/inbox');
-		await expect(page.getByTestId('live-go')).toHaveAttribute('href', '/speak');
+		await expect(page.getByTestId('live-go')).toHaveAttribute('href', '/speak?create=1');
 		const rooms = page.getByTestId('live-room');
 		await expect(rooms).toHaveCount(2);
 		await expect(rooms.nth(0)).toContainText('Fran');

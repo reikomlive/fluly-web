@@ -52,6 +52,29 @@ test.describe('/speak list', () => {
 		expect(w.data.members[0]).toMatchObject({ uid: 'u1', isHost: true });
 		await expect(page.getByTestId('rv-title')).toHaveText('Café talk');
 	});
+	test('/speak?create=1 opens the create sheet once, drops the parameter, creates the room, and Cancel returns focus to Create room', async ({ page }) => {
+		await seedFake(page, base({ rooms: [] }));
+		await page.goto('/speak?create=1');
+		await expect(page.getByTestId('rm-dialog')).toBeVisible();
+		await expect(page).toHaveURL(/\/speak$/);
+		await page.getByRole('button', { name: 'Cancel' }).click();
+		await expect(page.getByTestId('rm-dialog')).toHaveCount(0);
+		await expect(page.getByTestId('rm-create')).toBeFocused();
+		await page.reload();
+		await expect(page.getByTestId('rm-create')).toBeVisible();
+		await expect(page.getByTestId('rm-dialog')).toHaveCount(0);
+		await page.goto('/speak?create=1');
+		await page.getByTestId('rm-title').fill('Go live room');
+		await page.getByTestId('rm-submit').click();
+		await expect(page).toHaveURL(/\/speak\/room\/[a-z0-9]{5}$/);
+		expect((await fake(page)).roomLog.find((x: any) => x.op === 'createRoom').args.data).toMatchObject({ hostId: 'u1', title: 'Go live room' });
+	});
+	test('/speak?create=1 asks guests to sign in', async ({ page }) => {
+		await seedFake(page, base({}, null));
+		await page.goto('/speak?create=1');
+		await expect(page.getByRole('dialog')).toBeVisible();
+		await expect(page.getByTestId('rm-dialog')).toHaveCount(0);
+	});
 	test('guests are asked to sign in before creating', async ({ page }) => {
 		await seedFake(page, base({}, null));
 		await page.goto('/speak');

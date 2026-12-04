@@ -346,6 +346,7 @@
 					<p class="blocked" data-testid="ib-blocked">{t('You blocked this person. Unblock them from the menu above to send a message.')}</p>
 				{:else}
 					<form class="composer" onsubmit={send}>
+						<a class="golive" href="/speak?create=1" aria-label={t('Go Live')} title={t('Go Live')} data-testid="ib-golive"><Icon name="mic" size={20} /></a>
 						<label class="sr" for="ib-text">{t('Type a message...')}</label>
 						<textarea id="ib-text" bind:value={draft} rows="1" placeholder={t('Type a message...')} onkeydown={onKey} oninput={grow} maxlength="4000" data-testid="ib-text"></textarea>
 						<button type="submit" class="send" aria-label={t('Send')} title={t('Send')} disabled={sending || draft.trim() === ''} data-testid="ib-send"><Icon name="send" size={20} /></button>
@@ -882,6 +883,21 @@
 		border-color: var(--c-accent);
 		outline: none;
 		box-shadow: 0 0 0 3px var(--c-accent-soft);
+	}
+	.golive {
+		display: grid;
+		flex: none;
+		place-items: center;
+		inline-size: 2.75rem;
+		block-size: 2.75rem;
+		color: var(--c-accent);
+		background: var(--c-accent-soft);
+		border-radius: 50%;
+		text-decoration: none;
+	}
+	.golive:focus-visible {
+		outline: 3px solid var(--c-focus);
+		outline-offset: 2px;
 	}
 	.send {
 		display: grid;

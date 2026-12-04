@@ -1,6 +1,7 @@
 <script lang="ts">
 	// /speak: the live rooms list (SpeakScreen) with search, level and free/paid filters, and "Create room".
 	import { goto } from '$app/navigation';
+	import { page } from '$app/state';
 	import { blockedIds } from '$lib/domain/safety';
 	import { buildRoomSecret } from '$lib/domain/room-secret';
 	import { LEVELS, newRoomDoc, parseRoom, shortRoomId, visibleRooms, type ChatRoom } from '$lib/domain/rooms';
@@ -63,6 +64,21 @@
 		create = true;
 	}
 
+	// /speak?create=1 (the chat's Go live button, the live stories bar): the create-room sheet opens at once; the parameter is dropped so a
+	// reload or Back does not open it again. Guests are asked to sign in instead.
+	let handledCreate = false;
+	$effect(() => {
+		if (handledCreate || page.url.searchParams.get('create') !== '1' || (session.status !== 'signed-in' && session.status !== 'guest')) return;
+		handledCreate = true;
+		openCreate();
+		void goto('/speak', { replaceState: true, noScroll: true, keepFocus: true });
+	});
+	// the dialog is unmounted by {#if}: focus goes back to Create room by hand
+	function closeCreate() {
+		create = false;
+		queueMicrotask(() => document.querySelector<HTMLElement>('[data-testid="rm-create"]')?.focus());
+	}
+
 	async function submit(e: SubmitEvent) {
 		e.preventDefault();
 		if (busy) return;
@@ -122,7 +138,7 @@
 </section>
 
 {#if create}
-	<Modal title={t('Create room')} onclose={() => (create = false)} testid="rm-dialog">
+	<Modal title={t('Create room')} onclose={closeCreate} testid="rm-dialog">
 		<form onsubmit={submit}>
 			<label>{t('Topic')}<input bind:value={form.title} maxlength="80" data-testid="rm-title" /></label>
 			<label>{t('Description')}<textarea bind:value={form.description} rows="2" maxlength="300"></textarea></label>
@@ -131,7 +147,7 @@
 			<label>{t('Maximum people')}<input type="number" min="2" max="20" bind:value={form.maxMembers} /></label>
 			<label>{t('Password (optional)')}<input bind:value={form.password} maxlength="40" autocomplete="off" /></label>
 			{#if error}<p role="alert" data-testid="rm-error">{error}</p>{/if}
-			<div class="row"><Button variant="quiet" onclick={() => (create = false)}>{t('Cancel')}</Button><Button type="submit" variant="primary" disabled={busy} data-testid="rm-submit">{t('Create room')}</Button></div>
+			<div class="row"><Button variant="quiet" onclick={closeCreate}>{t('Cancel')}</Button><Button type="submit" variant="primary" disabled={busy} data-testid="rm-submit">{t('Create room')}</Button></div>
 		</form>
 	</Modal>
 {/if}

@@ -33,7 +33,7 @@
 
 <ul class="bar" aria-label={t('Live rooms')} data-testid="live-bar">
 	<li>
-		<a class="story" href="/speak" data-testid="live-go">
+		<a class="story" href="/speak?create=1" data-testid="live-go">
 			<span class="av me">{#if session.user?.photoUrl}<img src={session.user.photoUrl} alt="" width="48" height="48" loading="lazy" referrerpolicy="no-referrer" onerror={(e) => ((e.currentTarget as HTMLImageElement).style.display = 'none')} />{:else}+{/if}</span>
 			<span class="nm">{t('Go live to talk')}</span>
 		</a>
