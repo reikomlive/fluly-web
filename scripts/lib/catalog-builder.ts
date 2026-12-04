@@ -145,6 +145,7 @@ const newestFirst = (a: LessonCard, b: LessonCard) => time(b) - time(a) || (a.id
  *   <lang>/<section>/<n>.json           pages of 50 cards (library, "Load more"), newest first
  *   <lang>/<section>/head.json          first 12 cards (home rows)
  *   <lang>/genre/<key>/, course/<type>/ the same head and pages for the Home's genre and course rows (manifest.facets)
+ *   <lang>/all.json                     every card of the language, newest first (search, filters, recommendation candidates; loaded on demand)
  *   <lang>/pool.json                    160 candidates spread over the levels (recommender)
  *   <lang>/pool-words.json              their word counts, for the recommender's vocabulary coverage (fetched when it applies)
  *   <lang>/words/<id>.json              the lesson's first distinct words as reader clean ids, for the card's "% known" bar;
@@ -198,6 +199,8 @@ function emitCards(dir: string, lessons: Map<string, Lesson>, owners: Map<string
 			for (const l of lists) if (i < l.length && pool.length < POOL_SIZE) pool.push(l[i]);
 		}
 		writeFileSync(join(base, 'pool.json'), JSON.stringify(pool));
+		// Every card of the language, newest first (the order of the section pages): search, filters, resume lookups and recommendation candidates.
+		writeFileSync(join(base, 'all.json'), JSON.stringify(cards));
 		// Word frequencies of the pool's lessons, for the recommender's vocabulary coverage (RecommendationEngine._getTokens reads the
 		// whole text). Fetched only for learners with enough saved words for that term to count, so the first render does not grow.
 		const poolWords: Record<string, [number, string]> = {};

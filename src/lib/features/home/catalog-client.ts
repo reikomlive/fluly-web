@@ -16,6 +16,8 @@ const base = (lang: string) => `/catalog/cards/${encodeURIComponent(lang.toLower
 
 export const loadManifest = (lang: string, f: typeof fetch = fetch) => get<CardManifest | null>(`${base(lang)}/manifest.json`, null, f);
 export const loadPool = (lang: string, f: typeof fetch = fetch) => get<LessonCard[]>(`${base(lang)}/pool.json`, [], f);
+/** Every card of the language, newest first (build output cards/<lang>/all.json). Lazy and memoized: only the screens that need the whole catalog ask. */
+export const loadAll = (lang: string, f: typeof fetch = fetch) => get<LessonCard[]>(`${base(lang)}/all.json`, [], f);
 /** The episodes of a series (build output catalog/series/<lang>/<id>.json, ordered); [] when the series has no file (fewer than two episodes, or not bundled). */
 export const loadSeriesEpisodes = (lang: string, seriesId: string, f: typeof fetch = fetch) =>
 	get<LessonCard[]>(`/catalog/series/${encodeURIComponent(lang.toLowerCase())}/${encodeURIComponent(seriesId)}.json`, [], f);

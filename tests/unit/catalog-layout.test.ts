@@ -4,7 +4,7 @@ import { join, resolve } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { buildCatalog, CARD_PAGE_SIZE, POOL_SIZE } from '../../scripts/lib/catalog-builder';
-import type { CardManifest, LessonCard } from '../../src/lib/domain/card';
+import { sectionOf, type CardManifest, type LessonCard } from '../../src/lib/domain/card';
 import { facetsOfCard } from '../../src/lib/domain/facets';
 
 const codebase = process.env.FLULY_CODEBASE_DIR ?? '/Users/mac/projects/fluly_codebase';
@@ -64,6 +64,31 @@ describe.skipIf(!existsSync(assets) || !existsSync(storybooks))('card catalog la
 		expect(pool.every((c) => Array.isArray(words[c.id]) && typeof words[c.id][0] === 'number')).toBe(true);
 		expect(new Set(pool.map((c) => c.difficulty)).size).toBeGreaterThan(1);
 		expect(pool.some((c) => 'sample' in c)).toBe(false);
+	});
+
+	it('all.json has every card of the language once, newest first, the pool and every page card included', () => {
+		for (const lang of ['en', 'fr']) {
+			const m = read<CardManifest>(lang, 'manifest.json');
+			const all = read<LessonCard[]>(lang, 'all.json');
+			expect(all.length).toBe(m.total);
+			expect(new Set(all.map((c) => c.id)).size).toBe(all.length);
+			const time = (c: LessonCard) => (c.createdAt ? Date.parse(c.createdAt) || 0 : 0);
+			for (let i = 1; i < all.length; i++) expect(time(all[i])).toBeLessThanOrEqual(time(all[i - 1]));
+			const ids = new Set(all.map((c) => c.id));
+			expect(read<LessonCard[]>(lang, 'pool.json').every((c) => ids.has(c.id))).toBe(true);
+			for (const [section, info] of Object.entries(m.sections)) {
+				for (let p = 1; p <= info!.pages; p++) expect(read<LessonCard[]>(lang, section, `${p}.json`).every((c) => ids.has(c.id))).toBe(true);
+			}
+			// Per section, the order of all.json is the order of the section's pages.
+			const guided = read<LessonCard[]>(lang, 'guided', '1.json');
+			expect(all.filter((c) => sectionOf(c) === 'guided').slice(0, guided.length).map((c) => c.id)).toEqual(guided.map((c) => c.id));
+		}
+	});
+
+	it('all.json stays small: <= 40 KB gzip for every language', () => {
+		let worst = 0;
+		for (const lang of readdirSync(dir).filter((f) => !f.startsWith('_'))) worst = Math.max(worst, gzipSync(readFileSync(join(dir, lang, 'all.json')), { level: 9 }).length);
+		expect(worst).toBeLessThanOrEqual(40 * 1024);
 	});
 
 	it('budgets: every page file <= 15 KB gzip and the home first render <= 40 KB gzip, for every language', () => {
