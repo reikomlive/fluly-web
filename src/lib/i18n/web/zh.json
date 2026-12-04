@@ -1086,5 +1086,9 @@
  "You've finished the lesson using Auto-Mark. To earn full exploration XP, try tapping words manually next time!": "你使用自动标记完成了课程。要获得完整的探索 XP，下次请试着手动点按单词！",
  "Tap all unknown words and set status to 'Learning' or 'Known' to unlock max XP for this lesson.": "点按所有生词，并将状态设为“学习中”或“已掌握”，即可解锁本课的最高 XP。",
  "You started a {count}-day streak today!": "你今天开启了 {count} 天连胜！",
- "Restart Sentence": "重新播放本句"
+ "Restart Sentence": "重新播放本句",
+ "Fullscreen": "全屏",
+ "Exit fullscreen": "退出全屏",
+ "Captions": "字幕",
+ "Show the current sentence over the fullscreen video": "在全屏视频上显示当前句子"
 }

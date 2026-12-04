@@ -1086,5 +1086,9 @@
  "You've finished the lesson using Auto-Mark. To earn full exploration XP, try tapping words manually next time!": "Ukończyłeś lekcję z automatycznym oznaczaniem. Aby zdobyć pełne XP za odkrywanie, następnym razem dotykaj słów samodzielnie!",
  "Tap all unknown words and set status to 'Learning' or 'Known' to unlock max XP for this lesson.": "Dotknij wszystkich nieznanych słów i ustaw status 'Uczę się' lub 'Znane', aby odblokować maksymalne XP za tę lekcję.",
  "You started a {count}-day streak today!": "Dziś zaczynasz serię {count} dni!",
- "Restart Sentence": "Odtwórz zdanie od początku"
+ "Restart Sentence": "Odtwórz zdanie od początku",
+ "Fullscreen": "Pełny ekran",
+ "Exit fullscreen": "Wyjdź z pełnego ekranu",
+ "Captions": "Napisy",
+ "Show the current sentence over the fullscreen video": "Pokaż bieżące zdanie na filmie w pełnym ekranie"
 }

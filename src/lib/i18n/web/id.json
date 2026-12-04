@@ -1086,5 +1086,9 @@
  "You've finished the lesson using Auto-Mark. To earn full exploration XP, try tapping words manually next time!": "Kamu menyelesaikan pelajaran dengan Tandai otomatis. Untuk mendapatkan XP eksplorasi penuh, coba ketuk kata secara manual lain kali!",
  "Tap all unknown words and set status to 'Learning' or 'Known' to unlock max XP for this lesson.": "Ketuk semua kata yang belum dikenal dan atur statusnya ke 'Belajar' atau 'Dikenal' untuk membuka XP maksimum pelajaran ini.",
  "You started a {count}-day streak today!": "Hari ini kamu memulai rentetan {count} hari!",
- "Restart Sentence": "Ulangi kalimat"
+ "Restart Sentence": "Ulangi kalimat",
+ "Fullscreen": "Layar penuh",
+ "Exit fullscreen": "Keluar dari layar penuh",
+ "Captions": "Teks",
+ "Show the current sentence over the fullscreen video": "Tampilkan kalimat saat ini di atas video layar penuh"
 }

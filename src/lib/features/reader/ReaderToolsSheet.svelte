@@ -5,7 +5,7 @@
 	import { AUTO_MARK_MODES, type AutoMarkMode } from '$lib/domain/auto-mark';
 	import Modal from '$lib/ui/Modal.svelte';
 
-	let { onclose, onspeaking, onappearance, oncloze, autoMark, onautomark }: { onclose: () => void; onspeaking: () => void; onappearance: () => void; oncloze?: () => void; autoMark: AutoMarkMode; onautomark: (mode: AutoMarkMode) => void } = $props();
+	let { onclose, onspeaking, onappearance, oncloze, autoMark, onautomark, captions, oncaptions }: { captions: boolean; oncaptions?: (on: boolean) => void; onclose: () => void; onspeaking: () => void; onappearance: () => void; oncloze?: () => void; autoMark: AutoMarkMode; onautomark: (mode: AutoMarkMode) => void } = $props();
 	const MODE_LABELS: Record<AutoMarkMode, string> = { off: 'Off', unknownOnly: 'New words only', learningAndNew: 'Learning and new words', all: 'All words' };
 	const t = i18n.t;
 	let modal: Modal;
@@ -35,6 +35,9 @@
 				<label><input type="radio" name="auto-mark" value={m} checked={autoMark === m} onchange={() => choose(() => onautomark(m))} data-testid={`auto-mark-${m}`} />{t(MODE_LABELS[m])}</label>
 			{/each}
 		</fieldset>
+		{#if oncaptions}
+			<label class="switch"><input type="checkbox" role="switch" checked={captions} onchange={(e) => oncaptions(e.currentTarget.checked)} data-testid="tools-captions" />{t('Captions')}<small>{t('Show the current sentence over the fullscreen video')}</small></label>
+		{/if}
 		<ul>
 			<li><button type="button" onclick={() => choose(onappearance)} data-testid="tools-appearance">{t('Reader appearance')}</button></li>
 		</ul>
@@ -56,6 +59,19 @@
 	li :global(a:focus-visible) {
 		outline: 2px solid var(--c-focus);
 		outline-offset: 2px;
+	}
+	.switch {
+		display: grid;
+		grid-template-columns: auto 1fr;
+		gap: 0 var(--space-2);
+		align-items: center;
+		padding: var(--space-2) var(--space-3);
+		font-weight: 600;
+	}
+	.switch small {
+		grid-column: 2;
+		color: var(--c-muted);
+		font-weight: 400;
 	}
 	.auto {
 		margin: 0 0 var(--space-3);

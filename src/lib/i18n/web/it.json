@@ -1086,5 +1086,9 @@
  "You've finished the lesson using Auto-Mark. To earn full exploration XP, try tapping words manually next time!": "Hai finito la lezione con il segnaparole automatico. Per ottenere tutti gli XP di esplorazione, la prossima volta tocca le parole a mano!",
  "Tap all unknown words and set status to 'Learning' or 'Known' to unlock max XP for this lesson.": "Tocca tutte le parole sconosciute e imposta lo stato su 'In apprendimento' o 'Conosciuta' per sbloccare gli XP massimi di questa lezione.",
  "You started a {count}-day streak today!": "Oggi hai iniziato una serie di {count} giorni!",
- "Restart Sentence": "Riavvia frase"
+ "Restart Sentence": "Riavvia frase",
+ "Fullscreen": "Schermo intero",
+ "Exit fullscreen": "Esci da schermo intero",
+ "Captions": "Sottotitoli",
+ "Show the current sentence over the fullscreen video": "Mostra la frase attuale sul video a schermo intero"
 }

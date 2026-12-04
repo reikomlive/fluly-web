@@ -1090,5 +1090,9 @@
  "You've finished the lesson using Auto-Mark. To earn full exploration XP, try tapping words manually next time!": "Natapos mo ang aralin gamit ang Auto-Mark. Para makuha ang buong exploration XP, subukang i-tap nang mano-mano ang mga salita sa susunod!",
  "Tap all unknown words and set status to 'Learning' or 'Known' to unlock max XP for this lesson.": "I-tap ang lahat ng hindi kilalang salita at itakda ang status sa 'Natututo' o 'Alam' para makuha ang pinakamataas na XP ng araling ito.",
  "You started a {count}-day streak today!": "Nagsimula ka ngayon ng {count}-araw na streak!",
- "Restart Sentence": "Ulitin ang pangungusap"
+ "Restart Sentence": "Ulitin ang pangungusap",
+ "Fullscreen": "Buong screen",
+ "Exit fullscreen": "Lumabas sa buong screen",
+ "Captions": "Mga caption",
+ "Show the current sentence over the fullscreen video": "Ipakita ang kasalukuyang pangungusap sa ibabaw ng buong-screen na video"
 }

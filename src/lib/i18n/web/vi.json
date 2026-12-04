@@ -1086,5 +1086,9 @@
  "You've finished the lesson using Auto-Mark. To earn full exploration XP, try tapping words manually next time!": "Bạn đã hoàn thành bài học bằng Tự động đánh dấu. Để nhận đủ XP khám phá, lần sau hãy tự chạm vào các từ nhé!",
  "Tap all unknown words and set status to 'Learning' or 'Known' to unlock max XP for this lesson.": "Chạm vào mọi từ chưa biết và đặt trạng thái 'Đang học' hoặc 'Đã biết' để mở khóa XP tối đa cho bài học này.",
  "You started a {count}-day streak today!": "Hôm nay bạn đã bắt đầu chuỗi {count} ngày!",
- "Restart Sentence": "Phát lại câu"
+ "Restart Sentence": "Phát lại câu",
+ "Fullscreen": "Toàn màn hình",
+ "Exit fullscreen": "Thoát toàn màn hình",
+ "Captions": "Phụ đề",
+ "Show the current sentence over the fullscreen video": "Hiển thị câu hiện tại trên video toàn màn hình"
 }

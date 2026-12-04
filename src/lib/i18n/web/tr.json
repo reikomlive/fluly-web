@@ -1086,5 +1086,9 @@
  "You've finished the lesson using Auto-Mark. To earn full exploration XP, try tapping words manually next time!": "Dersi Otomatik işaretle ile bitirdin. Tam keşif XP'si için bir dahaki sefere kelimelere kendin dokunmayı dene!",
  "Tap all unknown words and set status to 'Learning' or 'Known' to unlock max XP for this lesson.": "Bu dersin en yüksek XP'sini açmak için tüm bilinmeyen kelimelere dokun ve durumunu 'Öğreniyorum' veya 'Biliyorum' yap.",
  "You started a {count}-day streak today!": "Bugün {count} günlük bir seri başlattın!",
- "Restart Sentence": "Cümleyi baştan başlat"
+ "Restart Sentence": "Cümleyi baştan başlat",
+ "Fullscreen": "Tam ekran",
+ "Exit fullscreen": "Tam ekrandan çık",
+ "Captions": "Altyazılar",
+ "Show the current sentence over the fullscreen video": "Geçerli cümleyi tam ekran videonun üzerinde göster"
 }

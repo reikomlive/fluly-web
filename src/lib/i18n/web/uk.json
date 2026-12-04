@@ -1086,5 +1086,9 @@
  "You've finished the lesson using Auto-Mark. To earn full exploration XP, try tapping words manually next time!": "Ви завершили урок з автопозначкою. Щоб отримати повні XP за вивчення, наступного разу торкайтеся слів самостійно!",
  "Tap all unknown words and set status to 'Learning' or 'Known' to unlock max XP for this lesson.": "Торкніться всіх незнайомих слів і встановіть статус 'Вивчаю' або 'Знаю', щоб отримати максимум XP за цей урок.",
  "You started a {count}-day streak today!": "Сьогодні ви почали серію з {count} дн.!",
- "Restart Sentence": "Повторити речення"
+ "Restart Sentence": "Повторити речення",
+ "Fullscreen": "На весь екран",
+ "Exit fullscreen": "Вийти з повноекранного режиму",
+ "Captions": "Субтитри",
+ "Show the current sentence over the fullscreen video": "Показувати поточне речення поверх відео на весь екран"
 }

@@ -1086,5 +1086,9 @@
  "You've finished the lesson using Auto-Mark. To earn full exploration XP, try tapping words manually next time!": "Umemaliza somo kwa kutumia Alama otomatiki. Ili kupata XP kamili ya uchunguzi, jaribu kugusa maneno mwenyewe wakati ujao!",
  "Tap all unknown words and set status to 'Learning' or 'Known' to unlock max XP for this lesson.": "Gusa maneno yote usiyoyajua na uweke hali 'Inajifunza' au 'Inajulikana' ili kupata XP ya juu zaidi ya somo hili.",
  "You started a {count}-day streak today!": "Leo umeanza mfululizo wa siku {count}!",
- "Restart Sentence": "Anza sentensi upya"
+ "Restart Sentence": "Anza sentensi upya",
+ "Fullscreen": "Skrini nzima",
+ "Exit fullscreen": "Toka kwenye skrini nzima",
+ "Captions": "Manukuu",
+ "Show the current sentence over the fullscreen video": "Onyesha sentensi ya sasa juu ya video ya skrini nzima"
 }

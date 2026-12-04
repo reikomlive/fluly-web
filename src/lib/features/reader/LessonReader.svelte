@@ -280,6 +280,43 @@
 		barEl.querySelector<HTMLElement>(v ? '[data-testid="bar-restore"]' : '[data-testid="bar-minimize"]')?.focus();
 	}
 	let videoHidden = $state(true);
+	// Fullscreen subtitles (Flutter's custom fullscreen layer, not the browser API): the video fills the page and the active sentence sits over it
+	// as a caption. Pure CSS on the same elements, driven by two attributes on <html>. The Captions switch (_showSubtitles, default on) lives in the tools sheet.
+	const CAPTIONS_KEY = 'fluly_web.captions';
+	let fullscreen = $state(false);
+	let captions = $state(true);
+	const hasVideoFrame = $derived(view.mediaKind === 'video' || view.mediaKind === 'youtube-audio');
+	const canCaption = $derived(view.mediaKind !== 'none' && view.chunks.length > 0);
+	try {
+		captions = localStorage.getItem(CAPTIONS_KEY) !== '0';
+	} catch {
+		// storage blocked: the default stays
+	}
+	function setCaptions(v: boolean): void {
+		captions = v;
+		try {
+			if (v) localStorage.removeItem(CAPTIONS_KEY);
+			else localStorage.setItem(CAPTIONS_KEY, '0');
+		} catch {
+			// storage blocked: the choice lasts for this page only
+		}
+	}
+	$effect(() => {
+		const root = document.documentElement;
+		root.toggleAttribute('data-reader-fs', fullscreen);
+		root.toggleAttribute('data-reader-nocaps', !captions);
+		return () => {
+			root.removeAttribute('data-reader-fs');
+			root.removeAttribute('data-reader-nocaps');
+		};
+	});
+	function toggleFullscreen(): void {
+		fullscreen = !fullscreen;
+		if (fullscreen) {
+			showVideo();
+			if (!pb.playing) void pb.toggle();
+		}
+	}
 	function showVideo(): void {
 		videoHidden = false;
 		mediaEl?.removeAttribute('data-collapsed');
@@ -413,6 +450,11 @@
 		if (el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))) return;
 		if (e.ctrlKey || e.metaKey || e.altKey) return;
 		if (e.key === 'Escape') {
+			if (!reader.card && fullscreen) {
+				fullscreen = false;
+				barEl.querySelector<HTMLElement>('[data-testid="fullscreen-toggle"]')?.focus();
+				return;
+			}
 			if (reader.card) {
 				reader.closeCard();
 				textEl?.focus();
@@ -629,6 +671,11 @@
 				{/if}
 			</Button>
 		{/if}
+		{#if mediaEl && hasVideoFrame}
+			<Button variant="quiet" onclick={toggleFullscreen} aria-pressed={fullscreen} aria-label={fullscreen ? t('Exit fullscreen') : t('Fullscreen')} data-testid="fullscreen-toggle">
+				<svg class="line" viewBox="0 0 24 24" aria-hidden="true">{#if fullscreen}<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" />{:else}<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />{/if}</svg>
+			</Button>
+		{/if}
 		{#if canPlay}
 			{#if pb.youtubeFallback && pb.youtubeId}
 				<a href={`https://www.youtube.com/watch?v=${pb.youtubeId}`} target="_blank" rel="noopener noreferrer">{t('Open on YouTube')}</a>
@@ -704,7 +751,7 @@
 {/if}
 
 {#if ReaderTools && toolsOpen}
-	<ReaderTools onclose={() => (toolsOpen = false)} onspeaking={() => openSpeaking()} onappearance={openAppearance} oncloze={view.chunks.length > 0 ? startCloze : undefined} autoMark={reader.autoMarkMode} onautomark={(m) => void reader.setAutoMarkMode(m)} />
+	<ReaderTools onclose={() => (toolsOpen = false)} onspeaking={() => openSpeaking()} onappearance={openAppearance} oncloze={view.chunks.length > 0 ? startCloze : undefined} {captions} oncaptions={canCaption ? setCaptions : undefined} autoMark={reader.autoMarkMode} onautomark={(m) => void reader.setAutoMarkMode(m)} />
 {/if}
 {#if Cloze && cloze}
 	<Cloze bind:this={clozeEl} session={cloze} lang={view.lang} dir={view.dir} signedIn={session.status === 'signed-in'} onplay={playCloze} onnext={clozeNext} onclose={exitCloze} />

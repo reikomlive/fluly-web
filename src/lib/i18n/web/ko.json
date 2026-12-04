@@ -1086,5 +1086,9 @@
  "You've finished the lesson using Auto-Mark. To earn full exploration XP, try tapping words manually next time!": "자동 표시로 레슨을 마쳤어요. 탐색 XP를 모두 받으려면 다음에는 단어를 직접 탭해 보세요!",
  "Tap all unknown words and set status to 'Learning' or 'Known' to unlock max XP for this lesson.": "모르는 단어를 모두 탭하고 상태를 '학습 중' 또는 '아는 단어'로 설정하면 이 레슨의 최대 XP를 받을 수 있어요.",
  "You started a {count}-day streak today!": "오늘 {count}일 연속 기록을 시작했어요!",
- "Restart Sentence": "문장 다시 시작"
+ "Restart Sentence": "문장 다시 시작",
+ "Fullscreen": "전체 화면",
+ "Exit fullscreen": "전체 화면 종료",
+ "Captions": "자막",
+ "Show the current sentence over the fullscreen video": "전체 화면 영상 위에 현재 문장 표시"
 }

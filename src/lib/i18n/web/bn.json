@@ -1086,5 +1086,9 @@
  "You've finished the lesson using Auto-Mark. To earn full exploration XP, try tapping words manually next time!": "আপনি অটো-মার্ক ব্যবহার করে পাঠ শেষ করেছেন। পুরো এক্সপ্লোরেশন XP পেতে পরের বার শব্দে নিজে ট্যাপ করে দেখুন!",
  "Tap all unknown words and set status to 'Learning' or 'Known' to unlock max XP for this lesson.": "সব অজানা শব্দে ট্যাপ করে অবস্থা 'শেখা হচ্ছে' বা 'জানা' করুন, এই পাঠের সর্বোচ্চ XP পেতে।",
  "You started a {count}-day streak today!": "আজ আপনি {count} দিনের ধারা শুরু করেছেন!",
- "Restart Sentence": "বাক্য আবার শুরু"
+ "Restart Sentence": "বাক্য আবার শুরু",
+ "Fullscreen": "পূর্ণ পর্দা",
+ "Exit fullscreen": "পূর্ণ পর্দা থেকে বের হন",
+ "Captions": "ক্যাপশন",
+ "Show the current sentence over the fullscreen video": "পূর্ণ পর্দার ভিডিওর উপরে বর্তমান বাক্য দেখান"
 }

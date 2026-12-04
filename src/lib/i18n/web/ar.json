@@ -1086,5 +1086,9 @@
  "You've finished the lesson using Auto-Mark. To earn full exploration XP, try tapping words manually next time!": "أنهيت الدرس باستخدام التعليم التلقائي. للحصول على كامل XP الاستكشاف، جرّب الضغط على الكلمات يدويًا في المرة القادمة!",
  "Tap all unknown words and set status to 'Learning' or 'Known' to unlock max XP for this lesson.": "اضغط على كل الكلمات غير المعروفة واضبط حالتها على 'قيد التعلم' أو 'معروفة' لفتح أقصى XP لهذا الدرس.",
  "You started a {count}-day streak today!": "بدأت اليوم سلسلة من {count} يوم!",
- "Restart Sentence": "إعادة الجملة"
+ "Restart Sentence": "إعادة الجملة",
+ "Fullscreen": "ملء الشاشة",
+ "Exit fullscreen": "إنهاء ملء الشاشة",
+ "Captions": "الترجمة",
+ "Show the current sentence over the fullscreen video": "عرض الجملة الحالية فوق الفيديو بملء الشاشة"
 }

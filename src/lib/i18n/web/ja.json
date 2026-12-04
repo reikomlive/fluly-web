@@ -1086,5 +1086,9 @@
  "You've finished the lesson using Auto-Mark. To earn full exploration XP, try tapping words manually next time!": "自動マークでレッスンを終えました。探索XPをすべて獲得するには、次回は単語を自分でタップしてみましょう！",
  "Tap all unknown words and set status to 'Learning' or 'Known' to unlock max XP for this lesson.": "未知の単語をすべてタップして、状態を「学習中」または「既知」にすると、このレッスンの最大XPを獲得できます。",
  "You started a {count}-day streak today!": "今日、{count}日連続記録を始めました！",
- "Restart Sentence": "文を最初から"
+ "Restart Sentence": "文を最初から",
+ "Fullscreen": "全画面",
+ "Exit fullscreen": "全画面を終了",
+ "Captions": "字幕",
+ "Show the current sentence over the fullscreen video": "全画面の動画に現在の文を表示"
 }
