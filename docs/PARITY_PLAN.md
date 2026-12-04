@@ -93,14 +93,14 @@ Flutter paths are under `packages/shared_ui/lib` unless written in full.
 11. Smart Lesson Finder FAB on Home (M-L). `screens/home/widgets/overlays/smart_fab/*`: moods/topics, local scoring, AI only when
     scores are thin (server side), tips. Pronunciation nudge snackbar.
 12. (done, d700156 b62755a 6f25803 166c323 79b00e2) Recommended "See all" screen (M), series episodes sheet from Home cards (M), genre rows and Guided level tabs on Home (M/S).
-13. (done, 5a628b0) Share a lesson to recent chats (S): reuse the Send to sheet from `features/inbox/SharedLessonCard.svelte`.
+13. (done, b3c2112) Share a lesson to recent chats (S): reuse the Send to sheet from `features/inbox/SharedLessonCard.svelte`.
 14. Speak feed sections (M): practice preview and people preview between rooms; "{Language} suggestions" header.
 15. Profile suggestion card (M). `widgets/contextual_profile_prompt.dart` + `services/profile/profile_prompt_policy.dart` limits.
 16. AI Rewrite of a lesson to a level (M), server-side; 2 per day free (`rewriteUsageCount`, `lastRewriteDate`).
 
 ### C. Small
 17. "My Practice" on the own profile lists only my voice notes, empty state "Record a voice note".
-18. Practice partner preference sheet in People (writes `practicePartnerGenderPreference`).
+18. (done, PENDING) Practice partner preference sheet in People (writes `practicePartnerGenderPreference`).
 19. "Go live" in the chat composer and live stories bar opens Create room directly (`/speak?create=1`).
 20. Live-call limit: "Support Live Chat" dialog with "Upgrade to Pro" instead of "Unable to join room."
 21. Progress "Sessions this week" x/4 days chip with weekday dots.

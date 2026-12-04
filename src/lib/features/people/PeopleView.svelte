@@ -9,6 +9,8 @@
 	import { session } from '$lib/state/session.svelte';
 	import Button from '$lib/ui/Button.svelte';
 	import Icon from '$lib/ui/Icon.svelte';
+	import Modal from '$lib/ui/Modal.svelte';
+	import { writeProfile } from '../home/home-actions';
 	import { languageFlag } from '$lib/domain/flags';
 	import PersonCardItem from './PersonCardItem.svelte';
 	import SignInDialog from '../auth/SignInDialog.svelte';
@@ -74,6 +76,26 @@
 		}
 	}
 
+	// The "Practice partners" sheet (_showPracticePartnerFilterSheet): pick a gender, Apply saves it on the profile and filters the list.
+	const GENDERS: [string, string][] = [['any', 'Anyone'], ['female', 'Women'], ['male', 'Men'], ['other', 'Non-binary or another gender']];
+	let prefOpen = $state(false);
+	let prefPick = $state('any');
+	let prefButton: HTMLButtonElement | undefined;
+	function openPref() {
+		prefPick = genderPref;
+		prefOpen = true;
+	}
+	function closePref() {
+		prefOpen = false;
+		queueMicrotask(() => prefButton?.focus());
+	}
+	async function applyPref() {
+		genderPref = prefPick;
+		pages = 1;
+		closePref();
+		await writeProfile({ practicePartnerGenderPreference: prefPick, prefersSimilarAgePracticePartners: false });
+	}
+
 	/** _broadenPartnerPreferences: anyone, saved on the profile. */
 	async function broaden() {
 		genderPref = 'any';
@@ -119,6 +141,7 @@
 				</select>
 				<span class="caret" aria-hidden="true">▾</span>
 			</label>
+			<button type="button" class="chip" class:on={genderPref !== 'any'} bind:this={prefButton} onclick={openPref} aria-haspopup="dialog" data-testid="pp-partners">{t('Practice partners')}</button>
 			<label class="chip toggle" class:on={hasReviews}><input type="checkbox" bind:checked={hasReviews} onchange={() => (pages = 1)} data-testid="pp-reviews" /><span aria-hidden="true">★</span>{t('Has reviews')}</label>
 			<label class="chip toggle" class:on={onlineOnly}><input type="checkbox" bind:checked={onlineOnly} onchange={() => (pages = 1)} data-testid="pp-online" /><span class="live" aria-hidden="true"></span>{t('Online only')}</label>
 		</div>
@@ -140,6 +163,18 @@
 		{#if error}<p role="alert" class="err" data-testid="pp-error">{error}</p>{/if}
 	{/if}
 </section>
+{#if prefOpen}
+	<Modal title={t('Practice partner suggestions')} onclose={closePref} sheet testid="pp-pref-sheet">
+		<p class="muted">{t('These preferences only filter who appears in your Community suggestions.')}</p>
+		<div role="group" aria-label={t('Gender')} class="opts">
+			{#each GENDERS as [value, label] (value)}
+				<button type="button" class="chip" class:on={prefPick === value} aria-pressed={prefPick === value} onclick={() => (prefPick = value)} data-testid={`pp-pref-${value}`}>{t(label)}</button>
+			{/each}
+		</div>
+		<p class="muted small">{t('A specific gender choice only includes people who shared their gender.')}</p>
+		<Button variant="primary" onclick={applyPref} data-testid="pp-pref-apply">{t('Apply')}</Button>
+	</Modal>
+{/if}
 {#if signIn}<SignInDialog onclose={() => (signIn = false)} />{/if}
 
 {#snippet skeleton()}
@@ -170,6 +205,15 @@
 	h1 {
 		font-size: clamp(1.6rem, 4vw, 2rem);
 		letter-spacing: -0.01em;
+	}
+	.opts {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-2);
+		margin-block: var(--space-3);
+	}
+	.small {
+		font-size: 0.8125rem;
 	}
 	.muted {
 		color: var(--c-muted);

@@ -66,6 +66,36 @@ test.describe('/people', () => {
 		expect((await fake(page)).profileUpdates.at(-1).fields).toEqual({ practicePartnerGenderPreference: 'any', prefersSimilarAgePracticePartners: false });
 	});
 
+	test('the Practice partners chip opens a sheet; Apply saves the preference and filters; focus returns to the chip', async ({ page }) => {
+		const { default: AxeBuilder } = await import('@axe-core/playwright');
+		await seedFake(page, seed({ allUsers: { f1: person('Fiona', { gender: 'female' }), m1: person('Mike', { gender: 'male' }) } }));
+		await page.goto('/people');
+		await expect(page.getByTestId('pp-card')).toHaveCount(2);
+		await expect(page.getByTestId('pp-partners')).toHaveText('Practice partners');
+		await page.getByTestId('pp-partners').click();
+		const sheet = page.getByTestId('pp-pref-sheet');
+		await expect(sheet).toContainText('Practice partner suggestions');
+		await expect(sheet).toContainText('A specific gender choice only includes people who shared their gender.');
+		await expect(page.getByTestId('pp-pref-any')).toHaveAttribute('aria-pressed', 'true');
+		await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running' || a.effect?.getTiming().iterations === Infinity));
+		const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+		expect(r.violations.map((v) => `${v.id} ${v.nodes.map((n) => n.target).join(' ')}`)).toEqual([]);
+		await page.getByTestId('pp-pref-other').click();
+		await page.getByTestId('pp-pref-male').click();
+		await page.getByTestId('pp-pref-apply').click();
+		await expect(sheet).toHaveCount(0);
+		await expect(page.getByTestId('pp-card')).toHaveCount(1);
+		await expect(page.getByTestId('pp-card')).toContainText('Mike');
+		await expect(page.getByTestId('pp-partners')).toBeFocused();
+		expect((await fake(page)).profileUpdates.at(-1).fields).toEqual({ practicePartnerGenderPreference: 'male', prefersSimilarAgePracticePartners: false });
+		await page.getByTestId('pp-partners').click();
+		await expect(page.getByTestId('pp-pref-male')).toHaveAttribute('aria-pressed', 'true');
+		await page.keyboard.press('Escape');
+		await expect(sheet).toHaveCount(0);
+		await expect(page.getByTestId('pp-partners')).toBeFocused();
+		await expect(page.getByTestId('pp-card')).toHaveCount(1);
+	});
+
 	test('accessibility: axe finds no WCAG A/AA violations', async ({ page }) => {
 		const { default: AxeBuilder } = await import('@axe-core/playwright');
 		await seedFake(page, seed());
