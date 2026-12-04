@@ -3,61 +3,23 @@
 // Source: https://github.com/reikomlive/tatoeba-sentences/releases (language-pairs-batch-01..11, one <pair>.tsv.gz per pair). Only the first
 // MAX_UNITS * 20 lines of each file are read (the download is stopped there), so a build fetches about 100 KB per pair, not the 20 MB file.
 // Output: static/tatoeba/<pair>/p<k>.json (10 units each) and static/tatoeba/index.json (pairs and their unit counts). Cache: .cache/tatoeba.
-import { createGunzip } from 'node:zlib';
 import { mkdirSync, readFileSync, rmSync, writeFileSync, existsSync } from 'node:fs';
-import { Readable } from 'node:stream';
-import { MAX_UNITS, TATOEBA_CODES, UNITS_PER_PAGE, UNIT_SIZE, parseTsvLine, type PairRow } from '../src/lib/domain/tatoeba';
+import { MAX_UNITS, UNITS_PER_PAGE, UNIT_SIZE, type PairRow } from '../src/lib/domain/tatoeba';
+import { allPairs, findBatch, streamRows, urlOf } from './lib/tatoeba-source';
 
-const BASE = 'https://github.com/reikomlive/tatoeba-sentences/releases/download/language-pairs-batch';
-const RELEASES = 11;
 const OUT = 'static/tatoeba';
 const CACHE = '.cache/tatoeba';
 const strict = process.env.STRICT_TATOEBA === '1';
 const LIMIT = Number(process.env.TATOEBA_PAIRS ?? 0) || Infinity; // for quick local runs
 
-const codes = [...new Set(Object.values(TATOEBA_CODES))].sort();
-const pairs: string[] = [];
-for (let i = 0; i < codes.length; i++) for (let j = i + 1; j < codes.length; j++) pairs.push(`${codes[i]}_${codes[j]}`);
-
-const urlOf = (batch: number, pair: string) => `${BASE}-${String(batch).padStart(2, '0')}/${pair}.tsv.gz`;
-
-async function findBatch(pair: string, known: Record<string, number | null>): Promise<number | null> {
-	if (pair in known) return known[pair];
-	for (let b = 1; b <= RELEASES; b++) {
-		const r = await fetch(urlOf(b, pair), { method: 'HEAD', redirect: 'follow' }).catch(() => null);
-		if (r?.status === 200) return (known[pair] = b);
-	}
-	return (known[pair] = null);
-}
+const pairs = allPairs();
 
 /** The first `lines` data lines of a pair file; the connection is closed as soon as they are in. */
 async function firstLines(url: string, lines: number): Promise<PairRow[]> {
-	const res = await fetch(url, { redirect: 'follow' });
-	if (!res.ok || !res.body) throw new Error(`${res.status} ${url}`);
 	const rows: PairRow[] = [];
-	let rest = '';
-	let header = true;
-	const gunzip = createGunzip();
-	const source = Readable.fromWeb(res.body as never);
-	source.pipe(gunzip);
-	try {
-		for await (const chunk of gunzip) {
-			rest += (chunk as Buffer).toString('utf8');
-			const parts = rest.split('\n');
-			rest = parts.pop() ?? '';
-			for (const line of parts) {
-				if (header) {
-					header = false;
-					continue;
-				}
-				const p = parseTsvLine(line.replace(/\r$/, ''));
-				if (p) rows.push([p.id1, p.text1, p.lang1, p.id2, p.text2, p.lang2]);
-				if (rows.length >= lines) return rows;
-			}
-		}
-	} finally {
-		source.destroy();
-		gunzip.destroy();
+	for await (const row of streamRows(url)) {
+		rows.push(row);
+		if (rows.length >= lines) break;
 	}
 	return rows;
 }
