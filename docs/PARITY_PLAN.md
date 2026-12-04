@@ -39,7 +39,7 @@ filters "Clear" empty state.
 ## Round 4: Premium and settings
 - Premium paywall (done, 9088c2c): plan cards (1 month $9.99, 6 months $19.99, 1 year $44.99), Gumroad checkout links (`getGumroadLink`), benefits
   list, Pro member state, support sheet; fix `/pricing` dead buttons.
-- Settings (done, b29427f f0209cb; open: the analytics toggle awaits the owner, clear cache): Learning Experience (native, learning language, correction style), Support & Data (blocked people, report a bug
+- Settings (done, b29427f f0209cb; analytics toggle done, ccbef53; clear cache (done, 7abc9b5)): Learning Experience (native, learning language, correction style), Support & Data (blocked people, report a bug
   -> `bug_reports`, export data), push/reminder hour, analytics toggle (product decision: owner removed the Home checkbox, ask),
   retake onboarding, clear cache.
 - Edit profile (done, 5838191 web, 98b7d8e server; `practice-upload` kind `profile` deploy pending): photo upload, full searchable language pickers, level format check ("A1 - Newcomer" vs "A1"). The profile suggestion card now offers the photo too.
@@ -59,7 +59,7 @@ dialog), desktop media workspace with series sidebar (done, 96ac9f0; video lesso
 f7f8a1d), completion block (done, 05ae526), vocab progress banner (done, b0ca561). Visual polish: Journey quests (icons, chest,
 detail dialog, at-risk streak) (done, f529ed7), leaderboard league card and trophies (done, 95260a2), public profile hero (done, b42c03d); community and forum cards (avatars, follow, lesson share) (done, 91dd71a; Flutter's forum share icon is inert, so forum posts have Follow only),
 practice share (done, 88b9c59), games visuals (duel timer bar, challenge sheet with avatar, pulse and error-colored Decline, now also on the Game Hub) (done, c5bc40a),
-quiz visuals (done, 122aa20); left for a later round: login split layout and show-password, placement "perfect first lesson", loading skeletons.
+quiz visuals (done, 122aa20); login split layout and show-password (done, 4f86203), placement "perfect first lesson" (done, d0f0443), loading skeletons (done, 6a679e4; Speak was the only list still showing Loading text where Flutter has shimmers).
 
 ## Round 7: gaps found by the second audit (2026-12-04)
 Three read-only audits compared Flutter with the web again and listed what Rounds 1 to 6 do not. Ordered by value to a learner.
