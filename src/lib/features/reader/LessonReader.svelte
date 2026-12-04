@@ -165,6 +165,35 @@
 			if (untrack(() => pb.activeIndex) < 0 && view.chunks.length > 0) pb.setActive(0);
 		} else delete el.dataset.mode;
 	});
+	// Listening mode (_isListeningMode, InteractiveTextDisplay.isObscured): every sentence is blurred with "Tap to Reveal" until it is tapped.
+	// Not saved: it starts off with every lesson, as in Flutter. A sentence keeps its revealed state while the mode toggles; in sentence mode
+	// each new sentence starts hidden again (the text changes, so `_isRevealed` resets).
+	let listening = $state(false);
+	$effect(() => {
+		const on = listening;
+		const el = document.getElementById('lesson-text');
+		if (!el) return;
+		if (on) {
+			el.dataset.listening = '';
+			el.style.setProperty('--reveal-label', JSON.stringify(t('Tap to Reveal')));
+		} else if (el.hasAttribute('data-listening')) {
+			delete el.dataset.listening;
+			for (const p of el.querySelectorAll('p')) p.setAttribute('data-revealed', '');
+		}
+	});
+	$effect(() => {
+		void pb.activeIndex;
+		if (untrack(() => listening && preferences.sentenceMode)) for (const p of document.querySelectorAll('#lesson-text p[data-revealed]')) p.removeAttribute('data-revealed');
+	});
+	/** A tap on a hidden sentence only reveals it. */
+	function revealIfHidden(target: EventTarget | null): boolean {
+		if (!listening) return false;
+		const p = (target as HTMLElement | null)?.closest<HTMLElement>('#lesson-text p[data-i]');
+		if (!p || p.hasAttribute('data-revealed')) return false;
+		p.setAttribute('data-revealed', '');
+		getSelection()?.removeAllRanges();
+		return true;
+	}
 	// A quick horizontal swipe on the sentence moves to the next or previous one (the Listener in _buildSentenceModeBody).
 	let swipe: { x: number; y: number; t: number } | null = null;
 	function onSwipeStart(e: PointerEvent): void {
@@ -230,6 +259,7 @@
 	function onPointerUp(e: PointerEvent): void {
 		if (!textEl || e.button > 0) return;
 		if (endSwipe(e)) return;
+		if (revealIfHidden(e.target)) return;
 		const phrase = selectionPhrase();
 		if (phrase) {
 			void loadCard();
@@ -293,6 +323,7 @@
 		const tok = wordTokens(p.textContent ?? '', view.lang)[cursor.word];
 		const range = tok && rangeFor(p, tok.start, tok.end);
 		if (!tok || !range) return;
+		if (revealIfHidden(p)) return;
 		void loadCard();
 		void reader.handleWordTap({
 			sentenceIndex: cursor.sentence,
@@ -564,6 +595,9 @@
 	{#if practiceChecks.length > 0}
 		<Button variant="quiet" onclick={openPractice} data-testid="podcast-practice-open">{t(practiceLabel(practiceChecks[0]))}</Button>
 	{/if}
+	<Button variant="quiet" onclick={() => (listening = !listening)} aria-pressed={listening} aria-label={t('Listening mode')} data-testid="listening-toggle">
+		<svg class="line" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8.5a6 6 0 0 1 12 0c0 3-2 4-3 6-.7 1.5-1 3.5-3.5 3.5a2.5 2.5 0 0 1-2.5-2.5" /><path d="M9 8.5a3 3 0 0 1 6 0" />{#if !listening}<path d="M3 3l18 18" />{/if}</svg>
+	</Button>
 	<Button variant="quiet" onclick={openTools} aria-label={t('Reader tools')} aria-haspopup="dialog" data-testid="tools-open">
 		<svg class="line" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10" /><circle cx="16" cy="7" r="2" /><circle cx="8" cy="17" r="2" /></svg>
 	</Button>
@@ -929,6 +963,40 @@
 		background: var(--c-surface);
 		border-color: var(--c-border);
 		box-shadow: var(--c-shadow);
+	}
+	.account :global(.btn[aria-pressed='true']) {
+		color: var(--c-accent-text);
+		background: var(--c-accent-grad, var(--c-accent));
+		border-color: transparent;
+	}
+	/* Listening mode: the sentence is blurred from behind, and the label sits above it unblurred. */
+	:global(.lesson .text[data-listening] p:not([data-revealed])) {
+		position: relative;
+		user-select: none;
+	}
+	:global(.lesson .text[data-listening] p:not([data-revealed])::before) {
+		content: '';
+		position: absolute;
+		inset: 0;
+		border-radius: inherit;
+		backdrop-filter: blur(8px);
+		background: color-mix(in srgb, var(--c-surface) 55%, transparent);
+	}
+	:global(.lesson .text[data-listening] p:not([data-revealed])::after) {
+		content: var(--reveal-label, '');
+		position: absolute;
+		inset-block-start: 50%;
+		inset-inline: 0;
+		margin-inline: auto;
+		inline-size: fit-content;
+		translate: 0 -50%;
+		padding: 0.25rem 0.9rem;
+		color: #ffffff;
+		font-size: 0.875rem;
+		font-weight: 700;
+		white-space: nowrap;
+		background: #26235c;
+		border-radius: 999px;
 	}
 	@media (max-width: 480px) {
 		/* Phones: no keyboard, and the bar stays on one line. */
