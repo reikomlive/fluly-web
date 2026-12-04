@@ -12,6 +12,7 @@ import { facetsOfCard } from '../../src/lib/domain/facets';
 import { lessonTier } from '../../src/lib/domain/recommendation';
 import { catalogFileName } from '../../src/lib/catalog-path';
 import { seriesEpisodes } from '../../src/lib/domain/series';
+import { foldSnapshot, readSnapshot, type FoldResult } from './firestore-fold';
 
 /** Mirrors the `catalogs` tuple in stage_web_offline.py (pattern, stem prefix, owner). */
 const CATALOGS: ReadonlyArray<readonly [dir: string, filePrefix: string, stemPrefix: string, owner: string]> = [
@@ -41,7 +42,7 @@ function listFiles(dir: string, match: (name: string) => boolean): string[] {
 	return sorted(readdirSync(dir).filter(match));
 }
 
-export function buildCatalog(opts: { assetsDir: string; storybooksDir: string; outDir: string | null; cardsDir?: string | null; seriesDir?: string | null }): BuiltCatalog {
+export function buildCatalog(opts: { assetsDir: string; storybooksDir: string; outDir: string | null; cardsDir?: string | null; seriesDir?: string | null; snapshotDir?: string | null }): BuiltCatalog {
 	const index: Record<string, IndexRecord> = {};
 	const lessons = new Map<string, Lesson>();
 	const owners = new Map<string, string>();
@@ -76,6 +77,10 @@ export function buildCatalog(opts: { assetsDir: string; storybooksDir: string; o
 		record(json, `storybooks/${name}`, language, 'system_storybooks');
 	}
 
+	// The Firestore lessons (data/firestore-lessons, npm run sync-firestore-lessons): cards, series and word counts only. They are not in
+	// `index`, so they get no prerendered page, lesson file, copy file or sitemap entry: the lesson page reads them from Firestore.
+	const fold = foldSnapshot(readSnapshot(opts.snapshotDir), lessons);
+
 	if (opts.outDir) {
 		rmSync(opts.outDir, { recursive: true, force: true });
 		mkdirSync(join(opts.outDir, 'lessons'), { recursive: true });
@@ -85,8 +90,8 @@ export function buildCatalog(opts: { assetsDir: string; storybooksDir: string; o
 		writeFileSync(join(opts.outDir, 'index.json'), JSON.stringify({ ids: Object.keys(index) }));
 		writeFileSync(join(opts.outDir, 'web-lesson-index.json'), JSON.stringify(index));
 	}
-	if (opts.cardsDir) emitCards(opts.cardsDir, lessons, owners);
-	if (opts.seriesDir) emitSeries(opts.seriesDir, lessons, owners);
+	if (opts.cardsDir) emitCards(opts.cardsDir, lessons, owners, fold);
+	if (opts.seriesDir) emitSeries(opts.seriesDir, lessons, owners, fold);
 	return { ids: Object.keys(index), index };
 }
 
@@ -95,7 +100,7 @@ export function buildCatalog(opts: { assetsDir: string; storybooksDir: string; o
  * One file per series with two or more episodes: <lang>/<encoded seriesId>.json, the episode cards (the card shape the reader's playlist
  * panel uses) ordered by seriesIndex. The "For you" pool holds only a sample of the cards, so a series is found here, not there.
  */
-function emitSeries(dir: string, lessons: Map<string, Lesson>, owners: Map<string, string>): void {
+function emitSeries(dir: string, lessons: Map<string, Lesson>, owners: Map<string, string>, fold: FoldResult): void {
 	rmSync(dir, { recursive: true, force: true });
 	mkdirSync(dir, { recursive: true });
 	const byKey = new Map<string, LessonCard[]>();
@@ -105,6 +110,18 @@ function emitSeries(dir: string, lessons: Map<string, Lesson>, owners: Map<strin
 		const key = `${encodeURIComponent(lesson.language.toLowerCase())}/${catalogFileName(sid)}`;
 		if (!byKey.has(key)) byKey.set(key, []);
 		byKey.get(key)!.push(toCard(lesson, owners.get(id) ?? '', false));
+	}
+	// Firestore episodes join the bundled ones of the same series (fetchLessonsBySeries asks Firestore first, then the bundled lessons).
+	for (const { lesson, owner } of fold.remote.values()) {
+		const sid = lesson.seriesId ?? '';
+		if (sid === '' || sid.startsWith('ai_generated_') || owner === 'system_generated') continue;
+		const key = `${encodeURIComponent(lesson.language.toLowerCase())}/${catalogFileName(sid)}`;
+		if (!byKey.has(key)) byKey.set(key, []);
+		byKey.get(key)!.push(toCard(lesson, owner, false));
+	}
+	for (const [path, episodes] of fold.generatedSeries) {
+		const [lang, sid] = [path.slice(0, path.indexOf('/')), path.slice(path.indexOf('/') + 1)];
+		byKey.set(`${encodeURIComponent(lang)}/${catalogFileName(sid)}`, episodes.map((l) => toCard(l, 'system_generated', false)));
 	}
 	for (const [key, cards] of byKey) {
 		if (cards.length < 2) continue;
@@ -150,13 +167,19 @@ const newestFirst = (a: LessonCard, b: LessonCard) => time(b) - time(a) || (a.id
  *   <lang>/words/<id>.json              every distinct word of the lesson as reader clean ids, for the card's "% known" bar;
  *                                       fetched by a card only when it is on screen for a signed-in learner
  */
-function emitCards(dir: string, lessons: Map<string, Lesson>, owners: Map<string, string>): void {
-	const byLanguage = new Map<string, Array<{ card: LessonCard; lesson: Lesson }>>();
+function emitCards(dir: string, lessons: Map<string, Lesson>, owners: Map<string, string>, fold: FoldResult): void {
+	const byLanguage = new Map<string, Array<{ card: LessonCard; lesson: Lesson; freq?: [number, string] }>>();
 	for (const [id, lesson] of lessons) {
 		const lang = lesson.language.toLowerCase();
 		if (!byLanguage.has(lang)) byLanguage.set(lang, []);
 		byLanguage.get(lang)!.push({ card: toCard(lesson, owners.get(id) ?? '', false), lesson });
 	}
+	for (const { lesson, owner, freq } of fold.remote.values()) {
+		const lang = lesson.language.toLowerCase();
+		if (!byLanguage.has(lang)) byLanguage.set(lang, []);
+		byLanguage.get(lang)!.push({ card: toCard(lesson, owner, false), lesson, freq });
+	}
+	const remoteIds = new Set(fold.remote.keys());
 	rmSync(dir, { recursive: true, force: true });
 	mkdirSync(dir, { recursive: true });
 	const languages: Array<[string, number]> = [];
@@ -186,6 +209,7 @@ function emitCards(dir: string, lessons: Map<string, Lesson>, owners: Map<string
 		}
 		// Pool: round-robin over difficulty tiers (newest first within a tier) so every level has candidates.
 		const lessonOf = new Map(entries.map((e) => [e.card.id, e.lesson]));
+		const freqOf = new Map(entries.filter((e) => e.freq).map((e) => [e.card.id, e.freq!]));
 		// all.json and the pool carry the recommender's metadata text; the pages do not (they would grow by about half).
 		const full = cards.map((c) => ({ ...c, metaText: metaTextOf(lessonOf.get(c.id)!.metadata) }));
 		const tiers = new Map<number, LessonCard[]>();
@@ -205,10 +229,14 @@ function emitCards(dir: string, lessons: Map<string, Lesson>, owners: Map<string
 		// Word frequencies of every lesson, for the recommender's vocabulary coverage (RecommendationEngine._getTokens reads the whole
 		// text). Fetched only for learners with enough saved words for that term to count, so the first render does not grow.
 		const allWords: Record<string, [number, string]> = {};
-		for (const c of cards) allWords[c.id] = wordFrequencies(lessonOf.get(c.id)!);
+		for (const c of cards) {
+			const freq = freqOf.get(c.id) ?? (remoteIds.has(c.id) ? null : wordFrequencies(lessonOf.get(c.id)!));
+			if (freq) allWords[c.id] = freq;
+		}
 		writeFileSync(join(base, 'all-words.json'), JSON.stringify(allWords));
 		mkdirSync(join(base, 'words'), { recursive: true });
 		for (const { card, lesson } of entries) {
+			if (remoteIds.has(card.id)) continue; // the word list needs the text, which a Firestore lesson does not carry here
 			writeFileSync(join(base, 'words', catalogFileName(card.id)), JSON.stringify(lessonWordIds(smartChunks(lesson).join(' '), lesson.language).join(' ')));
 		}
 		writeFileSync(join(base, 'manifest.json'), JSON.stringify(manifest));

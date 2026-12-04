@@ -102,11 +102,15 @@ export function sectionOf(c: LessonCard): Section {
 	switch (c.owner) {
 		case 'system_course':
 		case 'system':
+		case 'system_generated': // the "Guided Lessons - A1/A2" cards (guided_courses_section.dart)
 			return 'guided';
 		case 'system_podcast':
+		case 'system_librivox': // home_lesson_content.dart buckets by type == audio, which the LibriVox and audiobook lessons are
+		case 'system_audiobook':
 			return 'audio';
 		case 'system_storybooks':
 		case 'system_beginner':
+		case 'system_gutenberg':
 			return 'stories';
 		case 'system_native':
 			return 'native';

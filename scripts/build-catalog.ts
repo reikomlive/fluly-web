@@ -1,6 +1,6 @@
 // Usage: tsx scripts/build-catalog.ts
 // Env: FLULY_CODEBASE_DIR (default /Users/mac/projects/fluly_codebase), FLULY_ASSETS_DIR, FLULY_STORYBOOKS_DIR,
-//      CATALOG_DIR (default .catalog)
+//      CATALOG_DIR (default .catalog), FIRESTORE_LESSONS_DIR (default data/firestore-lessons: the synced Firestore lessons)
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -25,5 +25,6 @@ if (!existsSync(storybooksDir)) {
 const started = Date.now();
 const cardsDir = process.env.CARDS_DIR ?? resolve(root, 'static/catalog/cards');
 const seriesDir = process.env.SERIES_DIR ?? resolve(root, 'static/catalog/series');
-const { ids } = buildCatalog({ assetsDir, storybooksDir, outDir, cardsDir, seriesDir });
+const snapshotDir = process.env.FIRESTORE_LESSONS_DIR ?? resolve(root, 'data/firestore-lessons');
+const { ids } = buildCatalog({ assetsDir, storybooksDir, outDir, cardsDir, seriesDir, snapshotDir });
 console.log(`catalog: ${ids.length} lessons -> ${outDir} (${Date.now() - started} ms)`);
