@@ -56,8 +56,8 @@ Reader: tools sheet with auto-mark, captions and appearance in the lesson (done,
 voice choice of Flutter's settings sheet is skipped: the web has no voice selection), sentence view with translation (already at parity, aa7ce66; Restart
 Sentence added in f0b2414), listening mode (done, 711f299), cloze (done, 02bd929; the practice nudge links to /practice instead of Flutter's
 dialog), desktop media workspace with series sidebar (done, 96ac9f0; video lessons only, audio keeps the normal layout), fullscreen subtitles (done,
-f7f8a1d), completion block (done, 05ae526), vocab progress banner (done, b0ca561). Visual polish, left for a later round: Journey quests (icons, chest,
-detail dialog, at-risk streak), leaderboard league card and trophies, public profile hero, community and forum cards (avatars,
+f7f8a1d), completion block (done, 05ae526), vocab progress banner (done, b0ca561). Visual polish: Journey quests (icons, chest,
+detail dialog, at-risk streak) (done, f529ed7), leaderboard league card and trophies (done, 95260a2), public profile hero (done, b42c03d); left for a later round: community and forum cards (avatars,
 follow, share), practice share, games visuals (duel timer bar, challenge countdown sheet), quiz visuals, login split layout and
 show-password, placement "perfect first lesson", loading skeletons.
 
