@@ -17,6 +17,8 @@ export interface RecLesson {
 	difficulty: string;
 	/** ISO date or null (Flutter substitutes "now", i.e. age 0). */
 	createdAt: string | null;
+	/** The metadata values joined and lower-cased (`lesson.metadata.values.map(toString).join(' ')`), when the caller has no `metadata` map (cards). */
+	metaText?: string;
 	/** The lesson text used for vocabulary coverage (own and community lessons carry it whole). */
 	text: string;
 	/** Catalog lessons: the build-time word counts instead of the text (`total` tokens, the most frequent words with their counts). */
@@ -173,6 +175,13 @@ export function isAppropriate(l: RecLesson, user: RecUser, vocab: ReadonlyMap<st
 	return t <= buildProfile(user, vocab, inferredLevel).tier;
 }
 
+/** Dart's toString of a metadata value: maps print as `{k: v, k2: v2}`, lists as `[a, b]`. */
+export function dartString(v: unknown): string {
+	if (Array.isArray(v)) return `[${v.map(dartString).join(', ')}]`;
+	if (v !== null && typeof v === 'object') return `{${Object.entries(v).map(([k, x]) => `${k}: ${dartString(x)}`).join(', ')}}`;
+	return String(v);
+}
+
 const num = (v: unknown): number | null => {
 	if (typeof v === 'number') return v;
 	const n = Number(String(v ?? ''));
@@ -244,7 +253,7 @@ export function rankLessons(args: {
 			if (coverage < minimum) score -= (minimum - coverage) * 90;
 			if (hits / tokenCount < 0.12) score -= 8;
 		}
-		const text = [lesson.title, lesson.genre, lesson.seriesTitle ?? '', ...lesson.tags, ...Object.values(lesson.metadata).map(String)].join(' ').toLowerCase();
+		const text = [lesson.title, lesson.genre, lesson.seriesTitle ?? '', ...lesson.tags, ...(lesson.metaText !== undefined ? [lesson.metaText] : Object.values(lesson.metadata).map(dartString))].join(' ').toLowerCase();
 		if (topics.some((p) => p.test(text))) score += TOPIC_BOOST;
 		score += interest.affinityFor(lesson) * BEHAVIORAL_BOOST;
 		if (goals.some((p) => p.test(text))) score += 14;

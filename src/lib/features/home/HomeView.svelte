@@ -237,8 +237,10 @@
 		const v = vocab;
 		if (!l?.signedIn || !v || v.size === 0) return null;
 		return (cards: LessonCard[]): LessonCard[] => {
+			// The section pages carry no metadata text: the same card of all.json (or the pool) does, once loaded.
+			const meta = new Map([...pool, ...allCards].map((c) => [c.id, c.metaText]));
 			const byId = new Map(cards.map((c) => [c.id, c]));
-			return rankLessons({ lessons: cards.map((c) => ({ ...toRec(c), freq: parseWordFrequencies(wordFreq[c.id]) })), vocab: v, user: l.rec }).map((r) => byId.get(r.id) as LessonCard);
+			return rankLessons({ lessons: cards.map((c) => ({ ...toRec({ ...c, metaText: c.metaText ?? meta.get(c.id) }), freq: parseWordFrequencies(wordFreq[c.id]) })), vocab: v, user: l.rec }).map((r) => byId.get(r.id) as LessonCard);
 		};
 	});
 	void getLangCode;

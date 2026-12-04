@@ -7,7 +7,7 @@ import { gunzipSync } from 'node:zlib';
 import { mapCatalogLesson, type Lesson } from '../../src/lib/domain/lesson';
 import { lessonWordIds } from '../../src/lib/domain/known-words';
 import { smartChunks } from '../../src/lib/domain/lesson';
-import { SECTIONS, sectionOf, toCard, toRec, type CardManifest, type LessonCard, type Section } from '../../src/lib/domain/card';
+import { SECTIONS, metaTextOf, sectionOf, toCard, toRec, type CardManifest, type LessonCard, type Section } from '../../src/lib/domain/card';
 import { facetsOfCard } from '../../src/lib/domain/facets';
 import { lessonTier } from '../../src/lib/domain/recommendation';
 import { catalogFileName } from '../../src/lib/catalog-path';
@@ -104,7 +104,7 @@ function emitSeries(dir: string, lessons: Map<string, Lesson>, owners: Map<strin
 		if (sid === '' || sid.startsWith('ai_generated_')) continue;
 		const key = `${encodeURIComponent(lesson.language.toLowerCase())}/${catalogFileName(sid)}`;
 		if (!byKey.has(key)) byKey.set(key, []);
-		byKey.get(key)!.push(toCard(lesson, owners.get(id) ?? ''));
+		byKey.get(key)!.push(toCard(lesson, owners.get(id) ?? '', false));
 	}
 	for (const [key, cards] of byKey) {
 		if (cards.length < 2) continue;
@@ -144,8 +144,8 @@ const newestFirst = (a: LessonCard, b: LessonCard) => time(b) - time(a) || (a.id
  *   <lang>/<section>/<n>.json           pages of 50 cards (library, "Load more"), newest first
  *   <lang>/<section>/head.json          first 12 cards (home rows)
  *   <lang>/genre/<key>/, course/<type>/ the same head and pages for the Home's genre and course rows (manifest.facets)
- *   <lang>/all.json                     every card of the language, newest first (search, filters, recommendation candidates; loaded on demand)
- *   <lang>/pool.json                    160 candidates spread over the levels (recommender)
+ *   <lang>/all.json                     every card of the language, newest first, with metaText (search, filters, recommendation candidates; loaded on demand)
+ *   <lang>/pool.json                    160 candidates spread over the levels (recommender), with metaText
  *   <lang>/all-words.json               every lesson's word counts, for the recommender's vocabulary coverage (fetched when it applies)
  *   <lang>/words/<id>.json              the lesson's first distinct words as reader clean ids, for the card's "% known" bar;
  *                                       fetched by a card only when it is on screen for a signed-in learner
@@ -155,7 +155,7 @@ function emitCards(dir: string, lessons: Map<string, Lesson>, owners: Map<string
 	for (const [id, lesson] of lessons) {
 		const lang = lesson.language.toLowerCase();
 		if (!byLanguage.has(lang)) byLanguage.set(lang, []);
-		byLanguage.get(lang)!.push({ card: toCard(lesson, owners.get(id) ?? ''), lesson });
+		byLanguage.get(lang)!.push({ card: toCard(lesson, owners.get(id) ?? '', false), lesson });
 	}
 	rmSync(dir, { recursive: true, force: true });
 	mkdirSync(dir, { recursive: true });
@@ -186,8 +186,10 @@ function emitCards(dir: string, lessons: Map<string, Lesson>, owners: Map<string
 		}
 		// Pool: round-robin over difficulty tiers (newest first within a tier) so every level has candidates.
 		const lessonOf = new Map(entries.map((e) => [e.card.id, e.lesson]));
+		// all.json and the pool carry the recommender's metadata text; the pages do not (they would grow by about half).
+		const full = cards.map((c) => ({ ...c, metaText: metaTextOf(lessonOf.get(c.id)!.metadata) }));
 		const tiers = new Map<number, LessonCard[]>();
-		for (const c of cards) {
+		for (const c of full) {
 			const t = lessonTier(toRec(c)) ?? -1;
 			if (!tiers.has(t)) tiers.set(t, []);
 			tiers.get(t)!.push(c);
@@ -199,7 +201,7 @@ function emitCards(dir: string, lessons: Map<string, Lesson>, owners: Map<string
 		}
 		writeFileSync(join(base, 'pool.json'), JSON.stringify(pool));
 		// Every card of the language, newest first (the order of the section pages): search, filters, resume lookups and recommendation candidates.
-		writeFileSync(join(base, 'all.json'), JSON.stringify(cards));
+		writeFileSync(join(base, 'all.json'), JSON.stringify(full));
 		// Word frequencies of every lesson, for the recommender's vocabulary coverage (RecommendationEngine._getTokens reads the whole
 		// text). Fetched only for learners with enough saved words for that term to count, so the first render does not grow.
 		const allWords: Record<string, [number, string]> = {};
