@@ -26,6 +26,33 @@ async function mockToken(page: Page, status = 200) {
 }
 
 test.describe('/speak list', () => {
+	test('the Tutors tab shows card skeletons (RoomCardShimmer, TutorCardShimmer) with status and aria-busy while it loads, then the list', async ({ page }) => {
+		await seedFake(page, base({ tutorsDelayMs: 1500, tutors: [] }));
+		await page.goto('/speak');
+		await page.getByTestId('rm-tab-tutors').click();
+		const sk = page.getByTestId('rm-skeleton');
+		await expect(sk).toBeVisible();
+		await expect(sk).toHaveAttribute('role', 'status');
+		await expect(sk).toHaveAttribute('aria-busy', 'true');
+		await expect(sk).toContainText('Loading...');
+		const { default: AxeBuilder } = await import('@axe-core/playwright');
+		await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running' || a.effect?.getTiming().iterations === Infinity));
+		expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+		await page.evaluate(() => (document.documentElement.dataset.theme = 'dark'));
+		expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+		await expect(sk).toHaveCount(0);
+		await expect(page.getByTestId('rm-empty')).toBeVisible();
+	});
+
+	test('reduced motion stops the skeleton shimmer', async ({ page }) => {
+		await page.emulateMedia({ reducedMotion: 'reduce' });
+		await seedFake(page, base({ tutorsDelayMs: 1500 }));
+		await page.goto('/speak');
+		await page.getByTestId('rm-tab-tutors').click();
+		await expect(page.getByTestId('rm-skeleton')).toBeVisible();
+		expect(await page.evaluate(() => getComputedStyle(document.querySelector('[data-testid=rm-skeleton] .sk')!, '::after').animationName)).toBe('none');
+	});
+
 	test('lists public rooms only (no private, tutor or old empty rooms) and filters', async ({ page }) => {
 		await seedFake(page, base({ rooms: [room('a1', { title: 'French chat' }), room('a2', { title: 'Cooking', level: 'B1', hostName: 'Zed' }), room('p1', { isPrivate: true }), room('t1', { roomType: 'tutor_session' }), room('g1', { memberCount: 0, members: [], createdAt: Date.now() - 3 * 3600_000 })] }));
 		await page.goto('/speak');

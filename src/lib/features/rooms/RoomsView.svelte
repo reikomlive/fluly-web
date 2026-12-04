@@ -1,6 +1,7 @@
 <script lang="ts">
 	// /speak: the live feed (SpeakScreen / live_explore_tab.dart): tabs All (rooms and tutors, newest first), Tutors and Rooms, search, level and free/paid
 	// filters, "Create room" and "Create Tutor Profile".
+	import SkeletonRooms from '$lib/ui/SkeletonRooms.svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { blockedIds } from '$lib/domain/safety';
@@ -167,7 +168,7 @@
 	<p class="suggest" data-testid="rm-suggestions"><span aria-hidden="true">✨</span> {suggestions}</p>
 	<div id="rm-panel" role="tabpanel" aria-labelledby={`rm-tab-${tab}`} class="panel">
 		{#if !ready}
-			<p class="muted" role="status">{t('Loading...')}</p>
+			<SkeletonRooms kinds={tab === 'all' ? ['room', 'tutor', 'room', 'tutor'] : tab === 'tutors' ? ['tutor', 'tutor', 'tutor', 'tutor'] : ['room', 'room', 'room', 'room']} testid="rm-skeleton" />
 		{:else if hardFail}
 			<p role="alert">{tab === 'tutors' ? t('Could not load tutors. Please try again.') : t('Could not load rooms. Please try again.')}</p>
 		{:else if feed.length === 0}

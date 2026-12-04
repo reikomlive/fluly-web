@@ -119,6 +119,8 @@ export interface FakeSeed {
 	tutors?: Array<{ id: string; data: Record<string, unknown> }>;
 	tutorWritesFail?: boolean;
 	tutorsFail?: boolean;
+	/** getTutors answers after this many milliseconds (to see the loading skeleton). */
+	tutorsDelayMs?: number;
 	/** whiteboard objects by "roomId/ownerUid" */
 	boards?: Record<string, Array<{ id: string; data: Record<string, unknown> }>>;
 	/** failBank: loading the bank rejects. */
@@ -1276,6 +1278,7 @@ export function createFakeBackend(): Backend {
 			state.roomLog.push({ op: 'reportRoom', args: structuredClone(r) });
 		},
 		async getTutors() {
+			if (seed.tutorsDelayMs) await new Promise((r) => setTimeout(r, seed.tutorsDelayMs));
 			if (seed.tutorsFail) throw new Error('unavailable');
 			return structuredClone(tutors);
 		},
