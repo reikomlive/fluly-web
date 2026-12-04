@@ -13,6 +13,7 @@ import { browserPrefs } from '../storage/prefs';
 import { nextDictionaryUsage } from '../domain/usage';
 import type { VocabularyWrite } from '../domain/vocabulary';
 import { checkAdminWrites } from '../domain/admin-writes';
+import { OWN_LESSON_PAGE, PLAYLIST_PAGE, readAllPages } from './paging';
 
 export interface FakeSeed {
 	/** Session restored at start (uid key into `users`). */
@@ -195,6 +196,8 @@ export interface FakeState {
 	importWrites: Array<Record<string, unknown>>;
 	/** The options menu's lesson writes (flags and deletes). */
 	lessonWrites: Array<{ op: 'update' | 'delete'; id: string; fields?: Record<string, unknown> }>;
+	/** One entry per page read by listOwnLessons and listPlaylists (the real backend reads these lists with a cursor, a page at a time). */
+	pageReads: Array<{ list: 'ownLessons' | 'playlists'; from: number; size: number }>;
 	streakFail: boolean;
 	masteryEvidence: Array<{ uid: string; id: string; data: Record<string, unknown>; firstAttemptOnly: boolean }>;
 	placementProfiles: Record<string, Record<string, unknown>>;
@@ -439,7 +442,8 @@ export function createFakeBackend(): Backend {
 		deleteAttempts: 0,
 		storyWrites: [],
 		importWrites: [],
-		lessonWrites: []
+		lessonWrites: [],
+		pageReads: []
 	};
 	state.roomPatch = (roomId, patch) => {
 		const i = rooms.findIndex((x) => x.id === roomId);
@@ -1507,10 +1511,15 @@ export function createFakeBackend(): Backend {
 				const v = d.createdAt as { seconds?: number } | string | undefined;
 				return typeof v === 'string' ? Date.parse(v) || 0 : (v?.seconds ?? 0) * 1000;
 			};
-			return Object.entries(seed.userLessons ?? {})
+			const mine = Object.entries(seed.userLessons ?? {})
 				.filter(([, d]) => d.userId === uid && d.language === language)
-				.sort((a, b) => when(b[1]) - when(a[1]))
-				.map(([id, d]) => ({ id, data: structuredClone(d) }));
+				.sort((a, b) => when(b[1]) - when(a[1]));
+			// Read in pages of OWN_LESSON_PAGE, as the real backend does (a single page would hide the rest).
+			return readAllPages(async (cursor: number | null) => {
+				const from = cursor ?? 0;
+				state.pageReads.push({ list: 'ownLessons', from, size: OWN_LESSON_PAGE });
+				return { items: mine.slice(from, from + OWN_LESSON_PAGE).map(([id, d]) => ({ id, data: structuredClone(d) })), next: from + OWN_LESSON_PAGE < mine.length ? from + OWN_LESSON_PAGE : null };
+			});
 		},
 		async searchSystemLessons(keyword) {
 			state.systemSearches.push(keyword);
@@ -1520,7 +1529,12 @@ export function createFakeBackend(): Backend {
 			return (hit?.docs ?? []).map((d) => ({ id: d.id, data: structuredClone(d.data) }));
 		},
 		async listPlaylists(uid, language) {
-			return playlistsFor(uid, language).map((p) => ({ id: p.id, name: p.name, kind: p.kind }));
+			const all = playlistsFor(uid, language);
+			return readAllPages(async (cursor: number | null) => {
+				const from = cursor ?? 0;
+				state.pageReads.push({ list: 'playlists', from, size: PLAYLIST_PAGE });
+				return { items: all.slice(from, from + PLAYLIST_PAGE).map((p) => ({ id: p.id, name: p.name, kind: p.kind })), next: from + PLAYLIST_PAGE < all.length ? from + PLAYLIST_PAGE : null };
+			});
 		},
 		async sendAnalyticsBatch(id, payload) {
 			if (state.analyticsFail) return 'retry';

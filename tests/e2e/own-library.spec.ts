@@ -45,6 +45,18 @@ test.describe('My Library: own lessons', () => {
 		expect(a11y.violations).toEqual([]);
 	});
 
+	test('more than 100 own lessons of the language are all listed: the lessons are read page by page, not cut at one page', async ({ page }) => {
+		await mockCatalog(page);
+		const userLessons: Record<string, unknown> = {};
+		for (let i = 0; i < 130; i++) userLessons[`n${i}`] = own(`n${i}`, { createdAt: new Date(Date.UTC(2026, 1, 1, 0, i)).toISOString() });
+		await seedFake(page, { sessionUid: 'u1', users: { u1: { email: 'a@b.c', profile } }, userLessons });
+		await page.goto('/library');
+		await expect(page.getByTestId('own-imported').getByTestId('lesson-card')).toHaveCount(130);
+		await expect(page.getByTestId('own-imported').getByTestId('lesson-card').first()).toHaveText(/Mine n129/); // newest first
+		const reads = await page.evaluate(() => (window as any).__flulyFake.pageReads.filter((r: { list: string }) => r.list === 'ownLessons').map((r: { from: number }) => r.from));
+		expect(reads).toEqual([0, 100]);
+	});
+
 	test('an AI story made on the web is listed, and opens in the reader from its Firestore document', async ({ page }) => {
 		await mockCatalog(page);
 		await page.route('**/documents/lessons/web_story*', (r) =>

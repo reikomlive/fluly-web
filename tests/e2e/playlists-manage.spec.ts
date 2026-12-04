@@ -20,6 +20,14 @@ test.beforeEach(async ({ page }) => {
 });
 
 test.describe('Library playlists: rename and delete', () => {
+	test('more than 50 playlists of the language are all listed (no cut at one page)', async ({ page }) => {
+		const playlistDocs: Record<string, unknown> = {};
+		for (let i = 0; i < 60; i++) playlistDocs[`u1/p${String(i).padStart(2, '0')}`] = { name: `List ${i}`, language: 'fr', lessonIds: [] };
+		await seedFake(page, seed({ playlistDocs }));
+		await page.goto('/library');
+		await expect(page.getByTestId('playlists').getByRole('link')).toHaveCount(60);
+	});
+
 	test('lists this language\'s playlists with their size and renames one', async ({ page }) => {
 		await seedFake(page, seed());
 		await page.goto('/library');

@@ -29,6 +29,7 @@ import { resetOnboarding } from '../domain/onboarding';
 import { checkAdminWrites } from '../domain/admin-writes';
 import type { AdminQuery } from './backend';
 import { createPopupSignIn } from './popup-signin';
+import { LIST_CAP, OWN_LESSON_PAGE, PLAYLIST_PAGE, readAllPages } from './paging';
 
 /** `_cleanLang`: the language part of a code such as pt-BR or pt_BR, lower case. */
 const cleanLang = (language: string) => language.split('-')[0].split('_')[0].toLowerCase();
@@ -519,7 +520,7 @@ export function createRealBackend(): Backend {
 
 		watchPlaylists(uid, language, cb, onError) {
 			return watchQuery(
-				(f, db) => f.query(f.collection(db, 'users', uid, 'playlists'), f.where('language', '==', language), f.orderBy('updatedAt', 'desc'), f.limit(50)),
+				(f, db) => f.query(f.collection(db, 'users', uid, 'playlists'), f.where('language', '==', language), f.orderBy('updatedAt', 'desc'), f.limit(LIST_CAP)),
 				(docs) =>
 					cb(
 						docs.map((d) => ({
@@ -546,10 +547,15 @@ export function createRealBackend(): Backend {
 
 		async listOwnLessons(uid, language) {
 			const [db, f] = await Promise.all([getDb(), import('firebase/firestore')]);
-			const snap = await f.getDocs(
-				f.query(f.collection(db, 'lessons'), f.where('userId', '==', uid), f.where('language', '==', language), f.orderBy('createdAt', 'desc'), f.limit(100))
-			);
-			return snap.docs.map((d) => ({ id: d.id, data: plainDoc(d.data()) }));
+			return readAllPages(async (cursor: import('firebase/firestore').QueryDocumentSnapshot | null) => {
+				const snap = await f.getDocs(
+					f.query(
+						f.collection(db, 'lessons'), f.where('userId', '==', uid), f.where('language', '==', language), f.orderBy('createdAt', 'desc'),
+						...(cursor ? [f.startAfter(cursor)] : []), f.limit(OWN_LESSON_PAGE)
+					)
+				);
+				return { items: snap.docs.map((d) => ({ id: d.id, data: plainDoc(d.data()) })), next: snap.docs.length === OWN_LESSON_PAGE ? snap.docs[snap.docs.length - 1] : null };
+			});
 		},
 
 		async searchSystemLessons(keyword) {
@@ -568,10 +574,16 @@ export function createRealBackend(): Backend {
 
 		async listPlaylists(uid, language) {
 			const [db, f] = await Promise.all([getDb(), import('firebase/firestore')]);
-			const snap = await f.getDocs(
-				f.query(f.collection(db, 'users', uid, 'playlists'), f.where('language', '==', language), f.orderBy('updatedAt', 'desc'), f.limit(50))
-			);
-			return snap.docs.map((d) => {
+			const docs = await readAllPages(async (cursor: import('firebase/firestore').QueryDocumentSnapshot | null) => {
+				const snap = await f.getDocs(
+					f.query(
+						f.collection(db, 'users', uid, 'playlists'), f.where('language', '==', language), f.orderBy('updatedAt', 'desc'),
+						...(cursor ? [f.startAfter(cursor)] : []), f.limit(PLAYLIST_PAGE)
+					)
+				);
+				return { items: snap.docs, next: snap.docs.length === PLAYLIST_PAGE ? snap.docs[snap.docs.length - 1] : null };
+			});
+			return docs.map((d) => {
 				const x = d.data() as Record<string, unknown>;
 				return { id: d.id, name: typeof x.name === 'string' ? x.name : 'Untitled', kind: typeof x.kind === 'string' ? x.kind : null };
 			});
