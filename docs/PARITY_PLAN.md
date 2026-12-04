@@ -87,7 +87,7 @@ Flutter paths are under `packages/shared_ui/lib` unless written in full.
 9. Email login (done, da0a4a0). Terms & Privacy agreement line, Reset Password dialog with its own email field, "SIGN UP" offer when no account.
 
 ### B. Medium value
-10. Offline audio downloads (L). Flutter Web has IndexedDB downloads (`services/audio/offline_audio_service_web.dart`): lesson menu
+10. (done, 1498d9d edee26b 62ef49d 6312817) Offline audio downloads (L). Flutter Web has IndexedDB downloads (`services/audio/offline_audio_service_web.dart`): lesson menu
     download/remove with progress, bulk podcast download, download manager sheet (storage limit, auto cleanup), Downloads playlist,
     reader plays the stored blob.
 11. Smart Lesson Finder FAB on Home (M-L). `screens/home/widgets/overlays/smart_fab/*`: moods/topics, local scoring, AI only when
