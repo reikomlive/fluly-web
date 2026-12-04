@@ -1,9 +1,10 @@
 <script lang="ts">
 	// AI Rewrite of a lesson (the "Target Level" dialog, the "Rewriting to Level" wait and RewriteService): loaded the first time the tile is used.
 	// The new text lesson is saved like the story creator's and opened. The free limit of 2 a day is kept by the server.
+	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import type { LessonCard } from '$lib/domain/card';
-	import { buildRewrittenLessonDoc, parseRewrite, REWRITE_LEVELS, rewriteSource, type RewriteLevel } from '$lib/domain/rewrite';
+	import { buildRewrittenLessonDoc, parseRewrite, REWRITE_LEVELS, rewriteIsCut, rewriteSource, type RewriteLevel } from '$lib/domain/rewrite';
 	import { getBackend } from '$lib/firebase/backend';
 	import { i18n } from '$lib/state/i18n.svelte';
 	import Button from '$lib/ui/Button.svelte';
@@ -16,6 +17,9 @@
 	let phase = $state<'level' | 'writing' | 'error'>('level');
 	let level = $state<RewriteLevel>('A1');
 	let message = $state('');
+	let cut = $state(false);
+	// The lesson text is read as soon as the dialog opens, to say up front when it is too long to be rewritten whole.
+	onMount(() => void source().then((d) => (cut = rewriteIsCut(d)), () => {}));
 
 	async function rewrite(chosen: RewriteLevel) {
 		level = chosen;
@@ -50,6 +54,7 @@
 
 {#if phase === 'level'}
 	<p class="intro">{t('The AI will rewrite this story for you.')}</p>
+	{#if cut}<p class="intro" role="note" data-testid="rewrite-cut">{t('This lesson is long. Only the first part will be rewritten.')}</p>{/if}
 	<div class="levels" role="group" aria-label={t('Target Level')}>
 		{#each REWRITE_LEVELS as l (l)}
 			<button type="button" class="chip" onclick={() => void rewrite(l)} data-testid={`rewrite-${l}`}>{l}</button>

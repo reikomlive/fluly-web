@@ -16,11 +16,20 @@ export function parseRewrite(data: unknown): RewriteAnswer {
 	return typeof d.content === 'string' && d.content.trim() !== '' ? { kind: 'text', content: d.content } : { kind: 'bad' };
 }
 
+function fullSource(doc: Record<string, unknown>): string {
+	const content = typeof doc.content === 'string' ? doc.content.trim() : '';
+	return content !== '' ? content : Array.isArray(doc.sentences) ? doc.sentences.filter((s): s is string => typeof s === 'string').join(' ').trim() : '';
+}
+
 /** The text sent to the server: the lesson's `content`, or its sentences when the content is empty; null when there is nothing to rewrite. */
 export function rewriteSource(doc: Record<string, unknown>): string | null {
-	const content = typeof doc.content === 'string' ? doc.content.trim() : '';
-	const text = content !== '' ? content : Array.isArray(doc.sentences) ? doc.sentences.filter((s): s is string => typeof s === 'string').join(' ').trim() : '';
+	const text = fullSource(doc);
 	return text === '' ? null : text.slice(0, MAX_REWRITE_CONTENT);
+}
+
+/** True when the lesson is longer than the server accepts, so only its first part is rewritten. */
+export function rewriteIsCut(doc: Record<string, unknown>): boolean {
+	return fullSource(doc).length > MAX_REWRITE_CONTENT;
 }
 
 /**

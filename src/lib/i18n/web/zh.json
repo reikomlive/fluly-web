@@ -947,6 +947,7 @@
  "Please login to use AI features": "请登录以使用 AI 功能",
  "Target Level": "目标等级",
  "The AI will rewrite this story for you.": "AI 将为你改写这个故事。",
+ "This lesson is long. Only the first part will be rewritten.": "这节课较长，只会改写前面的部分。",
  "Rewriting to Level": "正在改写到等级",
  "Lesson rewritten! ✨": "课程已改写！ ✨",
  "AI Limit reached. Upgrade to Pro.": "已达到 AI 使用上限。请升级到 Pro。",
