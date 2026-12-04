@@ -22,6 +22,17 @@ function envValue(name: string): string {
 const o = { projectId: envValue('PUBLIC_FIREBASE_PROJECT_ID'), apiKey: envValue('PUBLIC_FIREBASE_API_KEY') };
 const outDir = process.env.FIRESTORE_LESSONS_DIR ?? resolve(root, 'data/firestore-lessons');
 
+/**
+ * Distinct words kept per lesson. The bundled lessons keep every word (all-words.json is 0.3 MB for the biggest language); the Firestore
+ * ones are long videos, and with every word the French file alone would pass 0.9 MB. The token total stays exact; the most frequent words
+ * carry most of the text, which is what the vocabulary coverage term weighs.
+ */
+const FREQ_WORDS_MAX = 200;
+function cappedFrequencies(lesson: Parameters<typeof wordFrequencies>[0]): [number, string] {
+	const [total, words] = wordFrequencies(lesson);
+	return [total, words.split(' ').slice(0, FREQ_WORDS_MAX * 2).join(' ')];
+}
+
 const byLanguage = new Map<string, SnapshotRecord[]>();
 const counts: Record<string, number> = {};
 const add = (doc: Record<string, unknown>, owner: string) => {
@@ -32,7 +43,7 @@ const add = (doc: Record<string, unknown>, owner: string) => {
 	const hasText = lesson.content.trim() !== '' || lesson.sentences.length > 0 || lesson.transcript.length > 0;
 	const record: SnapshotRecord = { d: slimDoc({ ...doc, userId: owner === GENERATED_OWNER ? GENERATED_OWNER : (doc.userId ?? owner) }) };
 	// The recommender only ranks the cards the Home lists; generated lessons are listed as one card per level, so they need no word counts.
-	if (hasText && owner !== GENERATED_OWNER) record.f = wordFrequencies(lesson);
+	if (hasText && owner !== GENERATED_OWNER) record.f = cappedFrequencies(lesson);
 	const key = lesson.language.toLowerCase();
 	if (!byLanguage.has(key)) byLanguage.set(key, []);
 	byLanguage.get(key)!.push(record);

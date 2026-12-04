@@ -43,8 +43,8 @@ async function post(o: RestOptions, method: string, body: unknown): Promise<unkn
 	for (let attempt = 0; ; attempt++) {
 		const res = await f(`${base(o)}:${method}?key=${o.apiKey}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
 		if (res.ok) return res.json();
-		if (attempt < 4 && (res.status === 429 || res.status >= 500)) {
-			await new Promise((r) => setTimeout(r, 1000 * 2 ** attempt));
+		if (attempt < 7 && (res.status === 429 || res.status >= 500)) {
+			await new Promise((r) => setTimeout(r, 2000 * 2 ** attempt));
 			continue;
 		}
 		throw new Error(`Firestore ${method} failed: ${res.status} ${(await res.text()).slice(0, 200)}`);

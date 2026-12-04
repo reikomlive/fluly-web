@@ -76,6 +76,7 @@ if (existsSync(cardsRoot)) {
 		const d = join(cardsRoot, lang);
 		let home = gzf(join(d, 'manifest.json')) + gzf(join(d, 'pool.json'));
 		// all-words.json: every lesson's word counts for the recommender's coverage term; fetched in the background by learners with 15+ saved words.
+		// Budget 600 KB (was 400): the Firestore lessons (data/firestore-lessons) add 200 words each to French, the largest, from 0.31 to 0.54 MB.
 		if (existsSync(join(d, 'all-words.json'))) {
 			const n = gzf(join(d, 'all-words.json'));
 			if (n > worstAllWords.size) worstAllWords = { size: n, file: `${lang}/all-words.json` };
@@ -105,7 +106,7 @@ if (existsSync(cardsRoot)) {
 	budgets['largest catalog page file (gzip)'] = [worstPage.size, 15 * 1024];
 	// Every distinct word of the longest lesson (no cap, as Flutter's getLessonStats): fetched by one card, never on first render.
 	budgets['largest card word list (gzip)'] = [worstWords.size, 16 * 1024];
-	budgets['largest all-words.json (gzip, learners with 15+ saved words)'] = [worstAllWords.size, 400 * 1024];
+	budgets['largest all-words.json (gzip, learners with 15+ saved words)'] = [worstAllWords.size, 600 * 1024];
 }
 
 // HTML: 95th percentile gzip size over every prerendered lesson page.
