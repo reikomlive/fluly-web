@@ -84,7 +84,7 @@ Flutter paths are under `packages/shared_ui/lib` unless written in full.
    level), References, Online/New badges, Lessons stat.
 8. Activity heartbeat (done, b0dbcf4). `services/logger/activity_heartbeat.dart`: `users/{uid}` lastActiveAt/tzOffsetMinutes/appLocale and
    `users/{uid}/activeDays/{date}` opens; feeds retention and reminder timing.
-9. Email login (S). Terms & Privacy agreement line, Reset Password dialog with its own email field, "SIGN UP" offer when no account.
+9. Email login (done, da0a4a0). Terms & Privacy agreement line, Reset Password dialog with its own email field, "SIGN UP" offer when no account.
 
 ### B. Medium value
 10. Offline audio downloads (L). Flutter Web has IndexedDB downloads (`services/audio/offline_audio_service_web.dart`): lesson menu
