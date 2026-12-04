@@ -83,3 +83,24 @@ test.describe('search and AI discovery', () => {
 		expect(xml).toMatch(/https:\/\/fluly\.io\/lessons\/[a-z-]+<\/loc>/);
 	});
 });
+
+test.describe('language guide links', () => {
+	test('a guide links to the other pages of its language and the same guide in every other language; axe stays clean in light and dark', async ({ page }) => {
+		const AxeBuilder = (await import('@axe-core/playwright')).default;
+		for (const scheme of ['light', 'dark'] as const) {
+			await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' });
+			await page.goto('/language/italian/common-mistakes');
+			const links = page.getByTestId('guide-links');
+			await expect(links.getByRole('link', { name: 'Italian immersion guide' })).toHaveAttribute('href', '/language/italian/immersion-guide');
+			await expect(links.getByRole('link', { name: 'Italian hub' })).toHaveAttribute('href', '/language/italian');
+			await expect(links.getByRole('link', { name: 'Italian resources' })).toBeVisible();
+			await expect(links.getByRole('link', { name: 'Italian: common mistakes' })).toHaveCount(0);
+			await expect(links.getByRole('link', { name: 'Swahili: common mistakes' })).toHaveAttribute('href', '/language/swahili/common-mistakes');
+			await expect(links.getByRole('link')).toHaveCount(15);
+			const r = await new AxeBuilder({ page }).include('[data-testid="guide-links"]').analyze();
+			expect(r.violations.map((v) => v.id)).toEqual([]);
+		}
+		await page.goto('/language/swahili');
+		await expect(page.getByTestId('guide-links').getByRole('link', { name: 'Italian hub' })).toHaveAttribute('href', '/language/italian');
+	});
+});
