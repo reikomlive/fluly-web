@@ -73,7 +73,7 @@ Flutter paths are under `packages/shared_ui/lib` unless written in full.
    approved comprehension checks, else practice checks, else 3 transcript cloze checks; clip playback gates the answers; mastery
    `firstAttemptOnly`. Button in the reader header for podcasts.
 3. Push alerts and daily reminder (in progress): Settings switches, "Stay on track" prompt on Home, SW push, remove-push on sign out.
-4. Games entry and fallback words (M). Speak feed "Must-Play Games" row + incoming challenge sheet
+4. Games entry and fallback words (done, f8a563d). Speak feed "Must-Play Games" row + incoming challenge sheet
    (`games_lib/game_hub/widgets/challlenge_overlay.dart`); Word Duel and Lingua Squash fall back to recent lesson words, then a built-in
    list, instead of "Add some words to your vocabulary first."
 5. Lesson search (S-M). Library page search; below 5 local hits query `lessons` by `title_lower` prefix for system authors
