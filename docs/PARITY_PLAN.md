@@ -103,7 +103,7 @@ Flutter paths are under `packages/shared_ui/lib` unless written in full.
 18. (done, 631641b) Practice partner preference sheet in People (writes `practicePartnerGenderPreference`).
 19. (done, 0c4b322) "Go live" in the chat composer and live stories bar opens Create room directly (`/speak?create=1`).
 20. (done, 03e9eeb) Live-call limit: "Support Live Chat" dialog with "Upgrade to Pro" instead of "Unable to join room."
-21. Progress "Sessions this week" x/4 days chip with weekday dots.
+21. (done, 0a9d440) Progress "Sessions this week" x/4 days chip with weekday dots.
 22. (done, 2e43b55) Online/offline banner in the app layout.
 23. (done, 70248fa) Admin link in LearnNav for admins.
 24. (done, 3950f7f) "Download the app" button on Home for mobile browsers; `?tab=practice` deep link maps to `/speak`.
