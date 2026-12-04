@@ -90,7 +90,7 @@ Flutter paths are under `packages/shared_ui/lib` unless written in full.
 10. (done, 1498d9d edee26b 62ef49d 6312817) Offline audio downloads (L). Flutter Web has IndexedDB downloads (`services/audio/offline_audio_service_web.dart`): lesson menu
     download/remove with progress, bulk podcast download, download manager sheet (storage limit, auto cleanup), Downloads playlist,
     reader plays the stored blob.
-11. Smart Lesson Finder FAB on Home (M-L). `screens/home/widgets/overlays/smart_fab/*`: moods/topics, local scoring, AI only when
+11. (done without AI: e83574a ed73a2d d9ce264; Deep Analysis and the AI fallback need a server action) Smart Lesson Finder FAB on Home (M-L). `screens/home/widgets/overlays/smart_fab/*`: moods/topics, local scoring, AI only when
     scores are thin (server side), tips. Pronunciation nudge snackbar.
 12. (done, d700156 b62755a 6f25803 166c323 79b00e2) Recommended "See all" screen (M), series episodes sheet from Home cards (M), genre rows and Guided level tabs on Home (M/S).
 13. (done, b3c2112) Share a lesson to recent chats (S): reuse the Send to sheet from `features/inbox/SharedLessonCard.svelte`.
