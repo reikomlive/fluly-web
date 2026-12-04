@@ -69,11 +69,17 @@ const cardsRoot = 'static/catalog/cards';
 let worstHome = { size: 0, lang: '' };
 let worstPage = { size: 0, file: '' };
 let worstWords = { size: 0, file: '' };
+let worstAllWords = { size: 0, file: '' };
 if (existsSync(cardsRoot)) {
 	const gzf = (f) => gzipSync(readFileSync(f), { level: 9 }).length;
 	for (const lang of readdirSync(cardsRoot).filter((l) => statSync(join(cardsRoot, l)).isDirectory())) {
 		const d = join(cardsRoot, lang);
 		let home = gzf(join(d, 'manifest.json')) + gzf(join(d, 'pool.json'));
+		// all-words.json: every lesson's word counts for the recommender's coverage term; fetched in the background by learners with 15+ saved words.
+		if (existsSync(join(d, 'all-words.json'))) {
+			const n = gzf(join(d, 'all-words.json'));
+			if (n > worstAllWords.size) worstAllWords = { size: n, file: `${lang}/all-words.json` };
+		}
 		// words/<id>.json: one lesson's word list for the "% known" bar, fetched by a card when it is on screen (not first render).
 		if (existsSync(join(d, 'words'))) {
 			for (const f of readdirSync(join(d, 'words'))) {
@@ -97,7 +103,9 @@ if (existsSync(cardsRoot)) {
 	}
 	budgets['/home first-render data, worst language (gzip)'] = [worstHome.size, 40 * 1024];
 	budgets['largest catalog page file (gzip)'] = [worstPage.size, 15 * 1024];
-	budgets['largest card word list (gzip)'] = [worstWords.size, 4 * 1024];
+	// Every distinct word of the longest lesson (no cap, as Flutter's getLessonStats): fetched by one card, never on first render.
+	budgets['largest card word list (gzip)'] = [worstWords.size, 16 * 1024];
+	budgets['largest all-words.json (gzip, learners with 15+ saved words)'] = [worstAllWords.size, 400 * 1024];
 }
 
 // HTML: 95th percentile gzip size over every prerendered lesson page.
