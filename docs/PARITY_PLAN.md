@@ -76,7 +76,7 @@ Flutter paths are under `packages/shared_ui/lib` unless written in full.
 4. Games entry and fallback words (done, f8a563d). Speak feed "Must-Play Games" row + incoming challenge sheet
    (`games_lib/game_hub/widgets/challlenge_overlay.dart`); Word Duel and Lingua Squash fall back to recent lesson words, then a built-in
    list, instead of "Add some words to your vocabulary first."
-5. Lesson search (S-M). Library page search; below 5 local hits query `lessons` by `title_lower` prefix for system authors
+5. Lesson search (done, b95de94). Library page search; below 5 local hits query `lessons` by `title_lower` prefix for system authors
    (`screens/discover/library_search_delegate.dart:110-170`).
 6. Inbox recommended partners (M). `screens/inbox/widgets/inbox_recommended_partners_section.dart`: top 5 by recommendation score,
    "Complete your profile" card, links to `/people`; header group_add icon.
