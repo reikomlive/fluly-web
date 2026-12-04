@@ -175,6 +175,34 @@ export function visibleRooms(rooms: ChatRoom[], f: { query?: string; level?: str
 	});
 }
 
+/** Flutter's "Unlimited" member limit is stored as 50 (CreateRoomSheet: `_isUnlimited ? 50 : count`). */
+export const UNLIMITED_SEATS = 50;
+export const isUnlimited = (max: number): boolean => max >= UNLIMITED_SEATS;
+
+export type CardCell = { kind: 'member'; member: RoomMember; isHost: boolean } | { kind: 'others'; count: number } | { kind: 'empty' };
+export type CardJoin = 'join' | 'full' | 'banned' | 'in-call';
+/**
+ * RoomCard.build: the host first, the count is the larger of the member list and `memberCount`, up to 10 grid cells (5 per row): members, then
+ * empty places, and "+N" in the last cell when more than 10 are in. "Join and talk" when there is room (or I am the host or already in), "Room Full"
+ * otherwise, "Banned (Request Entry)" when banned; the web adds "in-call" for the room whose call I am already in.
+ */
+export function roomCardModel(room: ChatRoom, me: string, inCall = false): { count: number; max: number; unlimited: boolean; full: boolean; cells: CardCell[]; join: CardJoin; isHost: boolean } {
+	const members = [...room.members].sort((a, b) => (a.uid === room.hostId ? -1 : b.uid === room.hostId ? 1 : 0));
+	const count = Math.max(members.length, room.memberCount);
+	const slots = Math.min(10, room.maxMembers);
+	const others = count > 10;
+	const cells: CardCell[] = [];
+	for (let i = 0; i < slots; i++) {
+		if (others && i === 9) cells.push({ kind: 'others', count: count - 9 });
+		else if (i < members.length) cells.push({ kind: 'member', member: members[i], isHost: members[i].uid === room.hostId });
+		else cells.push({ kind: 'empty' });
+	}
+	const isHost = !!me && me === room.hostId;
+	const canEnter = count < room.maxMembers || isHost || (!!me && members.some((m) => m.uid === me));
+	const banned = !!me && room.bannedUserIds.includes(me);
+	return { count, max: room.maxMembers, unlimited: isUnlimited(room.maxMembers), full: count >= room.maxMembers, cells, isHost, join: inCall ? 'in-call' : banned ? 'banned' : canEnter ? 'join' : 'full' };
+}
+
 export type JoinCheck = 'ok' | 'banned' | 'full';
 export function joinCheck(room: ChatRoom, uid: string): JoinCheck {
 	if (room.bannedUserIds.includes(uid)) return 'banned';

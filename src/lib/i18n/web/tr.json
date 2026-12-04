@@ -959,5 +959,15 @@
  "The explanation service is temporarily unavailable. Please try again in a moment.": "Açıklama hizmeti geçici olarak kullanılamıyor. Lütfen biraz sonra tekrar deneyin.",
  "Deep Analysis": "Derin Analiz",
  "Analyzing lessons...": "Dersler analiz ediliyor...",
- "Chosen by AI based on your profile.": "Profilinize göre yapay zeka tarafından seçildi."
+ "Chosen by AI based on your profile.": "Profilinize göre yapay zeka tarafından seçildi.",
+ "Unlimited": "Sınırsız",
+ "Join and talk": "Katıl ve konuş",
+ "Room Full": "Oda dolu",
+ "Banned (Request Entry)": "Yasaklı (giriş iste)",
+ "Share Room": "Odayı paylaş",
+ "Invite others to join this session": "Başkalarını bu oturuma davet et",
+ "End Session & Delete Room": "Oturumu bitir ve odayı sil",
+ "This will remove the room for everyone": "Bu işlem odayı herkes için kaldırır",
+ "Room options": "Oda seçenekleri",
+ "Joining...": "Katılıyor..."
 }

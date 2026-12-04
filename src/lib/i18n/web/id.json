@@ -959,5 +959,15 @@
  "The explanation service is temporarily unavailable. Please try again in a moment.": "Layanan penjelasan sedang tidak tersedia. Coba lagi sebentar lagi.",
  "Deep Analysis": "Analisis Mendalam",
  "Analyzing lessons...": "Menganalisis pelajaran...",
- "Chosen by AI based on your profile.": "Dipilih oleh AI berdasarkan profilmu."
+ "Chosen by AI based on your profile.": "Dipilih oleh AI berdasarkan profilmu.",
+ "Unlimited": "Tanpa batas",
+ "Join and talk": "Gabung dan bicara",
+ "Room Full": "Ruangan penuh",
+ "Banned (Request Entry)": "Diblokir (minta masuk)",
+ "Share Room": "Bagikan ruangan",
+ "Invite others to join this session": "Undang orang lain untuk bergabung di sesi ini",
+ "End Session & Delete Room": "Akhiri sesi dan hapus ruangan",
+ "This will remove the room for everyone": "Ini akan menghapus ruangan untuk semua orang",
+ "Room options": "Opsi ruangan",
+ "Joining...": "Bergabung..."
 }

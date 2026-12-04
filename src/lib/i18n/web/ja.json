@@ -959,5 +959,15 @@
  "The explanation service is temporarily unavailable. Please try again in a moment.": "解説サービスは一時的に利用できません。しばらくしてからもう一度お試しください。",
  "Deep Analysis": "ディープ分析",
  "Analyzing lessons...": "レッスンを分析しています...",
- "Chosen by AI based on your profile.": "あなたのプロフィールをもとにAIが選びました。"
+ "Chosen by AI based on your profile.": "あなたのプロフィールをもとにAIが選びました。",
+ "Unlimited": "無制限",
+ "Join and talk": "参加して話す",
+ "Room Full": "満員",
+ "Banned (Request Entry)": "退出済み(参加をリクエスト)",
+ "Share Room": "ルームを共有",
+ "Invite others to join this session": "このセッションに他の人を招待します",
+ "End Session & Delete Room": "セッションを終了してルームを削除",
+ "This will remove the room for everyone": "全員のルームが削除されます",
+ "Room options": "ルームのオプション",
+ "Joining...": "参加中..."
 }

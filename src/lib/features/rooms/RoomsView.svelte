@@ -11,6 +11,7 @@
 	import Button from '$lib/ui/Button.svelte';
 	import Modal from '$lib/ui/Modal.svelte';
 	import type { Component } from 'svelte';
+	import RoomCard from './RoomCard.svelte';
 	import SignInDialog from '../auth/SignInDialog.svelte';
 
 	const t = i18n.t;
@@ -142,13 +143,7 @@
 	{:else}
 		<ul class="list" data-testid="rm-list">
 			{#each shown as r, i (r.id)}
-				<li>
-					<a class="card" href={`/speak/room/${encodeURIComponent(r.id)}`} data-testid="rm-room">
-						<b>{r.title}</b>
-						<span class="muted">{r.language} · {r.level} · {r.hostName ?? ''}</span>
-						<span class:full={Math.max(r.memberCount, r.members.length) >= r.maxMembers}>{Math.max(r.memberCount, r.members.length)} / {r.maxMembers}{#if r.isPaid} · {t('Password')}{/if}</span>
-					</a>
-				</li>
+				<li><RoomCard room={r} /></li>
 				{#each inserts as ins (ins.id)}{#if Math.min(ins.at, shown.length) === i + 1}{@const C = ins.C}<li class="section-li"><C /></li>{/if}{/each}
 			{/each}
 		</ul>
@@ -236,18 +231,5 @@
 		margin: 0;
 		padding: 0;
 		list-style: none;
-	}
-	.card {
-		display: grid;
-		gap: var(--space-1);
-		padding: var(--space-3);
-		color: inherit;
-		text-decoration: none;
-		background: var(--c-surface);
-		border: 1px solid var(--c-border);
-		border-radius: var(--radius);
-	}
-	.full {
-		color: var(--c-danger, #b3261e);
 	}
 </style>

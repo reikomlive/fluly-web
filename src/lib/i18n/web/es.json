@@ -959,5 +959,15 @@
  "The explanation service is temporarily unavailable. Please try again in a moment.": "El servicio de explicaciones no está disponible por ahora. Inténtalo de nuevo en un momento.",
  "Deep Analysis": "Análisis profundo",
  "Analyzing lessons...": "Analizando lecciones...",
- "Chosen by AI based on your profile.": "Elegida por la IA según tu perfil."
+ "Chosen by AI based on your profile.": "Elegida por la IA según tu perfil.",
+ "Unlimited": "Ilimitado",
+ "Join and talk": "Unirse y hablar",
+ "Room Full": "Sala llena",
+ "Banned (Request Entry)": "Bloqueado (solicitar entrada)",
+ "Share Room": "Compartir sala",
+ "Invite others to join this session": "Invita a otros a unirse a esta sesión",
+ "End Session & Delete Room": "Terminar sesión y eliminar sala",
+ "This will remove the room for everyone": "Esto eliminará la sala para todos",
+ "Room options": "Opciones de la sala",
+ "Joining...": "Uniéndose..."
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { blockedFromRoom, chatPayload, grantBoardUpdate, joinCheck, joinUpdate, kickUpdate, leaveUpdate, liveSpeakingEvidence, myYoutubeRequest, newRoomDoc, parseChatPayload, parseRoom, participantName, needsPassword, passwordOk, playYoutubeUpdate, resolveRejoinUpdate, roomFeature, roomInfoUpdate, shortRoomId, stopFeatureUpdate, storedMember, visibleRooms, youtubeLinkProblem, youtubeRequest, youtubeSync, youtubeSyncUpdate } from '../../src/lib/domain/rooms';
+import { blockedFromRoom, chatPayload, grantBoardUpdate, joinCheck, joinUpdate, kickUpdate, leaveUpdate, liveSpeakingEvidence, myYoutubeRequest, newRoomDoc, parseChatPayload, parseRoom, participantName, needsPassword, passwordOk, playYoutubeUpdate, resolveRejoinUpdate, roomCardModel, roomFeature, roomInfoUpdate, shortRoomId, stopFeatureUpdate, storedMember, visibleRooms, youtubeLinkProblem, youtubeRequest, youtubeSync, youtubeSyncUpdate } from '../../src/lib/domain/rooms';
 
 const NOW = 1_800_000_000_000;
 const room = (id: string, o: Record<string, unknown> = {}) => parseRoom(id, { hostId: 'h', title: 'Talk', language: 'French', level: 'A2', memberCount: 1, maxMembers: 3, hostName: 'Hana', members: [{ uid: 'h', displayName: 'Hana', joinedAt: NOW, isHost: true, xp: 10.7 }], createdAt: NOW, ...o }, NOW);
@@ -178,5 +178,31 @@ describe('isLiveLimitError (the Flutter join error check)', async () => {
 		expect(isLiveLimitError(Object.assign(new Error('x'), { name: 'ConnectException' }))).toBe(true);
 		expect(isLiveLimitError(new Error('Server Error (500)'))).toBe(false);
 		expect(isLiveLimitError(null)).toBe(false);
+	});
+});
+
+describe('room card model (RoomCard.build)', () => {
+	const mem = (uid: string, host = false) => ({ uid, displayName: uid, joinedAt: NOW, isHost: host, xp: 1 });
+	it('puts the host first, pads to the places, and counts the larger of members and memberCount', () => {
+		const m = roomCardModel(room('a', { memberCount: 5, maxMembers: 6, members: [mem('x'), mem('h', true)] }), 'u');
+		expect(m.count).toBe(5);
+		expect(m.cells.map((c) => c.kind)).toEqual(['member', 'member', 'empty', 'empty', 'empty', 'empty']);
+		expect(m.cells[0]).toMatchObject({ kind: 'member', isHost: true });
+	});
+	it('caps at 10 places and shows +N in the last one when more than 10 are in; 50 is Unlimited', () => {
+		const m = roomCardModel(room('a', { memberCount: 14, maxMembers: 50, members: Array.from({ length: 12 }, (_, i) => mem(`m${i}`)) }), 'u');
+		expect(m.cells).toHaveLength(10);
+		expect(m.cells[9]).toEqual({ kind: 'others', count: 5 });
+		expect(m.unlimited).toBe(true);
+		expect(roomCardModel(room('a', { maxMembers: 20 }), 'u').unlimited).toBe(false);
+	});
+	it('join states: full, banned first, the host and members still enter a full room, in-call wins', () => {
+		const full = { memberCount: 3, maxMembers: 3, members: [mem('h', true), mem('a'), mem('b')] };
+		expect(roomCardModel(room('a', full), 'u').join).toBe('full');
+		expect(roomCardModel(room('a', full), 'a').join).toBe('join');
+		expect(roomCardModel(room('a', full), 'h').join).toBe('join');
+		expect(roomCardModel(room('a', { bannedUserIds: ['u'] }), 'u').join).toBe('banned');
+		expect(roomCardModel(room('a', full), '').join).toBe('full');
+		expect(roomCardModel(room('a', {}), 'u', true).join).toBe('in-call');
 	});
 });

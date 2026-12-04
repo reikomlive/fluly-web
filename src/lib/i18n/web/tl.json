@@ -963,5 +963,15 @@
  "The explanation service is temporarily unavailable. Please try again in a moment.": "Pansamantalang hindi available ang serbisyo ng paliwanag. Subukan muli sa ilang sandali.",
  "Deep Analysis": "Malalim na Pagsusuri",
  "Analyzing lessons...": "Sinusuri ang mga aralin...",
- "Chosen by AI based on your profile.": "Pinili ng AI batay sa iyong profile."
+ "Chosen by AI based on your profile.": "Pinili ng AI batay sa iyong profile.",
+ "Unlimited": "Walang limitasyon",
+ "Join and talk": "Sumali at makipag-usap",
+ "Room Full": "Puno na ang silid",
+ "Banned (Request Entry)": "Na-ban (humiling na makapasok)",
+ "Share Room": "I-share ang silid",
+ "Invite others to join this session": "Imbitahan ang iba na sumali sa sesyong ito",
+ "End Session & Delete Room": "Tapusin ang sesyon at burahin ang silid",
+ "This will remove the room for everyone": "Aalisin nito ang silid para sa lahat",
+ "Room options": "Mga opsyon ng silid",
+ "Joining...": "Sumasali..."
 }

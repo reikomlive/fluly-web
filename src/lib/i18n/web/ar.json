@@ -959,5 +959,15 @@
  "The explanation service is temporarily unavailable. Please try again in a moment.": "خدمة الشرح غير متاحة مؤقتًا. يرجى المحاولة مرة أخرى بعد قليل.",
  "Deep Analysis": "تحليل متعمق",
  "Analyzing lessons...": "جارٍ تحليل الدروس...",
- "Chosen by AI based on your profile.": "اختاره الذكاء الاصطناعي بناءً على ملفك الشخصي."
+ "Chosen by AI based on your profile.": "اختاره الذكاء الاصطناعي بناءً على ملفك الشخصي.",
+ "Unlimited": "غير محدود",
+ "Join and talk": "انضم وتحدث",
+ "Room Full": "الغرفة ممتلئة",
+ "Banned (Request Entry)": "محظور (اطلب الدخول)",
+ "Share Room": "مشاركة الغرفة",
+ "Invite others to join this session": "ادعُ الآخرين للانضمام إلى هذه الجلسة",
+ "End Session & Delete Room": "إنهاء الجلسة وحذف الغرفة",
+ "This will remove the room for everyone": "سيؤدي هذا إلى إزالة الغرفة للجميع",
+ "Room options": "خيارات الغرفة",
+ "Joining...": "جارٍ الانضمام..."
 }

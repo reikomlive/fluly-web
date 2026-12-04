@@ -959,5 +959,15 @@
  "The explanation service is temporarily unavailable. Please try again in a moment.": "설명 서비스를 일시적으로 사용할 수 없어요. 잠시 후 다시 시도해 주세요.",
  "Deep Analysis": "심층 분석",
  "Analyzing lessons...": "레슨을 분석하는 중...",
- "Chosen by AI based on your profile.": "프로필을 바탕으로 AI가 골랐어요."
+ "Chosen by AI based on your profile.": "프로필을 바탕으로 AI가 골랐어요.",
+ "Unlimited": "무제한",
+ "Join and talk": "참여하고 대화하기",
+ "Room Full": "방이 가득 참",
+ "Banned (Request Entry)": "차단됨 (입장 요청)",
+ "Share Room": "방 공유",
+ "Invite others to join this session": "다른 사람을 이 세션에 초대하세요",
+ "End Session & Delete Room": "세션 종료 및 방 삭제",
+ "This will remove the room for everyone": "모든 사람에게서 방이 삭제됩니다",
+ "Room options": "방 옵션",
+ "Joining...": "참여 중..."
 }

@@ -959,5 +959,15 @@
  "The explanation service is temporarily unavailable. Please try again in a moment.": "ব্যাখ্যা পরিষেবা সাময়িকভাবে পাওয়া যাচ্ছে না। একটু পরে আবার চেষ্টা করুন।",
  "Deep Analysis": "গভীর বিশ্লেষণ",
  "Analyzing lessons...": "পাঠ বিশ্লেষণ করা হচ্ছে...",
- "Chosen by AI based on your profile.": "আপনার প্রোফাইলের ভিত্তিতে এআই বেছে নিয়েছে।"
+ "Chosen by AI based on your profile.": "আপনার প্রোফাইলের ভিত্তিতে এআই বেছে নিয়েছে।",
+ "Unlimited": "সীমাহীন",
+ "Join and talk": "যোগ দিন ও কথা বলুন",
+ "Room Full": "রুম পূর্ণ",
+ "Banned (Request Entry)": "নিষিদ্ধ (প্রবেশের অনুরোধ)",
+ "Share Room": "রুম শেয়ার করুন",
+ "Invite others to join this session": "অন্যদের এই সেশনে যোগ দিতে আমন্ত্রণ জানান",
+ "End Session & Delete Room": "সেশন শেষ করুন ও রুম মুছুন",
+ "This will remove the room for everyone": "এটি সবার জন্য রুমটি সরিয়ে দেবে",
+ "Room options": "রুমের অপশন",
+ "Joining...": "যোগ দেওয়া হচ্ছে..."
 }

@@ -959,5 +959,15 @@
  "The explanation service is temporarily unavailable. Please try again in a moment.": "Dịch vụ giải thích tạm thời không khả dụng. Vui lòng thử lại sau ít phút.",
  "Deep Analysis": "Phân tích chuyên sâu",
  "Analyzing lessons...": "Đang phân tích bài học...",
- "Chosen by AI based on your profile.": "AI chọn dựa trên hồ sơ của bạn."
+ "Chosen by AI based on your profile.": "AI chọn dựa trên hồ sơ của bạn.",
+ "Unlimited": "Không giới hạn",
+ "Join and talk": "Tham gia và trò chuyện",
+ "Room Full": "Phòng đã đầy",
+ "Banned (Request Entry)": "Bị cấm (yêu cầu vào)",
+ "Share Room": "Chia sẻ phòng",
+ "Invite others to join this session": "Mời người khác tham gia phiên này",
+ "End Session & Delete Room": "Kết thúc phiên và xóa phòng",
+ "This will remove the room for everyone": "Thao tác này sẽ xóa phòng với mọi người",
+ "Room options": "Tùy chọn phòng",
+ "Joining...": "Đang tham gia..."
 }

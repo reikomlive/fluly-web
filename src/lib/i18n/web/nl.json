@@ -959,5 +959,15 @@
  "The explanation service is temporarily unavailable. Please try again in a moment.": "De uitlegservice is tijdelijk niet beschikbaar. Probeer het zo meteen opnieuw.",
  "Deep Analysis": "Diepteanalyse",
  "Analyzing lessons...": "Lessen analyseren...",
- "Chosen by AI based on your profile.": "Gekozen door AI op basis van je profiel."
+ "Chosen by AI based on your profile.": "Gekozen door AI op basis van je profiel.",
+ "Unlimited": "Onbeperkt",
+ "Join and talk": "Doe mee en praat",
+ "Room Full": "Kamer vol",
+ "Banned (Request Entry)": "Geweerd (toegang vragen)",
+ "Share Room": "Kamer delen",
+ "Invite others to join this session": "Nodig anderen uit voor deze sessie",
+ "End Session & Delete Room": "Sessie beëindigen en kamer verwijderen",
+ "This will remove the room for everyone": "Hiermee verdwijnt de kamer voor iedereen",
+ "Room options": "Kameropties",
+ "Joining...": "Deelnemen..."
 }

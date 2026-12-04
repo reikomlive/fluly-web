@@ -959,5 +959,15 @@
  "The explanation service is temporarily unavailable. Please try again in a moment.": "स्पष्टीकरण सेवा अभी उपलब्ध नहीं है। कृपया थोड़ी देर बाद पुनः प्रयास करें।",
  "Deep Analysis": "गहन विश्लेषण",
  "Analyzing lessons...": "पाठों का विश्लेषण हो रहा है...",
- "Chosen by AI based on your profile.": "आपकी प्रोफ़ाइल के आधार पर एआई ने चुना।"
+ "Chosen by AI based on your profile.": "आपकी प्रोफ़ाइल के आधार पर एआई ने चुना।",
+ "Unlimited": "असीमित",
+ "Join and talk": "जुड़ें और बात करें",
+ "Room Full": "रूम भरा है",
+ "Banned (Request Entry)": "प्रतिबंधित (प्रवेश का अनुरोध करें)",
+ "Share Room": "रूम साझा करें",
+ "Invite others to join this session": "दूसरों को इस सत्र में जुड़ने के लिए आमंत्रित करें",
+ "End Session & Delete Room": "सत्र समाप्त करें और रूम हटाएं",
+ "This will remove the room for everyone": "इससे रूम सभी के लिए हट जाएगा",
+ "Room options": "रूम विकल्प",
+ "Joining...": "जुड़ रहे हैं..."
 }

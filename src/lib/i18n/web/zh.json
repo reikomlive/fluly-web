@@ -959,5 +959,15 @@
  "The explanation service is temporarily unavailable. Please try again in a moment.": "解释服务暂时不可用，请稍后再试。",
  "Deep Analysis": "深度分析",
  "Analyzing lessons...": "正在分析课程...",
- "Chosen by AI based on your profile.": "AI 根据你的资料选择。"
+ "Chosen by AI based on your profile.": "AI 根据你的资料选择。",
+ "Unlimited": "不限人数",
+ "Join and talk": "加入并交谈",
+ "Room Full": "房间已满",
+ "Banned (Request Entry)": "已被封禁(请求加入)",
+ "Share Room": "分享房间",
+ "Invite others to join this session": "邀请其他人加入本次会话",
+ "End Session & Delete Room": "结束会话并删除房间",
+ "This will remove the room for everyone": "这将为所有人删除该房间",
+ "Room options": "房间选项",
+ "Joining...": "正在加入..."
 }

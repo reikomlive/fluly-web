@@ -959,5 +959,15 @@
  "The explanation service is temporarily unavailable. Please try again in a moment.": "Huduma ya maelezo haipatikani kwa muda. Tafadhali jaribu tena baada ya muda mfupi.",
  "Deep Analysis": "Uchambuzi wa Kina",
  "Analyzing lessons...": "Inachambua masomo...",
- "Chosen by AI based on your profile.": "Imechaguliwa na AI kulingana na wasifu wako."
+ "Chosen by AI based on your profile.": "Imechaguliwa na AI kulingana na wasifu wako.",
+ "Unlimited": "Bila kikomo",
+ "Join and talk": "Jiunge na uzungumze",
+ "Room Full": "Chumba kimejaa",
+ "Banned (Request Entry)": "Umepigwa marufuku (omba kuingia)",
+ "Share Room": "Shiriki chumba",
+ "Invite others to join this session": "Waalike wengine wajiunge na kikao hiki",
+ "End Session & Delete Room": "Maliza kikao na futa chumba",
+ "This will remove the room for everyone": "Hii itaondoa chumba kwa kila mtu",
+ "Room options": "Chaguo za chumba",
+ "Joining...": "Inajiunga..."
 }

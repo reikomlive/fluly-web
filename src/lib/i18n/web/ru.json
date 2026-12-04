@@ -959,5 +959,15 @@
  "The explanation service is temporarily unavailable. Please try again in a moment.": "Сервис объяснений временно недоступен. Попробуйте ещё раз чуть позже.",
  "Deep Analysis": "Глубокий анализ",
  "Analyzing lessons...": "Анализируем уроки...",
- "Chosen by AI based on your profile.": "Выбрано ИИ по вашему профилю."
+ "Chosen by AI based on your profile.": "Выбрано ИИ по вашему профилю.",
+ "Unlimited": "Без ограничений",
+ "Join and talk": "Войти и говорить",
+ "Room Full": "Комната заполнена",
+ "Banned (Request Entry)": "Заблокирован (запросить вход)",
+ "Share Room": "Поделиться комнатой",
+ "Invite others to join this session": "Пригласите других в эту сессию",
+ "End Session & Delete Room": "Завершить сессию и удалить комнату",
+ "This will remove the room for everyone": "Комната будет удалена для всех",
+ "Room options": "Параметры комнаты",
+ "Joining...": "Подключение..."
 }
