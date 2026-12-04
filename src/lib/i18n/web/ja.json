@@ -746,5 +746,9 @@
  "Notifications are not available in this browser.": "このブラウザでは通知を利用できません。",
  "Must-Play Games": "必見のゲーム",
  "{name} challenged you!": "{name}さんから挑戦状が届きました!",
- "{seconds} seconds left": "残り{seconds}秒"
+ "{seconds} seconds left": "残り{seconds}秒",
+ "Add a photo and bio so partners can get to know you": "写真と自己紹介を追加すると、パートナーがあなたを知ることができます",
+ "Complete your profile": "プロフィールを完成させましょう",
+ "Explore more practice partners": "練習パートナーをもっと探す",
+ "Find Practice Partners": "練習パートナーを見つける"
 }

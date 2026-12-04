@@ -746,5 +746,9 @@
  "Notifications are not available in this browser.": "এই ব্রাউজারে বিজ্ঞপ্তি উপলব্ধ নয়।",
  "Must-Play Games": "অবশ্যই খেলার মতো গেম",
  "{name} challenged you!": "{name} আপনাকে চ্যালেঞ্জ করেছে!",
- "{seconds} seconds left": "{seconds} সেকেন্ড বাকি"
+ "{seconds} seconds left": "{seconds} সেকেন্ড বাকি",
+ "Add a photo and bio so partners can get to know you": "একটি ছবি ও বায়ো যোগ করুন, যাতে অংশীদাররা আপনাকে জানতে পারে",
+ "Complete your profile": "আপনার প্রোফাইল সম্পূর্ণ করুন",
+ "Explore more practice partners": "আরও অনুশীলন সঙ্গী খুঁজুন",
+ "Find Practice Partners": "অনুশীলন সঙ্গী খুঁজুন"
 }

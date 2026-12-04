@@ -6,6 +6,7 @@
 	import { tick } from 'svelte';
 	import { chatId as makeChatId, extractLessonId, extractRoomId, followNewest, formatChatTime, nearBottom, otherParticipant, parseConversation, parseMessage, rowUnread, visibleConversations, type Conversation, type Message } from '$lib/domain/chat';
 	import { isBlocked } from '$lib/domain/safety';
+	import type { PartnerSeeker } from '$lib/domain/people';
 	import { getBackend } from '$lib/firebase/backend';
 	import { i18n } from '$lib/state/i18n.svelte';
 	import { session } from '$lib/state/session.svelte';
@@ -37,6 +38,7 @@
 	let scrolledFor = '';
 	let lastSeen = '';
 	let started = '';
+	let Recommended = $state.raw<typeof import('./RecommendedPartners.svelte').default | null>(null);
 
 	const me = $derived(session.user?.uid ?? '');
 	const blocked = $derived(Array.isArray(session.profile?.doc.blockedUsers) ? (session.profile!.doc.blockedUsers as string[]) : []);
@@ -48,6 +50,8 @@
 	const otherName = $derived(active?.participantData[otherId]?.name ?? (otherId ? t('Chat') : ''));
 	const ordered = $derived([...messages].sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime()));
 	const iBlockedThem = $derived(!!otherId && isBlocked(session.profile?.doc, otherId));
+	const seeker = $derived<PartnerSeeker>({ uid: me, currentLanguage: session.profile?.currentLanguage ?? '', topics: session.profile?.topics ?? [], blockedUsers: blocked });
+	const chatUserIds = $derived(new Set(list.flatMap((c) => c.participants).filter((id) => id !== me)));
 	const hasEarlier = $derived(messages.length >= limit);
 
 	// the conversation list
@@ -66,6 +70,12 @@
 			off = true;
 			stop();
 		};
+	});
+
+	// The practice partner suggestions load after the list is on screen, so the inbox's first render does not wait for them.
+	$effect(() => {
+		if (!loaded || !me || Recommended) return;
+		void import('./RecommendedPartners.svelte').then((m) => (Recommended = m.default));
 	});
 
 	// ?with=<uid>: open (or start) the conversation with that person
@@ -261,7 +271,10 @@
 	{:else}
 		<aside class="side" aria-label={t('Inbox')}>
 			<div class="side-head">
-				<h1 id="ib-h">{t('Inbox')}</h1>
+				<div class="title-row">
+					<h1 id="ib-h">{t('Inbox')}</h1>
+					<a class="find" href="/people" aria-label={t('Find people')} title={t('Find people')} data-testid="ib-people"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="4" /><path d="M2 21a7 7 0 0 1 14 0M19 8v6M16 11h6" /></svg></a>
+				</div>
 				<div class="search">
 					<Icon name="search" size={18} />
 					<label class="sr" for="ib-search">{t('Search messages...')}</label>
@@ -290,6 +303,7 @@
 						</li>
 					{/each}
 				</ul>
+				{#if loaded && !search.trim() && Recommended}<Recommended {seeker} doc={session.profile?.doc ?? {}} {chatUserIds} />{/if}
 			</div>
 		</aside>
 
@@ -445,6 +459,26 @@
 		display: grid;
 		gap: var(--space-3);
 		padding: var(--space-4) var(--space-4) var(--space-3);
+	}
+	.title-row {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+	}
+	.find {
+		display: grid;
+		place-items: center;
+		inline-size: 2.5rem;
+		block-size: 2.5rem;
+		color: var(--c-accent);
+		border-radius: 50%;
+	}
+	.find:hover {
+		background: var(--c-accent-soft);
+	}
+	.find:focus-visible {
+		outline: 2px solid var(--c-focus);
+		outline-offset: 2px;
 	}
 	.side-head h1 {
 		font-size: 1.5rem;

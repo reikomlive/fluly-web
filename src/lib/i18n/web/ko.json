@@ -746,5 +746,9 @@
  "Notifications are not available in this browser.": "이 브라우저에서는 알림을 사용할 수 없습니다.",
  "Must-Play Games": "꼭 해봐야 할 게임",
  "{name} challenged you!": "{name}님이 도전했어요!",
- "{seconds} seconds left": "{seconds}초 남음"
+ "{seconds} seconds left": "{seconds}초 남음",
+ "Add a photo and bio so partners can get to know you": "사진과 소개를 추가해 파트너가 당신을 알 수 있게 하세요",
+ "Complete your profile": "프로필을 완성하세요",
+ "Explore more practice partners": "연습 파트너 더 둘러보기",
+ "Find Practice Partners": "연습 파트너 찾기"
 }

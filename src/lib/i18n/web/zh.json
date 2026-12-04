@@ -746,5 +746,9 @@
  "Notifications are not available in this browser.": "此浏览器不支持通知。",
  "Must-Play Games": "必玩游戏",
  "{name} challenged you!": "{name} 向你发起了挑战!",
- "{seconds} seconds left": "还剩 {seconds} 秒"
+ "{seconds} seconds left": "还剩 {seconds} 秒",
+ "Add a photo and bio so partners can get to know you": "添加照片和简介，让练习伙伴更了解你",
+ "Complete your profile": "完善你的个人资料",
+ "Explore more practice partners": "探索更多练习伙伴",
+ "Find Practice Partners": "寻找练习伙伴"
 }

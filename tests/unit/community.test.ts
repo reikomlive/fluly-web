@@ -1,7 +1,7 @@
 import { languageFlag } from '../../src/lib/domain/flags';
 import { describe, expect, it } from 'vitest';
 import { newForumPost, parseForumComment, parseForumPost, timeAgo, visiblePosts } from '../../src/lib/domain/community';
-import { PERSON_FIELDS, filterPeople, toPersonCard } from '../../src/lib/domain/people';
+import { PERSON_FIELDS, filterPeople, partnerScore, profileIncomplete, recommendPartners, toPersonCard } from '../../src/lib/domain/people';
 
 describe('forum models', () => {
 	it('ForumPost.fromMap defaults, https photo only, timestamps', () => {
@@ -28,7 +28,7 @@ describe('people', () => {
 	const card = (id: string, o: Record<string, unknown>) => toPersonCard(id, { displayName: id, ...o });
 	it('cards keep only public fields (never email, birth date or location)', () => {
 		const c = toPersonCard('u', { displayName: 'A', email: 'a@b.c', birthDate: '1990', location: { lat: 1 }, city: 'X', countryCode: 'FR', gender: 'female', references: [{}, {}], isOnline: true, bio: 'b'.repeat(500), photoUrl: 'https://x/p.png' });
-		expect(Object.keys(c).sort()).toEqual(['id', 'displayName', 'photoUrl', 'bio', 'nativeLanguage', 'additionalNativeLanguages', 'targetLanguages', 'languageLevels', 'topics', 'isOnline', 'referenceCount', 'gender', 'isPremium', 'streakDays', 'isNew'].sort());
+		expect(Object.keys(c).sort()).toEqual(['id', 'displayName', 'photoUrl', 'bio', 'nativeLanguage', 'currentLanguage', 'additionalNativeLanguages', 'targetLanguages', 'languageLevels', 'topics', 'isOnline', 'referenceCount', 'gender', 'isPremium', 'streakDays', 'lessonsCompleted', 'isNew'].sort());
 		expect(JSON.stringify(c)).not.toMatch(/a@b\.c|1990|lat|FR/);
 		expect(c).toMatchObject({ referenceCount: 2, isOnline: true });
 		expect(c.bio).toHaveLength(280);
@@ -61,5 +61,31 @@ describe('people', () => {
 		expect(filterPeople(people, { ...f, onlineOnly: true }).map((p) => p.id)).toEqual(['a']);
 		expect(filterPeople(people, { ...f, hasReviews: true }).map((p) => p.id)).toEqual(['a']);
 		expect(filterPeople(people, { ...f, topic: 'TRAVEL' }).map((p) => p.id)).toEqual(['a']);
+	});
+});
+
+describe('inbox recommended partners (RecommendationEngine)', () => {
+	const me = { uid: 'me', currentLanguage: 'fr', topics: ['Travel', 'Music'], blockedUsers: ['bad'] };
+	const card = (id: string, o: Record<string, unknown> = {}) => toPersonCard(id, { displayName: id, nativeLanguage: 'de', currentLanguage: 'de', ...o });
+	it('scores: native in my language +10, same language +5, 2 per shared topic, 0.1 per lesson', () => {
+		expect(partnerScore(me, card('a', { nativeLanguage: 'fr' }))).toBe(10);
+		expect(partnerScore(me, card('a', { currentLanguage: 'FR' }))).toBe(5);
+		expect(partnerScore(me, card('a', { topics: ['Travel', 'Music', 'Art'] }))).toBe(4);
+		expect(partnerScore(me, card('a', { lessonsCompleted: 30 }))).toBeCloseTo(3);
+		expect(partnerScore(me, card('a', { nativeLanguage: 'fr', currentLanguage: 'fr', topics: ['Music'], lessonsCompleted: 10 }))).toBeCloseTo(18);
+		expect(partnerScore(me, toPersonCard('a', { displayName: 'a' }))).toBe(0);
+	});
+	it('drops me, blocked, nameless and existing chats; best first; five at most', () => {
+		const list = [card('me'), card('bad', { nativeLanguage: 'fr' }), card('chat', { nativeLanguage: 'fr' }), toPersonCard('blank', { displayName: '  ' }), card('low'), card('top', { nativeLanguage: 'fr', currentLanguage: 'fr' }), card('mid', { currentLanguage: 'fr' })];
+		expect(recommendPartners(me, list, new Set(['chat'])).map((p) => p.id)).toEqual(['top', 'mid', 'low']);
+		const many = Array.from({ length: 9 }, (_, i) => card(`p${i}`, { lessonsCompleted: i }));
+		expect(recommendPartners(me, many, new Set()).map((p) => p.id)).toEqual(['p8', 'p7', 'p6', 'p5', 'p4']);
+	});
+	it('the profile is incomplete without a photo or a bio (blank counts as missing)', () => {
+		expect(profileIncomplete({})).toBe(true);
+		expect(profileIncomplete({ photoUrl: 'https://x/p.png' })).toBe(true);
+		expect(profileIncomplete({ bio: 'Hi' })).toBe(true);
+		expect(profileIncomplete({ photoUrl: ' ', bio: 'Hi' })).toBe(true);
+		expect(profileIncomplete({ photoUrl: 'https://x/p.png', bio: 'Hi' })).toBe(false);
 	});
 });
