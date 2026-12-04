@@ -22,8 +22,10 @@ test.describe('/playlist/:type', () => {
 		await page.goto('/playlist/stories');
 		await expect(page.getByTestId('pl-title')).toHaveText('Stories');
 		await expect(page.getByTestId('lesson-card')).toHaveCount(50);
+		await expect(page.getByTestId('pl-count')).toContainText('70'); // the section's total from the manifest, not the 50 loaded so far
 		await page.getByTestId('pl-more').click();
 		await expect(page.getByTestId('lesson-card')).toHaveCount(70);
+		await expect(page.getByTestId('pl-count')).toContainText('70');
 		await expect(page.getByTestId('pl-more')).toHaveCount(0);
 	});
 

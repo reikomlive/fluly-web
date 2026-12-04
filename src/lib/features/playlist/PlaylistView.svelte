@@ -38,6 +38,8 @@
 	let name = $state('');
 	let state_ = $state<'loading' | 'ready' | 'missing' | 'guest'>('loading');
 	let pages = $state(0);
+	/** A whole catalog section: its lesson count from the manifest (the cards below are only the pages loaded so far). */
+	let sectionTotal = $state<number | null>(null);
 	let nextPage = $state(1);
 	let busy = $state(false);
 	let signIn = $state(false);
@@ -73,6 +75,7 @@
 		loadedKey = key;
 		cards = [];
 		nextPage = 1;
+		sectionTotal = null;
 		void (section ? loadSection(langParam ? getLangCode(langParam) : learner.language) : loadPlaylist(learner.language));
 	});
 
@@ -80,6 +83,7 @@
 		state_ = 'loading';
 		const m = await loadManifest(lang);
 		const total = m?.sections[section as Section]?.pages ?? 0;
+		sectionTotal = idsParam.length > 0 ? null : (m?.sections[section as Section]?.count ?? null);
 		name = t(TITLES[section as Section]);
 		if (total === 0) return void (state_ = 'missing');
 		if (idsParam.length > 0) {
@@ -184,7 +188,7 @@
 	{:else if state_ === 'loading'}
 		<SkeletonCards count={4} testid="playlist-skeleton" />
 	{:else}
-		<p class="muted" data-testid="pl-count">{shown.length} {t('Lessons')}</p>
+		<p class="muted" data-testid="pl-count">{sectionTotal ?? shown.length} {t('Lessons')}</p>
 		{#if shown.length > 0}
 			<Button variant="primary" onclick={() => open(shown[0].id, true)} data-testid="pl-play">{t('Play all')}</Button>
 		{/if}
