@@ -1,12 +1,14 @@
 <script lang="ts">
 	import type { Component } from 'svelte';
+	import { goto } from '$app/navigation';
 	import { cardImage, type LessonCard } from '$lib/domain/card';
 	import { i18n } from '$lib/state/i18n.svelte';
+	import { lessonHref, type ListRef } from '$lib/domain/playlist';
 	import { episodesOf, isSeriesVideo } from '$lib/domain/series';
 	import { session } from '$lib/state/session.svelte';
 	import { knownWords } from './known.svelte';
 
-	let { card, pool, onupdate, onremove }: { card: LessonCard; /** The lessons loaded around this card: a video series card lists its episodes from them (showPlaylistBottomSheet). */ pool?: readonly LessonCard[]; onupdate?: (id: string, patch: Partial<LessonCard>) => void; onremove?: (id: string) => void } = $props();
+	let { card, pool, list, onupdate, onremove }: { card: LessonCard; /** The playlist this card is listed in: the lesson opens with it beside the reader. */ list?: ListRef; /** The lessons loaded around this card: a video series card lists its episodes from them (showPlaylistBottomSheet). */ pool?: readonly LessonCard[]; onupdate?: (id: string, patch: Partial<LessonCard>) => void; onremove?: (id: string) => void } = $props();
 	const t = i18n.t;
 	// The ⋮ menu (favorite, playlist, share, publish, delete) is loaded the first time it is opened.
 	let Options = $state<Component<any> | null>(null);
@@ -20,23 +22,16 @@
 		menuOpen = false;
 		queueMicrotask(() => (moreBtn?.isConnected ? moreBtn : document.querySelector<HTMLElement>('[data-testid="lesson-card"]'))?.focus());
 	}
-	// A video that belongs to a series opens its episodes (the sheet is loaded the first time) when the pool holds more than one;
-	// with a single episode, or a click with a modifier key, the link works as a link.
-	let Sheet = $state<Component<any> | null>(null);
-	let episodes = $state<LessonCard[] | null>(null);
+	// A video that belongs to a series opens the first episode of the series and starts it (the episodes are the reader's playlist panel);
+	// with a single episode, or a click with a modifier key, the link works as a link. Client navigation keeps the click's user activation, so playback may start.
 	let tileEl: HTMLAnchorElement;
 	const series = $derived(pool !== undefined && isSeriesVideo(card));
-	async function openSeries(e: MouseEvent) {
+	function openSeries(e: MouseEvent) {
 		if (!series || !pool || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-		const all = episodesOf(card, pool);
-		if (all.length < 2) return;
+		const first = episodesOf(card, pool);
+		if (first.length < 2) return;
 		e.preventDefault();
-		Sheet ??= (await import('./SeriesSheet.svelte')).default;
-		episodes = all;
-	}
-	function closeSeries() {
-		episodes = null;
-		queueMicrotask(() => (tileEl?.isConnected ? tileEl : document.querySelector<HTMLElement>('[data-testid="lesson-card"]'))?.focus());
+		void goto(lessonHref(first[0].id, null, true));
 	}
 	const kind = $derived(card.mediaKind === 'video' ? 'Video' : card.mediaKind === 'none' ? 'Reading' : 'Audio');
 	// "% known" and new words (text_lesson_card.dart), for signed-in learners once the card is near the screen.
@@ -55,7 +50,7 @@
 </script>
 
 <div class="wrap">
-<a class="tile" href={`/lesson/${encodeURIComponent(card.id)}`} bind:this={tileEl} onclick={openSeries} aria-haspopup={series ? 'dialog' : undefined} data-testid="lesson-card">
+<a class="tile" href={lessonHref(card.id, list ?? null)} bind:this={tileEl} onclick={openSeries} data-testid="lesson-card">
 	<span class="thumb" data-ready={ready ? '' : undefined}>
 		{#if image}<img src={image} alt="" loading="lazy" decoding="async" width="320" height="180" use:watchLoad onload={() => (readyFor = image)} onerror={() => (readyFor = image)} />{/if}
 		<span class="badge-kind" aria-hidden="true">{kind}</span>
@@ -80,9 +75,6 @@
 	<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><circle cx="12" cy="5" r="1.8" /><circle cx="12" cy="12" r="1.8" /><circle cx="12" cy="19" r="1.8" /></svg>
 </button>
 </div>
-{#if episodes && Sheet}
-	<Sheet current={card} {episodes} onclose={closeSeries} />
-{/if}
 {#if menuOpen && Options}
 	<Options {card} uid={session.user?.uid ?? null} onclose={closeMenu} {onupdate} {onremove} />
 {/if}

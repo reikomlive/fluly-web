@@ -4,10 +4,10 @@
 	//   /playlist/<playlist id>  one of the signed-in person's playlists (users/{uid}/playlists/{id}.lessonIds, in stored order)
 	// Optional ?lang=<code> picks the catalog language and ?ids=a,b,c keeps only those lessons, in that order. Each lesson opens in the reader.
 	import SkeletonCards from '$lib/ui/SkeletonCards.svelte';
+	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
-	import { toCard, type LessonCard, type Section } from '$lib/domain/card';
-	import { parseLesson } from '$lib/domain/lesson';
-	import { mergeVisiblePlaylistOrder, moveTarget, movePlaylistItem, orderByStoredIds, resolvePlaylistTarget, type PlaylistItemAction } from '$lib/domain/playlist';
+	import type { LessonCard, Section } from '$lib/domain/card';
+	import { mergeVisiblePlaylistOrder, moveTarget, movePlaylistItem, lessonHref, orderByStoredIds, resolvePlaylistTarget, type ListRef, type PlaylistItemAction } from '$lib/domain/playlist';
 	import { getLangCode } from '$lib/domain/language';
 	import { getBackend } from '$lib/firebase/backend';
 	import { i18n } from '$lib/state/i18n.svelte';
@@ -19,6 +19,7 @@
 	import { currentLearner } from '../home/learner.svelte';
 	import LessonCardTile from '../home/LessonCardTile.svelte';
 	import { createWriteQueue, removeLesson, replaceOrder } from './playlist-editor';
+	import { loadOwnPlaylist } from './playlist-source';
 
 	const t = i18n.t;
 	const TITLES: Record<Section, string> = { guided: 'Guided courses', audio: 'Podcasts and audio', stories: 'Stories', native: 'Native videos', other: 'More lessons' };
@@ -28,6 +29,10 @@
 	const section = $derived(target.kind === 'section' ? target.section : null);
 	const idsParam = $derived((page.url.searchParams.get('ids') ?? '').split(',').map((s) => s.trim()).filter(Boolean).slice(0, 200));
 	const langParam = $derived(page.url.searchParams.get('lang')?.trim() ?? '');
+
+	/** The playlist the lessons below are opened from: the lesson page shows it beside the lesson. */
+	const listRef = $derived<ListRef>({ type, kind: page.url.searchParams.get('kind'), lang: section ? (langParam ? getLangCode(langParam) : currentLearner().language) : null, ids: idsParam });
+	const open = (id: string, play = false) => goto(lessonHref(id, listRef, play));
 
 	let cards = $state.raw<LessonCard[]>([]);
 	let name = $state('');
@@ -89,47 +94,14 @@
 		busy = false;
 	}
 
-	const MAX_CATALOG_PAGES = 30;
-	async function findInCatalog(lang: string, wanted: Set<string>): Promise<LessonCard[]> {
-		const found: LessonCard[] = [];
-		const manifest = await loadManifest(getLangCode(lang));
-		if (!manifest) return found;
-		let fetched = 0;
-		for (const sec of ['guided', 'audio', 'stories', 'native', 'other'] as Section[]) {
-			for (let p = 1; p <= (manifest.sections[sec]?.pages ?? 0) && wanted.size > 0 && fetched < MAX_CATALOG_PAGES; p++) {
-				fetched++;
-				for (const c of await loadPage(getLangCode(lang), sec, p)) {
-					if (wanted.delete(c.id)) found.push(c);
-				}
-			}
-		}
-		return found;
-	}
-
 	async function loadPlaylist(lang: string) {
 		const uid = session.user?.uid;
 		if (!uid) return void (state_ = session.status === 'guest' ? 'guest' : 'loading');
 		state_ = 'loading';
-		const backend = await getBackend();
-		const pl = await backend.getPlaylist(uid, type);
+		const pl = await loadOwnPlaylist(uid, type, lang);
 		if (!pl) return void (state_ = 'missing');
 		name = pl.name;
-		const own: LessonCard[] = [];
-		// Flutter fetches in chunks of 10 from the device cache and users/{uid}/lessons; ids that cannot be loaded are skipped there.
-		for (let i = 0; i < pl.lessonIds.length; i += 10) {
-			const chunk = pl.lessonIds.slice(i, i + 10);
-			const found = await Promise.all(chunk.map(async (id) => {
-				const raw = await backend.getOwnLesson(uid, id).catch(() => null);
-				return raw ? toCard(parseLesson(raw, id), uid) : null;
-			}));
-			own.push(...found.filter((c): c is LessonCard => c !== null));
-		}
-		// The web has no device cache: catalog lessons that were added to the playlist (Downloads, "add to playlist") are looked up in the
-		// playlist's language, section by section, until every missing id is found or the pages run out.
-		const missing = new Set(pl.lessonIds.filter((id) => !own.some((c) => c.id === id)));
-		const fromCatalog = missing.size > 0 ? await findInCatalog(pl.language || lang, missing) : [];
-		const out = orderByStoredIds(pl.lessonIds, [...own, ...fromCatalog]);
-		cards = out;
+		cards = pl.cards;
 		storedIds = pl.lessonIds;
 		state_ = 'ready';
 	}
@@ -164,7 +136,7 @@
 		const card = cards[index];
 		menuFor = null;
 		if (!card) return;
-		if (action === 'play') location.href = `/lesson/${encodeURIComponent(card.id)}`;
+		if (action === 'play') void open(card.id, true);
 		else if (action === 'remove') confirmFor = card.id;
 		else {
 			const to = moveTarget(action, index, cards.length);
@@ -207,7 +179,7 @@
 	{:else}
 		<p class="muted" data-testid="pl-count">{shown.length} {t('Lessons')}</p>
 		{#if shown.length > 0}
-			<Button variant="primary" onclick={() => (location.href = `/lesson/${encodeURIComponent(shown[0].id)}`)} data-testid="pl-play">{t('Play all')}</Button>
+			<Button variant="primary" onclick={() => open(shown[0].id, true)} data-testid="pl-play">{t('Play all')}</Button>
 		{/if}
 		{#if editable}
 			{#if pendingWrites > 0}<p class="muted" role="status" data-testid="pl-saving">{t('Saving...')}</p>{/if}
@@ -242,11 +214,11 @@
 						}}
 						ondragend={endDrag}
 					>
-						<LessonCardTile card={c} />
+						<LessonCardTile card={c} list={listRef} />
 						<button type="button" class="opts" aria-label={`${t('Playlist item options')}: ${c.title}`} aria-haspopup="dialog" data-testid="pl-options" onclick={() => (menuFor = c.id)}>&#8942;</button>
 					</div>
 				{:else}
-					<LessonCardTile card={c} />
+					<LessonCardTile card={c} list={listRef} />
 				{/if}
 			{/each}
 		</div>
