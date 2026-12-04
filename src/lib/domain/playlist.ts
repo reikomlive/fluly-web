@@ -51,3 +51,41 @@ export function moveTarget(action: Exclude<PlaylistItemAction, 'play' | 'remove'
 	const clamped = Math.min(Math.max(to, 0), length - 1);
 	return clamped === index || index < 0 || index >= length ? null : clamped;
 }
+
+// The playlist a lesson was opened from travels in the lesson URL, so the reader can show it beside the lesson (client navigation keeps it):
+//   ?list=<type>  the /playlist/<type> page it came from (a catalog section or one of the person's playlists)
+//   &listkind=mine, &listlang=<code>, &listids=a,b,c  the same options /playlist/<type> takes (kind, lang, ids)
+//   &play=1       start playing on arrival (Play all, a series opened from Home)
+// The canonical link of a lesson never carries these.
+export interface ListRef {
+	type: string;
+	kind?: string | null;
+	lang?: string | null;
+	ids?: readonly string[];
+}
+
+export function listParams(ref: ListRef): URLSearchParams {
+	const p = new URLSearchParams({ list: ref.type });
+	if (ref.kind === 'mine') p.set('listkind', 'mine');
+	if (ref.lang) p.set('listlang', ref.lang);
+	if (ref.ids && ref.ids.length > 0) p.set('listids', ref.ids.join(','));
+	return p;
+}
+
+/** The lesson URL (path and query) that keeps the playlist context; `play` asks the reader to start playback. */
+export function lessonHref(id: string, ref: ListRef | null, play = false): string {
+	const p = ref ? listParams(ref) : new URLSearchParams();
+	if (play) p.set('play', '1');
+	const q = p.toString();
+	return `/lesson/${encodeURIComponent(id)}${q ? `?${q}` : ''}`;
+}
+
+export function parseListRef(params: URLSearchParams): ListRef | null {
+	const type = params.get('list')?.trim();
+	if (!type) return null;
+	const ids = (params.get('listids') ?? '').split(',').map((s) => s.trim()).filter(Boolean).slice(0, 200);
+	return { type, kind: params.get('listkind'), lang: params.get('listlang')?.trim() || null, ids };
+}
+
+/** A stable key for a list reference (for caching what was loaded). */
+export const listKey = (ref: ListRef): string => `${ref.type}|${ref.kind ?? ''}|${ref.lang ?? ''}|${(ref.ids ?? []).join(',')}`;
