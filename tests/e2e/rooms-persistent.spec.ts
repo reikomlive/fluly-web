@@ -180,3 +180,50 @@ test.describe('the call outlives the room page', () => {
 		await expect.poll(() => calls(page, 'deleteRoom')).toBe(1);
 	});
 });
+
+test.describe('the chat beside the video', () => {
+	const say = (page: Page, id: string, text: string) => page.evaluate(([i, t]) => (window as any).__flulyLive.chat('host', { id: i, text: t, senderId: 'host', senderName: 'Hana', createdAt: Date.now() }), [id, text]);
+	test('desktop: the chat is beside the video, collapses with a toggle, and the unread badge counts what arrived meanwhile', async ({ page }) => {
+		const { default: AxeBuilder } = await import('@axe-core/playwright');
+		await page.setViewportSize({ width: 1400, height: 900 });
+		await seedFake(page, base());
+		await join(page);
+		const grid = await page.getByTestId('rv-grid').boundingBox();
+		const chat = await page.locator('#rv-chat').boundingBox();
+		expect(chat!.x).toBeGreaterThan(grid!.x + grid!.width);
+		expect(Math.abs(chat!.y - grid!.y)).toBeLessThan(200);
+		const toggle = page.getByTestId('rv-chat-toggle');
+		await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+		await expect(page.getByTestId('rv-chat-badge')).toHaveCount(0);
+		await say(page, 'm1', 'Hola'); // visible: no badge
+		await expect(page.getByTestId('rv-msgs')).toContainText('Hana Hola');
+		await expect(page.getByTestId('rv-chat-badge')).toHaveCount(0);
+		await toggle.click();
+		await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+		await expect(page.locator('#rv-chat')).toHaveCount(0);
+		await say(page, 'm2', 'Uno');
+		await say(page, 'm3', 'Dos');
+		await expect(page.getByTestId('rv-chat-badge')).toHaveText('2');
+		await expect(toggle).toHaveAccessibleName(/^Chat\s*, 2 unread messages$/);
+		await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running' || a.effect?.getTiming().iterations === Infinity));
+		const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+		expect(r.violations.map((v) => `${v.id} ${v.nodes.map((n) => n.target).join(' ')}`)).toEqual([]);
+		await toggle.click();
+		await expect(page.getByTestId('rv-chat-badge')).toHaveCount(0);
+		await expect(page.getByTestId('rv-msgs')).toContainText('Dos');
+		// my own message and the chat still work from the side panel
+		await page.getByTestId('rv-text').fill('Salut');
+		await page.getByTestId('rv-send').click();
+		await expect(page.getByTestId('rv-msgs')).toContainText('Ana Salut');
+	});
+	test('phones keep the chat below, with no toggle', async ({ page }) => {
+		await page.setViewportSize({ width: 390, height: 800 });
+		await seedFake(page, base());
+		await join(page);
+		await expect(page.getByTestId('rv-chat-toggle')).toHaveCount(0);
+		const people = await page.getByTestId('rv-people').boundingBox();
+		const chat = await page.locator('#rv-chat').boundingBox();
+		expect(chat!.y).toBeGreaterThan(people!.y);
+		expect(Math.abs(chat!.x - people!.x)).toBeLessThan(20);
+	});
+});

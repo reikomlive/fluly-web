@@ -726,6 +726,7 @@
  "{count} new updates": "{count} нових оновлень",
  "{count} of {total} steps done": "Виконано кроків: {count} із {total}",
  "{count} reviews": "Відгуків: {count}",
+ "{count} unread messages": "Непрочитаних повідомлень: {count}",
  "{count} words": "Слів: {count}",
  "{count}d ago": "{count} дн. тому",
  "{count}h ago": "{count} год тому",

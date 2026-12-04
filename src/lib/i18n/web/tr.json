@@ -726,6 +726,7 @@
  "{count} new updates": "{count} yeni güncelleme",
  "{count} of {total} steps done": "{total} adımdan {count} tamamlandı",
  "{count} reviews": "{count} yorum",
+ "{count} unread messages": "{count} okunmamış mesaj",
  "{count} words": "{count} kelime",
  "{count}d ago": "{count} gün önce",
  "{count}h ago": "{count} sa önce",

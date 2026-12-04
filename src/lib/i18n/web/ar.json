@@ -726,6 +726,7 @@
  "{count} new updates": "{count} تحديثات جديدة",
  "{count} of {total} steps done": "اكتملت {count} من {total} خطوات",
  "{count} reviews": "{count} تقييمات",
+ "{count} unread messages": "{count} رسائل غير مقروءة",
  "{count} words": "{count} كلمة",
  "{count}d ago": "قبل {count} ي",
  "{count}h ago": "قبل {count} س",

@@ -726,6 +726,7 @@
  "{count} new updates": "새 소식 {count}개",
  "{count} of {total} steps done": "{total}단계 중 {count}단계 완료",
  "{count} reviews": "후기 {count}개",
+ "{count} unread messages": "읽지 않은 메시지 {count}개",
  "{count} words": "{count}단어",
  "{count}d ago": "{count}일 전",
  "{count}h ago": "{count}시간 전",

@@ -726,6 +726,7 @@
  "{count} new updates": "新しいお知らせ {count} 件",
  "{count} of {total} steps done": "{total}ステップ中{count}ステップ完了",
  "{count} reviews": "レビュー {count} 件",
+ "{count} unread messages": "未読メッセージ {count} 件",
  "{count} words": "{count}語",
  "{count}d ago": "{count}日前",
  "{count}h ago": "{count}時間前",

@@ -726,6 +726,7 @@
  "{count} new updates": "{count} nouvelles mises à jour",
  "{count} of {total} steps done": "{count} étapes sur {total} terminées",
  "{count} reviews": "{count} avis",
+ "{count} unread messages": "{count} messages non lus",
  "{count} words": "{count} mots",
  "{count}d ago": "il y a {count} j",
  "{count}h ago": "il y a {count} h",

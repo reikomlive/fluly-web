@@ -726,6 +726,7 @@
  "{count} new updates": "{count} nowych aktualizacji",
  "{count} of {total} steps done": "Ukończono {count} z {total} kroków",
  "{count} reviews": "Opinie: {count}",
+ "{count} unread messages": "Nieprzeczytane wiadomości: {count}",
  "{count} words": "Słów: {count}",
  "{count}d ago": "{count} d. temu",
  "{count}h ago": "{count} godz. temu",

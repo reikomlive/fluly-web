@@ -726,6 +726,7 @@
  "{count} new updates": "{count} новых обновлений",
  "{count} of {total} steps done": "Выполнено шагов: {count} из {total}",
  "{count} reviews": "Отзывов: {count}",
+ "{count} unread messages": "Непрочитанных сообщений: {count}",
  "{count} words": "Слов: {count}",
  "{count}d ago": "{count} дн. назад",
  "{count}h ago": "{count} ч назад",

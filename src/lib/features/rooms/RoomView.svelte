@@ -37,6 +37,18 @@
 		queueMicrotask(() => document.querySelector<HTMLElement>('[data-testid="rv-join"]')?.focus());
 	}
 	let text = $state('');
+	// Desktop (MorphingRoomCard: a 400 px chat beside the video above 900 px; the web has the Learn sidebar too, hence 1100 px): the chat sits beside the
+	// video and a toggle in the bar hides it, with a badge for what arrived meanwhile. Phones keep the chat below the people list.
+	let wide = $state(false);
+	let chatOpen = $state(true);
+	let readCount = $state(0);
+	onMount(() => {
+		const mq = matchMedia('(min-width: 1100px)');
+		wide = mq.matches;
+		const on = (e: MediaQueryListEvent) => (wide = e.matches);
+		mq.addEventListener('change', on);
+		return () => mq.removeEventListener('change', on);
+	});
 	let confirmKick = $state<string | null>(null);
 	let confirmLeave = $state(false);
 	let notice = $state('');
@@ -56,6 +68,12 @@
 	/** The spotlight I closed (it opens again when the host spotlights someone else). */
 	let dismissedSpot = $state<string | null>(null);
 	const room = $derived(rs.room);
+	const showChat = $derived(!wide || chatOpen);
+	$effect(() => {
+		if (showChat) readCount = rs.messages.length;
+	});
+	/** Messages from others that arrived while the side chat was hidden. */
+	const unread = $derived(wide && !chatOpen ? rs.messages.slice(readCount).filter((m) => m.senderId !== rs.me).length : 0);
 
 	onMount(() => {
 		if (!reattached) void rs.open();
@@ -199,7 +217,7 @@
 	</div>
 {/snippet}
 
-<section class="room" aria-labelledby="rv-h">
+<section class="room" class:wide aria-labelledby="rv-h">
 	{#if rs.phase === 'loading'}
 		<p class="muted" role="status">{t('Loading...')}</p>
 	{:else if rs.phase === 'missing'}
@@ -244,12 +262,20 @@
 		{/if}
 		{#if full && !rs.problem}<p role="status">{t('This room is full.')}</p>{/if}
 	{:else if room}
+		<div class="layout" class:side={wide}>
+		<div class="main">
 		<header class="bar">
 			<div>
 				<h1 id="rv-h" data-testid="rv-title">{room.title}</h1>
 				<p class="muted">{t('{count} in live', { count: rs.participants.length })}{#if room.isPrivate} · <span data-testid="rv-paused">{t('Paused')}</span>{/if}</p>
 			</div>
 			<div class="row">
+				{#if wide}
+					<span class="dotwrap">
+						<Button onclick={() => (chatOpen = !chatOpen)} aria-expanded={chatOpen} aria-controls="rv-chat" data-testid="rv-chat-toggle">{t('Chat')}{#if unread}<span class="sr">, {t('{count} unread messages', { count: unread })}</span>{/if}</Button>
+						{#if unread}<span class="badge" aria-hidden="true" data-testid="rv-chat-badge">{unread > 99 ? '99+' : unread}</span>{/if}
+					</span>
+				{/if}
 				<Button variant={rs.micOn ? 'primary' : undefined} onclick={() => rs.toggleMic()} aria-pressed={rs.micOn} data-testid="rv-mic">{rs.micOn ? t('Mute') : t('Unmute')}</Button>
 				<Button variant={rs.cameraOn ? 'primary' : undefined} onclick={() => rs.toggleCamera()} aria-pressed={rs.cameraOn} data-testid="rv-cam">{rs.cameraOn ? t('Stop Cam') : t('Start Cam')}</Button>
 				<span class="dotwrap">
@@ -303,7 +329,9 @@
 			</div>
 		{/if}
 		{#if notice}<p role="status" data-testid="rv-notice">{notice}</p>{/if}
-		<div class="chat">
+		</div>
+		{#if showChat}
+		<div class="chat" id="rv-chat">
 			<h2>{t('Chat')}</h2>
 			<ol class="msgs" data-testid="rv-msgs" aria-live="polite">
 				{#each rs.messages as m (m.id)}<li class:mine={m.senderId === rs.me}><b>{m.senderName}</b> {m.text}</li>{/each}
@@ -312,6 +340,8 @@
 				<input bind:value={text} maxlength="1000" placeholder={t('Type a message...')} aria-label={t('Type a message...')} data-testid="rv-text" />
 				<Button type="submit" variant="primary" data-testid="rv-send">{t('Send')}</Button>
 			</form>
+		</div>
+		{/if}
 		</div>
 	{/if}
 </section>
@@ -509,6 +539,55 @@
 		font-size: 0.8rem;
 		color: var(--c-muted);
 		text-transform: uppercase;
+	}
+	.layout,
+	.main {
+		display: grid;
+		gap: var(--space-3);
+		min-inline-size: 0;
+	}
+	.badge {
+		position: absolute;
+		inset-block-start: -6px;
+		inset-inline-end: -6px;
+		min-inline-size: 1.25rem;
+		padding: 0 0.3rem;
+		font-size: 0.75rem;
+		font-weight: 700;
+		line-height: 1.25rem;
+		text-align: center;
+		color: #fff;
+		background: #c62828;
+		border-radius: 999px;
+		pointer-events: none;
+	}
+	/* Desktop: the video and people on the left, the chat in a 20 rem column that stays in view while the page scrolls. */
+	@media (min-width: 1100px) {
+		.room.wide {
+			max-inline-size: 84rem;
+		}
+		.layout.side {
+			grid-template-columns: minmax(0, 1fr) 20rem;
+			align-items: start;
+		}
+		.layout.side .chat {
+			position: sticky;
+			inset-block-start: calc(var(--learn-header-h, 4.125rem) + var(--space-3));
+			display: flex;
+			flex-direction: column;
+			gap: var(--space-2);
+			box-sizing: border-box;
+			block-size: calc(100dvh - var(--learn-header-h, 4.125rem) - 2 * var(--space-3));
+			padding: var(--space-3);
+			background: var(--c-surface);
+			border: 1px solid var(--c-border);
+			border-radius: var(--radius);
+		}
+		.layout.side .msgs {
+			flex: 1;
+			max-block-size: none;
+			align-content: start;
+		}
 	}
 	.bar,
 	.row,

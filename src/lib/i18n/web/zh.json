@@ -726,6 +726,7 @@
  "{count} new updates": "{count} 条新更新",
  "{count} of {total} steps done": "已完成 {count}/{total} 步",
  "{count} reviews": "{count} 条评价",
+ "{count} unread messages": "{count} 条未读消息",
  "{count} words": "{count} 个单词",
  "{count}d ago": "{count}天前",
  "{count}h ago": "{count}小时前",
