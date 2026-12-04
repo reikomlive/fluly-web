@@ -1,10 +1,12 @@
 <script lang="ts">
 	// Port of LoginFormScreen: sign in / create account with email. ?mode=register opens sign-up.
+	import { tick } from 'svelte';
 	import { page } from '$app/state';
 	import { track } from '$lib/analytics/lite';
 	import { session } from '$lib/state/session.svelte';
 	import { i18n } from '$lib/state/i18n.svelte';
 	import Button from '$lib/ui/Button.svelte';
+	import Modal from '$lib/ui/Modal.svelte';
 
 	const t = i18n.t;
 	let isLogin = $state(page.url.searchParams.get('mode') !== 'register');
@@ -15,19 +17,33 @@
 	let error = $state('');
 	let info = $state('');
 	let unverified = $state(false);
+	/** Flutter's SIGN UP snackbar action: shown when sign-in failed because the account may not exist. */
+	let offerSignUp = $state(false);
+	let resetOpen = $state(false);
+	let resetEmail = $state('');
+	let resetBusy = $state(false);
 
 	async function submit(e: SubmitEvent) {
 		e.preventDefault();
 		busy = true;
 		error = info = '';
 		unverified = false;
+		offerSignUp = false;
 		const backend = await session.start();
 		if (isLogin) {
 			const r = await backend.signInWithEmail(email.trim(), password);
 			if (r === 'unverified') {
 				error = t('Email not verified. Please check your inbox and verify your email first.');
 				unverified = true;
-			} else if (r === 'invalid') error = t('Invalid email or password.');
+			} else if (r === 'no-account') {
+				error = t('No account was found for this email. Choose Sign up to create a new account and start onboarding.');
+				offerSignUp = true;
+			} else if (r === 'invalid') {
+				error = t('Invalid email or password. If you deleted this account, choose Sign up to create it again and start onboarding.');
+				offerSignUp = true;
+			} else if (r === 'invalid-email') error = t('The email address is invalid.');
+			else if (r === 'disabled') error = t('This user account has been disabled.');
+			else if (r === 'too-many-requests') error = t('Too many attempts. Try again later.');
 			else if (r === 'error') error = t('Sign in failed. Please try again.');
 		} else {
 			track('registrationStarted');
@@ -52,13 +68,35 @@
 		if (r === 'sent') info = t('Verification email resent! Check your spam folder.');
 	}
 
-	async function forgot() {
-		if (!email.trim()) {
-			error = t('Please enter your email first.');
-			return;
-		}
+	function signUpInstead() {
+		isLogin = false;
+		error = info = '';
+		offerSignUp = false;
+	}
+
+	let opener: HTMLElement | null = null;
+	function openReset() {
+		opener = document.activeElement as HTMLElement | null;
+		resetEmail = email;
+		resetOpen = true;
+	}
+
+	/** Flutter's Reset Password dialog: closes on Send Link, the result is reported on the form. */
+	async function sendReset(e: SubmitEvent) {
+		e.preventDefault();
+		const to = resetEmail.trim();
+		if (!to) return;
+		resetBusy = true;
 		const backend = await session.start();
-		if (await backend.resetPassword(email.trim())) info = `Password reset link sent to ${email.trim()}.`;
+		const ok = await backend.resetPassword(to);
+		resetBusy = false;
+		resetOpen = false;
+		await tick();
+		opener?.focus(); // the dialog is unmounted, not closed, so the browser does not restore focus
+		error = info = '';
+		offerSignUp = unverified = false;
+		if (ok) info = t('Password reset link sent to {email}.', { email: to });
+		else error = t('Failed to send reset email.');
 	}
 </script>
 
@@ -79,15 +117,32 @@
 		</label>
 		<Button type="submit" variant="primary" disabled={busy} data-testid="submit">{isLogin ? t('Sign In') : t('Create Account')}</Button>
 		{#if error}<p role="alert" class="err" data-testid="error">{error}</p>{/if}
+		{#if offerSignUp}<Button onclick={signUpInstead} data-testid="offer-signup">{t('Sign up').toLocaleUpperCase()}</Button>{/if}
 		{#if info}<p role="status" data-testid="info">{info}</p>{/if}
 		{#if unverified}<Button onclick={resend} disabled={busy} data-testid="resend">{t('Resend verification email')}</Button>{/if}
-		{#if isLogin}<Button variant="quiet" onclick={forgot}>{t('Forgot password?')}</Button>{/if}
+		{#if isLogin}<Button variant="quiet" onclick={openReset} data-testid="forgot">{t('Forgot password?')}</Button>{/if}
+		<p class="legal" data-testid="legal">
+			{t('By continuing, you agree to the ')}<a href="/terms" target="_blank" rel="noopener" data-testid="terms-link">{t('Terms & Conditions')}</a>{t(' and ')}<a href="/privacy" target="_blank" rel="noopener" data-testid="privacy-link">{t('Privacy Policy')}</a>.
+		</p>
 		<p class="switch">
 			{isLogin ? t("Don't have an account?") : t('Already have an account?')}
 			<button type="button" class="link" onclick={() => (isLogin = !isLogin)} data-testid="toggle">{isLogin ? t('Sign up') : t('Sign in')}</button>
 		</p>
 	</form>
 </section>
+
+{#if resetOpen}
+	<Modal title={t('Reset Password')} onclose={() => (resetOpen = false)} testid="reset-dialog">
+		<form class="reset" onsubmit={sendReset}>
+			<p>{t('Enter your email to receive a password reset link.')}</p>
+			<label>{t('Email')}<input type="email" autocomplete="email" required bind:value={resetEmail} data-testid="reset-email" /></label>
+			<div class="row">
+				<Button onclick={() => (resetOpen = false)} data-testid="reset-cancel">{t('Cancel')}</Button>
+				<Button type="submit" variant="primary" disabled={resetBusy} data-testid="reset-send">{t('Send Link')}</Button>
+			</div>
+		</form>
+	</Modal>
+{/if}
 
 <style>
 	.page {
@@ -127,5 +182,27 @@
 	}
 	h1 {
 		margin: 0;
+	}
+	.legal {
+		margin: 0;
+		font-size: 0.8125rem;
+		text-align: center;
+		color: var(--c-muted);
+	}
+	.legal a {
+		font-weight: 700;
+		color: var(--c-accent);
+	}
+	.reset {
+		display: grid;
+		gap: var(--space-3);
+	}
+	.reset p {
+		margin: 0;
+	}
+	.row {
+		display: flex;
+		gap: var(--space-2);
+		justify-content: flex-end;
 	}
 </style>

@@ -170,4 +170,80 @@ test.describe('auth routes', () => {
 		await page.getByTestId('google').click();
 		await expect(page).toHaveURL(/\/speak\/room\/room_7$/);
 	});
+	test('email form: the agreement line links to the Terms and Privacy pages in a new tab', async ({ page }) => {
+		await seedFake(page, { sessionUid: null, users: {} });
+		await page.goto('/login/email');
+		await expect(page.getByTestId('legal')).toContainText('By continuing, you agree to the Terms & Conditions and Privacy Policy.');
+		await expect(page.getByTestId('terms-link')).toHaveAttribute('href', '/terms');
+		await expect(page.getByTestId('terms-link')).toHaveAttribute('target', '_blank');
+		await expect(page.getByTestId('terms-link')).toHaveAttribute('rel', /noopener/);
+		await expect(page.getByTestId('privacy-link')).toHaveAttribute('href', '/privacy');
+		await expect(page.getByTestId('privacy-link')).toHaveAttribute('target', '_blank');
+	});
+
+	test('Reset Password dialog: prefilled from the form, sends the link, reports it, focus returns', async ({ page }) => {
+		await seedFake(page, { sessionUid: null, users: {} });
+		await page.goto('/login/email');
+		await page.getByTestId('email').fill('ana@example.com');
+		await page.getByTestId('forgot').click();
+		const dialog = page.getByTestId('reset-dialog');
+		await expect(dialog.getByRole('heading', { name: 'Reset Password' })).toBeVisible();
+		await expect(dialog).toContainText('Enter your email to receive a password reset link.');
+		await expect(page.getByTestId('reset-email')).toHaveValue('ana@example.com');
+		const { default: AxeBuilder } = await import('@axe-core/playwright');
+		expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+		await page.getByTestId('reset-email').fill('other@example.com');
+		await page.getByTestId('reset-send').click();
+		await expect(dialog).toBeHidden();
+		await expect(page.getByTestId('info')).toHaveText('Password reset link sent to other@example.com.');
+		expect((await fake(page)).passwordResets).toEqual(['other@example.com']);
+		await expect(page.getByTestId('forgot')).toBeFocused();
+		expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+	});
+
+	test('Reset Password dialog: opens empty without a typed email, Escape and Cancel close it, a failure is reported', async ({ page }) => {
+		await seedFake(page, { sessionUid: null, users: {}, resetFail: true });
+		await page.goto('/login/email');
+		await page.getByTestId('forgot').click();
+		await expect(page.getByTestId('reset-email')).toHaveValue('');
+		await page.keyboard.press('Escape');
+		await expect(page.getByTestId('reset-dialog')).toBeHidden();
+		await expect(page.getByTestId('forgot')).toBeFocused();
+		await page.getByTestId('forgot').click();
+		await page.getByTestId('reset-cancel').click();
+		await expect(page.getByTestId('reset-dialog')).toBeHidden();
+		await page.getByTestId('forgot').click();
+		await page.getByTestId('reset-email').fill('ana@example.com');
+		await page.keyboard.press('Enter');
+		await expect(page.getByTestId('reset-dialog')).toBeHidden();
+		await expect(page.getByTestId('error')).toHaveText('Failed to send reset email.');
+		expect((await fake(page)).passwordResets).toEqual([]);
+	});
+
+	test('no account for the email: the error offers SIGN UP, which switches to sign-up and keeps the email', async ({ page }) => {
+		await seedFake(page, { sessionUid: null, users: { u1: { email: 'ana@example.com', password: 'secret1', profile: done } } });
+		await page.goto('/login/email');
+		await page.getByTestId('email').fill('new@example.com');
+		await page.getByTestId('password').fill('secret1');
+		await page.getByTestId('submit').click();
+		await expect(page.getByTestId('error')).toHaveText('No account was found for this email. Choose Sign up to create a new account and start onboarding.');
+		await page.getByTestId('offer-signup').click();
+		await expect(page.getByRole('heading', { name: 'Create account' })).toBeVisible();
+		await expect(page.getByTestId('name')).toBeVisible();
+		await expect(page.getByTestId('email')).toHaveValue('new@example.com');
+		await expect(page.getByTestId('error')).toHaveCount(0);
+		await expect(page.getByTestId('offer-signup')).toHaveCount(0);
+	});
+
+	test('wrong password also offers SIGN UP (Flutter maps invalid-credential and wrong-password to it); other failures do not', async ({ page }) => {
+		await seedFake(page, { sessionUid: null, users: { u1: { email: 'ana@example.com', password: 'secret1', profile: done } } });
+		await page.goto('/login/email');
+		await page.getByTestId('email').fill('ana@example.com');
+		await page.getByTestId('password').fill('nope123');
+		await page.getByTestId('submit').click();
+		await expect(page.getByTestId('error')).toHaveText('Invalid email or password. If you deleted this account, choose Sign up to create it again and start onboarding.');
+		await expect(page.getByTestId('offer-signup')).toHaveText('SIGN UP');
+		const { default: AxeBuilder } = await import('@axe-core/playwright');
+		expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+	});
 });

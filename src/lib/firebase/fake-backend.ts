@@ -125,6 +125,8 @@ export interface FakeSeed {
 	playlistWritesFail?: boolean;
 	/** Make streak transactions fail (offline) until state.streakFail is set to false. */
 	streakFail?: boolean;
+	/** Make password-reset requests fail. */
+	resetFail?: boolean;
 	/** Public users/{uid} documents by uid (for other people's profiles). */
 	userDocs?: Record<string, Record<string, unknown>>;
 	/** users/{uid}/preferences/reader.hasSeenStatusHint */
@@ -161,6 +163,7 @@ export interface FakeState {
 	createdProfiles: Array<{ uid: string; doc: Record<string, unknown>; privateDoc: Record<string, unknown>; ruleOk: boolean }>;
 	profileUpdates: Array<{ uid: string; fields: Record<string, unknown> }>;
 	registrations: Array<{ email: string; displayName: string }>;
+	passwordResets: string[];
 	lessonQueries: Array<{ language: string; cursor: number }>;
 	/** The keywords searchSystemLessons was asked for. */
 	systemSearches: string[];
@@ -368,6 +371,7 @@ export function createFakeBackend(): Backend {
 		createdProfiles: [],
 		profileUpdates: [],
 		registrations: [],
+		passwordResets: [],
 		lessonQueries: [],
 		systemSearches: [],
 		analytics: [],
@@ -510,7 +514,8 @@ export function createFakeBackend(): Backend {
 		},
 		async signInWithEmail(email, password) {
 			const entry = Object.entries(users).find(([, u]) => u.email === email);
-			if (!entry || (entry[1].password ?? 'secret') !== password) return 'invalid';
+			if (!entry) return 'no-account';
+			if ((entry[1].password ?? 'secret') !== password) return 'invalid';
 			if (entry[1].verified === false) return 'unverified';
 			current = entry[0];
 			emitSession();
@@ -540,7 +545,9 @@ export function createFakeBackend(): Backend {
 		async resendVerification() {
 			return 'sent';
 		},
-		async resetPassword() {
+		async resetPassword(email) {
+			if (seed.resetFail) return false;
+			state.passwordResets.push(email);
 			return true;
 		},
 		async createProfile(user, kind) {

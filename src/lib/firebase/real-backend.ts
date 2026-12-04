@@ -240,9 +240,12 @@ export function createRealBackend(): Backend {
 				return 'ok';
 			} catch (e) {
 				const code = (e as { code?: string }).code ?? '';
-				return code.startsWith('auth/invalid') || code === 'auth/user-not-found' || code === 'auth/wrong-password'
-					? 'invalid'
-					: 'error';
+				if (code === 'auth/user-not-found') return 'no-account';
+				if (code === 'auth/invalid-credential' || code === 'auth/wrong-password') return 'invalid';
+				if (code === 'auth/invalid-email') return 'invalid-email';
+				if (code === 'auth/user-disabled') return 'disabled';
+				if (code === 'auth/too-many-requests') return 'too-many-requests';
+				return 'error';
 			}
 		},
 

@@ -50,7 +50,8 @@ export interface PlaylistSummary {
 	thumbnailUrl: string;
 }
 
-export type EmailSignInResult = 'ok' | 'unverified' | 'invalid' | 'error';
+/** Flutter's AuthBloc mapping: no-account = auth/user-not-found, invalid = invalid-credential or wrong-password. */
+export type EmailSignInResult = 'ok' | 'unverified' | 'invalid' | 'no-account' | 'invalid-email' | 'disabled' | 'too-many-requests' | 'error';
 export type RegisterResult = 'ok' | 'email-in-use' | 'weak-password' | 'invalid-email' | 'error';
 
 export type GameWhere = [field: string, op: '==' | '>', value: unknown];
