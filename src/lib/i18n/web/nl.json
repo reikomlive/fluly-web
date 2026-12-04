@@ -823,5 +823,7 @@
  "The transcript differs from the model phrase. Try a shorter group.": "Het transcript wijkt af van de voorbeeldzin. Probeer een kortere groep.",
  "The speech recognizer did not catch much of the model phrase. Try again or check your microphone.": "De spraakherkenning pikte weinig van de voorbeeldzin op. Probeer het opnieuw of controleer je microfoon.",
  "Listen once more and copy one short sound group at a time.": "Luister nog één keer en kopieer telkens een korte groep klanken.",
- "Compare your recognized words with the model line and repeat the missing or changed groups.": "Vergelijk de herkende woorden met de voorbeeldzin en herhaal de ontbrekende of veranderde groepen."
+ "Compare your recognized words with the model line and repeat the missing or changed groups.": "Vergelijk de herkende woorden met de voorbeeldzin en herhaal de ontbrekende of veranderde groepen.",
+ "No internet connection": "Geen internetverbinding",
+ "Back online": "Weer online"
 }

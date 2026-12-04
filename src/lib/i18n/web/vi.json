@@ -823,5 +823,7 @@
  "The transcript differs from the model phrase. Try a shorter group.": "Bản chép lời khác với câu mẫu. Hãy thử một nhóm ngắn hơn.",
  "The speech recognizer did not catch much of the model phrase. Try again or check your microphone.": "Bộ nhận dạng giọng nói bắt được rất ít câu mẫu. Hãy thử lại hoặc kiểm tra micrô.",
  "Listen once more and copy one short sound group at a time.": "Hãy nghe thêm một lần và lặp lại từng nhóm âm ngắn một.",
- "Compare your recognized words with the model line and repeat the missing or changed groups.": "Hãy so sánh các từ được nhận dạng với câu mẫu và lặp lại các nhóm bị thiếu hoặc thay đổi."
+ "Compare your recognized words with the model line and repeat the missing or changed groups.": "Hãy so sánh các từ được nhận dạng với câu mẫu và lặp lại các nhóm bị thiếu hoặc thay đổi.",
+ "No internet connection": "Không có kết nối internet",
+ "Back online": "Đã trực tuyến trở lại"
 }

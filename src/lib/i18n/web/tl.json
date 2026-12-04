@@ -827,5 +827,7 @@
  "The transcript differs from the model phrase. Try a shorter group.": "Iba ang transcript sa modelong parirala. Subukan ang mas maikling grupo.",
  "The speech recognizer did not catch much of the model phrase. Try again or check your microphone.": "Kaunti lang ang nakuha ng speech recognizer sa modelong parirala. Subukan muli o suriin ang mikropono mo.",
  "Listen once more and copy one short sound group at a time.": "Making muli at kopyahin ang isang maikling grupo ng tunog sa bawat pagkakataon.",
- "Compare your recognized words with the model line and repeat the missing or changed groups.": "Ihambing ang mga nakilalang salita sa modelong linya at ulitin ang mga kulang o nagbagong grupo."
+ "Compare your recognized words with the model line and repeat the missing or changed groups.": "Ihambing ang mga nakilalang salita sa modelong linya at ulitin ang mga kulang o nagbagong grupo.",
+ "No internet connection": "Walang koneksyon sa internet",
+ "Back online": "Online na ulit"
 }

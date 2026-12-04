@@ -823,5 +823,7 @@
  "The transcript differs from the model phrase. Try a shorter group.": "ট্রান্সক্রিপ্ট আদর্শ বাক্য থেকে আলাদা। ছোট একটি অংশ চেষ্টা করুন।",
  "The speech recognizer did not catch much of the model phrase. Try again or check your microphone.": "বক্তৃতা শনাক্তকারী আদর্শ বাক্যের খুব সামান্যই ধরতে পেরেছে। আবার চেষ্টা করুন বা মাইক্রোফোন পরীক্ষা করুন।",
  "Listen once more and copy one short sound group at a time.": "আরও একবার শুনুন এবং প্রতিবার ধ্বনির একটি ছোট দল অনুকরণ করুন।",
- "Compare your recognized words with the model line and repeat the missing or changed groups.": "শনাক্ত শব্দগুলো আদর্শ বাক্যের সঙ্গে তুলনা করুন এবং বাদ পড়া বা বদলে যাওয়া অংশ পুনরাবৃত্তি করুন।"
+ "Compare your recognized words with the model line and repeat the missing or changed groups.": "শনাক্ত শব্দগুলো আদর্শ বাক্যের সঙ্গে তুলনা করুন এবং বাদ পড়া বা বদলে যাওয়া অংশ পুনরাবৃত্তি করুন।",
+ "No internet connection": "ইন্টারনেট সংযোগ নেই",
+ "Back online": "আবার অনলাইনে"
 }

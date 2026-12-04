@@ -823,5 +823,7 @@
  "The transcript differs from the model phrase. Try a shorter group.": "Transkrip berbeza daripada ayat contoh. Cuba kumpulan yang lebih pendek.",
  "The speech recognizer did not catch much of the model phrase. Try again or check your microphone.": "Pengecam suara hanya menangkap sedikit daripada ayat contoh. Cuba lagi atau semak mikrofon anda.",
  "Listen once more and copy one short sound group at a time.": "Dengar sekali lagi dan tiru satu kumpulan bunyi pendek pada satu masa.",
- "Compare your recognized words with the model line and repeat the missing or changed groups.": "Bandingkan perkataan yang dikenali dengan ayat contoh dan ulang kumpulan yang tertinggal atau berubah."
+ "Compare your recognized words with the model line and repeat the missing or changed groups.": "Bandingkan perkataan yang dikenali dengan ayat contoh dan ulang kumpulan yang tertinggal atau berubah.",
+ "No internet connection": "Tiada sambungan internet",
+ "Back online": "Kembali dalam talian"
 }

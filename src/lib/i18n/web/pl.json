@@ -823,5 +823,7 @@
  "The transcript differs from the model phrase. Try a shorter group.": "Transkrypcja różni się od zdania wzorcowego. Spróbuj krótszej grupy.",
  "The speech recognizer did not catch much of the model phrase. Try again or check your microphone.": "Rozpoznawanie mowy wychwyciło niewiele ze zdania wzorcowego. Spróbuj ponownie lub sprawdź mikrofon.",
  "Listen once more and copy one short sound group at a time.": "Posłuchaj jeszcze raz i powtarzaj po jednej krótkiej grupie dźwięków.",
- "Compare your recognized words with the model line and repeat the missing or changed groups.": "Porównaj rozpoznane słowa ze zdaniem wzorcowym i powtórz brakujące lub zmienione grupy."
+ "Compare your recognized words with the model line and repeat the missing or changed groups.": "Porównaj rozpoznane słowa ze zdaniem wzorcowym i powtórz brakujące lub zmienione grupy.",
+ "No internet connection": "Brak połączenia z internetem",
+ "Back online": "Ponownie online"
 }

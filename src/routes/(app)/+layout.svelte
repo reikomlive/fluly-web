@@ -40,6 +40,22 @@
 		else addEventListener('load', go, { once: true });
 	});
 
+	// The online/offline banner: its code is fetched on the first 'offline' event, or at once when the page opens offline. A chunk cannot be
+	// fetched once the connection is gone, so it is also warmed 10 s after load (immediately in the e2e build), after the first load is done.
+	let Offline = $state<typeof import('$lib/features/offline/OfflineBanner.svelte').default | null>(null);
+	onMount(() => {
+		let chunk: Promise<typeof import('$lib/features/offline/OfflineBanner.svelte')> | undefined;
+		const get = () => (chunk ??= import('$lib/features/offline/OfflineBanner.svelte'));
+		const load = () => void get().then((m) => (Offline = m.default));
+		if (navigator.onLine) addEventListener('offline', load, { once: true });
+		else load();
+		const warm = setTimeout(() => void get().catch(() => (chunk = undefined)), import.meta.env.MODE === 'e2e' ? 0 : 10_000);
+		return () => {
+			clearTimeout(warm);
+			removeEventListener('offline', load);
+		};
+	});
+
 	onMount(() => {
 		// merge-into-hosting puts <meta name="robots" content="noindex" id="shell-robots"> in the raw HTML of /_shell.html (the page every
 		// rewritten URL is answered with). The real route has now been resolved and sets its own head, so the placeholder goes.
@@ -95,6 +111,7 @@
 </script>
 
 {#if update}<update.Prompt handle={update.handle} />{/if}
+{#if Offline}<Offline />{/if}
 <div class="shell" class:reading>
 	{#if reading}
 		<a class="exit" href="/home" onclick={back} aria-label="Back" data-testid="reader-exit">

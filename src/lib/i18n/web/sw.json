@@ -823,5 +823,7 @@
  "The transcript differs from the model phrase. Try a shorter group.": "Nakala inatofautiana na sentensi ya kielelezo. Jaribu kundi fupi zaidi.",
  "The speech recognizer did not catch much of the model phrase. Try again or check your microphone.": "Kitambua sauti kilishika kidogo sana cha sentensi ya kielelezo. Jaribu tena au angalia maikrofoni yako.",
  "Listen once more and copy one short sound group at a time.": "Sikiliza mara moja zaidi na unakili kundi fupi la sauti kwa wakati mmoja.",
- "Compare your recognized words with the model line and repeat the missing or changed groups.": "Linganisha maneno yaliyotambuliwa na sentensi ya kielelezo na urudie makundi yaliyokosekana au kubadilika."
+ "Compare your recognized words with the model line and repeat the missing or changed groups.": "Linganisha maneno yaliyotambuliwa na sentensi ya kielelezo na urudie makundi yaliyokosekana au kubadilika.",
+ "No internet connection": "Hakuna muunganisho wa intaneti",
+ "Back online": "Umerudi mtandaoni"
 }

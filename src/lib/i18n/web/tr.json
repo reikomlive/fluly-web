@@ -823,5 +823,7 @@
  "The transcript differs from the model phrase. Try a shorter group.": "Metin örnek cümleden farklı. Daha kısa bir grup dene.",
  "The speech recognizer did not catch much of the model phrase. Try again or check your microphone.": "Konuşma tanıma örnek cümlenin çok azını yakaladı. Tekrar dene veya mikrofonunu kontrol et.",
  "Listen once more and copy one short sound group at a time.": "Bir kez daha dinle ve her seferinde kısa bir ses grubunu kopyala.",
- "Compare your recognized words with the model line and repeat the missing or changed groups.": "Tanınan kelimeleri örnek cümleyle karşılaştır ve eksik ya da değişen grupları tekrarla."
+ "Compare your recognized words with the model line and repeat the missing or changed groups.": "Tanınan kelimeleri örnek cümleyle karşılaştır ve eksik ya da değişen grupları tekrarla.",
+ "No internet connection": "İnternet bağlantısı yok",
+ "Back online": "Yeniden çevrimiçi"
 }

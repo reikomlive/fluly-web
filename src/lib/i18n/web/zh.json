@@ -823,5 +823,7 @@
  "The transcript differs from the model phrase. Try a shorter group.": "文字记录与示范句不同。请试试更短的片段。",
  "The speech recognizer did not catch much of the model phrase. Try again or check your microphone.": "语音识别只听到了示范句的一小部分。请再试一次或检查麦克风。",
  "Listen once more and copy one short sound group at a time.": "再听一遍，每次跟读一小组发音。",
- "Compare your recognized words with the model line and repeat the missing or changed groups.": "把识别出的词与示范句比较，并重复缺少或改变的部分。"
+ "Compare your recognized words with the model line and repeat the missing or changed groups.": "把识别出的词与示范句比较，并重复缺少或改变的部分。",
+ "No internet connection": "没有网络连接",
+ "Back online": "已恢复网络连接"
 }

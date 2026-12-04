@@ -823,5 +823,7 @@
  "The transcript differs from the model phrase. Try a shorter group.": "प्रतिलेख आदर्श वाक्य से अलग है। छोटा समूह आज़माएँ।",
  "The speech recognizer did not catch much of the model phrase. Try again or check your microphone.": "वाक् पहचान ने आदर्श वाक्य का बहुत कम हिस्सा पकड़ा। फिर कोशिश करें या अपना माइक्रोफ़ोन जाँचें।",
  "Listen once more and copy one short sound group at a time.": "एक बार और सुनें और हर बार ध्वनियों का एक छोटा समूह दोहराएँ।",
- "Compare your recognized words with the model line and repeat the missing or changed groups.": "पहचाने गए शब्दों की आदर्श वाक्य से तुलना करें और छूटे या बदले हुए समूह दोहराएँ।"
+ "Compare your recognized words with the model line and repeat the missing or changed groups.": "पहचाने गए शब्दों की आदर्श वाक्य से तुलना करें और छूटे या बदले हुए समूह दोहराएँ।",
+ "No internet connection": "इंटरनेट कनेक्शन नहीं है",
+ "Back online": "फिर से ऑनलाइन"
 }

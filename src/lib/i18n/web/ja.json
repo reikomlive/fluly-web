@@ -823,5 +823,7 @@
  "The transcript differs from the model phrase. Try a shorter group.": "文字起こしがお手本の文と異なります。もっと短い区切りで試してください。",
  "The speech recognizer did not catch much of the model phrase. Try again or check your microphone.": "音声認識はお手本の文をあまり聞き取れませんでした。もう一度試すか、マイクを確認してください。",
  "Listen once more and copy one short sound group at a time.": "もう一度聞いて、短い音のまとまりを一度に一つずつまねしてください。",
- "Compare your recognized words with the model line and repeat the missing or changed groups.": "認識された単語をお手本と比べ、抜けた部分や変わった部分を繰り返してください。"
+ "Compare your recognized words with the model line and repeat the missing or changed groups.": "認識された単語をお手本と比べ、抜けた部分や変わった部分を繰り返してください。",
+ "No internet connection": "インターネットに接続されていません",
+ "Back online": "オンラインに戻りました"
 }

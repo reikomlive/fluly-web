@@ -823,5 +823,7 @@
  "The transcript differs from the model phrase. Try a shorter group.": "Расшифровка отличается от образца. Попробуйте более короткую часть.",
  "The speech recognizer did not catch much of the model phrase. Try again or check your microphone.": "Распознавание речи уловило немногое из образца. Попробуйте ещё раз или проверьте микрофон.",
  "Listen once more and copy one short sound group at a time.": "Послушайте ещё раз и повторяйте по одной короткой группе звуков.",
- "Compare your recognized words with the model line and repeat the missing or changed groups.": "Сравните распознанные слова с образцом и повторите пропущенные или изменённые части."
+ "Compare your recognized words with the model line and repeat the missing or changed groups.": "Сравните распознанные слова с образцом и повторите пропущенные или изменённые части.",
+ "No internet connection": "Нет подключения к интернету",
+ "Back online": "Снова в сети"
 }

@@ -823,5 +823,7 @@
  "The transcript differs from the model phrase. Try a shorter group.": "يختلف النص المكتوب عن الجملة النموذجية. جرّب مجموعة أقصر.",
  "The speech recognizer did not catch much of the model phrase. Try again or check your microphone.": "التقط التعرف على الكلام القليل فقط من الجملة النموذجية. حاول مرة أخرى أو تحقق من الميكروفون.",
  "Listen once more and copy one short sound group at a time.": "استمع مرة أخرى وانسخ مجموعة قصيرة من الأصوات في كل مرة.",
- "Compare your recognized words with the model line and repeat the missing or changed groups.": "قارن الكلمات المتعرَّف عليها بالسطر النموذجي وكرّر المجموعات الناقصة أو المتغيرة."
+ "Compare your recognized words with the model line and repeat the missing or changed groups.": "قارن الكلمات المتعرَّف عليها بالسطر النموذجي وكرّر المجموعات الناقصة أو المتغيرة.",
+ "No internet connection": "لا يوجد اتصال بالإنترنت",
+ "Back online": "عدت إلى الاتصال"
 }
