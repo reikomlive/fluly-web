@@ -35,7 +35,7 @@ test.describe('lesson completion (reader_screen_web.dart _markLessonAsComplete)'
 		await seedFake(page, { sessionUid: 'u1', users: { u1: { ...USER, profile: { ...USER.profile, doc: { lessonsCompleted: 5, todayLessonsCompleted: 2, lastLessonDate: { seconds: 1_700_000_000, nanoseconds: 0 } } } } } });
 		await page.goto('/lesson/fx_story_en');
 		await ready(page);
-		await expect(page.getByRole('button', { name: 'Sign out' })).toBeVisible();
+		await expect.poll(() => page.evaluate(() => localStorage.getItem('fluly_web.signed_in'))).toBe('1');
 		await page.getByTestId('finish-btn').click();
 		const date = await localDate(page);
 		// AuthIncrementLessonsCompleted: an old lastLessonDate means a new day, so today's count restarts at 1

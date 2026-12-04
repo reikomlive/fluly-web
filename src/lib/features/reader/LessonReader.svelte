@@ -770,7 +770,7 @@
 </nav>
 
 <!-- Reading mode keeps the account at the top right of the page, opposite the way back; it scrolls away with the title. -->
-<div class="account">
+<div class="account" data-session={session.status}>
 	<Button variant="quiet" onclick={() => openSpeaking()} data-testid="speaking-open">{t('AI practice')}</Button>
 	{#if practiceChecks.length > 0}
 		<Button variant="quiet" onclick={openPractice} data-testid="podcast-practice-open">{t(practiceLabel(practiceChecks[0]))}</Button>
@@ -786,13 +786,12 @@
 	<Button variant="quiet" onclick={openTools} aria-label={t('Reader tools')} aria-haspopup="dialog" data-testid="tools-open">
 		<svg class="line" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10" /><circle cx="16" cy="7" r="2" /><circle cx="8" cy="17" r="2" /></svg>
 	</Button>
-	<nav aria-label={t('Account')}>
-		{#if session.status === 'signed-in'}
-			<Button variant="quiet" onclick={() => session.signOut()}>{t('Sign out')}</Button>
-		{:else if session.status === 'guest'}
+	<!-- Signing out lives in Settings; the reader only offers Sign in to guests. -->
+	{#if session.status === 'guest'}
+		<nav aria-label={t('Account')}>
 			<Button onclick={openSignIn} data-testid="sign-in">{t('Sign in')}</Button>
-		{/if}
-	</nav>
+		</nav>
+	{/if}
 </div>
 
 <CompletionBlock {reader} title={view.title} signedIn={session.status === 'signed-in'} hidden={preferences.sentenceMode && pb.activeIndex < view.chunks.length - 1} onfinish={finish} onspeak={() => openSpeaking()} />

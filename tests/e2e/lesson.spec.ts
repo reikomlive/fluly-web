@@ -523,7 +523,8 @@ test.describe('signed in', () => {
 		await seedFake(page, seed);
 		await page.goto('/lesson/fx_story_en');
 		await ready(page);
-		await expect(page.getByRole('button', { name: 'Sign out' })).toBeVisible();
+		await expect.poll(() => page.evaluate(() => localStorage.getItem('fluly_web.signed_in'))).toBe('1');
+		await expect(page.getByTestId('sign-in')).toHaveCount(0);
 		await tapWord(page, 0, 'world');
 		await expect(page.getByTestId('translation')).toHaveText(CARD_TRANSLATION);
 		await page.getByTestId('save-2').click();
@@ -549,7 +550,7 @@ test.describe('signed in', () => {
 		await page.goto('/lesson/fx_story_en');
 		await ready(page);
 		await expect.poll(() => page.evaluate(() => (window as any).__flulyFake.listeners)).toBe(1);
-		await page.getByRole('button', { name: 'Sign out' }).click();
+		await page.evaluate(() => (window as any).__flulyFake.setSession(null)); // signed out elsewhere (Settings or another tab)
 		await expect.poll(() => page.evaluate(() => (window as any).__flulyFake.listeners)).toBe(0);
 		await expect(page.getByTestId('sign-in')).toBeVisible();
 	});
@@ -606,7 +607,7 @@ test.describe('signed in', () => {
 		await expect(page.getByTestId('signin-dialog')).toBeVisible();
 		await page.getByTestId('google').click();
 		await expect(page.getByTestId('signin-dialog')).toHaveCount(0);
-		await expect(page.getByRole('button', { name: 'Sign out' })).toBeVisible();
+		await expect.poll(() => page.evaluate(() => localStorage.getItem('fluly_web.signed_in'))).toBe('1');
 		expect(page.url()).toBe(url);
 	});
 
@@ -640,10 +641,10 @@ test.describe('signed in', () => {
 		expect(await lsJson(page, 'guest_learning_journal_v2')).toBeNull();
 		expect(await lsJson(page, 'guest_learning_id_v2')).toBeNull();
 		// sign out and in again: nothing left to migrate, nothing duplicated
-		await page.getByRole('button', { name: 'Sign out' }).click();
+		await page.evaluate(() => (window as any).__flulyFake.setSession(null)); // signed out elsewhere (Settings or another tab)
 		await page.getByTestId('sign-in').click();
 		await page.getByTestId('google').click();
-		await expect(page.getByRole('button', { name: 'Sign out' })).toBeVisible();
+		await expect(page.getByTestId('sign-in')).toHaveCount(0);
 		await page.waitForTimeout(300);
 		expect(await page.evaluate(() => (window as any).__flulyFake.migrations.length)).toBe(1);
 	});

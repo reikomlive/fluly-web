@@ -75,7 +75,7 @@ test.describe('analytics journal', () => {
 		await startAnalytics(page);
 		await page.getByTestId('sign-in').click();
 		await page.getByTestId('google').click();
-		await expect(page.getByRole('button', { name: 'Sign out' })).toBeVisible();
+		await expect.poll(() => page.evaluate(() => localStorage.getItem('fluly_web.signed_in'))).toBe('1');
 		await page.evaluate(() => (window as any).__flulyAnalytics.journal.record('lessonCompleted'));
 		await expect.poll(async () => (await page.evaluate(() => (window as any).__flulyAnalytics.journal.account))).toBe('u1');
 		await flush(page);

@@ -48,8 +48,8 @@ export async function ready(page: Page): Promise<void> {
 		await page.locator('#lesson-text').focus(); // retried: an interaction before hydration is not seen by the trigger
 		await page.getByTestId('lesson-bar').waitFor({ timeout: 2500 });
 	}).toPass({ timeout: 25_000 });
-	// The session has resolved once the nav shows Sign in (guest) or Sign out (signed in).
-	await page.locator('[data-testid="sign-in"], nav button:has-text("Sign out"), nav button:has-text("Cerrar")').first().waitFor();
+	// The session has resolved once the reader toolbar reports guest or signed-in (it shows Sign in only to guests).
+	await page.locator('.account[data-session="guest"], .account[data-session="signed-in"]').first().waitFor({ state: 'attached' });
 	await page.waitForFunction(
 		() => !!(window as unknown as { __flulyReader?: unknown }).__flulyReader
 	);

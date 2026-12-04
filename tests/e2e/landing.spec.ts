@@ -66,9 +66,9 @@ test.describe('landing page at /', () => {
 		await page.locator('#lesson-text').focus();
 		await page.getByTestId('sign-in').click();
 		await page.getByTestId('google').click();
-		await expect(page.getByRole('button', { name: 'Sign out' })).toBeVisible();
+		await expect.poll(() => page.evaluate(() => localStorage.getItem('fluly_web.signed_in'))).toBe('1');
 		expect(await page.evaluate(() => localStorage.getItem('fluly_web.signed_in'))).toBe('1');
-		await page.getByRole('button', { name: 'Sign out' }).click();
+		await page.evaluate(() => (window as any).__flulyFake.setSession(null)); // signed out elsewhere (Settings or another tab)
 		await expect(page.getByTestId('sign-in')).toBeVisible();
 		expect(await page.evaluate(() => localStorage.getItem('fluly_web.signed_in'))).toBeNull();
 	});
