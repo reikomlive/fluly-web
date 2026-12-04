@@ -76,6 +76,10 @@
 </section>
 
 <style>
+	/* A grid item of the Home: its sideways-scrolling row must not widen the page. */
+	section {
+		min-inline-size: 0;
+	}
 	.head {
 		display: flex;
 		align-items: baseline;
