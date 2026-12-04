@@ -2,20 +2,23 @@
 	// Recommended videos (recommended_videos_section.dart): the ranked lessons, videos only, each video once
 	// (RecommendationVideoIdentity), without the one Today's plan already offers. A horizontal row.
 	import type { LessonCard } from '$lib/domain/card';
-	import { uniqueVideos, videoIdentity } from '$lib/domain/video-identity';
+	import { isVideoCard, uniqueVideos, videoIdentity } from '$lib/domain/video-identity';
 	import { i18n } from '$lib/state/i18n.svelte';
 	import LessonCardTile from './LessonCardTile.svelte';
 
 	let { ranked, planLesson = null }: { ranked: LessonCard[]; planLesson?: LessonCard | null } = $props();
 	const t = i18n.t;
-	const videos = $derived(uniqueVideos(ranked, planLesson ? videoIdentity(planLesson) : null).slice(0, 10));
+	const excluded = $derived(planLesson ? videoIdentity(planLesson) : null);
+	const videos = $derived(uniqueVideos(ranked, excluded).slice(0, 10));
+	// The full list leaves out today's video too (_openAllVideos passes excludedVideoIdentity).
+	const seeAll = $derived(`/home?videos=recommended${excluded && isVideoCard(planLesson!) ? `&exclude=${encodeURIComponent(excluded)}` : ''}`);
 </script>
 
 {#if videos.length > 0}
 	<section aria-labelledby="rv-h" data-testid="recommended-videos">
 		<div class="head">
 			<h2 id="rv-h">{t('Recommended videos')}</h2>
-			<a class="see-all" href="/home/browse?type=native">{t('See all')}<span class="vh"> {t('Recommended videos')}</span></a>
+			<a class="see-all" href={seeAll} data-testid="see-all-videos">{t('See all')}<span class="vh"> {t('Recommended videos')}</span></a>
 		</div>
 		<div class="row" data-testid="row-videos">
 			{#each videos as c (c.id)}<div class="cell"><LessonCardTile card={c} /></div>{/each}

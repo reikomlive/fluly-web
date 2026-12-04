@@ -26,26 +26,31 @@ export const isFiltering = (f: HomeFilters): boolean => f.global !== 'All' || f.
 
 const time = (c: LessonCard): number => (c.createdAt ? Date.parse(c.createdAt) || 0 : 0);
 
-/** filterLessons: type, difficulty, genre (by key or by display name), CEFR level (A = beginner, B = intermediate, C = advanced), then newest or oldest first. */
+/** The difficulty, genre (by key or by display name) and CEFR level tests (A = beginner, B = intermediate, C = advanced) shared by the home filters and the Recommended videos screen. */
+export function matchesFacets(l: Pick<LessonCard, 'difficulty' | 'genre'>, f: Pick<HomeFilters, 'difficulty' | 'genre' | 'level'>): boolean {
+	if (f.difficulty !== 'All' && l.difficulty.toLowerCase() !== f.difficulty.toLowerCase()) return false;
+	if (f.genre !== 'All') {
+		const lessonGenre = l.genre.trim().toLowerCase();
+		const key = f.genre.toLowerCase();
+		let matches = lessonGenre === key;
+		if (!matches) matches = GENRE_CATEGORIES.some(([name, k]) => k.toLowerCase() === key && lessonGenre === name.toLowerCase());
+		if (!matches) return false;
+	}
+	if (f.level !== 'All') {
+		const lv = f.level.toLowerCase();
+		const target = lv.includes('a1') || lv.includes('a2') ? 'beginner' : lv.includes('b1') || lv.includes('b2') ? 'intermediate' : 'advanced';
+		if (l.difficulty.toLowerCase() !== target) return false;
+	}
+	return true;
+}
+
+/** filterLessons: type, difficulty, genre, CEFR level, then newest or oldest first. */
 export function filterLessons(lessons: readonly LessonCard[], f: HomeFilters): LessonCard[] {
 	const out = lessons.filter((l) => {
 		if (f.global === 'Videos' && l.type !== 'video' && l.type !== 'video_native') return false;
 		if (f.global === 'Audio' && l.type !== 'audio') return false;
 		if (f.global === 'Text' && l.type !== 'text') return false;
-		if (f.difficulty !== 'All' && l.difficulty.toLowerCase() !== f.difficulty.toLowerCase()) return false;
-		if (f.genre !== 'All') {
-			const lessonGenre = l.genre.trim().toLowerCase();
-			const key = f.genre.toLowerCase();
-			let matches = lessonGenre === key;
-			if (!matches) matches = GENRE_CATEGORIES.some(([name, k]) => k.toLowerCase() === key && lessonGenre === name.toLowerCase());
-			if (!matches) return false;
-		}
-		if (f.level !== 'All') {
-			const lv = f.level.toLowerCase();
-			const target = lv.includes('a1') || lv.includes('a2') ? 'beginner' : lv.includes('b1') || lv.includes('b2') ? 'intermediate' : 'advanced';
-			if (l.difficulty.toLowerCase() !== target) return false;
-		}
-		return true;
+		return matchesFacets(l, f);
 	});
 	return out.sort(f.sort === 'Newest' ? (a, b) => time(b) - time(a) : (a, b) => time(a) - time(b));
 }
