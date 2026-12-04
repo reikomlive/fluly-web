@@ -9,6 +9,7 @@
   "scripts": {
     "dev": "vite dev",
     "catalog": "tsx scripts/build-catalog.ts",
+    "sync-firestore-lessons": "tsx scripts/sync-firestore-lessons.ts",
     "prebuild": "node scripts/ensure-env.mjs && npm run prune-translations && node scripts/optimize-images.mjs && npm run storybooks && npm run catalog && npm run tatoeba && npm run lemmas",
     "build": "vite build",
     "postbuild": "node scripts/report-bundle.mjs",
