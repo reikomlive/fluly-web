@@ -1060,5 +1060,14 @@
  "Learning and new words": "Mots en apprentissage et nouveaux",
  "All words": "Tous les mots",
  "Listening mode": "Mode écoute",
- "Tap to Reveal": "Touchez pour afficher"
+ "Tap to Reveal": "Touchez pour afficher",
+ "Cloze": "Texte à trous",
+ "Tap what you hear": "Touchez ce que vous entendez",
+ "Tap words to build the sentence": "Touchez les mots pour construire la phrase",
+ "Tap words below to build the sentence...": "Touchez les mots ci-dessous pour construire la phrase...",
+ "Tap the pairs": "Touchez les paires",
+ "Nice work!": "Bien joué !",
+ "Correct answer:": "Bonne réponse :",
+ "Use '{word}' in a story!": "Utilisez '{word}' dans une histoire !",
+ "Blank": "Blanc"
 }

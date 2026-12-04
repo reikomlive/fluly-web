@@ -1060,5 +1060,14 @@
  "Learning and new words": "Изучаемые и новые слова",
  "All words": "Все слова",
  "Listening mode": "Режим прослушивания",
- "Tap to Reveal": "Нажмите, чтобы показать"
+ "Tap to Reveal": "Нажмите, чтобы показать",
+ "Cloze": "Заполнение пропусков",
+ "Tap what you hear": "Нажмите на то, что слышите",
+ "Tap words to build the sentence": "Нажимайте на слова, чтобы составить предложение",
+ "Tap words below to build the sentence...": "Нажимайте на слова ниже, чтобы составить предложение...",
+ "Tap the pairs": "Нажмите на пары",
+ "Nice work!": "Отличная работа!",
+ "Correct answer:": "Правильный ответ:",
+ "Use '{word}' in a story!": "Используйте '{word}' в рассказе!",
+ "Blank": "Пропуск"
 }

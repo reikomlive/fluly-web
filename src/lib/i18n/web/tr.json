@@ -1060,5 +1060,14 @@
  "Learning and new words": "Öğrenilen ve yeni kelimeler",
  "All words": "Tüm kelimeler",
  "Listening mode": "Dinleme modu",
- "Tap to Reveal": "Göstermek için dokun"
+ "Tap to Reveal": "Göstermek için dokun",
+ "Cloze": "Boşluk doldurma",
+ "Tap what you hear": "Duyduğuna dokun",
+ "Tap words to build the sentence": "Cümleyi kurmak için kelimelere dokun",
+ "Tap words below to build the sentence...": "Cümleyi kurmak için aşağıdaki kelimelere dokun...",
+ "Tap the pairs": "Çiftlere dokun",
+ "Nice work!": "Aferin!",
+ "Correct answer:": "Doğru cevap:",
+ "Use '{word}' in a story!": "'{word}' kelimesini bir hikâyede kullan!",
+ "Blank": "Boşluk"
 }

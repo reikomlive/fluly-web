@@ -1060,5 +1060,14 @@
  "Learning and new words": "Lernende und neue Wörter",
  "All words": "Alle Wörter",
  "Listening mode": "Hörmodus",
- "Tap to Reveal": "Zum Anzeigen tippen"
+ "Tap to Reveal": "Zum Anzeigen tippen",
+ "Cloze": "Lückentext",
+ "Tap what you hear": "Tippe auf das, was du hörst",
+ "Tap words to build the sentence": "Tippe auf Wörter, um den Satz zu bilden",
+ "Tap words below to build the sentence...": "Tippe unten auf Wörter, um den Satz zu bilden...",
+ "Tap the pairs": "Tippe auf die Paare",
+ "Nice work!": "Gut gemacht!",
+ "Correct answer:": "Richtige Antwort:",
+ "Use '{word}' in a story!": "Verwende '{word}' in einer Geschichte!",
+ "Blank": "Lücke"
 }

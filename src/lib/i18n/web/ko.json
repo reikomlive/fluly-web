@@ -1060,5 +1060,14 @@
  "Learning and new words": "학습 중인 단어와 새 단어",
  "All words": "모든 단어",
  "Listening mode": "듣기 모드",
- "Tap to Reveal": "탭하여 보기"
+ "Tap to Reveal": "탭하여 보기",
+ "Cloze": "빈칸 채우기",
+ "Tap what you hear": "들리는 것을 탭하세요",
+ "Tap words to build the sentence": "단어를 탭하여 문장을 만드세요",
+ "Tap words below to build the sentence...": "아래 단어를 탭하여 문장을 만드세요...",
+ "Tap the pairs": "짝을 탭하세요",
+ "Nice work!": "잘했어요!",
+ "Correct answer:": "정답:",
+ "Use '{word}' in a story!": "'{word}'을(를) 이야기에 사용해 보세요!",
+ "Blank": "빈칸"
 }

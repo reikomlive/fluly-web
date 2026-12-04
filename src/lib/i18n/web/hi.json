@@ -1060,5 +1060,14 @@
  "Learning and new words": "सीखे जा रहे और नए शब्द",
  "All words": "सभी शब्द",
  "Listening mode": "सुनने का मोड",
- "Tap to Reveal": "दिखाने के लिए टैप करें"
+ "Tap to Reveal": "दिखाने के लिए टैप करें",
+ "Cloze": "खाली जगह भरें",
+ "Tap what you hear": "जो सुनें उस पर टैप करें",
+ "Tap words to build the sentence": "वाक्य बनाने के लिए शब्दों पर टैप करें",
+ "Tap words below to build the sentence...": "वाक्य बनाने के लिए नीचे के शब्दों पर टैप करें...",
+ "Tap the pairs": "जोड़ियों पर टैप करें",
+ "Nice work!": "बहुत बढ़िया!",
+ "Correct answer:": "सही उत्तर:",
+ "Use '{word}' in a story!": "किसी कहानी में '{word}' का उपयोग करें!",
+ "Blank": "खाली जगह"
 }

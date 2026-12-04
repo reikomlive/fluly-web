@@ -1060,5 +1060,14 @@
  "Learning and new words": "学習中と新しい単語",
  "All words": "すべての単語",
  "Listening mode": "リスニングモード",
- "Tap to Reveal": "タップして表示"
+ "Tap to Reveal": "タップして表示",
+ "Cloze": "穴埋め",
+ "Tap what you hear": "聞こえたものをタップ",
+ "Tap words to build the sentence": "単語をタップして文を作る",
+ "Tap words below to build the sentence...": "下の単語をタップして文を作ります...",
+ "Tap the pairs": "ペアをタップ",
+ "Nice work!": "よくできました！",
+ "Correct answer:": "正解:",
+ "Use '{word}' in a story!": "「{word}」を物語で使ってみよう！",
+ "Blank": "空欄"
 }

@@ -1060,5 +1060,14 @@
  "Learning and new words": "Maneno yanayojifunzwa na mapya",
  "All words": "Maneno yote",
  "Listening mode": "Hali ya kusikiliza",
- "Tap to Reveal": "Gusa kuonyesha"
+ "Tap to Reveal": "Gusa kuonyesha",
+ "Cloze": "Jaza nafasi",
+ "Tap what you hear": "Gusa unachosikia",
+ "Tap words to build the sentence": "Gusa maneno kujenga sentensi",
+ "Tap words below to build the sentence...": "Gusa maneno hapa chini kujenga sentensi...",
+ "Tap the pairs": "Gusa jozi",
+ "Nice work!": "Kazi nzuri!",
+ "Correct answer:": "Jibu sahihi:",
+ "Use '{word}' in a story!": "Tumia '{word}' katika hadithi!",
+ "Blank": "Nafasi"
 }

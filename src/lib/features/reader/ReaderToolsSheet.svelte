@@ -5,7 +5,7 @@
 	import { AUTO_MARK_MODES, type AutoMarkMode } from '$lib/domain/auto-mark';
 	import Modal from '$lib/ui/Modal.svelte';
 
-	let { onclose, onspeaking, onappearance, autoMark, onautomark }: { onclose: () => void; onspeaking: () => void; onappearance: () => void; autoMark: AutoMarkMode; onautomark: (mode: AutoMarkMode) => void } = $props();
+	let { onclose, onspeaking, onappearance, oncloze, autoMark, onautomark }: { onclose: () => void; onspeaking: () => void; onappearance: () => void; oncloze?: () => void; autoMark: AutoMarkMode; onautomark: (mode: AutoMarkMode) => void } = $props();
 	const MODE_LABELS: Record<AutoMarkMode, string> = { off: 'Off', unknownOnly: 'New words only', learningAndNew: 'Learning and new words', all: 'All words' };
 	const t = i18n.t;
 	let modal: Modal;
@@ -20,6 +20,7 @@
 	<details class="group" open>
 		<summary>{t('Practice')}</summary>
 		<ul>
+			{#if oncloze}<li><button type="button" onclick={() => choose(oncloze)} data-testid="tools-cloze">{t('Cloze')}</button></li>{/if}
 			<li><button type="button" onclick={() => choose(onspeaking)} data-testid="tools-ai">{t('AI practice')}</button></li>
 			<li><a href="/speak" data-testid="tools-speaking">{t('Speaking')}</a></li>
 			<li><a href="/vocabulary" data-testid="tools-vocabulary">{t('Vocabulary')}</a></li>

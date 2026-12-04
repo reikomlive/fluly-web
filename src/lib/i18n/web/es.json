@@ -1060,5 +1060,14 @@
  "Learning and new words": "Palabras en aprendizaje y nuevas",
  "All words": "Todas las palabras",
  "Listening mode": "Modo de escucha",
- "Tap to Reveal": "Toca para mostrar"
+ "Tap to Reveal": "Toca para mostrar",
+ "Cloze": "Completar huecos",
+ "Tap what you hear": "Toca lo que oyes",
+ "Tap words to build the sentence": "Toca las palabras para formar la frase",
+ "Tap words below to build the sentence...": "Toca las palabras de abajo para formar la frase...",
+ "Tap the pairs": "Toca las parejas",
+ "Nice work!": "¡Buen trabajo!",
+ "Correct answer:": "Respuesta correcta:",
+ "Use '{word}' in a story!": "¡Usa '{word}' en una historia!",
+ "Blank": "Hueco"
 }

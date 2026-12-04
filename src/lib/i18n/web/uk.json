@@ -1060,5 +1060,14 @@
  "Learning and new words": "Слова, що вивчаються, і нові",
  "All words": "Усі слова",
  "Listening mode": "Режим прослуховування",
- "Tap to Reveal": "Торкніться, щоб показати"
+ "Tap to Reveal": "Торкніться, щоб показати",
+ "Cloze": "Заповнення пропусків",
+ "Tap what you hear": "Торкніться того, що чуєте",
+ "Tap words to build the sentence": "Торкайтеся слів, щоб скласти речення",
+ "Tap words below to build the sentence...": "Торкайтеся слів нижче, щоб скласти речення...",
+ "Tap the pairs": "Торкніться пар",
+ "Nice work!": "Чудова робота!",
+ "Correct answer:": "Правильна відповідь:",
+ "Use '{word}' in a story!": "Використайте '{word}' в історії!",
+ "Blank": "Пропуск"
 }

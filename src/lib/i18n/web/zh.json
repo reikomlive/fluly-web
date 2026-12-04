@@ -1060,5 +1060,14 @@
  "Learning and new words": "学习中和新单词",
  "All words": "所有单词",
  "Listening mode": "听力模式",
- "Tap to Reveal": "点按显示"
+ "Tap to Reveal": "点按显示",
+ "Cloze": "完形填空",
+ "Tap what you hear": "点按你听到的内容",
+ "Tap words to build the sentence": "点按单词组成句子",
+ "Tap words below to build the sentence...": "点按下方单词组成句子...",
+ "Tap the pairs": "点按配对",
+ "Nice work!": "做得好！",
+ "Correct answer:": "正确答案：",
+ "Use '{word}' in a story!": "在故事中使用“{word}”！",
+ "Blank": "空白"
 }

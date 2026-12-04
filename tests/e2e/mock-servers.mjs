@@ -52,6 +52,16 @@ const docs = {
 			STR('Their results could change how communities protect local history.')
 		])
 	},
+	// Cloze practice: a 6-token sentence (multi-blank or scramble), a 22-token one (one smart blank) and a 3-token one (passive).
+	'lessons/fs_cloze': {
+		title: STR('Cloze Lesson'), language: STR('en'), type: STR('text'), userId: STR('someone'), isPublic: { booleanValue: true },
+		content: STR('The old cat sat down quietly. one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty twentyone twentytwo. Hello big world.'),
+		sentences: arr([
+			STR('The old cat sat down quietly'),
+			STR('one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty twentyone twentytwo'),
+			STR('Hello big world')
+		])
+	},
 	'lessons/fs_lesson': {
 		title: STR('Firestore Lesson'), language: STR('en'), type: STR('text'), userId: STR('someone'),
 		content: STR('Served by Firestore. Second sentence here.'),

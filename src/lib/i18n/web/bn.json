@@ -1060,5 +1060,14 @@
  "Learning and new words": "শেখা ও নতুন শব্দ",
  "All words": "সব শব্দ",
  "Listening mode": "শোনার মোড",
- "Tap to Reveal": "দেখাতে ট্যাপ করুন"
+ "Tap to Reveal": "দেখাতে ট্যাপ করুন",
+ "Cloze": "ফাঁকা পূরণ",
+ "Tap what you hear": "যা শুনছেন তাতে ট্যাপ করুন",
+ "Tap words to build the sentence": "বাক্য তৈরি করতে শব্দে ট্যাপ করুন",
+ "Tap words below to build the sentence...": "বাক্য তৈরি করতে নিচের শব্দে ট্যাপ করুন...",
+ "Tap the pairs": "জোড়াগুলিতে ট্যাপ করুন",
+ "Nice work!": "দারুণ কাজ!",
+ "Correct answer:": "সঠিক উত্তর:",
+ "Use '{word}' in a story!": "একটি গল্পে '{word}' ব্যবহার করুন!",
+ "Blank": "ফাঁকা"
 }

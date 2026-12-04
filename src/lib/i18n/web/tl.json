@@ -1064,5 +1064,14 @@
  "Learning and new words": "Mga salitang pinag-aaralan at bago",
  "All words": "Lahat ng salita",
  "Listening mode": "Listening mode",
- "Tap to Reveal": "I-tap para ipakita"
+ "Tap to Reveal": "I-tap para ipakita",
+ "Cloze": "Punan ang patlang",
+ "Tap what you hear": "I-tap ang naririnig mo",
+ "Tap words to build the sentence": "I-tap ang mga salita para buuin ang pangungusap",
+ "Tap words below to build the sentence...": "I-tap ang mga salita sa ibaba para buuin ang pangungusap...",
+ "Tap the pairs": "I-tap ang mga pares",
+ "Nice work!": "Magaling!",
+ "Correct answer:": "Tamang sagot:",
+ "Use '{word}' in a story!": "Gamitin ang '{word}' sa isang kuwento!",
+ "Blank": "Patlang"
 }

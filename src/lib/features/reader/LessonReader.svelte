@@ -64,6 +64,55 @@
 		speakingSingle = single;
 		speakingOpen = true;
 	}
+	// Cloze practice (_startClozePractice): the overlay and its session load when it is chosen in the tools sheet.
+	let Cloze = $state<typeof import('./ClozeOverlay.svelte').default | null>(null);
+	let cloze = $state.raw<import('./cloze.svelte').ClozeSession | null>(null);
+	let clozeEl = $state<{ close(): void } | null>(null);
+	let clozeTts: { speak(text: string, lang: string, rate?: number): Promise<boolean>; stop(): void } | null = null;
+	async function startCloze() {
+		if (view.chunks.length === 0) return;
+		pb.pause();
+		const [overlay, mod] = await Promise.all([import('./ClozeOverlay.svelte'), import('./cloze.svelte')]);
+		const index = pb.activeIndex < 0 ? 0 : pb.activeIndex;
+		if (pb.activeIndex < 0) pb.setActive(index);
+		const session = new mod.ClozeSession(view.language);
+		session.start(view.chunks);
+		if (!session.build(view.chunks[index], index, view.starts?.[index] ?? null)) return;
+		Cloze ??= overlay.default;
+		cloze = session;
+		await new Promise((r) => setTimeout(r, 150));
+		void playCloze();
+	}
+	/** `_playClozeAudio`: the lesson audio from the sentence start (it keeps playing, as in Flutter), else the browser voice. */
+	async function playCloze() {
+		const challenge = cloze?.current;
+		if (!challenge) return;
+		if (pb.hasMedia && challenge.startTime !== null) {
+			await pb.tapSentence(challenge.sentenceIndex);
+			return;
+		}
+		clozeTts ??= new (await import('../playback/tts')).Tts();
+		void clozeTts.speak(challenge.fullOriginalText, view.lang, 1);
+	}
+	/** `_nextClozeChallenge`: the sentence goes to the story, the next one is built (a sentence nothing can be built from is skipped). */
+	async function clozeNext() {
+		const session = cloze;
+		if (!session) return;
+		session.commit();
+		let next = session.index + 1;
+		for (; next < view.chunks.length; next++) {
+			pb.setActive(next);
+			if (session.build(view.chunks[next], next, view.starts?.[next] ?? null)) break;
+		}
+		if (next >= view.chunks.length) return clozeEl?.close() ?? exitCloze();
+		await playCloze();
+	}
+	function exitCloze() {
+		pb.pause();
+		clozeTts?.stop();
+		cloze?.reset();
+		cloze = null;
+	}
 	// Reader tools (_openReaderTools) and the appearance sheet behind it: each loads the first time it is opened.
 	let ReaderTools = $state<typeof import('./ReaderToolsSheet.svelte').default | null>(null);
 	let toolsOpen = $state(false);
@@ -654,7 +703,10 @@
 {/if}
 
 {#if ReaderTools && toolsOpen}
-	<ReaderTools onclose={() => (toolsOpen = false)} onspeaking={() => openSpeaking()} onappearance={openAppearance} autoMark={reader.autoMarkMode} onautomark={(m) => void reader.setAutoMarkMode(m)} />
+	<ReaderTools onclose={() => (toolsOpen = false)} onspeaking={() => openSpeaking()} onappearance={openAppearance} oncloze={view.chunks.length > 0 ? startCloze : undefined} autoMark={reader.autoMarkMode} onautomark={(m) => void reader.setAutoMarkMode(m)} />
+{/if}
+{#if Cloze && cloze}
+	<Cloze bind:this={clozeEl} session={cloze} lang={view.lang} dir={view.dir} signedIn={session.status === 'signed-in'} onplay={playCloze} onnext={clozeNext} onclose={exitCloze} />
 {/if}
 {#if Appearance && appearanceOpen}
 	<Appearance onclose={() => (appearanceOpen = false)} />

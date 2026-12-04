@@ -1060,5 +1060,14 @@
  "Learning and new words": "الكلمات قيد التعلم والجديدة",
  "All words": "كل الكلمات",
  "Listening mode": "وضع الاستماع",
- "Tap to Reveal": "اضغط للإظهار"
+ "Tap to Reveal": "اضغط للإظهار",
+ "Cloze": "ملء الفراغ",
+ "Tap what you hear": "اضغط على ما تسمعه",
+ "Tap words to build the sentence": "اضغط على الكلمات لبناء الجملة",
+ "Tap words below to build the sentence...": "اضغط على الكلمات أدناه لبناء الجملة...",
+ "Tap the pairs": "اضغط على الأزواج",
+ "Nice work!": "عمل رائع!",
+ "Correct answer:": "الإجابة الصحيحة:",
+ "Use '{word}' in a story!": "استخدم '{word}' في قصة!",
+ "Blank": "فراغ"
 }
