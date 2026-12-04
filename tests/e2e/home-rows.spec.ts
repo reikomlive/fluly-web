@@ -28,6 +28,7 @@ async function mockCatalog(page: Page, c: Catalog, requested: string[] = []) {
 	const all = [...Object.values(c.sections ?? {}).flat()];
 	await page.route('**/catalog/cards/fr/manifest.json', (r) => r.fulfill({ json: { language: 'fr', total: all.length, pageSize: 50, sections, ...(Object.keys(facets).length ? { facets } : {}) } }));
 	await page.route('**/catalog/cards/fr/pool.json', (r) => r.fulfill({ json: all.slice(0, 160) }));
+	await page.route('**/catalog/cards/fr/all.json', (r) => r.fulfill({ json: all }));
 	await page.route('**/catalog/cards/fr/pool-words.json', (r) => r.fulfill({ json: {} }));
 	await page.route(/\/catalog\/cards\/fr\/(?:(genre|course)\/)?([\w-]+)\/(head|\d+)\.json$/, (r) => {
 		const [, kind, name, file] = /\/fr\/(?:(genre|course)\/)?([\w-]+)\/(head|\d+)\.json$/.exec(r.request().url())!;

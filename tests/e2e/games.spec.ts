@@ -114,6 +114,7 @@ test.describe('word duel', () => {
 	test('the host of a new session seeds the words from the vocabulary; the opponent joins; countdown starts the game', async ({ page }) => {
 		await page.clock.install();
 		await page.route('**/catalog/cards/fr/pool.json', (r) => r.fulfill({ json: [] })); // no lesson words to add
+		await page.route('**/catalog/cards/fr/all.json', (r) => r.fulfill({ json: [] })); // no lesson words to add
 		await seedFake(page, base({ gameDocs: { [SP]: session({ status: 'waiting', player1: player('u1', 'Ana'), player2: null, rounds: [], totalRounds: 10 }) } }));
 		await page.goto('/games/word-duel?session=s1');
 		await expect(page.getByTestId('wd-waiting')).toBeVisible();

@@ -15,6 +15,7 @@ const profile = { isPremium: false, nativeLanguage: 'en', currentLanguage: 'fr',
 async function mockCards(page: Page, cards: ReturnType<typeof card>[]) {
 	await page.route('**/catalog/cards/fr/manifest.json', (r) => r.fulfill({ json: { language: 'fr', total: cards.length, pageSize: 50, sections: { stories: { count: cards.length, pages: 1 } } } }));
 	await page.route('**/catalog/cards/fr/pool.json', (r) => r.fulfill({ json: cards }));
+	await page.route('**/catalog/cards/fr/all.json', (r) => r.fulfill({ json: cards }));
 	await page.route('**/catalog/cards/fr/stories/head.json', (r) => r.fulfill({ json: cards }));
 }
 const guest = (page: Page) =>
@@ -23,6 +24,22 @@ const guest = (page: Page) =>
 		localStorage.setItem('flutter.guest_level_fr', '"A1"');
 	});
 const searches = (page: Page) => page.evaluate(() => (window as any).__flulyFake.systemSearches as string[]);
+
+test.describe('lesson search over every lesson of the language', () => {
+	test('a lesson that is in all.json but not in the pool or the section heads is found', async ({ page }) => {
+		await seedFake(page, { sessionUid: null, users: {}, systemSearch: {} });
+		await guest(page);
+		const pool = [card('p1', 'Chat')];
+		const everyLesson = [...pool, ...Array.from({ length: 5 }, (_, i) => card(`groom${i}`, `Groom ${i}`))];
+		await mockCards(page, pool);
+		await page.route('**/catalog/cards/fr/all.json', (r) => r.fulfill({ json: everyLesson })); // the later route wins
+		await page.goto('/home');
+		await page.getByTestId('home-search').click();
+		await page.getByTestId('home-search-input').fill('groom');
+		await expect(page.getByTestId('search-count')).toHaveText('5 lessons');
+		expect(await searches(page)).toEqual([]); // five local hits: no Firestore query
+	});
+});
 
 test.describe('lesson search: Firestore fallback', () => {
 	test('guest: under five local hits the system lessons are added after the local ones, without repeats', async ({ page }) => {

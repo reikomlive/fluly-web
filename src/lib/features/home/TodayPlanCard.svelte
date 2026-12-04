@@ -14,7 +14,7 @@
 	import { browserPrefs } from '$lib/storage/prefs';
 	import type { Learner } from './learner.svelte';
 
-	let { learner, ranked, cards, vocab, interest, seen, onchoose }: { learner: Learner; ranked: LessonCard[]; cards: LessonCard[]; vocab: ReadonlyMap<string, VocabularyItem>; interest?: InterestProfile; seen?: ReadonlySet<string>; onchoose?: (id: string | null) => void } = $props();
+	let { learner, ranked, cards, catalogReady = true, vocab, interest, seen, onchoose }: { learner: Learner; ranked: LessonCard[]; cards: LessonCard[]; /** every card of the language is in `cards` (all.json arrived); false while it is still loading */ catalogReady?: boolean; vocab: ReadonlyMap<string, VocabularyItem>; interest?: InterestProfile; seen?: ReadonlySet<string>; onchoose?: (id: string | null) => void } = $props();
 	const t = i18n.t;
 	const prefs = browserPrefs();
 	const guest = $derived(!learner.signedIn);
@@ -44,12 +44,15 @@
 	});
 	$effect(() => {
 		const { key, storedId, chosen } = pick;
-		if (chosen && chosen.id !== storedId) prefs.setString(key, chosen.id);
+		// Pinned only once every candidate is known: a pick made from the pool alone must not replace a better stored one.
+		if (catalogReady && chosen && chosen.id !== storedId) prefs.setString(key, chosen.id);
 	});
 
 	const resumeId = $derived(loadResume(prefs, resumeKey(uid, language))?.lessonId ?? null);
 	const resumeCard = $derived(resumeId ? (cards.find((c) => c.id === resumeId && getLangCode(c.language) === language) ?? null) : null);
-	const lesson = $derived(resumeCard ?? pick.chosen);
+	// A started lesson that is not in `cards` yet (all.json still loading) keeps its place: no other lesson is offered in its stead
+	// and the button already reads "Continue lesson". Once the catalog is in and the id is not there (an own or Firestore lesson), the day's pick stands.
+	const lesson = $derived(resumeCard ?? (resumeId && !catalogReady ? null : pick.chosen));
 	$effect(() => onchoose?.(lesson?.id ?? resumeId));
 
 	const view = $derived(

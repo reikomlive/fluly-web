@@ -279,6 +279,7 @@ test.describe('today plan speaking step', () => {
 		await seedFake(page, { sessionUid: 'u1', users: { u1: { email: 'a@b.c', profile: { ...profile, doc: { lastLessonDate: sec(new Date(NOW.getTime() - 3_600_000)), todayLessonsCompleted: 1 } } } } });
 		await page.route('**/catalog/cards/en/manifest.json', (r) => r.fulfill({ json: { language: 'en', total: 1, pageSize: 50, sections: { stories: { count: 1, pages: 1 } } } }));
 		await page.route('**/catalog/cards/en/pool.json', (r) => r.fulfill({ json: [card] }));
+		await page.route('**/catalog/cards/en/all.json', (r) => r.fulfill({ json: [card] }));
 		await page.route('**/catalog/cards/en/stories/head.json', (r) => r.fulfill({ json: [card] }));
 		await mockCoach(page, () => ({ json: COACH }));
 		await page.goto('/home');

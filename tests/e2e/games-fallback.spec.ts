@@ -16,6 +16,7 @@ const base = (extra: Record<string, unknown> = {}) => ({
 const card = (id: string, difficulty: string) => ({ id, title: id, language: 'fr', type: 'text', owner: 'system_course', imageUrl: null, difficulty, genre: 'x', seriesId: null, seriesTitle: null, seriesIndex: null, tags: [], durationSeconds: null, createdAt: null, createdAtKind: 'missing', mediaKind: 'none' });
 async function catalog(page: Page, cards: unknown[], words: Record<string, string>) {
 	await page.route('**/catalog/cards/fr/pool.json', (r) => r.fulfill({ json: cards }));
+	await page.route('**/catalog/cards/fr/all.json', (r) => r.fulfill({ json: cards }));
 	await page.route('**/catalog/cards/fr/words/*.json', (r) => {
 		const id = decodeURIComponent(new URL(r.request().url()).pathname.split('/').pop()!.replace('.json', ''));
 		return words[id] ? r.fulfill({ json: words[id] }) : r.fulfill({ status: 404, body: '' });

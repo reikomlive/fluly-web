@@ -13,6 +13,7 @@ async function mock(page: Page) {
 	const cards = [card('a'), card('b')];
 	await page.route('**/catalog/cards/fr/manifest.json', (r) => r.fulfill({ json: { language: 'fr', total: 2, pageSize: 50, sections: { stories: { count: 2, pages: 1 } } } }));
 	await page.route('**/catalog/cards/fr/pool.json', (r) => r.fulfill({ json: cards }));
+	await page.route('**/catalog/cards/fr/all.json', (r) => r.fulfill({ json: cards }));
 	await page.route('**/catalog/cards/fr/stories/head.json', (r) => r.fulfill({ json: cards }));
 }
 const seed = (doc: Record<string, unknown>) => ({

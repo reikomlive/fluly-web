@@ -18,7 +18,7 @@
 	import { toCard } from '$lib/domain/card';
 	import Button from '$lib/ui/Button.svelte';
 	import Modal from '$lib/ui/Modal.svelte';
-	import { loadHead, loadManifest, loadPool, loadPoolWords } from './catalog-client';
+	import { loadAll, loadHead, loadManifest, loadPool, loadPoolWords } from './catalog-client';
 	import FacetRow from './FacetRow.svelte';
 	import ForYouFeed, { type RankContext } from './ForYouFeed.svelte';
 	import GuidedCourses from './GuidedCourses.svelte';
@@ -44,11 +44,14 @@
 	let pool = $state<LessonCard[]>([]);
 	let ranked = $state<LessonCard[]>([]);
 	let heads = $state<Partial<Record<Section, LessonCard[]>>>({});
+	// Every card of the language (all.json), loaded after the first paint; allReady is true once it arrived (or failed: the pool and heads then stand in).
+	let allCards = $state.raw<LessonCard[]>([]);
+	let allReady = $state(false);
 	let signInOpen = $state(false);
 	let filters = $state<HomeFilters>({ ...DEFAULT_FILTERS });
 	let filterOpen = $state(false);
-	// HomeScreen._updateFilters runs over the lessons loaded on the home: the recommendation pool and the first page of every section
-	const loadedCards = $derived([...new Map([...pool, ...Object.values(heads).flat()].map((c) => [c.id, c])).values()]);
+	// HomeScreen._updateFilters runs over every lesson of the language (all.json); until it arrives, the pool and the first page of every section
+	const loadedCards = $derived([...new Map([...allCards, ...pool, ...Object.values(heads).flat()].map((c) => [c.id, c])).values()]);
 	const filtered = $derived(isFiltering(filters) ? filterLessons(loadedCards, filters) : []);
 	const choose = (patch: Partial<HomeFilters>) => {
 		filters = { ...filters, ...patch };
@@ -71,6 +74,10 @@
 	let homeManifest = $state.raw<import('$lib/domain/card').CardManifest | null>(null);
 	let planLessonId = $state<string | null>(null);
 	let searching = $state(false);
+	// All.json is the search corpus: opening the search box makes sure it is requested (it is memoized, so this costs nothing once loaded).
+	$effect(() => {
+		if (searching && learner) void loadAll(learner.language);
+	});
 	let query = $state('');
 	const local = $derived(searchLessons(loadedCards, query));
 	// Under five local hits the Firestore fallback adds published lessons (loaded on the first query only).
@@ -94,10 +101,15 @@
 		loadedFor = key;
 		loaded = false;
 		empty = false;
+		allCards = [];
+		allReady = false;
 		filters = { ...DEFAULT_FILTERS };
 		void (async () => {
 			const mine = key;
 			// First render fetches the small manifest, the 160-entry recommendation pool and one short row per section.
+			// Every card of the language starts downloading with the manifest, but nothing waits for it: the first paint uses the pool.
+			let allDone: LessonCard[] | null = null;
+			const allLoad = loadAll(l.language).then((a) => (allDone = a));
 			const manifest = await loadManifest(l.language);
 			if (mine !== loadedFor) return;
 			if (!manifest) {
@@ -133,20 +145,36 @@
 			interest = interest_;
 			seen = seen_;
 			inferredLevel = inferred_;
-			const byId = new Map(poolCards.map((c) => [c.id, c]));
-			ranked = rankLessons({
-				lessons: poolCards.map((c) => ({ ...toRec(c), freq: parseWordFrequencies(freq[c.id]) })),
-				vocab: vocab_,
-				user: l.rec,
-				interest: interest_,
-				inferredLevel: inferred_,
-				seen: seen_
-			}).map((r) => byId.get(r.id) as LessonCard);
+			// The candidates are all of the language's lessons (RecommendationBloc scores every loaded lesson). When all.json is already here
+			// (usual for signed-in learners, who wait for their signals first) the first ranking uses it; otherwise the pool ranks first and
+			// the feed upgrades to the full ranking without touching the cards it already rendered.
+			const rankOf = (cards: LessonCard[]) => {
+				const byId = new Map(cards.map((c) => [c.id, c]));
+				return rankLessons({
+					lessons: cards.map((c) => ({ ...toRec(c), freq: parseWordFrequencies(freq[c.id]) })),
+					vocab: vocab_,
+					user: l.rec,
+					interest: interest_,
+					inferredLevel: inferred_,
+					seen: seen_
+				}).map((r) => byId.get(r.id) as LessonCard);
+			};
+			const early = allDone as LessonCard[] | null;
+			ranked = rankOf(early && early.length > 0 ? early : poolCards);
+			if (early) allCards = early;
+			allReady = early !== null;
 			homeManifest = manifest;
 			pool = poolCards;
 			heads = Object.fromEntries(present.map((s, i) => [s, rowCards[i]]));
 			empty = false;
 			loaded = true;
+			if (early === null) {
+				const a = await allLoad;
+				if (mine !== loadedFor) return;
+				allCards = a;
+				if (a.length > 0) ranked = rankOf(a);
+				allReady = true;
+			}
 		})();
 	});
 
@@ -272,7 +300,7 @@
 		{:else}
 		{#if learner}
 			<div class="top" class:solo={!learner.signedIn}>
-				<TodayPlanCard {learner} {ranked} cards={loadedCards} vocab={vocab ?? new Map()} {interest} {seen} onchoose={(id) => (planLessonId = id)} />
+				<TodayPlanCard {learner} {ranked} cards={loadedCards} catalogReady={allReady} vocab={vocab ?? new Map()} {interest} {seen} onchoose={(id) => (planLessonId = id)} />
 				{#if learner.signedIn}<WeekCard />{/if}
 			</div>
 		{/if}

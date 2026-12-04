@@ -193,6 +193,7 @@ async function openFinder(page: Page, level: string) {
 	await seedFake(page, finderSeed(level));
 	await page.route('**/catalog/cards/fr/manifest.json', (r) => r.fulfill({ json: { language: 'fr', total: 3, pageSize: 50, sections: { other: { count: 3, pages: 1 } } } }));
 	await page.route('**/catalog/cards/fr/pool.json', (r) => r.fulfill({ json: CARDS }));
+	await page.route('**/catalog/cards/fr/all.json', (r) => r.fulfill({ json: CARDS }));
 	await page.route('**/catalog/cards/fr/other/head.json', (r) => r.fulfill({ json: CARDS }));
 	await page.goto('/home');
 	await page.getByTestId('finder-fab').click();

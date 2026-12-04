@@ -23,6 +23,7 @@ const mockCards = async (page: Page, lang = 'fr', data: unknown = CARDS) => {
 	for (const c of cards) (sections[sec(c)] ??= { count: 0, pages: 1 }).count++;
 	await page.route(`**/catalog/cards/${lang}/manifest.json`, (r) => r.fulfill({ json: { language: lang, total: cards.length, pageSize: 50, sections } }));
 	await page.route(`**/catalog/cards/${lang}/pool.json`, (r) => r.fulfill({ json: cards }));
+	await page.route(`**/catalog/cards/${lang}/all.json`, (r) => r.fulfill({ json: cards }));
 	for (const s of Object.keys(sections)) {
 		await page.route(`**/catalog/cards/${lang}/${s}/head.json`, (r) => r.fulfill({ json: cards.filter((c) => sec(c) === s) }));
 	}
@@ -144,6 +145,20 @@ test.describe('/home filters and community preview', () => {
 		await expect(page.getByTestId('hf-results')).toBeVisible();
 		await page.getByTestId('hf-reset').click();
 		await expect(page.getByTestId('see-library')).toBeVisible();
+	});
+
+	test('the filters count and list lessons that are only in all.json', async ({ page }) => {
+		await seedFake(page, { sessionUid: null, users: {} });
+		await guest(page, 'A1');
+		const pool = [card('a1_story', 'beginner', 'system_storybooks')];
+		await mockCards(page, 'fr', pool);
+		await page.route('**/catalog/cards/fr/all.json', (r) => r.fulfill({ json: [...pool, card('late_pod1', 'beginner', 'system_podcast', { mediaKind: 'audio', type: 'audio' }), card('late_pod2', 'beginner', 'system_podcast', { mediaKind: 'audio', type: 'audio' })] }));
+		await page.goto('/home');
+		await expect(page.getByTestId('see-library')).toBeVisible();
+		await page.getByTestId('hf-open').click();
+		await page.getByTestId('hf-global-Audio').click();
+		await expect(page.getByTestId('hf-open')).toContainText('2 lessons');
+		await expect(page.getByTestId('hf-results').getByTestId('lesson-card')).toHaveCount(2);
 	});
 
 	test('signed in: community lessons are ranked for the person and shown as a row that links to the community', async ({ page }) => {

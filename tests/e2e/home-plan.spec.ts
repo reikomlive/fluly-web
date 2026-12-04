@@ -17,6 +17,7 @@ const CARDS = [card('a1_story'), card('a1_zeta'), card('pod_ep', { owner: 'syste
 async function mock(page: Page, cards = CARDS) {
 	await page.route('**/catalog/cards/fr/manifest.json', (r) => r.fulfill({ json: { language: 'fr', total: cards.length, pageSize: 50, sections: { stories: { count: cards.length, pages: 1 } } } }));
 	await page.route('**/catalog/cards/fr/pool.json', (r) => r.fulfill({ json: cards }));
+	await page.route('**/catalog/cards/fr/all.json', (r) => r.fulfill({ json: cards }));
 	await page.route('**/catalog/cards/fr/stories/head.json', (r) => r.fulfill({ json: cards }));
 }
 const word = (w: string, over: Record<string, unknown> = {}) => ({ word: w, baseForm: w, language: 'fr', translation: `t-${w}`, status: 1, timesEncountered: 1, reviewCount: 1, stability: 2, difficulty: 5, lastReviewed: ago(72).toISOString(), createdAt: ago(300).toISOString(), dueAt: ago(5).toISOString(), userId: 'u1', ...over });
@@ -87,6 +88,19 @@ test.describe('today plan', () => {
 		expect(pins).toHaveLength(1);
 		expect(pins[0][0]).toMatch(/^flutter\.today_plan_lesson_v3:u1:fr:A1:2:\d+:\d+:2026-12-02$/);
 		expect(JSON.parse(pins[0][1])).toBe('a1_story'); // the day's pick; the resumable lesson only takes the button
+	});
+
+	test('a started lesson that is only in all.json shows as Continue lesson with its title', async ({ page }) => {
+		await page.addInitScript(() => localStorage.setItem('flutter.lesson_resume_v1:u1:fr', JSON.stringify(['deep_story', '1', '4000'])));
+		await page.clock.setFixedTime(NOW);
+		await seedFake(page, seed({}));
+		await mock(page);
+		await page.route('**/catalog/cards/fr/all.json', (r) => r.fulfill({ json: [...CARDS, card('deep_story', { title: 'The deep story' })] }));
+		await page.goto('/home');
+		const plan = page.getByTestId('today-plan');
+		await expect(plan.getByTestId('plan-cta')).toHaveText('Continue lesson');
+		await expect(plan.getByTestId('plan-cta')).toHaveAttribute('href', '/lesson/deep_story');
+		await expect(plan.getByTestId('plan-lesson')).toContainText('The deep story');
 	});
 
 	test('the pin keeps the day\'s lesson when the ranking changes', async ({ page }) => {

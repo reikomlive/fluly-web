@@ -11,6 +11,7 @@ const card = (id: string, lang: string, difficulty = 'A1') => ({
 async function mockLang(page: Page, lang: string, cards: ReturnType<typeof card>[]) {
 	await page.route(`**/catalog/cards/${lang}/manifest.json`, (r) => r.fulfill({ json: { language: lang, total: cards.length, pageSize: 50, sections: { stories: { count: cards.length, pages: 1 } } } }));
 	await page.route(`**/catalog/cards/${lang}/pool.json`, (r) => r.fulfill({ json: cards }));
+	await page.route(`**/catalog/cards/${lang}/all.json`, (r) => r.fulfill({ json: cards }));
 	await page.route(`**/catalog/cards/${lang}/stories/head.json`, (r) => r.fulfill({ json: cards }));
 }
 const word = (w: string, status: number, language = 'fr') => ({ word: w, baseForm: w, language, translation: `t-${w}`, status, timesEncountered: 1, reviewCount: 1, stability: 2, difficulty: 5, lastReviewed: '2026-01-01T00:00:00.000Z', createdAt: '2025-12-01T00:00:00.000Z', dueAt: '2099-01-01T00:00:00.000Z', userId: 'u1' });

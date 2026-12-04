@@ -19,6 +19,7 @@ async function mockCatalog(page: Page, pool: Card[]) {
 	for (const c of pool) (sections[sec(c)] ??= { count: 0, pages: 0 }).count++;
 	await page.route('**/catalog/cards/fr/manifest.json', (r) => r.fulfill({ json: { language: 'fr', total: pool.length, pageSize: 50, sections } }));
 	await page.route('**/catalog/cards/fr/pool.json', (r) => r.fulfill({ json: pool }));
+	await page.route('**/catalog/cards/fr/all.json', (r) => r.fulfill({ json: pool }));
 	await page.route('**/catalog/cards/fr/pool-words.json', (r) => r.fulfill({ json: {} }));
 	await page.route('**/catalog/cards/fr/*/head.json', (r) => r.fulfill({ json: pool.filter((c) => sec(c) === r.request().url().split('/').at(-2)) }));
 	await page.route(/\/catalog\/cards\/fr\/\w+\/\d+\.json$/, (r) => r.fulfill({ json: [] }));
