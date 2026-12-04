@@ -7,8 +7,8 @@
 	import { page } from '$app/state';
 	import { onMount } from 'svelte';
 	import { track } from '$lib/analytics/lite';
-	import type { LessonCard, Section } from '$lib/domain/card';
-	import { difficultyRank, pickFirstLesson, targetDifficultyFor } from '$lib/domain/first-lesson';
+	import type { LessonCard } from '$lib/domain/card';
+	import { pickFirstLessonFromCatalog, targetDifficultyFor } from '$lib/domain/first-lesson';
 	import { searchLanguages } from '$lib/domain/language-list';
 	import { getLangCode } from '$lib/domain/language';
 	import { markComplete, resolveLevelCode, saveGuestSetup } from '$lib/domain/onboarding';
@@ -18,7 +18,7 @@
 	import { session } from '$lib/state/session.svelte';
 	import { browserPrefs } from '$lib/storage/prefs';
 	import Button from '$lib/ui/Button.svelte';
-	import { loadHead } from '../home/catalog-client';
+	import { loadAll } from '../home/catalog-client';
 
 	const t = i18n.t;
 	type Step = 'language' | 'starting';
@@ -61,20 +61,11 @@
 		await save(guided?.id);
 	}
 
-	/** StepFirstActivity._loadLesson with earlyStarter: only the bundled catalog, the learner's language, the learner's own level. */
+	/** StepFirstActivity._loadLesson with earlyStarter: only the bundled catalog (every card of the language), the learner's own level, Flutter's source lists. */
 	async function findFirstLesson(lang: string): Promise<LessonCard | null> {
 		const code = getLangCode(lang);
-		const target = targetDifficultyFor(level);
-		const sources: Section[] = ['guided', 'audio', 'stories'];
-		for (const section of sources) {
-			const cards = await Promise.race([loadHead(code, section), new Promise<LessonCard[]>((r) => setTimeout(() => r([]), 4000))]);
-			const match = pickFirstLesson(
-				cards.filter((c) => getLangCode(c.language) === code && difficultyRank(c.difficulty) === difficultyRank(target)),
-				target
-			);
-			if (match) return match;
-		}
-		return null;
+		const cards = await Promise.race([loadAll(code), new Promise<LessonCard[]>((r) => setTimeout(() => r([]), 4000))]);
+		return pickFirstLessonFromCatalog(cards, code, targetDifficultyFor(level), getLangCode);
 	}
 
 	/** Saves the setup, then opens the first lesson, or the app when there is none. */

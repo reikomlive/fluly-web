@@ -7,12 +7,16 @@ test.use({ locale: 'en-US' });
 const done = { isPremium: false, nativeLanguage: 'en', currentLanguage: 'fr', targetLanguages: ['fr'], languageLevels: { fr: 'A1' }, displayName: 'Ana', email: 'ana@example.com' };
 const fake = (page: import('@playwright/test').Page) => page.evaluate(() => (window as any).__flulyFake);
 
-const noGuidedLessons = (page: import('@playwright/test').Page) => page.route('**/catalog/cards/*/*/head.json', (r) => r.fulfill({ json: [] }));
+const noGuidedLessons = async (page: import('@playwright/test').Page) => {
+	await page.route('**/catalog/cards/*/all.json', (r) => r.fulfill({ json: [] }));
+	await page.route('**/catalog/cards/*/*/head.json', (r) => r.fulfill({ json: [] }));
+};
 
 const card = (id: string, difficulty: string) => ({ id, title: `Lesson ${id}`, language: 'fr', type: 'video', owner: 'system_course', imageUrl: null, difficulty, genre: '', seriesId: null, seriesTitle: null, seriesIndex: null, tags: [], durationSeconds: null, createdAt: null, createdAtKind: 'missing', mediaKind: 'none' });
 const mockHeads = async (page: import('@playwright/test').Page, cards: unknown[]) => {
 	await page.route('**/catalog/cards/*/*/head.json', (r) => r.fulfill({ json: [] }));
 	await page.route('**/catalog/cards/fr/guided/head.json', (r) => r.fulfill({ json: cards }));
+	await page.route('**/catalog/cards/fr/all.json', (r) => r.fulfill({ json: cards }));
 };
 
 test.describe('auth routes', () => {
@@ -88,6 +92,17 @@ test.describe('auth routes', () => {
 		expect(await lsJson(page, 'onboarding_guest_access')).toBe(true);
 		await page.goto('/onboarding?tab=library'); // already chosen: straight back
 		await expect(page).toHaveURL(/\/library$|\/home\?tab=library$/);
+	});
+
+	test('guest: the first lesson comes from every lesson of the language (a beginner one far past the newest twelve; a podcast is no source)', async ({ page }) => {
+		await seedFake(page, { sessionUid: null, users: {} });
+		const advanced = Array.from({ length: 14 }, (_, i) => card(`adv${i}`, 'Advanced'));
+		const podcast = { ...card('pod', 'Beginner'), owner: 'system_podcast', type: 'audio' };
+		await page.route('**/catalog/cards/*/*/head.json', (r) => r.fulfill({ json: [] }));
+		await page.route('**/catalog/cards/fr/all.json', (r) => r.fulfill({ json: [podcast, ...advanced, card('late_beginner', 'Beginner')] }));
+		await page.goto('/onboarding');
+		await page.getByTestId('lang-fr').click();
+		await expect(page).toHaveURL(/\/lesson\/late_beginner$/);
 	});
 
 	test('guest: a language with no bundled lesson lands on /home with the setup saved', async ({ page }) => {

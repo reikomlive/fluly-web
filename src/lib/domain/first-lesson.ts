@@ -32,3 +32,25 @@ export function pickFirstLesson(all: LessonCard[], target: string): LessonCard |
 	for (const lesson of all) if (difficultyRank(lesson.difficulty) === null) return lesson;
 	return null;
 }
+
+/** Flutter's source lists in the order StepFirstActivity._loadLesson tries them: course videos, guided, beginner books, native videos. */
+export const FIRST_LESSON_OWNERS = ['system_course', 'system', 'system_beginner', 'system_native'] as const;
+/** HybridLessonService reads the first 50 lessons of each list. */
+export const FIRST_LESSON_LIST_SIZE = 50;
+
+/**
+ * StepFirstActivity._loadLesson over the catalog's cards (all.json, newest first): each source list (first 50 lessons of the learner's
+ * language) is tried in turn, keeping only the lessons of the learner's own level, and the first list with a match wins.
+ */
+export function pickFirstLessonFromCatalog(cards: readonly LessonCard[], langCode: string, targetDifficulty: TargetDifficulty, codeOf: (language: string) => string): LessonCard | null {
+	const rank = difficultyRank(targetDifficulty);
+	for (const owner of FIRST_LESSON_OWNERS) {
+		const list = cards.filter((c) => c.owner === owner && codeOf(c.language) === langCode).slice(0, FIRST_LESSON_LIST_SIZE);
+		const match = pickFirstLesson(
+			list.filter((c) => difficultyRank(c.difficulty) === rank),
+			targetDifficulty
+		);
+		if (match) return match;
+	}
+	return null;
+}
