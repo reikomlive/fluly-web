@@ -118,7 +118,9 @@ test.describe('analytics journal', () => {
 	test('onboarding records its steps', async ({ page }) => {
 		await seedFake(page, { sessionUid: null, users: {} });
 		await page.goto('/onboarding');
-		await page.route('**/catalog/cards/*/*/head.json', (r) => r.fulfill({ json: [] })); // no lesson to offer: /home
+		// No lesson to offer: /home. The first lesson now comes from the whole-language list (all.json), as in Flutter's StepFirstActivity; with one, onboarding opens it (auth.spec).
+		await page.route('**/catalog/cards/*/all.json', (r) => r.fulfill({ json: [] }));
+		await page.route('**/catalog/cards/*/*/head.json', (r) => r.fulfill({ json: [] }));
 		await page.getByTestId('lang-es').click();
 		await expect(page).toHaveURL(/\/home$/);
 		await page.waitForFunction(() => !!(window as any).__flulyAnalytics);

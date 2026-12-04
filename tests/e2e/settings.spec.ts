@@ -39,11 +39,14 @@ test.describe('/settings', () => {
 		await expect(page.locator('html')).toHaveAttribute('data-reader-theme', 'sepia');
 		const css = await page.locator('#lesson-text').evaluate((el) => {
 			const c = getComputedStyle(el);
-			return { size: c.fontSize, line: c.lineHeight, bg: c.backgroundColor, family: c.fontFamily };
+			return { size: c.fontSize, line: c.lineHeight, text: c.color, family: c.fontFamily, page: getComputedStyle(document.body).backgroundColor, token: getComputedStyle(document.documentElement).getPropertyValue('--c-bg').trim() };
 		});
 		expect(css.size).toBe('30px'); // 1.25rem x 1.5
 		expect(css.line).toBe('60px'); // 30px x 2
-		expect(css.bg).toBe('rgb(244, 236, 216)'); // sepia
+		// The reader theme now paints the whole page (the body), not only the text element: the sepia page with dark brown text.
+		expect(css.token).toBe('#f4ecd8');
+		expect(css.page).toBe('rgb(244, 236, 216)'); // sepia
+		expect(css.text).toBe('rgb(59, 47, 30)'); // #3b2f1e on sepia: AA
 		expect(css.family).toContain('Georgia');
 	});
 

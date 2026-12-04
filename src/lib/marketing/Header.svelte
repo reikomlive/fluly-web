@@ -528,6 +528,13 @@
   }
   .site-header.in-app {
     border-bottom: 0;
+    /* The text switches theme at once, so the bar must too: a fading background under already-switched text reads as unreadable. */
+    transition: none;
+  }
+  .site-header.in-app .main-nav a,
+  .site-header.in-app .nav-dropdown-menu a,
+  .site-header.in-app .hamburger-line {
+    transition: none;
   }
   .site-header.in-app .main-nav.active {
     border-bottom: 1px solid var(--c-border);

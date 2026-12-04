@@ -362,6 +362,8 @@ test.describe('word colours as a guest', () => {
 			for (const theme of ['sepia', 'dark', 'light']) {
 				await page.emulateMedia({ colorScheme: scheme });
 				await page.evaluate((th) => (document.documentElement.dataset.readerTheme = th), theme);
+				// The 150ms colour transitions (links, the back pill) must settle: axe would blend a half-faded colour into a false hit.
+				await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running' || a.effect?.getTiming().iterations === Infinity));
 				const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
 				expect(results.violations.map((v) => `${scheme}/${theme}: ${v.id}`)).toEqual([]);
 			}
