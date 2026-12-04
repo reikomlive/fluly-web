@@ -97,3 +97,15 @@ export function timeAgo(then: Date, now: Date = new Date()): string {
 	if (s < 86400 * 30) return `${Math.floor(s / 86400)}d`;
 	return then.toLocaleDateString();
 }
+
+/** CommunityLessonCard._showShareSheet: the English text sent to a chat (Flutter's own link is lingua-flowy.web.app; the web writes fluly.io). */
+export function communityLessonShareText(lesson: { id: string; title: string; difficulty: string; language: string }): string {
+	const level = lesson.difficulty ? ` [${lesson.difficulty.toUpperCase()}]` : '';
+	let language = lesson.language;
+	try {
+		language = new Intl.DisplayNames(['en'], { type: 'language' }).of(lesson.language) ?? lesson.language;
+	} catch {
+		// not a language code: show it as written
+	}
+	return `\u{1F4D6} ${lesson.title}${level}\n\u{1F30D} Language: ${language}\n\nLink: https://fluly.io/lesson/${encodeURIComponent(lesson.id)}`;
+}

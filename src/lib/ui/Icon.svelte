@@ -23,7 +23,8 @@
 		| 'search'
 		| 'back'
 		| 'refresh'
-		| 'chat';
+		| 'chat'
+		| 'share';
 	let { name, flip = false, size = 24, filled = false }: { name: Name; flip?: boolean; size?: number; filled?: boolean } = $props();
 
 	const paths: Record<Name, string> = {
@@ -49,7 +50,8 @@
 		search: 'M11 3a8 8 0 1 0 0 16 8 8 0 0 0 0-16ZM21 21l-4.3-4.3',
 		back: 'M19 12H5M12 19l-7-7 7-7',
 		refresh: 'M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6',
-		chat: 'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z'
+		chat: 'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z',
+		share: 'M12 15V3M8 7l4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7'
 	};
 	// The first icons are filled shapes; the rest are line icons (a heart, bookmark or stop square can be filled on demand).
 	const solid = new Set<Name>(['play', 'pause', 'prev', 'next']);

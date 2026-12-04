@@ -4,7 +4,7 @@
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { onDestroy } from 'svelte';
-	import { newForumPost, newLessonComment, parseForumComment, parseForumPost, parseLessonComment, timeAgo, visiblePosts, type ForumComment, type ForumPost, type LessonComment } from '$lib/domain/community';
+	import { communityLessonShareText, newForumPost, newLessonComment, parseForumComment, parseForumPost, parseLessonComment, timeAgo, visiblePosts, type ForumComment, type ForumPost, type LessonComment } from '$lib/domain/community';
 	import { toCard, type LessonCard } from '$lib/domain/card';
 	import { parseLesson } from '$lib/domain/lesson';
 	import { getYouTubeThumbnail } from '$lib/domain/youtube';
@@ -17,6 +17,7 @@
 	import Avatar from '$lib/ui/Avatar.svelte';
 	import Icon from '$lib/ui/Icon.svelte';
 	import SkeletonPosts from '$lib/ui/SkeletonPosts.svelte';
+	import LessonShareBody from '../inbox/LessonShareBody.svelte';
 	import SignInDialog from '../auth/SignInDialog.svelte';
 
 	const t = i18n.t;
@@ -33,6 +34,9 @@
 	let query = $state('');
 	let searching = $state(false);
 	let message = $state('');
+	let sharing = $state.raw<SharedLesson | null>(null);
+	// People I follow: the profile list, with the taps made since (the write is optimistic, as on /people)
+	let followed = $state<Record<string, boolean>>({});
 	let signIn = $state(false);
 	let ask = $state(false);
 	let draft = $state('');
@@ -53,6 +57,7 @@
 	const postId = $derived(page.url.searchParams.get('post'));
 	const lessonId = $derived(page.url.searchParams.get('lesson'));
 	const openLesson = $derived(lessonId ? (lessons.find((l) => l.card.id === lessonId) ?? null) : null);
+	const isFollowing = (uid: string) => followed[uid] ?? (Array.isArray(session.profile?.doc.following) && (session.profile!.doc.following as unknown[]).includes(uid));
 	const shownPosts = $derived(visiblePosts(posts, blocked));
 
 	function clear() {
@@ -197,6 +202,20 @@
 		}
 	}
 
+	/** UserFollowButton: the same follow write as the People cards; not shown on my own posts. */
+	async function toggleFollow(uid: string) {
+		if (needSignIn()) return;
+		const on = !isFollowing(uid);
+		followed = { ...followed, [uid]: on };
+		try {
+			await (await getBackend()).setFollow(me, uid, on);
+			message = '';
+		} catch {
+			followed = { ...followed, [uid]: !on };
+			message = t('Could not update follow. Please try again.');
+		}
+	}
+
 	async function save(l: SharedLesson) {
 		if (needSignIn()) return;
 		const ok = await (await getBackend()).saveLessonToLibrary({ ...l.raw, id: l.card.id }, me);
@@ -260,6 +279,11 @@
 		start(); // back to the live feeds
 	}
 </script>
+
+{#snippet followPill(uid: string)}
+	{@const on = isFollowing(uid)}
+	<button type="button" class="follow" class:following={on} aria-pressed={on} onclick={() => toggleFollow(uid)} data-testid="cm-follow">{#if on}<Icon name="check" size={14} />{:else}<Icon name="plus" size={14} />{/if}{on ? t('Following') : t('Follow')}</button>
+{/snippet}
 
 {#snippet byline(name: string, photo: string | null, uid: string | null, when: Date)}
 	<div class="byline">
@@ -369,6 +393,16 @@
 						{@const on = liked[`lessons/${l.card.id}`] ?? false}
 						<li class="card lesson" data-testid="cm-lesson">
 							<div class="lesson-body">
+								<div class="byline" data-testid="cm-lesson-author">
+									{#if l.card.owner && l.card.owner !== 'system'}
+										<a class="who" href={`/profile-details/${encodeURIComponent(l.card.owner)}`}><Avatar name={t('Community Author')} size={36} /><b class="name">{t('Community Author')}</b></a>
+									{:else}
+										<span class="who"><Avatar name={t('Fluly Team')} size={36} /><b class="name">{t('Fluly Team')}</b></span>
+									{/if}
+									{#if l.card.createdAt}<time class="when" datetime={l.card.createdAt}>{timeAgo(new Date(l.card.createdAt))}</time>{/if}
+									<span class="spacer"></span>
+									{#if me && l.card.owner && l.card.owner !== 'system' && l.card.owner !== me}{@render followPill(l.card.owner)}{/if}
+								</div>
 								<a class="title" href={`/lesson/${encodeURIComponent(l.card.id)}`} onclick={() => countView(l.card.id)} data-testid="cm-lesson-open">{l.card.title}</a>
 								{#if l.video}
 									<a class="video" href={`/lesson/${encodeURIComponent(l.card.id)}`} onclick={() => countView(l.card.id)} tabindex="-1" aria-hidden="true">
@@ -388,6 +422,7 @@
 									<button type="button" class="pill" class:on aria-pressed={on} onclick={() => like('lessons', l.card.id)} data-testid="cm-lesson-like"><Icon name="heart" size={16} filled={on} />{on ? t('Liked') : t('Like')}</button>
 									<a class="pill" href={`/community/feed?lesson=${encodeURIComponent(l.card.id)}`} data-testid="cm-lesson-comments-open"><Icon name="comment" size={16} />{t('Comments')}</a>
 									<button type="button" class="pill" onclick={() => save(l)} data-testid="cm-lesson-save"><Icon name="bookmark" size={16} />{t('Save to library')}</button>
+									<button type="button" class="icon-btn" onclick={() => (sharing = l)} aria-label={t('Share')} title={t('Share')} data-testid="cm-lesson-share"><Icon name="share" size={16} /></button>
 									{#if me}<button type="button" class="icon-btn" onclick={() => (reportFor = { id: l.card.id, type: 'lesson' })} aria-label={t('Report Content')} title={t('Report Content')}><Icon name="flag" size={16} /></button>{/if}
 								</div>
 							</div>
@@ -414,6 +449,7 @@
 								<button type="button" class="pill" class:on aria-pressed={on} onclick={() => like('forum_posts', p.id)} data-testid="cm-post-like"><Icon name="heart" size={16} filled={on} />{on ? t('Liked') : t('Like')} <span class="n" data-testid="cm-post-likes">{p.likes}</span></button>
 								<a class="pill" href={`/community/feed?post=${encodeURIComponent(p.id)}`} data-testid="cm-post-open"><Icon name="comment" size={16} />{t('Comments')} <span class="n">{p.commentCount}</span></a>
 								<span class="spacer"></span>
+								{#if me && p.authorId && p.authorId !== me}{@render followPill(p.authorId)}{/if}
 								{#if me && p.authorId !== me}<button type="button" class="icon-btn" onclick={() => (reportFor = { id: p.id, type: 'forum_post' })} aria-label={t('Report Content')} title={t('Report Content')} data-testid="cm-post-report"><Icon name="flag" size={16} /></button>{/if}
 								{#if me && p.authorId === me}<button type="button" class="icon-btn danger" onclick={() => remove(p.id)} aria-label={t('Delete Post')} title={t('Delete Post')} data-testid="cm-post-delete"><Icon name="trash" size={16} /></button>{/if}
 							</div>
@@ -436,6 +472,11 @@
 			</div>
 			<div class="row end"><Button variant="quiet" onclick={() => (ask = false)}>{t('Cancel')}</Button><Button type="submit" variant="primary" disabled={draft.trim() === '' || busy} data-testid="cm-ask-post"><Icon name="send" size={16} />{t('POST')}</Button></div>
 		</form>
+	</Modal>
+{/if}
+{#if sharing}
+	<Modal title={t('Share')} onclose={() => (sharing = null)} testid="cm-share-dialog" sheet dismissible>
+		<LessonShareBody lessonId={sharing.card.id} title={sharing.card.title} text={communityLessonShareText({ id: sharing.card.id, title: sharing.card.title, difficulty: sharing.card.difficulty, language: sharing.card.language })} onclose={() => (sharing = null)} onsystemshare={() => (sharing = null)} />
 	</Modal>
 {/if}
 {#if reportFor}
@@ -694,9 +735,13 @@
 		background: var(--c-accent-soft);
 		border-radius: 999px;
 	}
+	:global([data-theme='dark']) .level {
+		color: color-mix(in srgb, var(--c-accent-light) 30%, var(--c-text));
+	}
 	.byline {
 		display: flex;
-		gap: var(--space-3);
+		flex-wrap: wrap;
+		gap: var(--space-2) var(--space-3);
 		align-items: center;
 		justify-content: space-between;
 	}
@@ -767,6 +812,30 @@
 	}
 	.pill:active {
 		transform: scale(0.97);
+	}
+	.follow {
+		display: inline-flex;
+		gap: 0.3rem;
+		align-items: center;
+		min-block-size: 2.2rem;
+		padding: 0 0.85rem;
+		font: inherit;
+		font-size: 0.82rem;
+		font-weight: 700;
+		color: var(--c-accent-text);
+		background: var(--c-accent);
+		border: 1px solid transparent;
+		border-radius: 999px;
+		cursor: pointer;
+	}
+	.follow.following {
+		color: var(--c-text);
+		background: transparent;
+		border-color: var(--c-border-strong);
+	}
+	.follow:focus-visible {
+		outline: 2px solid var(--c-focus);
+		outline-offset: 2px;
 	}
 	.pill.on {
 		color: #e11d48;
