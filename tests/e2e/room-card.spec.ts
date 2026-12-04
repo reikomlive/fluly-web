@@ -9,7 +9,8 @@ const room = (id: string, o: Record<string, unknown> = {}) => ({ id, data: { id,
 const profile = { isPremium: false, nativeLanguage: 'en', currentLanguage: 'fr', targetLanguages: ['fr'], languageLevels: { fr: 'A1' }, displayName: 'Ana', email: 'a@b.c' };
 const chat = (a: string, b: string) => ({ id: [a, b].sort().join('_'), data: { participants: [a, b], lastMessage: 'Salut', lastMessageTime: ts(600), lastSenderId: b, isRead: true, unreadCount: 0, participantData: { [a]: { name: 'Ana', photo: null }, [b]: { name: `Name ${b}`, photo: null } } } });
 const base = (rooms: unknown[], extra: Record<string, unknown> = {}) => ({ sessionUid: 'u1', users: { u1: { email: 'a@b.c', profile } }, rooms, chats: [chat('u1', 'bob')], ...extra });
-const card = (page: Page, id: string) => page.getByTestId('rm-room').filter({ hasText: `Room ${id}` });
+// Case-sensitive on purpose: the title "Room full" must not match another card's "Room Full" button.
+const card = (page: Page, id: string) => page.getByTestId('rm-room').filter({ hasText: new RegExp(`\\bRoom ${id}\\b`) });
 const settled = (page: Page) => page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running' || a.effect?.getTiming().iterations === Infinity));
 
 test.describe('RoomCard', () => {
