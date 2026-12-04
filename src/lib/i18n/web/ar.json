@@ -830,5 +830,17 @@
  "{language} suggestions": "اقتراحات {language}",
  "Practice posts are unavailable right now.": "منشورات التدريب غير متاحة الآن.",
  "Listen to this learner’s recording.": "استمع إلى تسجيل هذا المتعلم.",
- "Shared a practice post.": "شارك منشور تدريب."
+ "Shared a practice post.": "شارك منشور تدريب.",
+ "Choose a JPG, PNG, WebP or GIF picture.": "اختر صورة بصيغة JPG أو PNG أو WebP أو GIF.",
+ "File too small ({size} bytes). Try a different photo.": "الملف صغير جدًا ({size} بايت). جرّب صورة أخرى.",
+ "File too large ({size} MB). Limit is 10 MB.": "الملف كبير جدًا ({size} ميغابايت). الحد الأقصى 10 ميغابايت.",
+ "Sign in to upload a photo.": "سجّل الدخول لرفع صورة.",
+ "Could not upload your photo. Please try again in a moment.": "تعذّر رفع صورتك. يرجى المحاولة مرة أخرى بعد قليل.",
+ "Uploading photo...": "جارٍ رفع الصورة...",
+ "Photo updated.": "تم تحديث الصورة.",
+ "Change photo": "تغيير الصورة",
+ "Choose a photo": "اختر صورة",
+ "Search languages": "ابحث عن لغة",
+ "Add language": "إضافة لغة",
+ "Proficient": "متمكن"
 }

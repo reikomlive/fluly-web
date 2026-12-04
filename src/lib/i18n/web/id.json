@@ -830,5 +830,17 @@
  "{language} suggestions": "Saran {language}",
  "Practice posts are unavailable right now.": "Postingan latihan tidak tersedia saat ini.",
  "Listen to this learner’s recording.": "Dengarkan rekaman pelajar ini.",
- "Shared a practice post.": "Membagikan postingan latihan."
+ "Shared a practice post.": "Membagikan postingan latihan.",
+ "Choose a JPG, PNG, WebP or GIF picture.": "Pilih gambar JPG, PNG, WebP, atau GIF.",
+ "File too small ({size} bytes). Try a different photo.": "File terlalu kecil ({size} byte). Coba foto lain.",
+ "File too large ({size} MB). Limit is 10 MB.": "File terlalu besar ({size} MB). Batasnya 10 MB.",
+ "Sign in to upload a photo.": "Masuk untuk mengunggah foto.",
+ "Could not upload your photo. Please try again in a moment.": "Foto tidak dapat diunggah. Coba lagi sebentar lagi.",
+ "Uploading photo...": "Mengunggah foto...",
+ "Photo updated.": "Foto diperbarui.",
+ "Change photo": "Ganti foto",
+ "Choose a photo": "Pilih foto",
+ "Search languages": "Cari bahasa",
+ "Add language": "Tambah bahasa",
+ "Proficient": "Mahir"
 }

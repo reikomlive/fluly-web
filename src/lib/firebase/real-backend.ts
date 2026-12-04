@@ -349,6 +349,11 @@ export function createRealBackend(): Backend {
 			if (auth.currentUser) await a.updateProfile(auth.currentUser, { displayName: name });
 		},
 
+		async setAuthPhotoUrl(url) {
+			const [auth, a] = await Promise.all([getAuthInstance(), import('firebase/auth')]);
+			if (auth.currentUser) await a.updateProfile(auth.currentUser, { photoURL: url });
+		},
+
 		async updateProfile(uid, fields) {
 			const [db, f] = await Promise.all([getDb(), import('firebase/firestore')]);
 			// email, birth date, city, location and payout settings go to users/{uid}/private/profile; a location also sets the public coarseLocation

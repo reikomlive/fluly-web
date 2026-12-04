@@ -77,8 +77,8 @@ test.describe('contextual profile prompt', () => {
 		await expect(page.getByTestId('pp-card')).toContainText('What would you like to do with your new language?');
 	});
 
-	test('Inbox and Speak suggest a bio (the web has no photo upload)', async ({ page }) => {
-		await seedFake(page, seed({}, { rooms: [] }));
+	test('Inbox and Speak suggest a bio when the person already has a photo', async ({ page }) => {
+		await seedFake(page, seed({ photoUrl: 'https://img.example/a.png' }, { rooms: [] }));
 		await prefs(page, { [KEY('visits_5')]: 2 });
 		await open(page, '/speak');
 		await page.clock.runFor(9000);

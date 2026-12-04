@@ -830,5 +830,17 @@
  "{language} suggestions": "{language} önerileri",
  "Practice posts are unavailable right now.": "Alıştırma gönderileri şu anda kullanılamıyor.",
  "Listen to this learner’s recording.": "Bu öğrencinin kaydını dinleyin.",
- "Shared a practice post.": "Bir alıştırma gönderisi paylaştı."
+ "Shared a practice post.": "Bir alıştırma gönderisi paylaştı.",
+ "Choose a JPG, PNG, WebP or GIF picture.": "JPG, PNG, WebP veya GIF bir resim seçin.",
+ "File too small ({size} bytes). Try a different photo.": "Dosya çok küçük ({size} bayt). Başka bir fotoğraf deneyin.",
+ "File too large ({size} MB). Limit is 10 MB.": "Dosya çok büyük ({size} MB). Sınır 10 MB.",
+ "Sign in to upload a photo.": "Fotoğraf yüklemek için giriş yapın.",
+ "Could not upload your photo. Please try again in a moment.": "Fotoğrafınız yüklenemedi. Lütfen biraz sonra tekrar deneyin.",
+ "Uploading photo...": "Fotoğraf yükleniyor...",
+ "Photo updated.": "Fotoğraf güncellendi.",
+ "Change photo": "Fotoğrafı değiştir",
+ "Choose a photo": "Bir fotoğraf seç",
+ "Search languages": "Dil ara",
+ "Add language": "Dil ekle",
+ "Proficient": "Usta"
 }

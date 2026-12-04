@@ -834,5 +834,17 @@
  "{language} suggestions": "Mga mungkahi sa {language}",
  "Practice posts are unavailable right now.": "Hindi available ang mga post sa pagsasanay ngayon.",
  "Listen to this learner’s recording.": "Pakinggan ang recording ng mag-aaral na ito.",
- "Shared a practice post.": "Nagbahagi ng post sa pagsasanay."
+ "Shared a practice post.": "Nagbahagi ng post sa pagsasanay.",
+ "Choose a JPG, PNG, WebP or GIF picture.": "Pumili ng larawang JPG, PNG, WebP o GIF.",
+ "File too small ({size} bytes). Try a different photo.": "Masyadong maliit ang file ({size} bytes). Subukan ang ibang larawan.",
+ "File too large ({size} MB). Limit is 10 MB.": "Masyadong malaki ang file ({size} MB). Ang limit ay 10 MB.",
+ "Sign in to upload a photo.": "Mag-sign in para mag-upload ng larawan.",
+ "Could not upload your photo. Please try again in a moment.": "Hindi ma-upload ang iyong larawan. Pakisubukan ulit mamaya.",
+ "Uploading photo...": "Ina-upload ang larawan...",
+ "Photo updated.": "Na-update ang larawan.",
+ "Change photo": "Palitan ang larawan",
+ "Choose a photo": "Pumili ng larawan",
+ "Search languages": "Maghanap ng wika",
+ "Add language": "Magdagdag ng wika",
+ "Proficient": "Bihasa"
 }

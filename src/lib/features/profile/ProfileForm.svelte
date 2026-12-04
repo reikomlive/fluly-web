@@ -3,9 +3,13 @@
 	// Saves exactly the AuthUpdateUser map (see domain/profile.ts) and mirrors a new name onto Firebase Auth.
 	import { goto } from '$app/navigation';
 	import { AVAILABLE_LANGUAGES } from '$lib/domain/language-data';
+	import { languageFlag } from '$lib/domain/flags';
 	import { COUNTRIES, countryByCode, flagOf } from '$lib/domain/countries';
 	import { coarseCenter, snapPoint, type LatLng } from '$lib/domain/nearby';
 	import { buildProfileUpdate, hasValidDisplayName, type ProfileEdit } from '$lib/domain/profile';
+	import { DEFAULT_LEVEL_VALUE, levelValue, PROFILE_LEVELS } from '$lib/domain/profile-levels';
+	import LanguagePicker from './LanguagePicker.svelte';
+	import PhotoPicker from './PhotoPicker.svelte';
 	import { getBackend } from '$lib/firebase/backend';
 	import { i18n } from '$lib/state/i18n.svelte';
 	import { session } from '$lib/state/session.svelte';
@@ -36,7 +40,6 @@
 	let topicInput = $state('');
 	let saving = $state(false);
 	let error = $state('');
-	const LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
 
 	$effect(() => {
 		if (seeded || !p) return;
@@ -96,7 +99,17 @@
 		locDirty = true;
 		locFromBrowser = false;
 	}
-	const toggleTarget = (code: string) => (targets = targets.includes(code) ? targets.filter((c) => c !== code) : [...targets, code]);
+	// EditProfileScreen._showAddTargetLanguageSheet: a new target language starts at "A1 - Newcomer"; the native language cannot be added.
+	function addTarget(code: string) {
+		if (targets.includes(code) || code === nativeLanguage) return;
+		targets = [...targets, code];
+		levels = { ...levels, [code]: DEFAULT_LEVEL_VALUE };
+	}
+	const removeTarget = (code: string) => {
+		targets = targets.filter((c) => c !== code);
+		const { [code]: _gone, ...rest } = levels;
+		levels = rest;
+	};
 	const nameOf = (c: string) => AVAILABLE_LANGUAGES.find(([k]) => k === c)?.[1] ?? c;
 
 	async function save(optional: boolean) {
@@ -143,25 +156,27 @@
 {:else}
 	<form class="box" onsubmit={(e) => (e.preventDefault(), save(true))} aria-labelledby="pf-h">
 		<h1 id="pf-h">{mode === 'edit' ? t('Edit profile') : t('Complete Your Profile')}</h1>
+		{#if mode === 'edit'}<PhotoPicker />{/if}
 		<label>{t('Display Name')}<input bind:value={name} required maxlength="80" autocomplete="name" data-testid="pf-name" /></label>
 		<label>{t('Bio')}<textarea bind:value={bio} rows="3" maxlength="500" data-testid="pf-bio"></textarea></label>
 		<label>{t('Learning goal')}<input bind:value={goal} maxlength="200" data-testid="pf-goal" /></label>
 		{#if mode === 'edit'}
-			<label>{t('Native language')}
-				<select bind:value={nativeLanguage} data-testid="pf-native">{#each AVAILABLE_LANGUAGES.slice(0, 40) as [code, lname] (code)}<option value={code}>{lname}</option>{/each}</select>
-			</label>
+			<div class="fld">
+				<span>{t('Native language')}</span>
+				<LanguagePicker title={t('Native language')} label={t('Native language')} current={nativeLanguage} onselect={(c) => (nativeLanguage = c)} testid="pf-native" />
+			</div>
 			<fieldset>
 				<legend>{t('Languages you are learning')}</legend>
-				{#each AVAILABLE_LANGUAGES.slice(0, 13) as [code, lname] (code)}
-					<label class="inline"><input type="checkbox" checked={targets.includes(code)} onchange={() => toggleTarget(code)} data-testid={`pf-target-${code}`} />{lname}</label>
-				{/each}
-				{#each targets.filter((c) => !AVAILABLE_LANGUAGES.slice(0, 13).some(([k]) => k === c)) as code (code)}
-					<label class="inline"><input type="checkbox" checked onchange={() => toggleTarget(code)} />{nameOf(code)}</label>
-				{/each}
+				<ul class="chips" data-testid="pf-targets">
+					{#each targets as code (code)}
+						<li>{languageFlag(code)} {t(nameOf(code))} <button type="button" onclick={() => removeTarget(code)} aria-label={`${t('Remove')} ${t(nameOf(code))}`} data-testid={`pf-target-rm-${code}`}>×</button></li>
+					{/each}
+				</ul>
+				<LanguagePicker title={t('Add language')} buttonLabel={`+ ${t('Add language')}`} exclude={[nativeLanguage, ...targets]} onselect={addTarget} testid="pf-add" />
 			</fieldset>
 			{#each targets as code (code)}
-				<label>{t('{language} level', { language: nameOf(code) })}
-					<select value={levels[code] ?? 'A1'} onchange={(e) => (levels = { ...levels, [code]: e.currentTarget.value })} data-testid={`pf-level-${code}`}>{#each LEVELS as lv (lv)}<option value={lv}>{lv}</option>{/each}</select>
+				<label>{t('{language} level', { language: t(nameOf(code)) })}
+					<select value={levelValue(levels[code])} onchange={(e) => (levels = { ...levels, [code]: e.currentTarget.value })} data-testid={`pf-level-${code}`}>{#each PROFILE_LEVELS as lv (lv.code)}<option value={lv.value}>{lv.code} - {t(lv.label)}</option>{/each}</select>
 				</label>
 			{/each}
 			<label>{t('City')}<input bind:value={city} maxlength="80" data-testid="pf-city" /></label>
@@ -214,12 +229,9 @@
 		display: grid;
 		gap: var(--space-1);
 	}
-	label.inline {
-		display: inline-flex;
-		gap: var(--space-2);
-		align-items: center;
-		min-block-size: 2.75rem;
-		margin-inline-end: var(--space-3);
+	.fld {
+		display: grid;
+		gap: var(--space-1);
 	}
 	input:not([type='checkbox']),
 	select,

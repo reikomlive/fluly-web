@@ -830,5 +830,17 @@
  "{language} suggestions": "Рекомендации: {language}",
  "Practice posts are unavailable right now.": "Публикации для практики сейчас недоступны.",
  "Listen to this learner’s recording.": "Послушайте запись этого ученика.",
- "Shared a practice post.": "Поделился(ась) публикацией для практики."
+ "Shared a practice post.": "Поделился(ась) публикацией для практики.",
+ "Choose a JPG, PNG, WebP or GIF picture.": "Выберите изображение JPG, PNG, WebP или GIF.",
+ "File too small ({size} bytes). Try a different photo.": "Файл слишком маленький ({size} байт). Попробуйте другое фото.",
+ "File too large ({size} MB). Limit is 10 MB.": "Файл слишком большой ({size} МБ). Предел 10 МБ.",
+ "Sign in to upload a photo.": "Войдите, чтобы загрузить фото.",
+ "Could not upload your photo. Please try again in a moment.": "Не удалось загрузить фото. Повторите попытку через минуту.",
+ "Uploading photo...": "Загрузка фото...",
+ "Photo updated.": "Фото обновлено.",
+ "Change photo": "Изменить фото",
+ "Choose a photo": "Выбрать фото",
+ "Search languages": "Поиск языков",
+ "Add language": "Добавить язык",
+ "Proficient": "Свободное владение"
 }

@@ -830,5 +830,17 @@
  "{language} suggestions": "Mapendekezo ya {language}",
  "Practice posts are unavailable right now.": "Machapisho ya mazoezi hayapatikani sasa.",
  "Listen to this learner’s recording.": "Sikiliza rekodi ya mwanafunzi huyu.",
- "Shared a practice post.": "Ameshiriki chapisho la mazoezi."
+ "Shared a practice post.": "Ameshiriki chapisho la mazoezi.",
+ "Choose a JPG, PNG, WebP or GIF picture.": "Chagua picha ya JPG, PNG, WebP au GIF.",
+ "File too small ({size} bytes). Try a different photo.": "Faili ni ndogo sana (baiti {size}). Jaribu picha nyingine.",
+ "File too large ({size} MB). Limit is 10 MB.": "Faili ni kubwa sana ({size} MB). Kikomo ni 10 MB.",
+ "Sign in to upload a photo.": "Ingia ili upakie picha.",
+ "Could not upload your photo. Please try again in a moment.": "Picha yako haikuweza kupakiwa. Tafadhali jaribu tena baada ya muda mfupi.",
+ "Uploading photo...": "Inapakia picha...",
+ "Photo updated.": "Picha imesasishwa.",
+ "Change photo": "Badilisha picha",
+ "Choose a photo": "Chagua picha",
+ "Search languages": "Tafuta lugha",
+ "Add language": "Ongeza lugha",
+ "Proficient": "Ustadi"
 }

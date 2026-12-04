@@ -830,5 +830,17 @@
  "{language} suggestions": "{language}推荐",
  "Practice posts are unavailable right now.": "暂时无法使用练习帖子。",
  "Listen to this learner’s recording.": "听听这位学习者的录音。",
- "Shared a practice post.": "分享了一条练习帖子。"
+ "Shared a practice post.": "分享了一条练习帖子。",
+ "Choose a JPG, PNG, WebP or GIF picture.": "请选择 JPG、PNG、WebP 或 GIF 图片。",
+ "File too small ({size} bytes). Try a different photo.": "文件太小({size} 字节)。请换一张照片。",
+ "File too large ({size} MB). Limit is 10 MB.": "文件太大({size} MB)。上限为 10 MB。",
+ "Sign in to upload a photo.": "请登录后上传照片。",
+ "Could not upload your photo. Please try again in a moment.": "无法上传你的照片。请稍后再试。",
+ "Uploading photo...": "正在上传照片...",
+ "Photo updated.": "照片已更新。",
+ "Change photo": "更换照片",
+ "Choose a photo": "选择照片",
+ "Search languages": "搜索语言",
+ "Add language": "添加语言",
+ "Proficient": "精通"
 }

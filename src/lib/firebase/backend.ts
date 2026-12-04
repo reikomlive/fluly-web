@@ -108,6 +108,8 @@ export interface Backend {
 	getUserDoc(uid: string): Promise<Record<string, unknown> | null>;
 	/** Mirrors a name change onto the Firebase Auth user, as AuthUpdateUser does. */
 	setAuthDisplayName(name: string): Promise<void>;
+	/** Mirrors a new profile photo URL onto the Firebase Auth user, as AuthUpdateUser does. */
+	setAuthPhotoUrl(url: string): Promise<void>;
 	/** `users/{uid}` update with plain fields (onboarding: currentLanguage, targetLanguages, languageLevels, nativeLanguage). */
 	updateProfile(uid: string, fields: Record<string, unknown>): Promise<void>;
 	/** null when the profile document does not exist. */

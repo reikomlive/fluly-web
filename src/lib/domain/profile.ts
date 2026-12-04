@@ -1,6 +1,7 @@
 // Profile helpers: the Firestore update map of AuthUpdateUser, the "complete your profile" rule, the keyword index,
 // and the PUBLIC view of another person's document (what may be shown, which is less than the rules allow reading).
 import { isNewUser } from './people';
+import { levelCode } from './profile-levels';
 import { geo, snap } from './profile-privacy';
 
 
@@ -109,7 +110,7 @@ export interface LanguageChip {
 export function languageChips(p: Pick<PublicProfile, 'nativeLanguage' | 'targetLanguages' | 'languageLevels'>): LanguageChip[] {
 	const chips: LanguageChip[] = [];
 	if (p.nativeLanguage) chips.push({ kind: 'native', code: p.nativeLanguage, level: null });
-	for (const l of p.targetLanguages) chips.push({ kind: 'learns', code: l, level: p.languageLevels[l]?.toUpperCase() || null });
+	for (const l of p.targetLanguages) chips.push({ kind: 'learns', code: l, level: levelCode(p.languageLevels[l]) ?? (p.languageLevels[l]?.toUpperCase() || null) });
 	return chips;
 }
 

@@ -830,5 +830,17 @@
  "{language} suggestions": "{language}のおすすめ",
  "Practice posts are unavailable right now.": "現在、練習の投稿を利用できません。",
  "Listen to this learner’s recording.": "この学習者の録音を聞いてみましょう。",
- "Shared a practice post.": "練習の投稿を共有しました。"
+ "Shared a practice post.": "練習の投稿を共有しました。",
+ "Choose a JPG, PNG, WebP or GIF picture.": "JPG、PNG、WebP、GIF の画像を選んでください。",
+ "File too small ({size} bytes). Try a different photo.": "ファイルが小さすぎます({size} バイト)。別の写真をお試しください。",
+ "File too large ({size} MB). Limit is 10 MB.": "ファイルが大きすぎます({size} MB)。上限は 10 MB です。",
+ "Sign in to upload a photo.": "写真をアップロードするにはログインしてください。",
+ "Could not upload your photo. Please try again in a moment.": "写真をアップロードできませんでした。しばらくしてからもう一度お試しください。",
+ "Uploading photo...": "写真をアップロード中...",
+ "Photo updated.": "写真を更新しました。",
+ "Change photo": "写真を変更",
+ "Choose a photo": "写真を選択",
+ "Search languages": "言語を検索",
+ "Add language": "言語を追加",
+ "Proficient": "熟達"
 }

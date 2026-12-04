@@ -1,7 +1,7 @@
 <script lang="ts">
 	// ContextualProfilePrompt: a quiet card suggesting one missing profile field, 8 s into a deliberate visit to Library, Inbox or
 	// Speak (the policy decides: 2 visits, accounts older than a day, once per 7 days, each field twice and 30 days apart).
-	// Loaded by the app layout on those screens only. The photo is not offered: the web has no photo upload.
+	// Loaded by the app layout on those screens only. The photo question opens the same picker and upload as Edit profile.
 	import { page } from '$app/state';
 	import { ProfilePromptPolicy, type ProfilePromptField, type PromptUser } from '$lib/domain/profile-prompt-policy';
 	import { pushPrompt } from '$lib/features/push/prompt-state.svelte';
@@ -11,6 +11,7 @@
 	import { browserPrefs } from '$lib/storage/prefs';
 	import Button from '$lib/ui/Button.svelte';
 	import Modal from '$lib/ui/Modal.svelte';
+	import PhotoPicker from './PhotoPicker.svelte';
 
 	const t = i18n.t;
 	/** Flutter's tab numbers (1 Library, 4 Inbox, 5 Practice). */
@@ -26,6 +27,7 @@
 	let sheet = $state(false);
 	let value = $state('');
 	let busy = $state(false);
+	let uploading = $state(false);
 	let error = $state('');
 	let modal = $state<{ close(): void }>();
 
@@ -53,7 +55,7 @@
 				if (!u || u.id !== uid) return;
 				policy ??= new ProfilePromptPolicy(browserPrefs());
 				policy.recordVisit(uid, here);
-				const next = policy.candidate(u, here, new Date(), { allowPhoto: false });
+				const next = policy.candidate(u, here, new Date(), { allowPhoto: true });
 				if (!next) return;
 				policy.recordShown(uid, next, new Date());
 				shownFor = uid;
@@ -68,19 +70,20 @@
 	const done = $derived.by(() => {
 		const u = user();
 		if (!field || !u) return false;
-		return field === 'bio' ? !!u.bio?.trim() : field === 'topics' ? u.topics.length > 0 : !!u.learningGoal?.trim();
+		return field === 'photo' ? !!u.photoUrl?.trim() : field === 'bio' ? !!u.bio?.trim() : field === 'topics' ? u.topics.length > 0 : !!u.learningGoal?.trim();
 	});
 	const visible = $derived(field !== null && !done && shownFor === uid);
 
-	const TITLE = (f: ProfilePromptField) => (f === 'bio' ? t('Give people an easy way to say hello') : f === 'topics' ? t('What do you enjoy talking about?') : t('What would you like to do with your new language?'));
-	const ACTION = (f: ProfilePromptField) => (f === 'bio' ? t('Add a short bio') : f === 'topics' ? t('Add interests') : t('Add a learning goal'));
+	const TITLE = (f: ProfilePromptField) => (f === 'photo' ? t('Help conversation partners recognize you') : f === 'bio' ? t('Give people an easy way to say hello') : f === 'topics' ? t('What do you enjoy talking about?') : t('What would you like to do with your new language?'));
+	const ACTION = (f: ProfilePromptField) => (f === 'photo' ? t('Add a photo') : f === 'bio' ? t('Add a short bio') : f === 'topics' ? t('Add interests') : t('Add a learning goal'));
 	const HINT = (f: ProfilePromptField) => (f === 'topics' ? t('Music, travel, cooking…') : f === 'bio' ? t('A little about you and what you enjoy…') : t('For example, feel confident when traveling'));
-	const PATH: Record<string, string> = { bio: 'M12 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM5 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2', topics: 'M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10z', goal: 'M5 21V4m0 0h11l-2 4 2 4H5' };
+	const PATH: Record<string, string> = { photo: 'M4 8h3l2-3h6l2 3h3v11H4zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z', bio: 'M12 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM5 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2', topics: 'M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10z', goal: 'M5 21V4m0 0h11l-2 4 2 4H5' };
 
 	function openSheet() {
 		value = '';
 		error = '';
 		busy = false;
+		uploading = false;
 		sheet = true;
 	}
 	function dontAsk() {
@@ -132,15 +135,22 @@
 {#if sheet && field}
 	<Modal title={ACTION(field)} onclose={() => ((sheet = false), done && (field = null))} bind:this={modal} sheet testid="pp-sheet">
 		<p class="note">{t('This will be visible on your profile. Sharing is optional.')}</p>
-		<label class="fld">
-			<span class="sr">{ACTION(field)}</span>
-			<textarea bind:value rows="3" maxlength={field === 'bio' ? 280 : 160} placeholder={HINT(field)} disabled={busy} data-testid="pp-input"></textarea>
-		</label>
-		{#if error}<p class="err" role="alert" data-testid="pp-error">{error}</p>{/if}
-		<div class="row">
-			<Button variant="quiet" onclick={() => modal?.close()} disabled={busy} data-testid="pp-cancel">{t('Not now')}</Button>
-			<Button variant="primary" onclick={save} disabled={busy || !value.trim()} data-testid="pp-save">{busy ? t('Saving...') : t('Save')}</Button>
-		</div>
+		{#if field === 'photo'}
+			<PhotoPicker variant="button" bind:busy={uploading} onsaved={() => modal?.close()} />
+			<div class="row">
+				<Button variant="quiet" onclick={() => modal?.close()} disabled={uploading} data-testid="pp-cancel">{t('Not now')}</Button>
+			</div>
+		{:else}
+			<label class="fld">
+				<span class="sr">{ACTION(field)}</span>
+				<textarea bind:value rows="3" maxlength={field === 'bio' ? 280 : 160} placeholder={HINT(field)} disabled={busy} data-testid="pp-input"></textarea>
+			</label>
+			{#if error}<p class="err" role="alert" data-testid="pp-error">{error}</p>{/if}
+			<div class="row">
+				<Button variant="quiet" onclick={() => modal?.close()} disabled={busy} data-testid="pp-cancel">{t('Not now')}</Button>
+				<Button variant="primary" onclick={save} disabled={busy || !value.trim()} data-testid="pp-save">{busy ? t('Saving...') : t('Save')}</Button>
+			</div>
+		{/if}
 	</Modal>
 {/if}
 

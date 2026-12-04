@@ -830,5 +830,17 @@
  "{language} suggestions": "Gợi ý {language}",
  "Practice posts are unavailable right now.": "Hiện không có bài đăng luyện tập.",
  "Listen to this learner’s recording.": "Hãy nghe bản ghi âm của người học này.",
- "Shared a practice post.": "Đã chia sẻ một bài đăng luyện tập."
+ "Shared a practice post.": "Đã chia sẻ một bài đăng luyện tập.",
+ "Choose a JPG, PNG, WebP or GIF picture.": "Chọn ảnh JPG, PNG, WebP hoặc GIF.",
+ "File too small ({size} bytes). Try a different photo.": "Tệp quá nhỏ ({size} byte). Hãy thử ảnh khác.",
+ "File too large ({size} MB). Limit is 10 MB.": "Tệp quá lớn ({size} MB). Giới hạn là 10 MB.",
+ "Sign in to upload a photo.": "Đăng nhập để tải ảnh lên.",
+ "Could not upload your photo. Please try again in a moment.": "Không thể tải ảnh của bạn lên. Vui lòng thử lại sau một lát.",
+ "Uploading photo...": "Đang tải ảnh lên...",
+ "Photo updated.": "Đã cập nhật ảnh.",
+ "Change photo": "Đổi ảnh",
+ "Choose a photo": "Chọn ảnh",
+ "Search languages": "Tìm ngôn ngữ",
+ "Add language": "Thêm ngôn ngữ",
+ "Proficient": "Thành thạo"
 }

@@ -830,5 +830,17 @@
  "{language} suggestions": "{language} পরামর্শ",
  "Practice posts are unavailable right now.": "অনুশীলন পোস্ট এখন পাওয়া যাচ্ছে না।",
  "Listen to this learner’s recording.": "এই শিক্ষার্থীর রেকর্ডিং শুনুন।",
- "Shared a practice post.": "একটি অনুশীলন পোস্ট শেয়ার করেছেন।"
+ "Shared a practice post.": "একটি অনুশীলন পোস্ট শেয়ার করেছেন।",
+ "Choose a JPG, PNG, WebP or GIF picture.": "JPG, PNG, WebP বা GIF ছবি বেছে নিন।",
+ "File too small ({size} bytes). Try a different photo.": "ফাইলটি খুব ছোট ({size} বাইট)। অন্য একটি ছবি চেষ্টা করুন।",
+ "File too large ({size} MB). Limit is 10 MB.": "ফাইলটি খুব বড় ({size} MB)। সীমা 10 MB।",
+ "Sign in to upload a photo.": "ছবি আপলোড করতে সাইন ইন করুন।",
+ "Could not upload your photo. Please try again in a moment.": "আপনার ছবি আপলোড করা যায়নি। একটু পরে আবার চেষ্টা করুন।",
+ "Uploading photo...": "ছবি আপলোড হচ্ছে...",
+ "Photo updated.": "ছবি আপডেট হয়েছে।",
+ "Change photo": "ছবি পরিবর্তন করুন",
+ "Choose a photo": "একটি ছবি বেছে নিন",
+ "Search languages": "ভাষা খুঁজুন",
+ "Add language": "ভাষা যোগ করুন",
+ "Proficient": "দক্ষ"
 }

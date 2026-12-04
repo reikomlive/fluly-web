@@ -830,5 +830,17 @@
  "{language} suggestions": "Suggesties voor {language}",
  "Practice posts are unavailable right now.": "Oefenberichten zijn momenteel niet beschikbaar.",
  "Listen to this learner’s recording.": "Luister naar de opname van deze leerling.",
- "Shared a practice post.": "Heeft een oefenbericht gedeeld."
+ "Shared a practice post.": "Heeft een oefenbericht gedeeld.",
+ "Choose a JPG, PNG, WebP or GIF picture.": "Kies een JPG-, PNG-, WebP- of GIF-afbeelding.",
+ "File too small ({size} bytes). Try a different photo.": "Het bestand is te klein ({size} bytes). Probeer een andere foto.",
+ "File too large ({size} MB). Limit is 10 MB.": "Het bestand is te groot ({size} MB). De limiet is 10 MB.",
+ "Sign in to upload a photo.": "Log in om een foto te uploaden.",
+ "Could not upload your photo. Please try again in a moment.": "Je foto kon niet worden geüpload. Probeer het zo meteen opnieuw.",
+ "Uploading photo...": "Foto uploaden...",
+ "Photo updated.": "Foto bijgewerkt.",
+ "Change photo": "Foto wijzigen",
+ "Choose a photo": "Kies een foto",
+ "Search languages": "Talen zoeken",
+ "Add language": "Taal toevoegen",
+ "Proficient": "Vloeiend"
 }

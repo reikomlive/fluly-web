@@ -176,6 +176,7 @@ export interface FakeState {
 	vocabSets: Array<{ uid: string; id: string; data: Record<string, unknown> }>;
 	vocabDeletes: Array<{ uid: string; id: string }>;
 	authNames: string[];
+	authPhotos: string[];
 	deletedAccounts: string[];
 	/** Every call of deleteAccount, whatever it answered. */
 	deleteAttempts: number;
@@ -416,6 +417,7 @@ export function createFakeBackend(): Backend {
 		vocabSets: [],
 		vocabDeletes: [],
 		authNames: [],
+		authPhotos: [],
 		deletedAccounts: [],
 		deleteAttempts: 0,
 		storyWrites: [],
@@ -1331,6 +1333,9 @@ export function createFakeBackend(): Backend {
 		},
 		async setAuthDisplayName(name) {
 			state.authNames.push(name);
+		},
+		async setAuthPhotoUrl(url) {
+			state.authPhotos.push(url);
 		},
 		async updateProfile(uid, fields) {
 			state.profileUpdates.push({ uid, fields: structuredClone(fields) });

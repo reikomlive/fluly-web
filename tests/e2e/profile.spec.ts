@@ -95,9 +95,13 @@ test.describe('profile routes', () => {
 		await page.goto('/edit_profile');
 		await page.getByTestId('pf-name').fill('Ana Maria');
 		await page.getByTestId('pf-bio').fill('New bio');
-		await page.getByTestId('pf-native').selectOption('es');
-		await page.getByTestId('pf-target-de').check();
-		await page.getByTestId('pf-level-de').selectOption('B2');
+		await page.getByTestId('pf-native').click();
+		await page.getByTestId('pf-native-search').fill('spanish');
+		await page.keyboard.press('Enter');
+		await page.getByTestId('pf-add').click();
+		await page.getByTestId('pf-add-search').fill('german');
+		await page.keyboard.press('Enter');
+		await page.getByTestId('pf-level-de').selectOption('B2 - Upper Intermediate');
 		await page.getByTestId('pf-topic').fill('travel');
 		await page.getByTestId('pf-topic').press('Enter');
 		await page.getByTestId('pf-save').click();
@@ -107,7 +111,7 @@ test.describe('profile routes', () => {
 		const u = f.profileUpdates[0];
 		expect(u.uid).toBe('u1');
 		expect(Object.keys(u.fields).sort()).toEqual(['bio', 'city', 'country', 'displayName', 'languageLevels', 'learningGoal', 'nativeLanguage', 'searchKeywords', 'targetLanguages', 'topics']);
-		expect(u.fields).toMatchObject({ displayName: 'Ana Maria', bio: 'New bio', nativeLanguage: 'es', targetLanguages: ['fr', 'de'], languageLevels: { fr: 'A1', de: 'B2' }, topics: ['music', 'travel'], city: 'Lisbon' });
+		expect(u.fields).toMatchObject({ displayName: 'Ana Maria', bio: 'New bio', nativeLanguage: 'es', targetLanguages: ['fr', 'de'], languageLevels: { fr: 'A1', de: 'B2 - Upper Intermediate' }, topics: ['music', 'travel'], city: 'Lisbon' });
 		expect(u.fields.searchKeywords).toContain('ana maria');
 		for (const k of ['isPremium', 'premiumType', 'premiumStatus', 'subscriptionExpiry', 'purchaseToken']) expect(u.fields).not.toHaveProperty(k);
 		expect(f.authNames).toEqual(['Ana Maria']);

@@ -830,5 +830,17 @@
  "{language} suggestions": "{language} 추천",
  "Practice posts are unavailable right now.": "지금은 연습 게시물을 사용할 수 없습니다.",
  "Listen to this learner’s recording.": "이 학습자의 녹음을 들어 보세요.",
- "Shared a practice post.": "연습 게시물을 공유했습니다."
+ "Shared a practice post.": "연습 게시물을 공유했습니다.",
+ "Choose a JPG, PNG, WebP or GIF picture.": "JPG, PNG, WebP 또는 GIF 이미지를 선택하세요.",
+ "File too small ({size} bytes). Try a different photo.": "파일이 너무 작습니다({size}바이트). 다른 사진을 사용해 보세요.",
+ "File too large ({size} MB). Limit is 10 MB.": "파일이 너무 큽니다({size}MB). 제한은 10MB입니다.",
+ "Sign in to upload a photo.": "사진을 업로드하려면 로그인하세요.",
+ "Could not upload your photo. Please try again in a moment.": "사진을 업로드할 수 없습니다. 잠시 후 다시 시도해 주세요.",
+ "Uploading photo...": "사진 업로드 중...",
+ "Photo updated.": "사진이 업데이트되었습니다.",
+ "Change photo": "사진 변경",
+ "Choose a photo": "사진 선택",
+ "Search languages": "언어 검색",
+ "Add language": "언어 추가",
+ "Proficient": "능숙"
 }

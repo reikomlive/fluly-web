@@ -830,5 +830,17 @@
  "{language} suggestions": "Suggerimenti per {language}",
  "Practice posts are unavailable right now.": "I post di pratica non sono disponibili al momento.",
  "Listen to this learner’s recording.": "Ascolta la registrazione di questo studente.",
- "Shared a practice post.": "Ha condiviso un post di pratica."
+ "Shared a practice post.": "Ha condiviso un post di pratica.",
+ "Choose a JPG, PNG, WebP or GIF picture.": "Scegli un'immagine JPG, PNG, WebP o GIF.",
+ "File too small ({size} bytes). Try a different photo.": "Il file è troppo piccolo ({size} byte). Prova con un'altra foto.",
+ "File too large ({size} MB). Limit is 10 MB.": "Il file è troppo grande ({size} MB). Il limite è 10 MB.",
+ "Sign in to upload a photo.": "Accedi per caricare una foto.",
+ "Could not upload your photo. Please try again in a moment.": "Impossibile caricare la foto. Riprova tra un momento.",
+ "Uploading photo...": "Caricamento della foto...",
+ "Photo updated.": "Foto aggiornata.",
+ "Change photo": "Cambia foto",
+ "Choose a photo": "Scegli una foto",
+ "Search languages": "Cerca lingue",
+ "Add language": "Aggiungi lingua",
+ "Proficient": "Padronanza"
 }

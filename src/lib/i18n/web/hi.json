@@ -830,5 +830,17 @@
  "{language} suggestions": "{language} सुझाव",
  "Practice posts are unavailable right now.": "अभ्यास पोस्ट अभी उपलब्ध नहीं हैं।",
  "Listen to this learner’s recording.": "इस सीखने वाले की रिकॉर्डिंग सुनें।",
- "Shared a practice post.": "एक अभ्यास पोस्ट साझा की।"
+ "Shared a practice post.": "एक अभ्यास पोस्ट साझा की।",
+ "Choose a JPG, PNG, WebP or GIF picture.": "JPG, PNG, WebP या GIF तस्वीर चुनें।",
+ "File too small ({size} bytes). Try a different photo.": "फ़ाइल बहुत छोटी है ({size} बाइट)। कोई दूसरी फ़ोटो आज़माएँ।",
+ "File too large ({size} MB). Limit is 10 MB.": "फ़ाइल बहुत बड़ी है ({size} MB)। सीमा 10 MB है।",
+ "Sign in to upload a photo.": "फ़ोटो अपलोड करने के लिए साइन इन करें।",
+ "Could not upload your photo. Please try again in a moment.": "आपकी फ़ोटो अपलोड नहीं हो सकी। कृपया थोड़ी देर बाद फिर कोशिश करें।",
+ "Uploading photo...": "फ़ोटो अपलोड हो रही है...",
+ "Photo updated.": "फ़ोटो अपडेट हो गई।",
+ "Change photo": "फ़ोटो बदलें",
+ "Choose a photo": "फ़ोटो चुनें",
+ "Search languages": "भाषाएँ खोजें",
+ "Add language": "भाषा जोड़ें",
+ "Proficient": "निपुण"
 }

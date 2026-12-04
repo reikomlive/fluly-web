@@ -830,5 +830,17 @@
  "{language} suggestions": "Пропозиції: {language}",
  "Practice posts are unavailable right now.": "Дописи для практики зараз недоступні.",
  "Listen to this learner’s recording.": "Послухайте запис цього учня.",
- "Shared a practice post.": "Поділився(лась) дописом для практики."
+ "Shared a practice post.": "Поділився(лась) дописом для практики.",
+ "Choose a JPG, PNG, WebP or GIF picture.": "Виберіть зображення JPG, PNG, WebP або GIF.",
+ "File too small ({size} bytes). Try a different photo.": "Файл замалий ({size} байт). Спробуйте інше фото.",
+ "File too large ({size} MB). Limit is 10 MB.": "Файл завеликий ({size} МБ). Ліміт 10 МБ.",
+ "Sign in to upload a photo.": "Увійдіть, щоб завантажити фото.",
+ "Could not upload your photo. Please try again in a moment.": "Не вдалося завантажити фото. Спробуйте ще раз за хвилину.",
+ "Uploading photo...": "Завантаження фото...",
+ "Photo updated.": "Фото оновлено.",
+ "Change photo": "Змінити фото",
+ "Choose a photo": "Вибрати фото",
+ "Search languages": "Пошук мов",
+ "Add language": "Додати мову",
+ "Proficient": "Вільне володіння"
 }

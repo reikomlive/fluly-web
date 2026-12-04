@@ -58,7 +58,7 @@ export interface UploadResult {
 	provider: 'supabase';
 }
 
-interface UploadOptions {
+export interface UploadOptions {
 	fetchFn?: typeof fetch;
 	now?: () => number;
 	sleep?: (ms: number) => Promise<void>;
@@ -67,7 +67,7 @@ interface UploadOptions {
 	getToken?: () => Promise<string | null>;
 }
 
-const gateway = () => ({ apikey: PUBLIC_SUPABASE_PUBLISHABLE_KEY, Authorization: `Bearer ${PUBLIC_SUPABASE_GATEWAY_JWT}` });
+export const gateway = () => ({ apikey: PUBLIC_SUPABASE_PUBLISHABLE_KEY, Authorization: `Bearer ${PUBLIC_SUPABASE_GATEWAY_JWT}` });
 
 /** Upload through a signed URL from `practice-upload`; null when that route is unavailable (signed out, function or storage error). */
 export async function signedVoiceUpload(wav: Uint8Array, o: UploadOptions = {}): Promise<UploadResult | null> {
