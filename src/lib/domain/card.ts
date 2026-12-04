@@ -1,7 +1,7 @@
 // Light lesson cards: what the home and library screens list. Built at build time from the bundled catalog
 // (scripts/lib/catalog-builder.ts writes static/catalog/cards/<lang>.json) and from Firestore lessons in the browser.
 import type { Lesson } from './lesson';
-import { dartString, type RecLesson } from './recommendation';
+import { dartString, parseTier, type RecLesson } from './recommendation';
 import { determineMediaKind } from './media';
 
 export interface LessonCard {
@@ -29,6 +29,8 @@ export interface LessonCard {
 	originalAuthorId?: string | null;
 	/** Speaking speed of a native video (metadata.speechRateWpm): the recommender holds back fast media from the first two levels. */
 	speechRateWpm?: number;
+	/** metadata.cefrRange (e.g. "A1-A2"), only when `difficulty` does not parse into a tier: RecommendationEngine._lessonTier falls back to it. */
+	cefrRange?: string;
 	/**
 	 * The metadata values as the recommender's topic and goal text (lower case, capped at META_TEXT_MAX). Only on the cards of all.json,
 	 * pool.json and on cards built in the browser from Firestore lessons; the section pages leave it out to stay small.
@@ -42,6 +44,15 @@ export const META_TEXT_MAX = 400;
 /** `lesson.metadata.values.map((v) => v.toString()).join(' ').toLowerCase()` of RecommendationEngine, cut to META_TEXT_MAX characters. */
 export function metaTextOf(metadata: Record<string, unknown>): string {
 	return Object.values(metadata).map(dartString).join(' ').toLowerCase().slice(0, META_TEXT_MAX);
+}
+
+/** The `cefrRange` fallback, carried only when the difficulty gives no tier and the range does (keeps the card files small). */
+export function cefrFallback(lesson: Lesson): { cefrRange?: string } {
+	if (parseTier(lesson.difficulty) !== null) return {};
+	const range = lesson.metadata.cefrRange;
+	if (range == null) return {};
+	const text = dartString(range);
+	return parseTier(text) === null ? {} : { cefrRange: text };
 }
 
 /** `withMeta`: false for the build's section pages and series files, which do not carry the recommender's metadata text. */
@@ -66,6 +77,7 @@ export function toCard(lesson: Lesson, owner: string, withMeta = true): LessonCa
 		mediaKind: determineMediaKind(lesson),
 		tags: lesson.tags.slice(0, 3),
 		...(lesson.metadata.speechRateWpm != null && String(lesson.metadata.speechRateWpm).trim() !== '' && Number.isFinite(rate) ? { speechRateWpm: rate } : {}),
+		...cefrFallback(lesson),
 		...(withMeta ? { metaText: metaTextOf(lesson.metadata) } : {})
 	};
 }
@@ -75,7 +87,8 @@ export function toRec(c: LessonCard): RecLesson {
 		id: c.id, title: c.title, genre: c.genre, seriesTitle: c.seriesTitle, tags: c.tags,
 		metadata: {
 			...(c.durationSeconds === null ? {} : { durationSeconds: c.durationSeconds }),
-			...(c.speechRateWpm === undefined ? {} : { speechRateWpm: c.speechRateWpm })
+			...(c.speechRateWpm === undefined ? {} : { speechRateWpm: c.speechRateWpm }),
+			...(c.cefrRange === undefined ? {} : { cefrRange: c.cefrRange })
 		},
 		metaText: c.metaText,
 		difficulty: c.difficulty, createdAt: c.createdAt, text: c.text ?? ''
