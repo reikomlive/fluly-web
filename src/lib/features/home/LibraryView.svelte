@@ -1,6 +1,7 @@
 <script lang="ts">
 	// Library (screens/library/library_screen.dart): only what the person saved or made: playlists, imported lessons, saved stories
 	// and favourite videos for the language. Discovering lessons happens on Home (and its "All lessons" page).
+	import { onMount, type Component } from 'svelte';
 	import SkeletonCards from '$lib/ui/SkeletonCards.svelte';
 	import { AVAILABLE_LANGUAGES } from '$lib/domain/language-data';
 	import { i18n } from '$lib/state/i18n.svelte';
@@ -11,11 +12,15 @@
 	import PlaylistsSection from '../library/PlaylistsSection.svelte';
 	import SignInDialog from '../auth/SignInDialog.svelte';
 	import ImportButton from '../library/ImportButton.svelte';
+	import ManagerButton from '../downloads/ManagerButton.svelte';
 
 	const t = i18n.t;
 	let signInOpen = $state(false);
 	let ownEmpty = $state(false);
 	let playlistCount = $state(-1);
+	// The active downloads card and its service are fetched after the page is up (nothing shows until a download is queued or paused).
+	let ActiveCard = $state<Component | null>(null);
+	onMount(() => void import('../downloads/ActiveDownloadsCard.svelte').then((m) => (ActiveCard = m.default)));
 
 	const learner = $derived(session.status === 'unknown' ? null : currentLearner());
 	const languageName = $derived(learner ? (AVAILABLE_LANGUAGES.find(([c]) => c === learner.language)?.[1] ?? learner.language) : '');
@@ -27,10 +32,11 @@
 	<header>
 		<h1 id="lib-h">{t('Library')}</h1>
 		{#if learner}<p class="sub">{t('Learning')} <strong>{languageName}</strong></p>{/if}
-		{#if learner}<div class="import-slot"><ImportButton uid={learner.signedIn ? (learner.uid ?? null) : null} language={learner.language} onsignin={() => (signInOpen = true)} /></div>{/if}
+		{#if learner}<div class="import-slot"><ImportButton uid={learner.signedIn ? (learner.uid ?? null) : null} language={learner.language} onsignin={() => (signInOpen = true)} />{#if learner.signedIn}<ManagerButton />{/if}</div>{/if}
 	</header>
 
 	{#if learner?.signedIn && learner.uid}
+		{#if ActiveCard}<ActiveCard />{/if}
 		{#key `${learner.uid}:${learner.language}`}<PlaylistsSection uid={learner.uid} language={learner.language} bind:count={playlistCount} />{/key}
 		<OwnLibrary uid={learner.uid} language={learner.language} bind:empty={ownEmpty} />
 		{#if empty}
@@ -76,6 +82,9 @@
 		grid-column: 1;
 	}
 	.import-slot {
+		display: flex;
+		gap: var(--space-2);
+		align-items: center;
 		grid-column: 2;
 		grid-row: 1 / span 2;
 	}

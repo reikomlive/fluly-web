@@ -58,5 +58,13 @@ export const DYNAMIC_KEYS: readonly string[] = [
 	t('You can pronounce familiar words and phrases clearly enough to be understood.'), t('You can take part in a short conversation on familiar topics.'),
 	t('You can build basic sentences with familiar grammar patterns.'), t('You can complete familiar A1 communication tasks independently.'),
 	t('Listening comprehension'), t('Reading comprehension'), t('Recognition vocabulary'), t('Recall vocabulary'), t('Pronunciation'), t('Spoken production'), t('Grammar patterns'), t('Communicative tasks'),
-	t('Listening'), t('Reading'), t('Recognition'), t('Recall'), t('Speaking'), t('Grammar'), t('Can-do tasks')
+	t('Listening'), t('Reading'), t('Recognition'), t('Recall'), t('Speaking'), t('Grammar'), t('Can-do tasks'),
+	// Offline downloads (domain/downloads.ts: menu labels, dialog titles, states and the failure texts Flutter stores in its manifest)
+	t('Download'), t('Remove download'), t('Resume download'), t('Manage download'), t('Bulk download'),
+	t('Waiting for Wi-Fi'), t('Download paused'), t('Download failed'), t('Download queued'), t('Downloading podcast'), t('Downloading audio'),
+	t('Queued'), t('Downloading'), t('Paused'), t('Available offline'), t('Failed'), t('Canceled'),
+	t('The publisher audio is unavailable.'), t('This file is larger than the configured storage limit.'), t('The downloaded audio file is empty.'),
+	t('The publisher removed this audio.'), t('The publisher blocked this download.'), t('The network transfer failed. You can retry it.'),
+	t('Removed automatically to stay within the storage limit.'), t('The completed file is missing. Download it again.'),
+	t('There is not enough free space in this browser.')
 ];
