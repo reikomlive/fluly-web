@@ -4,14 +4,20 @@
 	import { getBackend } from '$lib/firebase/backend';
 	import { i18n } from '$lib/state/i18n.svelte';
 
-	let { uid }: { uid: string } = $props();
+	let { uid, onloaded }: { uid: string; onloaded?: (days: DayData[] | null) => void } = $props();
 	const t = i18n.t;
 	let days = $state.raw<DayData[]>(emptyWeek(new Date()));
 	let showXp = $state(false);
 	let failed = $state(false);
 	$effect(() => {
 		const u = uid;
-		void getBackend().then((b) => b.getActivityLogs(u, idsToFetch(new Date()))).then((logs) => (days = applyLog(emptyWeek(new Date()), logs))).catch(() => (failed = true));
+		void getBackend().then((b) => b.getActivityLogs(u, idsToFetch(new Date()))).then((logs) => {
+			days = applyLog(emptyWeek(new Date()), logs);
+			onloaded?.(days);
+		}).catch(() => {
+			failed = true;
+			onloaded?.(null);
+		});
 	});
 	const totalXp = $derived(days.reduce((s, d) => s + d.xp, 0));
 	const totalMinutes = $derived(days.reduce((s, d) => s + d.minutes, 0));

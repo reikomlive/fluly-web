@@ -15,12 +15,16 @@
 	import LearningProofCard from './LearningProofCard.svelte';
 	import MasteryDashboard from './MasteryDashboard.svelte';
 	import StreakCard from './StreakCard.svelte';
+	import SessionsWeek from './SessionsWeek.svelte';
 	import WeeklyChart from './WeeklyChart.svelte';
+	import type { DayData } from '$lib/domain/weekly-activity';
 	import { loadVocabulary } from '../vocab/vocabulary-service';
 
 	const t = i18n.t;
 	let items = $state.raw<VocabularyItem[] | null>(null);
 	let summary = $state.raw<StreakSummary | null>(null);
+	// The weekly chart's activity-log read, shared with the "Sessions this week" block (read once).
+	let week = $state.raw<DayData[] | null>(null);
 	let signIn = $state(false);
 	let loadedFor = '';
 
@@ -66,6 +70,7 @@
 		<p class="muted" role="status">{t('Loading...')}</p>
 	{:else}
 		<div class="card" data-testid="pg-level">
+			<SessionsWeek days={week} />
 			<p class="label">{nameOf(language)}</p>
 			<p class="big" data-testid="pg-known">{known}</p>
 			<p>{t(level.fullLabel)}</p>
@@ -81,7 +86,7 @@
 
 		<LearningProofCard uid={session.user!.uid} language={code} level={session.profile?.languageLevels?.[code] ?? session.profile?.languageLevels?.[language.toLowerCase()] ?? 'A1'} />
 		<MasteryDashboard uid={session.user!.uid} language={code} vocabulary={items} />
-		<WeeklyChart uid={session.user!.uid} />
+		<WeeklyChart uid={session.user!.uid} onloaded={(d) => (week = d)} />
 
 		<h2>{t('Activity totals')}</h2>
 		<dl class="grid">
