@@ -94,7 +94,7 @@ interface Profile {
 	masteryByWord: Map<string, number>;
 }
 
-function parseTier(value: string | null | undefined): number | null {
+export function parseTier(value: string | null | undefined): number | null {
 	if (value == null) return null;
 	const n = value.toLowerCase().trim().replaceAll('_', ' ');
 	const cefr = /\b([abc][12])\b/.exec(n)?.[1];
