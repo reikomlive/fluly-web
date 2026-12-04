@@ -763,5 +763,9 @@
  "No videos match your search or filters.": "没有符合搜索或筛选条件的视频。",
  "Part {number}": "第 {number} 集",
  "Part {number}: {title}": "第 {number} 集：{title}",
- "{count} videos": "{count} 个视频"
+ "{count} videos": "{count} 个视频",
+ "News": "新闻",
+ "Bites": "小课堂",
+ "Grammar Tips": "语法小贴士",
+ "Immersion": "沉浸"
 }

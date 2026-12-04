@@ -763,5 +763,9 @@
  "No videos match your search or filters.": "Нет видео, подходящих под ваш поиск или фильтры.",
  "Part {number}": "Часть {number}",
  "Part {number}: {title}": "Часть {number}: {title}",
- "{count} videos": "Видео: {count}"
+ "{count} videos": "Видео: {count}",
+ "News": "Новости",
+ "Bites": "Мини-уроки",
+ "Grammar Tips": "Советы по грамматике",
+ "Immersion": "Погружение"
 }

@@ -62,7 +62,8 @@ test.describe('Series episodes sheet', () => {
 
 	test('Escape closes the sheet and focus returns to the card; the keyboard opens it with Enter', async ({ page }) => {
 		await page.goto('/home');
-		const ep1 = page.getByTestId('row-native').locator('a[data-testid="lesson-card"][href="/lesson/ep1"]');
+		// Immersion shows one card per series: the first loaded episode, ep2
+		const ep1 = page.getByTestId('row-native').locator('a[data-testid="lesson-card"][href="/lesson/ep2"]');
 		await expect(ep1).toBeVisible();
 		await ep1.focus();
 		await page.keyboard.press('Enter');
@@ -78,6 +79,7 @@ test.describe('Series episodes sheet', () => {
 		await page.goto('/home');
 		await expect(cardOf(page, 'plain')).toBeVisible();
 		await expect(cardOf(page, 'solo').getByTestId('series-badge')).toBeVisible();
+		await expect(page.getByTestId('row-native').locator('a[data-testid="lesson-card"]')).toHaveCount(3); // Immersion: one card for the three episodes, plus solo and plain
 		await expect(cardOf(page, 'plain').getByTestId('series-badge')).toHaveCount(0);
 		await expect(cardOf(page, 'pod1').getByTestId('series-badge')).toHaveCount(0);
 		await cardOf(page, 'solo').click();
@@ -88,8 +90,8 @@ test.describe('Series episodes sheet', () => {
 		await expect(page).toHaveURL(/\/lesson\/pod1$/);
 		await page.goBack();
 		const popup = page.context().waitForEvent('page');
-		await cardOf(page, 'ep1').click({ modifiers: ['ControlOrMeta'] });
-		expect((await popup).url()).toContain('/lesson/ep1');
+		await page.getByTestId('row-native').locator('a[data-testid="lesson-card"][href="/lesson/ep2"]').click({ modifiers: ['ControlOrMeta'] });
+		expect((await popup).url()).toContain('/lesson/ep2');
 		await expect(page.getByTestId('series-sheet')).toHaveCount(0);
 	});
 

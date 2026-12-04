@@ -763,5 +763,9 @@
  "No videos match your search or filters.": "Hakuna video zinazolingana na utafutaji au vichujio vyako.",
  "Part {number}": "Sehemu ya {number}",
  "Part {number}: {title}": "Sehemu ya {number}: {title}",
- "{count} videos": "Video {count}"
+ "{count} videos": "Video {count}",
+ "News": "Habari",
+ "Bites": "Masomo mafupi",
+ "Grammar Tips": "Vidokezo vya sarufi",
+ "Immersion": "Kuzamishwa"
 }

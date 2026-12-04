@@ -10,6 +10,8 @@ export const DYNAMIC_KEYS: readonly string[] = [
 	t('Compact'), t('Standard'), t('Large'), t('Extra large'),
 	// Library, Home and Playlist section titles
 	t('Guided courses'), t('Podcasts and audio'), t('Stories'), t('Native videos'), t('More lessons'), t('Community lessons'),
+	// The Home's Immersion row and the course rows (domain/facets.ts), whose titles come from a table
+	t('Immersion'), t('News'), t('Bites'), t('Grammar Tips'),
 	// Home filters (HomeView) and the community preview
 	t('Picked for your level & interests'), t('Content type'), t('Level'), t('Difficulty'), t('Genre'), t('Sort'), t('All'), t('Videos'), t('Audio'), t('Text'), t('Newest'), t('Oldest'),
 	t('Beginner'), t('Intermediate'), t('Advanced'), t('Science & Knowledge'), t('History'), t('Tech & Innovation'), t('News & Info'), t('Daily Life Vlogs'), t('Travel & Escape'),

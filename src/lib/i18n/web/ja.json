@@ -763,5 +763,9 @@
  "No videos match your search or filters.": "検索条件やフィルターに一致する動画はありません。",
  "Part {number}": "第{number}回",
  "Part {number}: {title}": "第{number}回: {title}",
- "{count} videos": "{count}本の動画"
+ "{count} videos": "{count}本の動画",
+ "News": "ニュース",
+ "Bites": "ミニレッスン",
+ "Grammar Tips": "文法のヒント",
+ "Immersion": "没入"
 }

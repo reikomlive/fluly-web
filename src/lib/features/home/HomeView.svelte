@@ -10,6 +10,7 @@
 	import { i18n } from '$lib/state/i18n.svelte';
 	import { session } from '$lib/state/session.svelte';
 		import { CONTENT_TYPES, DEFAULT_FILTERS, DIFFICULTY_OPTIONS, GENRE_CATEGORIES, LEVEL_OPTIONS, SORT_OPTIONS, capitalize, filterLessons, isFiltering, searchLessons, type HomeFilters } from '$lib/domain/home-filters';
+	import { courseRows, genreRows } from '$lib/domain/facets';
 	import { mergeResults } from '$lib/domain/lesson-search';
 	import { knownWordCount } from '$lib/domain/home-header';
 	import type { VocabularyItem } from '$lib/domain/vocabulary';
@@ -18,6 +19,7 @@
 	import Button from '$lib/ui/Button.svelte';
 	import Modal from '$lib/ui/Modal.svelte';
 	import { loadHead, loadManifest, loadPool, loadPoolWords } from './catalog-client';
+	import FacetRow from './FacetRow.svelte';
 	import ForYouFeed, { type RankContext } from './ForYouFeed.svelte';
 	import RecommendedVideos from './RecommendedVideos.svelte';
 	import { currentLearner, loadVocabularyOnce, seenLessonIds } from './learner.svelte';
@@ -189,9 +191,23 @@
 			: null
 	);
 	const ROW_TITLES: Record<Section, string> = { guided: 'Guided courses', audio: 'Podcasts and audio', stories: 'Stories', native: 'Native videos', other: 'More lessons' };
+	// Immersion (the native videos) has its own paged row below; the other sections stay a short grid.
 	const rows = $derived(
-		SECTIONS.filter((s) => (heads[s]?.length ?? 0) > 0).map((s) => ({ id: s, title: t(ROW_TITLES[s]), items: (heads[s] ?? []).slice(0, 10) }))
+		SECTIONS.filter((s) => s !== 'native' && (heads[s]?.length ?? 0) > 0).map((s) => ({ id: s, title: t(ROW_TITLES[s]), items: (heads[s] ?? []).slice(0, 10) }))
 	);
+	// The genre rows (the first four categories with lessons) and the course rows (Stories, News, Bites, Grammar Tips) of the catalog.
+	const genres = $derived(genreRows(homeManifest?.facets));
+	const courses = $derived(courseRows(homeManifest?.facets));
+	// _triggerSort: a signed-in learner with saved words sees each row ranked with the recommendation engine.
+	const rankRow = $derived.by(() => {
+		const l = learner;
+		const v = vocab;
+		if (!l?.signedIn || !v || v.size === 0) return null;
+		return (cards: LessonCard[]): LessonCard[] => {
+			const byId = new Map(cards.map((c) => [c.id, c]));
+			return rankLessons({ lessons: cards.map(toRec), vocab: v, user: l.rec }).map((r) => byId.get(r.id) as LessonCard);
+		};
+	});
 	void getLangCode;
 </script>
 
@@ -260,6 +276,11 @@
 		{/if}
 		<HomeGuide guided={heads.guided ?? []} all={loadedCards} />
 		{#if learner?.signedIn}<RecommendedVideos {ranked} {planLesson} />{/if}
+		{#if learner && homeManifest?.sections.native}
+			{#key learner.language}
+				<FacetRow title={t('Immersion')} source="native" language={learner.language} count={homeManifest.sections.native.count} pages={homeManifest.sections.native.pages} initial={heads.native ?? []} pool={loadedCards} rank={rankRow} testid="native" seeAll="/home/browse?type=native" />
+			{/key}
+		{/if}
 		{#each rows as r (r.id)}
 			<section aria-label={r.title}>
 				<div class="row-head">
@@ -269,6 +290,16 @@
 				<div class="grid" data-testid={`row-${r.id}`}>{#each r.items as c (c.id)}<LessonCardTile card={c} pool={loadedCards} />{/each}</div>
 			</section>
 		{/each}
+		{#if learner}
+			{#key learner.language}
+				{#each genres as g (g.facet)}
+					<FacetRow title={t(g.title)} source={g.facet} language={learner.language} count={homeManifest?.facets?.[g.facet]?.count ?? 0} pages={homeManifest?.facets?.[g.facet]?.pages ?? 0} pool={loadedCards} rank={rankRow} testid={g.facet.replace('/', '-')} />
+				{/each}
+				{#each courses as g (g.facet)}
+					<FacetRow title={t(g.title)} source={g.facet} language={learner.language} count={homeManifest?.facets?.[g.facet]?.count ?? 0} pages={homeManifest?.facets?.[g.facet]?.pages ?? 0} pool={loadedCards} rank={rankRow} testid={g.facet.replace('/', '-')} />
+				{/each}
+			{/key}
+		{/if}
 		<StoryCreator />
 		{#if learner?.signedIn && communityDone && community.length > 0}
 			<section aria-labelledby="cl-h" data-testid="community-preview">

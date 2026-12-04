@@ -763,5 +763,9 @@
  "No videos match your search or filters.": "Geen video's komen overeen met je zoekopdracht of filters.",
  "Part {number}": "Deel {number}",
  "Part {number}: {title}": "Deel {number}: {title}",
- "{count} videos": "{count} video's"
+ "{count} videos": "{count} video's",
+ "News": "Nieuws",
+ "Bites": "Minilessen",
+ "Grammar Tips": "Grammaticatips",
+ "Immersion": "Onderdompeling"
 }

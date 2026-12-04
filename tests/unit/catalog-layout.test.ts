@@ -5,10 +5,11 @@ import { gzipSync } from 'node:zlib';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { buildCatalog, CARD_PAGE_SIZE, POOL_SIZE } from '../../scripts/lib/catalog-builder';
 import type { CardManifest, LessonCard } from '../../src/lib/domain/card';
+import { facetsOfCard } from '../../src/lib/domain/facets';
 
 const codebase = process.env.FLULY_CODEBASE_DIR ?? '/Users/mac/projects/fluly_codebase';
 const assets = resolve(codebase, 'apps/fluly/assets');
-const storybooks = resolve(codebase, 'apps/fluly/build/web/storybooks');
+const storybooks = process.env.FLULY_STORYBOOKS_DIR ?? resolve(codebase, 'apps/fluly/build/web/storybooks');
 
 describe.skipIf(!existsSync(assets) || !existsSync(storybooks))('card catalog layout (real catalog)', () => {
 	let dir = '';
@@ -43,6 +44,19 @@ describe.skipIf(!existsSync(assets) || !existsSync(storybooks))('card catalog la
 		expect(total).toBe(m.total);
 	});
 
+	it('genre and course rows: every facet in the manifest has a head and pages that add up to its count, only for the lessons that belong in it', () => {
+		const m = read<CardManifest>('fr', 'manifest.json');
+		expect(Object.keys(m.facets ?? {}).length).toBeGreaterThan(0);
+		for (const [facet, info] of Object.entries(m.facets ?? {})) {
+			expect(info.pages).toBe(Math.ceil(info.count / CARD_PAGE_SIZE));
+			const cards: LessonCard[] = [];
+			for (let p = 1; p <= info.pages; p++) cards.push(...read<LessonCard[]>('fr', facet, `${p}.json`));
+			expect(cards.length).toBe(info.count);
+			expect(read<LessonCard[]>('fr', facet, 'head.json').map((c) => c.id)).toEqual(cards.slice(0, 12).map((c) => c.id));
+			expect(cards.every((c) => facetsOfCard(c).includes(facet))).toBe(true);
+		}
+	});
+
 	it('the for-you pool spreads over levels, and pool-words.json has the word counts of every pool lesson', () => {
 		const pool = read<LessonCard[]>('en', 'pool.json');
 		expect(pool.length).toBeLessThanOrEqual(POOL_SIZE);
@@ -58,9 +72,13 @@ describe.skipIf(!existsSync(assets) || !existsSync(storybooks))('card catalog la
 		let worstPage = 0;
 		for (const lang of readdirSync(dir).filter((f) => !f.startsWith('_'))) {
 			let home = gz(lang, 'manifest.json') + gz(lang, 'pool.json');
-			for (const section of readdirSync(join(dir, lang)).filter((f) => !f.endsWith('.json'))) {
+			// words/ is fetched by a card on screen, genre/ and course/ by a Home row near the screen: none is first render data.
+			for (const section of readdirSync(join(dir, lang)).filter((f) => !f.endsWith('.json') && !['words', 'genre', 'course'].includes(f))) {
 				home += gz(lang, section, 'head.json');
 				for (const f of readdirSync(join(dir, lang, section))) worstPage = Math.max(worstPage, gz(lang, section, f));
+			}
+			for (const kind of ['genre', 'course'].filter((k) => existsSync(join(dir, lang, k)))) {
+				for (const facet of readdirSync(join(dir, lang, kind))) for (const f of readdirSync(join(dir, lang, kind, facet))) worstPage = Math.max(worstPage, gz(lang, kind, facet, f));
 			}
 			worstHome = Math.max(worstHome, home);
 		}

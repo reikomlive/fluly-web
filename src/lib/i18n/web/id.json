@@ -763,5 +763,9 @@
  "No videos match your search or filters.": "Tidak ada video yang cocok dengan pencarian atau filter Anda.",
  "Part {number}": "Bagian {number}",
  "Part {number}: {title}": "Bagian {number}: {title}",
- "{count} videos": "{count} video"
+ "{count} videos": "{count} video",
+ "News": "Berita",
+ "Bites": "Pelajaran singkat",
+ "Grammar Tips": "Tips tata bahasa",
+ "Immersion": "Imersi"
 }

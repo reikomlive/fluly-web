@@ -763,5 +763,9 @@
  "No videos match your search or filters.": "Aramanıza veya filtrelerinize uyan video yok.",
  "Part {number}": "Bölüm {number}",
  "Part {number}: {title}": "Bölüm {number}: {title}",
- "{count} videos": "{count} video"
+ "{count} videos": "{count} video",
+ "News": "Haberler",
+ "Bites": "Mini dersler",
+ "Grammar Tips": "Dilbilgisi ipuçları",
+ "Immersion": "Daldırma"
 }

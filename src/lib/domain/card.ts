@@ -74,6 +74,8 @@ export interface CardManifest {
 	total: number;
 	pageSize: number;
 	sections: Partial<Record<Section, SectionManifest>>;
+	/** Genre and course rows of the Home (domain/facets.ts), keyed `genre/<key>` and `course/<type>`; absent when there are none. */
+	facets?: Record<string, SectionManifest>;
 }
 export function sectionOf(c: LessonCard): Section {
 	switch (c.owner) {

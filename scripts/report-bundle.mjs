@@ -81,11 +81,16 @@ if (existsSync(cardsRoot)) {
 				if (n > worstWords.size) worstWords = { size: n, file: `${lang}/words/${f}` };
 			}
 		}
+		// genre/<key>/ and course/<type>/ (the Home's genre and course rows) are fetched by a row near the screen, not at first render.
+		const lazyFacets = ['genre', 'course'];
 		for (const sec of readdirSync(d).filter((f) => f !== 'words' && statSync(join(d, f)).isDirectory())) {
-			home += gzf(join(d, sec, 'head.json'));
-			for (const f of readdirSync(join(d, sec))) {
-				const n = gzf(join(d, sec, f));
-				if (n > worstPage.size) worstPage = { size: n, file: `${lang}/${sec}/${f}` };
+			const dirs = lazyFacets.includes(sec) ? readdirSync(join(d, sec)).map((k) => `${sec}/${k}`) : [sec];
+			for (const dir of dirs) {
+				if (!lazyFacets.includes(sec)) home += gzf(join(d, dir, 'head.json'));
+				for (const f of readdirSync(join(d, dir))) {
+					const n = gzf(join(d, dir, f));
+					if (n > worstPage.size) worstPage = { size: n, file: `${lang}/${dir}/${f}` };
+				}
 			}
 		}
 		if (home > worstHome.size) worstHome = { size: home, lang };

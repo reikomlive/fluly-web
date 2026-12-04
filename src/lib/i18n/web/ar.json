@@ -763,5 +763,9 @@
  "No videos match your search or filters.": "لا توجد فيديوهات تطابق بحثك أو عوامل التصفية.",
  "Part {number}": "الجزء {number}",
  "Part {number}: {title}": "الجزء {number}: {title}",
- "{count} videos": "{count} فيديو"
+ "{count} videos": "{count} فيديو",
+ "News": "الأخبار",
+ "Bites": "مقاطع قصيرة",
+ "Grammar Tips": "نصائح نحوية",
+ "Immersion": "الانغماس اللغوي"
 }

@@ -763,5 +763,9 @@
  "No videos match your search or filters.": "আপনার অনুসন্ধান বা ফিল্টারের সাথে কোনো ভিডিও মেলেনি।",
  "Part {number}": "পর্ব {number}",
  "Part {number}: {title}": "পর্ব {number}: {title}",
- "{count} videos": "{count}টি ভিডিও"
+ "{count} videos": "{count}টি ভিডিও",
+ "News": "সংবাদ",
+ "Bites": "ছোট পাঠ",
+ "Grammar Tips": "ব্যাকরণ টিপস",
+ "Immersion": "ইমারশন"
 }

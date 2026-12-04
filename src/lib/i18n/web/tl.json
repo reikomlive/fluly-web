@@ -767,5 +767,9 @@
  "No videos match your search or filters.": "Walang video na tumutugma sa iyong paghahanap o mga filter.",
  "Part {number}": "Bahagi {number}",
  "Part {number}: {title}": "Bahagi {number}: {title}",
- "{count} videos": "{count} video"
+ "{count} videos": "{count} video",
+ "News": "Balita",
+ "Bites": "Maiikling aralin",
+ "Grammar Tips": "Mga tip sa gramatika",
+ "Immersion": "Immersion"
 }

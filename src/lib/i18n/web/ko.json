@@ -763,5 +763,9 @@
  "No videos match your search or filters.": "검색어나 필터에 맞는 동영상이 없습니다.",
  "Part {number}": "{number}화",
  "Part {number}: {title}": "{number}화: {title}",
- "{count} videos": "동영상 {count}개"
+ "{count} videos": "동영상 {count}개",
+ "News": "뉴스",
+ "Bites": "짧은 레슨",
+ "Grammar Tips": "문법 팁",
+ "Immersion": "몰입"
 }

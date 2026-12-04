@@ -763,5 +763,9 @@
  "No videos match your search or filters.": "Không có video nào khớp với tìm kiếm hoặc bộ lọc của bạn.",
  "Part {number}": "Phần {number}",
  "Part {number}: {title}": "Phần {number}: {title}",
- "{count} videos": "{count} video"
+ "{count} videos": "{count} video",
+ "News": "Tin tức",
+ "Bites": "Bài học ngắn",
+ "Grammar Tips": "Mẹo ngữ pháp",
+ "Immersion": "Đắm chìm"
 }

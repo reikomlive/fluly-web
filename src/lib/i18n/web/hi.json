@@ -763,5 +763,9 @@
  "No videos match your search or filters.": "आपकी खोज या फ़िल्टर से कोई वीडियो मेल नहीं खाता।",
  "Part {number}": "भाग {number}",
  "Part {number}: {title}": "भाग {number}: {title}",
- "{count} videos": "{count} वीडियो"
+ "{count} videos": "{count} वीडियो",
+ "News": "समाचार",
+ "Bites": "छोटे पाठ",
+ "Grammar Tips": "व्याकरण संबंधी सुझाव",
+ "Immersion": "इमर्शन"
 }

@@ -763,5 +763,9 @@
  "No videos match your search or filters.": "Żaden film nie pasuje do wyszukiwania ani filtrów.",
  "Part {number}": "Część {number}",
  "Part {number}: {title}": "Część {number}: {title}",
- "{count} videos": "Filmy: {count}"
+ "{count} videos": "Filmy: {count}",
+ "News": "Wiadomości",
+ "Bites": "Mini lekcje",
+ "Grammar Tips": "Wskazówki gramatyczne",
+ "Immersion": "Immersja"
 }

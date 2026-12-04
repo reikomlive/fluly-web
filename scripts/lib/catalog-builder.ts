@@ -8,6 +8,7 @@ import { mapCatalogLesson, type Lesson } from '../../src/lib/domain/lesson';
 import { lessonWordIds } from '../../src/lib/domain/known-words';
 import { smartChunks } from '../../src/lib/domain/lesson';
 import { SECTIONS, sectionOf, toCard, toRec, type CardManifest, type LessonCard, type Section } from '../../src/lib/domain/card';
+import { facetsOfCard } from '../../src/lib/domain/facets';
 import { lessonTier } from '../../src/lib/domain/recommendation';
 import { catalogFileName } from '../../src/lib/catalog-path';
 
@@ -119,6 +120,7 @@ const newestFirst = (a: LessonCard, b: LessonCard) => time(b) - time(a) || (a.id
  *   <lang>/manifest.json                counts and page totals per section
  *   <lang>/<section>/<n>.json           pages of 50 cards (library, "Load more"), newest first
  *   <lang>/<section>/head.json          first 12 cards (home rows)
+ *   <lang>/genre/<key>/, course/<type>/ the same head and pages for the Home's genre and course rows (manifest.facets)
  *   <lang>/pool.json                    160 candidates spread over the levels (recommender)
  *   <lang>/pool-words.json              their word counts, for the recommender's vocabulary coverage (fetched when it applies)
  *   <lang>/words/<id>.json              the lesson's first distinct words as reader clean ids, for the card's "% known" bar;
@@ -148,6 +150,15 @@ function emitCards(dir: string, lessons: Map<string, Lesson>, owners: Map<string
 			for (let p = 0; p < pages; p++) {
 				writeFileSync(join(base, section, `${p + 1}.json`), JSON.stringify(inSection.slice(p * CARD_PAGE_SIZE, (p + 1) * CARD_PAGE_SIZE)));
 			}
+		}
+		const facets = new Map<string, LessonCard[]>();
+		for (const c of cards) for (const f of facetsOfCard(c)) facets.set(f, [...(facets.get(f) ?? []), c]);
+		for (const [facet, list] of [...facets].sort(([a], [b]) => (a < b ? -1 : 1))) {
+			const pages = Math.ceil(list.length / CARD_PAGE_SIZE);
+			(manifest.facets ??= {})[facet] = { count: list.length, pages };
+			mkdirSync(join(base, facet), { recursive: true });
+			writeFileSync(join(base, facet, 'head.json'), JSON.stringify(list.slice(0, HEAD_SIZE)));
+			for (let p = 0; p < pages; p++) writeFileSync(join(base, facet, `${p + 1}.json`), JSON.stringify(list.slice(p * CARD_PAGE_SIZE, (p + 1) * CARD_PAGE_SIZE)));
 		}
 		// Pool: round-robin over difficulty tiers (newest first within a tier) so every level has candidates.
 		const lessonOf = new Map(entries.map((e) => [e.card.id, e.lesson]));

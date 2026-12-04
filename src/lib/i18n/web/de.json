@@ -763,5 +763,9 @@
  "No videos match your search or filters.": "Keine Videos passen zu deiner Suche oder deinen Filtern.",
  "Part {number}": "Teil {number}",
  "Part {number}: {title}": "Teil {number}: {title}",
- "{count} videos": "{count} Videos"
+ "{count} videos": "{count} Videos",
+ "News": "Nachrichten",
+ "Bites": "Kurzlektionen",
+ "Grammar Tips": "Grammatiktipps",
+ "Immersion": "Immersion"
 }
