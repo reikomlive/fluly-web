@@ -21,6 +21,7 @@
 	import { loadHead, loadManifest, loadPool, loadPoolWords } from './catalog-client';
 	import FacetRow from './FacetRow.svelte';
 	import ForYouFeed, { type RankContext } from './ForYouFeed.svelte';
+	import GuidedCourses from './GuidedCourses.svelte';
 	import RecommendedVideos from './RecommendedVideos.svelte';
 	import { currentLearner, loadVocabularyOnce, seenLessonIds } from './learner.svelte';
 	import LessonCardTile from './LessonCardTile.svelte';
@@ -191,9 +192,9 @@
 			: null
 	);
 	const ROW_TITLES: Record<Section, string> = { guided: 'Guided courses', audio: 'Podcasts and audio', stories: 'Stories', native: 'Native videos', other: 'More lessons' };
-	// Immersion (the native videos) has its own paged row below; the other sections stay a short grid.
+	// Guided courses and Immersion (the native videos) have their own paged rows below; the other sections stay a short grid.
 	const rows = $derived(
-		SECTIONS.filter((s) => s !== 'native' && (heads[s]?.length ?? 0) > 0).map((s) => ({ id: s, title: t(ROW_TITLES[s]), items: (heads[s] ?? []).slice(0, 10) }))
+		SECTIONS.filter((s) => s !== 'guided' && s !== 'native' && (heads[s]?.length ?? 0) > 0).map((s) => ({ id: s, title: t(ROW_TITLES[s]), items: (heads[s] ?? []).slice(0, 10) }))
 	);
 	// The genre rows (the first four categories with lessons) and the course rows (Stories, News, Bites, Grammar Tips) of the catalog.
 	const genres = $derived(genreRows(homeManifest?.facets));
@@ -276,6 +277,11 @@
 		{/if}
 		<HomeGuide guided={heads.guided ?? []} all={loadedCards} />
 		{#if learner?.signedIn}<RecommendedVideos {ranked} {planLesson} />{/if}
+		{#if learner && homeManifest?.sections.guided}
+			{#key learner.language}
+				<GuidedCourses title={t('Guided courses')} language={learner.language} uid={learner.uid} initial={heads.guided ?? []} count={homeManifest.sections.guided.count} pages={homeManifest.sections.guided.pages} pool={loadedCards} seeAll="/home/browse?type=guided" />
+			{/key}
+		{/if}
 		{#if learner && homeManifest?.sections.native}
 			{#key learner.language}
 				<FacetRow title={t('Immersion')} source="native" language={learner.language} count={homeManifest.sections.native.count} pages={homeManifest.sections.native.pages} initial={heads.native ?? []} pool={loadedCards} rank={rankRow} testid="native" seeAll="/home/browse?type=native" />
