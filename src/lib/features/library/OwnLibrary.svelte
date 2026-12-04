@@ -5,6 +5,7 @@
 	import type { LessonCard } from '$lib/domain/card';
 	import { getBackend } from '$lib/firebase/backend';
 	import { i18n } from '$lib/state/i18n.svelte';
+	import { mergeResults, searchOwn } from '$lib/domain/lesson-search';
 	import LessonCardTile from '../home/LessonCardTile.svelte';
 
 	let { uid, language, refreshKey = 0, empty = $bindable(false) }: { uid: string; language: string; refreshKey?: number; empty?: boolean } = $props();
@@ -18,6 +19,20 @@
 		{ id: 'stories', title: t('Saved Stories'), list: sections.stories },
 		{ id: 'videos', title: t('Favorite Videos'), list: sections.videos }
 	].filter((g) => g.list.length > 0));
+	// Search over my lessons (title or genre); under five hits the published system lessons are added (loaded on the first query).
+	let query = $state('');
+	let remote = $state.raw<import('../home/remote-search.svelte').RemoteSearch | null>(null);
+	let remoteLoad: Promise<import('../home/remote-search.svelte').RemoteSearch> | null = null;
+	const mine = $derived(searchOwn(cards, query));
+	const found = $derived(mergeResults(mine, remote?.cards ?? []));
+	const searching = $derived(query.trim() !== '');
+	$effect(() => {
+		const q = query;
+		const n = mine.length;
+		if (q.trim() === '' && !remote) return;
+		remoteLoad ??= import('../home/remote-search.svelte').then((m) => (remote = m.createRemoteSearch()));
+		void remoteLoad.then((r) => r.update(q, n));
+	});
 	$effect(() => {
 		empty = status === 'ready' && cards.length === 0;
 	});
@@ -55,6 +70,19 @@
 	{:else if status === 'failed'}
 		<p role="alert" class="err" data-testid="own-failed">{t('Failed to load lessons')}</p>
 	{:else}
+		{#if cards.length > 0}
+			<div class="searchbar" role="search">
+				<input type="search" bind:value={query} placeholder={t('Search library')} aria-label={t('Search library')} data-testid="library-search-input" />
+			</div>
+		{/if}
+		{#if searching}
+			<section aria-label={t('Search library')} data-testid="library-search-results">
+				<p class="muted" role="status" data-testid={found.length === 0 && !remote?.pending ? 'library-search-none' : 'library-search-count'}>{remote?.pending ? '' : found.length === 0 ? t('No lessons here yet.') : t('{count} lessons', { count: found.length })}</p>
+				<div class="grid">
+					{#each found as c (c.id)}<LessonCardTile card={c} onupdate={update} onremove={remove} />{/each}
+				</div>
+			</section>
+		{:else}
 		{#each groups as g (g.id)}
 			<section aria-labelledby={`own-${g.id}`} data-testid={`own-${g.id}`}>
 				<h2 id={`own-${g.id}`}>
@@ -70,6 +98,7 @@
 				</div>
 			</section>
 		{/each}
+		{/if}
 	{/if}
 </div>
 
@@ -94,6 +123,20 @@
 		display: grid;
 		gap: var(--space-4);
 		grid-template-columns: repeat(auto-fill, minmax(min(15.5rem, 100%), 1fr));
+	}
+	.searchbar input {
+		inline-size: 100%;
+		box-sizing: border-box;
+		padding: var(--space-2) var(--space-3);
+		font: inherit;
+		color: var(--c-text);
+		background: var(--c-surface);
+		border: 1px solid var(--c-border);
+		border-radius: var(--radius-lg);
+	}
+	.searchbar input:focus-visible {
+		outline: 2px solid var(--c-accent);
+		outline-offset: 2px;
 	}
 	.muted {
 		color: var(--c-muted);

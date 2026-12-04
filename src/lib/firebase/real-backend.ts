@@ -528,6 +528,20 @@ export function createRealBackend(): Backend {
 			return snap.docs.map((d) => ({ id: d.id, data: plainDoc(d.data()) }));
 		},
 
+		async searchSystemLessons(keyword) {
+			const [db, f] = await Promise.all([getDb(), import('firebase/firestore')]);
+			const snap = await f.getDocs(
+				f.query(
+					f.collection(db, 'lessons'),
+					f.where('title_lower', '>=', keyword),
+					f.where('title_lower', '<=', `${keyword}\uf8ff`),
+					f.where('userId', 'in', ['admin', 'system_native', 'system', 'system_course']),
+					f.limit(15)
+				)
+			);
+			return snap.docs.map((d) => ({ id: d.id, data: plainDoc(d.data()) }));
+		},
+
 		async listPlaylists(uid, language) {
 			const [db, f] = await Promise.all([getDb(), import('firebase/firestore')]);
 			const snap = await f.getDocs(

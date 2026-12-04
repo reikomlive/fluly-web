@@ -129,6 +129,11 @@ export interface Backend {
 	queryLessons(language: string, cursor: unknown | null): Promise<{ items: VocabularyDocRaw[]; next: unknown | null }>;
 	/** `LessonService.getLessons`: `lessons` where userId == uid and language == language, newest first (100). Timestamps as {seconds, nanoseconds}. Rejects on a read error. */
 	listOwnLessons(uid: string, language: string): Promise<VocabularyDocRaw[]>;
+	/**
+	 * LibrarySearchDelegate._searchFirestore: `lessons` whose `title_lower` starts with `keyword` (lower case), written by a system author
+	 * (userId in admin, system_native, system, system_course), at most 15. Public read, so guests may call it. Rejects on a read error.
+	 */
+	searchSystemLessons(keyword: string): Promise<VocabularyDocRaw[]>;
 	/** users/{uid}/playlists where language == language, newest update first. */
 	listPlaylists(uid: string, language: string): Promise<Array<{ id: string; name: string; kind: string | null }>>;
 	/**

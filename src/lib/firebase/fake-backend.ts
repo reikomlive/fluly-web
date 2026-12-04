@@ -137,6 +137,8 @@ export interface FakeSeed {
 	lessonWritesFail?: boolean;
 	/** listOwnLessons rejects (offline). */
 	ownLessonsFail?: boolean;
+	/** searchSystemLessons answers by keyword (lower case): the documents and how long the answer takes; `fail` rejects. */
+	systemSearch?: Record<string, { docs: Array<{ id: string; data: Record<string, unknown> }>; delayMs?: number; fail?: boolean }>;
 	/** Public `lessons` documents, already in query order (newest first). */
 	lessons?: Array<{ id: string; language: string; data: Record<string, unknown> }>;
 	playlists?: Record<string, Array<{ id: string; language: string; name: string; kind?: string }>>;
@@ -159,6 +161,8 @@ export interface FakeState {
 	profileUpdates: Array<{ uid: string; fields: Record<string, unknown> }>;
 	registrations: Array<{ email: string; displayName: string }>;
 	lessonQueries: Array<{ language: string; cursor: number }>;
+	/** The keywords searchSystemLessons was asked for. */
+	systemSearches: string[];
 	/** Every analyticsJournal write the app attempted, with the rule verdict and the auth state it was sent under. */
 	analytics: Array<{ id: string; payload: Record<string, unknown>; authUid: string | null; ruleOk: boolean }>;
 	readerHintWrites: string[];
@@ -363,6 +367,7 @@ export function createFakeBackend(): Backend {
 		profileUpdates: [],
 		registrations: [],
 		lessonQueries: [],
+		systemSearches: [],
 		analytics: [],
 		analyticsPreferenceWrites: [],
 		readerHintWrites: [],
@@ -1392,6 +1397,13 @@ export function createFakeBackend(): Backend {
 				.filter(([, d]) => d.userId === uid && d.language === language)
 				.sort((a, b) => when(b[1]) - when(a[1]))
 				.map(([id, d]) => ({ id, data: structuredClone(d) }));
+		},
+		async searchSystemLessons(keyword) {
+			state.systemSearches.push(keyword);
+			const hit = seed.systemSearch?.[keyword];
+			if (hit?.delayMs) await new Promise((r) => setTimeout(r, hit.delayMs));
+			if (hit?.fail) throw new Error('offline');
+			return (hit?.docs ?? []).map((d) => ({ id: d.id, data: structuredClone(d.data) }));
 		},
 		async listPlaylists(uid, language) {
 			return (seed.playlists?.[uid] ?? []).filter((p) => p.language === language).map((p) => ({ id: p.id, name: p.name, kind: p.kind ?? null }));

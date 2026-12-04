@@ -10,6 +10,7 @@
 	import { i18n } from '$lib/state/i18n.svelte';
 	import { session } from '$lib/state/session.svelte';
 		import { CONTENT_TYPES, DEFAULT_FILTERS, DIFFICULTY_OPTIONS, GENRE_CATEGORIES, LEVEL_OPTIONS, SORT_OPTIONS, capitalize, filterLessons, isFiltering, searchLessons, type HomeFilters } from '$lib/domain/home-filters';
+	import { mergeResults } from '$lib/domain/lesson-search';
 	import { knownWordCount } from '$lib/domain/home-header';
 	import type { VocabularyItem } from '$lib/domain/vocabulary';
 	import { parseLesson } from '$lib/domain/lesson';
@@ -67,7 +68,18 @@
 	let planLessonId = $state<string | null>(null);
 	let searching = $state(false);
 	let query = $state('');
-	const found = $derived(searchLessons(loadedCards, query));
+	const local = $derived(searchLessons(loadedCards, query));
+	// Under five local hits the Firestore fallback adds published lessons (loaded on the first query only).
+	let remote = $state.raw<import('./remote-search.svelte').RemoteSearch | null>(null);
+	let remoteLoad: Promise<import('./remote-search.svelte').RemoteSearch> | null = null;
+	const found = $derived(mergeResults(local, remote?.cards ?? []));
+	$effect(() => {
+		const q = searching ? query : '';
+		const n = local.length;
+		if (q.trim() === '' && !remote) return;
+		remoteLoad ??= import('./remote-search.svelte').then((m) => (remote = m.createRemoteSearch()));
+		void remoteLoad.then((r) => r.update(q, n));
+	});
 
 	let loadedFor = '';
 	$effect(() => {
@@ -224,7 +236,7 @@
 	{:else}
 		{#if searching && query.trim() !== ''}
 			<section aria-label={t('Search library')} data-testid="search-results">
-				{#if found.length === 0}<p class="status" data-testid="search-none">{t('No lessons here yet.')}</p>{/if}
+				<p class="status" role="status" data-testid={found.length === 0 && !remote?.pending ? 'search-none' : 'search-count'}>{remote?.pending ? '' : found.length === 0 ? t('No lessons here yet.') : t('{count} lessons', { count: found.length })}</p>
 				<div class="grid">{#each found.slice(0, 60) as c (c.id)}<LessonCardTile card={c} />{/each}</div>
 				<p><a href="/home/browse">{t('Browse all lessons')}</a></p>
 			</section>
