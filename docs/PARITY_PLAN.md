@@ -52,8 +52,11 @@ filters "Clear" empty state.
 - Leave confirmation (done, 6ab7c78), chat panel beside video on desktop with unread badge (done, 47e50af), invite to recent chats (done, 2ceae2a).
 
 ## Round 6: Reader extras and visual polish
-Reader tools sheet (auto-mark, captions, appearance in the lesson), sentence view with translation, listening mode, cloze, desktop
-media workspace with series sidebar, fullscreen subtitles, completion block, vocab progress banner. Journey quests (icons, chest,
+Reader: tools sheet with auto-mark, captions and appearance in the lesson (done, 45ff4de appearance and sheet, e629ccf auto-mark, f7f8a1d captions; the
+voice choice of Flutter's settings sheet is skipped: the web has no voice selection), sentence view with translation (already at parity, aa7ce66; Restart
+Sentence added in f0b2414), listening mode (done, 711f299), cloze (done, 02bd929; the practice nudge links to /practice instead of Flutter's
+dialog), desktop media workspace with series sidebar (done, 96ac9f0; video lessons only, audio keeps the normal layout), fullscreen subtitles (done,
+f7f8a1d), completion block (done, 05ae526), vocab progress banner (done, b0ca561). Visual polish, left for a later round: Journey quests (icons, chest,
 detail dialog, at-risk streak), leaderboard league card and trophies, public profile hero, community and forum cards (avatars,
 follow, share), practice share, games visuals (duel timer bar, challenge countdown sheet), quiz visuals, login split layout and
 show-password, placement "perfect first lesson", loading skeletons.
