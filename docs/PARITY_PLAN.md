@@ -105,7 +105,7 @@ Flutter paths are under `packages/shared_ui/lib` unless written in full.
 20. (done, 03e9eeb) Live-call limit: "Support Live Chat" dialog with "Upgrade to Pro" instead of "Unable to join room."
 21. Progress "Sessions this week" x/4 days chip with weekday dots.
 22. Online/offline banner in the app layout.
-23. Admin link in LearnNav for admins.
+23. (done, 70248fa) Admin link in LearnNav for admins.
 24. (done, 3950f7f) "Download the app" button on Home for mobile browsers; `?tab=practice` deep link maps to `/speak`.
 25. AI word explanation in the word card (low; on Flutter Web only reachable from the fullscreen card).
 
