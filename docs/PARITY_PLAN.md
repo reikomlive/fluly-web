@@ -37,9 +37,9 @@ filters "Clear" empty state.
   (rows play the lesson audio clip or speak the sentence).
 
 ## Round 4: Premium and settings
-- Premium paywall: plan cards (1 month $9.99, 6 months $19.99, 1 year $44.99), Gumroad checkout links (`getGumroadLink`), benefits
+- Premium paywall (done, 9088c2c): plan cards (1 month $9.99, 6 months $19.99, 1 year $44.99), Gumroad checkout links (`getGumroadLink`), benefits
   list, Pro member state, support sheet; fix `/pricing` dead buttons.
-- Settings: Learning Experience (native, learning language, correction style), Support & Data (blocked people, report a bug
+- Settings (done, b29427f f0209cb; open: the analytics toggle awaits the owner, clear cache): Learning Experience (native, learning language, correction style), Support & Data (blocked people, report a bug
   -> `bug_reports`, export data), push/reminder hour, analytics toggle (product decision: owner removed the Home checkbox, ask),
   retake onboarding, clear cache.
 - Edit profile (done, 5838191 web, 98b7d8e server; `practice-upload` kind `profile` deploy pending): photo upload, full searchable language pickers, level format check ("A1 - Newcomer" vs "A1"). The profile suggestion card now offers the photo too.
