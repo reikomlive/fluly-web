@@ -26,7 +26,7 @@ async function mockCatalog(page: Page, pool: ReturnType<typeof card>[]) {
 	await page.route('**/catalog/cards/en/manifest.json', (r) => r.fulfill({ json: { language: 'en', total: pool.length, pageSize: 50, sections } }));
 	await page.route('**/catalog/cards/en/pool.json', (r) => r.fulfill({ json: pool }));
 	await page.route('**/catalog/cards/en/all.json', (r) => r.fulfill({ json: pool }));
-	await page.route('**/catalog/cards/en/pool-words.json', (r) => r.fulfill({ json: {} }));
+	await page.route('**/catalog/cards/en/all-words.json', (r) => r.fulfill({ json: {} }));
 	await page.route('**/catalog/cards/en/*/head.json', (r) => r.fulfill({ json: pool.filter((c) => SEC[c.owner] === r.request().url().split('/').at(-2)) }));
 	await page.route(/\/catalog\/cards\/en\/\w+\/\d+\.json$/, (r) => r.fulfill({ json: pool.filter((c) => SEC[c.owner] === r.request().url().split('/').at(-2)) }));
 	await page.route('https://i.ytimg.com/**', (r) => r.fulfill({ status: 204 }));

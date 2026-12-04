@@ -116,8 +116,6 @@ function emitSeries(dir: string, lessons: Map<string, Lesson>, owners: Map<strin
 export const CARD_PAGE_SIZE = 50;
 /** Cards on the first-render row of each home section. */
 export const HEAD_SIZE = 12;
-/** Distinct words kept per pool lesson (most frequent first); the rest of the text counts as unknown words. */
-export const POOL_WORDS_PER_LESSON = 80;
 const TOKEN_SPLITTER = /[^a-zA-ZÀ-ÿ\u0100-\u024F\u0370-\u052F\u0600-\u06FF']+/;
 /** [token count, "word count word count ..."]: Flutter's tokens (lower case, split on the same characters, longer than one). */
 export function wordFrequencies(lesson: Lesson): [number, string] {
@@ -129,8 +127,9 @@ export function wordFrequencies(lesson: Lesson): [number, string] {
 		total++;
 		counts.set(w, (counts.get(w) ?? 0) + 1);
 	}
-	const top = [...counts.entries()].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).slice(0, POOL_WORDS_PER_LESSON);
-	return [total, top.map(([w, n]) => `${w} ${n}`).join(' ')];
+	// Every distinct word: the engine ranks with the whole text, and the rare words are only ~10% of the file.
+	const all = [...counts.entries()].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1));
+	return [total, all.map(([w, n]) => `${w} ${n}`).join(' ')];
 }
 
 /** "For you" candidate pool per language. */
@@ -147,7 +146,7 @@ const newestFirst = (a: LessonCard, b: LessonCard) => time(b) - time(a) || (a.id
  *   <lang>/genre/<key>/, course/<type>/ the same head and pages for the Home's genre and course rows (manifest.facets)
  *   <lang>/all.json                     every card of the language, newest first (search, filters, recommendation candidates; loaded on demand)
  *   <lang>/pool.json                    160 candidates spread over the levels (recommender)
- *   <lang>/pool-words.json              their word counts, for the recommender's vocabulary coverage (fetched when it applies)
+ *   <lang>/all-words.json               every lesson's word counts, for the recommender's vocabulary coverage (fetched when it applies)
  *   <lang>/words/<id>.json              the lesson's first distinct words as reader clean ids, for the card's "% known" bar;
  *                                       fetched by a card only when it is on screen for a signed-in learner
  */
@@ -201,11 +200,11 @@ function emitCards(dir: string, lessons: Map<string, Lesson>, owners: Map<string
 		writeFileSync(join(base, 'pool.json'), JSON.stringify(pool));
 		// Every card of the language, newest first (the order of the section pages): search, filters, resume lookups and recommendation candidates.
 		writeFileSync(join(base, 'all.json'), JSON.stringify(cards));
-		// Word frequencies of the pool's lessons, for the recommender's vocabulary coverage (RecommendationEngine._getTokens reads the
-		// whole text). Fetched only for learners with enough saved words for that term to count, so the first render does not grow.
-		const poolWords: Record<string, [number, string]> = {};
-		for (const c of pool) poolWords[c.id] = wordFrequencies(lessonOf.get(c.id)!);
-		writeFileSync(join(base, 'pool-words.json'), JSON.stringify(poolWords));
+		// Word frequencies of every lesson, for the recommender's vocabulary coverage (RecommendationEngine._getTokens reads the whole
+		// text). Fetched only for learners with enough saved words for that term to count, so the first render does not grow.
+		const allWords: Record<string, [number, string]> = {};
+		for (const c of cards) allWords[c.id] = wordFrequencies(lessonOf.get(c.id)!);
+		writeFileSync(join(base, 'all-words.json'), JSON.stringify(allWords));
 		mkdirSync(join(base, 'words'), { recursive: true });
 		for (const { card, lesson } of entries) {
 			writeFileSync(join(base, 'words', catalogFileName(card.id)), JSON.stringify(lessonWordIds(smartChunks(lesson).join(' '), lesson.language).join(' ')));

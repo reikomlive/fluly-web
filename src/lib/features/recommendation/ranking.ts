@@ -4,7 +4,7 @@ import { toRec, type CardManifest, type LessonCard } from '../../domain/card';
 import { getLangCode } from '../../domain/language';
 import { parseWordFrequencies, rankLessons } from '../../domain/recommendation';
 import { getBackend } from '../../firebase/backend';
-import { loadAll, loadManifest, loadPool, loadPoolWords } from '../home/catalog-client';
+import { loadAll, loadManifest, loadPool, loadAllWords } from '../home/catalog-client';
 import { loadVocabularyOnce, seenLessonIds, type Learner } from '../home/learner.svelte';
 
 export interface Ranking {
@@ -30,13 +30,13 @@ export async function loadRanking(l: Learner): Promise<Ranking | null> {
 			: [new Map(), undefined, seenLessonIds(), null];
 	let learnedHere = 0;
 	for (const v of vocab.values()) if (v.status > 0 && getLangCode(v.language) === code) learnedHere++;
-	const freq = l.uid && learnedHere >= 15 ? await loadPoolWords(l.language) : {};
-	const score = (cards: LessonCard[], withFreq: boolean) => {
+	const freq = l.uid && learnedHere >= 15 ? await loadAllWords(l.language) : {};
+	const score = (cards: LessonCard[]) => {
 		const byId = new Map(cards.map((c) => [c.id, c]));
 		return rankLessons({
-			lessons: cards.map((c) => ({ ...toRec(c), freq: withFreq ? parseWordFrequencies(freq[c.id]) : undefined })),
+			lessons: cards.map((c) => ({ ...toRec(c), freq: parseWordFrequencies(freq[c.id]) })),
 			vocab, user: l.rec, interest, inferredLevel, seen
 		}).map((r) => byId.get(r.id) as LessonCard);
 	};
-	return { manifest, ranked: score(poolCards, true), rank: (cards) => score(cards, false) };
+	return { manifest, ranked: score(poolCards), rank: score };
 }

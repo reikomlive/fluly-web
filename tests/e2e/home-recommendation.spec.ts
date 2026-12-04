@@ -23,7 +23,7 @@ async function mockCatalog(page: Page, pool: Card[], pages: Record<string, Card[
 	await page.route('**/catalog/cards/fr/manifest.json', (r) => r.fulfill({ json: { language: 'fr', total: all ? all.length : everyId.size, pageSize: 50, sections } }));
 	await page.route('**/catalog/cards/fr/pool.json', (r) => r.fulfill({ json: pool }));
 	await page.route('**/catalog/cards/fr/all.json', (r) => (all ? r.fulfill({ json: all }) : r.fulfill({ status: 404, body: '' })));
-	await page.route('**/catalog/cards/fr/pool-words.json', (r) => (requested.push('pool-words'), r.fulfill({ json: {} })));
+	await page.route('**/catalog/cards/fr/all-words.json', (r) => (requested.push('all-words'), r.fulfill({ json: {} })));
 	await page.route('**/catalog/cards/fr/*/head.json', (r) => {
 		const s = r.request().url().split('/').at(-2)!;
 		return r.fulfill({ json: pool.filter((c) => sec(c) === s).slice(0, 4) });
@@ -76,7 +76,7 @@ test.describe('Home recommendations (RecommendationBloc parity)', () => {
 		expect(titles.length).toBe(28);
 		expect(new Set(titles).size).toBe(28);
 		expect(requested).toContain('stories/1');
-		expect(requested).not.toContain('pool-words'); // fewer than 15 saved words: coverage does not count, so no word counts are fetched
+		expect(requested).not.toContain('all-words'); // fewer than 15 saved words: coverage does not count, so no word counts are fetched
 	});
 
 	test('guests get no For You feed and no recommended videos, as in the app', async ({ page }) => {
@@ -120,15 +120,15 @@ test.describe('Home recommendations (RecommendationBloc parity)', () => {
 		await expect(page.getByTestId('plan-lesson')).toContainText('Lesson easy');
 	});
 
-	test('with 15 or more saved words the pool\'s word counts are fetched and rank the lesson whose words the learner knows first', async ({ page }) => {
+	test('with 15 or more saved words every lesson\'s word counts are fetched and rank the lesson whose words the learner knows first', async ({ page }) => {
 		const words = ['le', 'chat', 'dort', 'il', 'fait', 'beau', 'la', 'maison', 'est', 'grande', 'un', 'chien', 'mange', 'pain', 'et', 'nous'];
 		const pool = [card('hard', 'A1', 'system_storybooks', { createdAt: '2026-06-01T00:00:00Z' }), card('easy', 'A1', 'system_storybooks')];
 		await mockCatalog(page, pool);
-		await page.route('**/catalog/cards/fr/pool-words.json', (r) =>
+		await page.route('**/catalog/cards/fr/all-words.json', (r) =>
 			r.fulfill({ json: { easy: [20, 'le 5 chat 4 dort 3 il 2 fait 2 beau 2 la 2'], hard: [20, 'considérations 4 épistémologiques 4 paradigmes 4 contemporaines 4 réévaluation 4'] } })
 		);
 		await seedFake(page, { sessionUid: 'u1', users: { u1: { email: 'a@b.c', profile: profile('A1') } }, vocab: { u1: Object.fromEntries(words.map((w) => [w, word(w, 4)])) } });
-		const fetched = page.waitForRequest('**/catalog/cards/fr/pool-words.json');
+		const fetched = page.waitForRequest('**/catalog/cards/fr/all-words.json');
 		await page.goto('/home');
 		await fetched;
 		await expect(page.getByTestId('plan-lesson')).toContainText('Lesson easy'); // newer "hard" would win without coverage

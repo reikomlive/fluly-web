@@ -57,13 +57,26 @@ describe.skipIf(!existsSync(assets) || !existsSync(storybooks))('card catalog la
 		}
 	});
 
-	it('the for-you pool spreads over levels, and pool-words.json has the word counts of every pool lesson', () => {
+	it('the for-you pool spreads over levels', () => {
 		const pool = read<LessonCard[]>('en', 'pool.json');
 		expect(pool.length).toBeLessThanOrEqual(POOL_SIZE);
-		const words = read<Record<string, [number, string]>>('en', 'pool-words.json');
-		expect(pool.every((c) => Array.isArray(words[c.id]) && typeof words[c.id][0] === 'number')).toBe(true);
 		expect(new Set(pool.map((c) => c.difficulty)).size).toBeGreaterThan(1);
 		expect(pool.some((c) => 'sample' in c)).toBe(false);
+	});
+
+	it('all-words.json has the word counts of every lesson of the language, every distinct word kept', () => {
+		for (const lang of ['en', 'fr']) {
+			const all = read<LessonCard[]>(lang, 'all.json');
+			const words = read<Record<string, [number, string]>>(lang, 'all-words.json');
+			expect(Object.keys(words).length).toBe(all.length);
+			for (const c of all) {
+				const [total, list] = words[c.id];
+				const parts = list === '' ? [] : list.split(' ');
+				let covered = 0;
+				for (let i = 1; i < parts.length; i += 2) covered += Number(parts[i]);
+				expect(covered).toBe(total); // nothing dropped: the kept words cover every token
+			}
+		}
 	});
 
 	it('all.json has every card of the language once, newest first, the pool and every page card included', () => {

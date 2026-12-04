@@ -26,7 +26,7 @@ async function mockCatalog(page: Page, pool: Card[], pages: Record<string, Card[
 	await page.route('**/catalog/cards/fr/manifest.json', (r) => r.fulfill({ json: { language: 'fr', total: all ? all.length : everyId.size, pageSize: 50, sections } }));
 	await page.route('**/catalog/cards/fr/pool.json', (r) => r.fulfill({ json: pool }));
 	await page.route('**/catalog/cards/fr/all.json', (r) => (all ? r.fulfill({ json: all }) : r.fulfill({ status: 404, body: '' })));
-	await page.route('**/catalog/cards/fr/pool-words.json', (r) => r.fulfill({ json: {} }));
+	await page.route('**/catalog/cards/fr/all-words.json', (r) => r.fulfill({ json: {} }));
 	await page.route('**/catalog/cards/fr/*/head.json', (r) => r.fulfill({ json: pool.filter((c) => sec(c) === r.request().url().split('/').at(-2)).slice(0, 4) }));
 	await page.route(/\/catalog\/cards\/fr\/\w+\/\d+\.json$/, (r) => {
 		const [s, n] = r.request().url().split('/').slice(-2);

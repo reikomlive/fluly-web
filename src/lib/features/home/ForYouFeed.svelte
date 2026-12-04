@@ -12,6 +12,8 @@
 		inferredLevel: string | null;
 		seen: ReadonlySet<string>;
 		manifest: CardManifest;
+		/** The language's word counts (all-words.json), loaded for learners with 15 or more saved words; absent otherwise. */
+		freq?: Record<string, [number, string]>;
 	}
 </script>
 
@@ -21,7 +23,7 @@
 	// (_refillPool) with lessons not shown yet, the person's own lessons and further catalog pages, ranked with the same signals.
 	import { untrack } from 'svelte';
 	import { SECTIONS, toRec, type LessonCard, type Section } from '$lib/domain/card';
-	import { rankLessons } from '$lib/domain/recommendation';
+	import { parseWordFrequencies, rankLessons } from '$lib/domain/recommendation';
 	import { ownCardsFromDocs } from '$lib/domain/own-lessons';
 	import { getBackend } from '$lib/firebase/backend';
 	import { i18n } from '$lib/state/i18n.svelte';
@@ -111,7 +113,7 @@
 		}
 		const byId = new Map(unseen.map((c) => [c.id, c]));
 		// The lessons still waiting stay ahead of the new ones (the app refills only an empty pool).
-		queue = [...queue, ...rankLessons({ lessons: unseen.map(toRec), vocab: ctx.vocab, user: ctx.user, interest: ctx.interest, inferredLevel: ctx.inferredLevel, seen: ctx.seen }).map(
+		queue = [...queue, ...rankLessons({ lessons: unseen.map((c) => ({ ...toRec(c), freq: parseWordFrequencies(ctx.freq?.[c.id]) })), vocab: ctx.vocab, user: ctx.user, interest: ctx.interest, inferredLevel: ctx.inferredLevel, seen: ctx.seen }).map(
 			(r) => byId.get(r.id) as LessonCard
 		)];
 	}

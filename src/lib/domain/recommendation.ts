@@ -28,13 +28,18 @@ export interface WordFrequencies {
 	counts: ReadonlyMap<string, number>;
 }
 
-/** Parses one entry of `<lang>/pool-words.json`: [token count, "word count word count ..."]. */
+const parsedFreq = new WeakMap<object, WordFrequencies>();
+/** Parses one entry of `<lang>/all-words.json`: [token count, "word count word count ..."]. */
 export function parseWordFrequencies(entry: unknown): WordFrequencies | undefined {
 	if (!Array.isArray(entry) || typeof entry[0] !== 'number' || typeof entry[1] !== 'string') return undefined;
+	const hit = parsedFreq.get(entry);
+	if (hit) return hit;
 	const parts = entry[1] === '' ? [] : entry[1].split(' ');
 	const counts = new Map<string, number>();
 	for (let i = 0; i + 1 < parts.length; i += 2) counts.set(parts[i], Number(parts[i + 1]) || 0);
-	return { total: entry[0], counts };
+	const parsed = { total: entry[0], counts };
+	parsedFreq.set(entry, parsed);
+	return parsed;
 }
 
 export interface RecUser {

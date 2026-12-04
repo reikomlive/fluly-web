@@ -18,7 +18,7 @@
 	import { toCard } from '$lib/domain/card';
 	import Button from '$lib/ui/Button.svelte';
 	import Modal from '$lib/ui/Modal.svelte';
-	import { loadAll, loadHead, loadManifest, loadPool, loadPoolWords } from './catalog-client';
+	import { loadAll, loadHead, loadManifest, loadPool, loadAllWords } from './catalog-client';
 	import FacetRow from './FacetRow.svelte';
 	import ForYouFeed, { type RankContext } from './ForYouFeed.svelte';
 	import GuidedCourses from './GuidedCourses.svelte';
@@ -71,6 +71,8 @@
 	let interest = $state<InterestProfile | undefined>(undefined);
 	let seen = $state<ReadonlySet<string>>(new Set());
 	let inferredLevel = $state<string | null>(null);
+	/** The language's word counts (all-words.json) when the learner has 15 or more saved words: the vocabulary-coverage term of every ranking. */
+	let wordFreq = $state.raw<Record<string, [number, string]>>({});
 	let homeManifest = $state.raw<import('$lib/domain/card').CardManifest | null>(null);
 	let planLessonId = $state<string | null>(null);
 	let searching = $state(false);
@@ -138,8 +140,9 @@
 			const code = getLangCode(l.language);
 			let learnedHere = 0;
 			for (const v of vocab_.values()) if (v.status > 0 && getLangCode(v.language) === code) learnedHere++;
-			const freq = l.uid && learnedHere >= 15 ? await loadPoolWords(l.language) : {};
+			const freq = l.uid && learnedHere >= 15 ? await loadAllWords(l.language) : {};
 			if (mine !== loadedFor) return;
+			wordFreq = freq;
 			vocab = l.uid ? vocab_ : null;
 			if (l.uid) knownWords.setVocabulary(l.uid, vocab_);
 			interest = interest_;
@@ -217,7 +220,7 @@
 	// The context the For You feed ranks its refills with (signed in only, as in the app).
 	const feedCtx = $derived<RankContext | null>(
 		learner?.signedIn && learner.uid && vocab && homeManifest
-			? { uid: learner.uid, language: learner.language, user: learner.rec, vocab, interest, inferredLevel, seen, manifest: homeManifest }
+			? { uid: learner.uid, language: learner.language, user: learner.rec, vocab, interest, inferredLevel, seen, manifest: homeManifest, freq: wordFreq }
 			: null
 	);
 	const ROW_TITLES: Record<Section, string> = { guided: 'Guided courses', audio: 'Podcasts and audio', stories: 'Stories', native: 'Native videos', other: 'More lessons' };
@@ -235,7 +238,7 @@
 		if (!l?.signedIn || !v || v.size === 0) return null;
 		return (cards: LessonCard[]): LessonCard[] => {
 			const byId = new Map(cards.map((c) => [c.id, c]));
-			return rankLessons({ lessons: cards.map(toRec), vocab: v, user: l.rec }).map((r) => byId.get(r.id) as LessonCard);
+			return rankLessons({ lessons: cards.map((c) => ({ ...toRec(c), freq: parseWordFrequencies(wordFreq[c.id]) })), vocab: v, user: l.rec }).map((r) => byId.get(r.id) as LessonCard);
 		};
 	});
 	void getLangCode;
