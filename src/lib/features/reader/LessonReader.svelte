@@ -64,6 +64,19 @@
 		speakingSingle = single;
 		speakingOpen = true;
 	}
+	// Reader tools (_openReaderTools) and the appearance sheet behind it: each loads the first time it is opened.
+	let ReaderTools = $state<typeof import('./ReaderToolsSheet.svelte').default | null>(null);
+	let toolsOpen = $state(false);
+	let Appearance = $state<typeof import('./ReaderAppearance.svelte').default | null>(null);
+	let appearanceOpen = $state(false);
+	async function openTools() {
+		ReaderTools ??= (await import('./ReaderToolsSheet.svelte')).default;
+		toolsOpen = true;
+	}
+	async function openAppearance() {
+		Appearance ??= (await import('./ReaderAppearance.svelte')).default;
+		appearanceOpen = true;
+	}
 	onMount(() => {
 		const url = new URL(location.href);
 		const speak = url.searchParams.get('speak');
@@ -550,6 +563,9 @@
 	{#if practiceChecks.length > 0}
 		<Button variant="quiet" onclick={openPractice} data-testid="podcast-practice-open">{t(practiceLabel(practiceChecks[0]))}</Button>
 	{/if}
+	<Button variant="quiet" onclick={openTools} aria-label={t('Reader tools')} aria-haspopup="dialog" data-testid="tools-open">
+		<svg class="line" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10" /><circle cx="16" cy="7" r="2" /><circle cx="8" cy="17" r="2" /></svg>
+	</Button>
 	<nav aria-label={t('Account')}>
 		{#if session.status === 'signed-in'}
 			<Button variant="quiet" onclick={() => session.signOut()}>{t('Sign out')}</Button>
@@ -600,6 +616,13 @@
 {/if}
 {#if PodcastPractice && practiceOpen}
 	<PodcastPractice {view} checks={practiceChecks} onclose={() => (practiceOpen = false)} />
+{/if}
+
+{#if ReaderTools && toolsOpen}
+	<ReaderTools onclose={() => (toolsOpen = false)} onspeaking={() => openSpeaking()} onappearance={openAppearance} />
+{/if}
+{#if Appearance && appearanceOpen}
+	<Appearance onclose={() => (appearanceOpen = false)} />
 {/if}
 
 {#if HelpDialog && helpOpen}
