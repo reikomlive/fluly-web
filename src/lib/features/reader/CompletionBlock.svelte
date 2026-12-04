@@ -43,7 +43,8 @@
 		display: grid;
 		gap: var(--space-3);
 		justify-items: stretch;
-		max-inline-size: 40rem;
+		/* Never wider than the reader column (it is narrower than the window beside the playlist panel). */
+		max-inline-size: min(40rem, calc(var(--reader-w, 100vw) - 2 * var(--space-4)));
 		margin: var(--space-6) auto calc(var(--lesson-bar-h, 4.5rem) + var(--space-4));
 		padding: var(--space-6);
 		background: linear-gradient(135deg, var(--c-surface), var(--c-surface-elevated));
