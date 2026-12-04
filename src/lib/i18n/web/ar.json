@@ -1092,5 +1092,9 @@
  "Captions": "الترجمة",
  "Show the current sentence over the fullscreen video": "عرض الجملة الحالية فوق الفيديو بملء الشاشة",
  "Series Playlist": "قائمة السلسلة",
- "{count} Videos": "{count} فيديو"
+ "{count} Videos": "{count} فيديو",
+ "Practice needed!": "يلزم التدرب!",
+ "Reward": "المكافأة",
+ "Completion Bonus": "مكافأة الإكمال",
+ "Got it!": "فهمت!"
 }

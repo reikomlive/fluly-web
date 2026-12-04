@@ -74,6 +74,46 @@ test.describe('/journey', () => {
 		expect(html).not.toMatch(/@secret\.example|Hidden/);
 	});
 
+	test('quests: icon and reward chest per quest (locked until done), the detail dialog, and the at-risk streak pill', async ({ page }) => {
+		await seedFake(page, { sessionUid: 'u1', users: { u1: { email: 'a@b.c', profile: { ...base, doc: { xp: 1234, streakDays: 9, following: [] } } } } });
+		await page.goto('/journey');
+		// no practice today: the pill says so
+		await expect(page.getByTestId('jr-streak')).toHaveAttribute('data-at-risk', 'true');
+		await expect(page.getByTestId('jr-streak-risk')).toContainText('Practice needed!');
+		await page.getByTestId('jr-quests').locator('summary').click();
+		for (const id of ['vocabulary', 'streak', 'xp_milestone']) await expect(page.getByTestId(`jr-quest-icon-${id}`)).toBeVisible();
+		await expect(page.getByTestId('jr-chest-vocabulary')).toHaveAttribute('data-state', 'locked');
+		await expect(page.getByTestId('jr-chest-streak')).toHaveAttribute('data-state', 'open'); // 7 of 7
+		await expect(page.getByTestId('jr-chest-streak')).toContainText('+100 XP');
+		await page.getByTestId('jr-quest-open-xp_milestone').click();
+		const dlg = page.getByTestId('jr-quest-dialog');
+		await expect(dlg).toBeVisible();
+		await expect(dlg).toContainText('Earn 100 XP Milestone');
+		await expect(page.getByTestId('jr-quest-dialog-count')).toHaveText('34');
+		await expect(page.getByTestId('jr-quest-dialog-xp')).toHaveText('+25 XP');
+		await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running' || a.effect?.getTiming().iterations === Infinity));
+		const { default: AxeBuilder } = await import('@axe-core/playwright');
+		for (const theme of ['light', 'dark']) {
+			await page.evaluate((th) => (document.documentElement.dataset.theme = th), theme);
+			const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+			expect(r.violations.map((v) => `${v.id} ${v.nodes.map((n) => n.target).join(' ')}`)).toEqual([]);
+		}
+		await page.getByTestId('jr-quest-dialog-ok').click();
+		await expect(dlg).toHaveCount(0);
+		await expect(page.getByTestId('jr-quest-open-xp_milestone')).toBeFocused();
+	});
+
+	test('at-risk streak: no warning after practising today; no horizontal overflow at 360px', async ({ page }) => {
+		await page.setViewportSize({ width: 360, height: 740 });
+		const today = Math.floor(Date.now() / 1000);
+		await seedFake(page, { sessionUid: 'u1', users: { u1: { email: 'a@b.c', profile: { ...base, doc: { xp: 5, streakDays: 3, following: [], lastLoginDate: { seconds: today } } } } } });
+		await page.goto('/journey');
+		await expect(page.getByTestId('jr-streak')).toHaveAttribute('data-at-risk', 'false');
+		await expect(page.getByTestId('jr-streak-risk')).toHaveCount(0);
+		await page.getByTestId('jr-quests').locator('summary').click();
+		expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+	});
+
 	test('follow and unfollow write both documents as UserService does; a refused write is rolled back and explained', async ({ page }) => {
 		await seedFake(page, { sessionUid: 'u1', users: { u1: { email: 'a@b.c', profile: { ...base, doc: { following: [] } } } }, allUsers: { r1: card('Native Nina', { nativeLanguage: 'fr' }) } });
 		await page.goto('/journey');

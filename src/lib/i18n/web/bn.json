@@ -1092,5 +1092,9 @@
  "Captions": "ক্যাপশন",
  "Show the current sentence over the fullscreen video": "পূর্ণ পর্দার ভিডিওর উপরে বর্তমান বাক্য দেখান",
  "Series Playlist": "সিরিজ প্লেলিস্ট",
- "{count} Videos": "{count}টি ভিডিও"
+ "{count} Videos": "{count}টি ভিডিও",
+ "Practice needed!": "অনুশীলন দরকার!",
+ "Reward": "পুরস্কার",
+ "Completion Bonus": "সম্পূর্ণ করার বোনাস",
+ "Got it!": "বুঝেছি!"
 }

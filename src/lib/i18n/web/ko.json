@@ -1092,5 +1092,9 @@
  "Captions": "자막",
  "Show the current sentence over the fullscreen video": "전체 화면 영상 위에 현재 문장 표시",
  "Series Playlist": "시리즈 재생목록",
- "{count} Videos": "동영상 {count}개"
+ "{count} Videos": "동영상 {count}개",
+ "Practice needed!": "연습이 필요해요!",
+ "Reward": "보상",
+ "Completion Bonus": "완료 보너스",
+ "Got it!": "알겠어요!"
 }

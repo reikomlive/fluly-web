@@ -1092,5 +1092,9 @@
  "Captions": "Субтитры",
  "Show the current sentence over the fullscreen video": "Показывать текущее предложение поверх видео на весь экран",
  "Series Playlist": "Плейлист серии",
- "{count} Videos": "Видео: {count}"
+ "{count} Videos": "Видео: {count}",
+ "Practice needed!": "Нужна практика!",
+ "Reward": "Награда",
+ "Completion Bonus": "Бонус за выполнение",
+ "Got it!": "Понятно!"
 }

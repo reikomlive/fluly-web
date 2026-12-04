@@ -1092,5 +1092,9 @@
  "Captions": "字幕",
  "Show the current sentence over the fullscreen video": "全画面の動画に現在の文を表示",
  "Series Playlist": "シリーズのプレイリスト",
- "{count} Videos": "{count}本の動画"
+ "{count} Videos": "{count}本の動画",
+ "Practice needed!": "練習が必要です!",
+ "Reward": "報酬",
+ "Completion Bonus": "達成ボーナス",
+ "Got it!": "わかりました!"
 }

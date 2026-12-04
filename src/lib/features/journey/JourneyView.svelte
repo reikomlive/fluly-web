@@ -11,6 +11,8 @@
 	import { browserPrefs } from '$lib/storage/prefs';
 	import { localDateKey } from '$lib/domain/usage';
 	import Button from '$lib/ui/Button.svelte';
+	import Modal from '$lib/ui/Modal.svelte';
+	import RewardChest from './RewardChest.svelte';
 	import SignInDialog from '../auth/SignInDialog.svelte';
 	import { loadVocabulary } from '../vocab/vocabulary-service';
 
@@ -23,6 +25,16 @@
 	let followError = $state('');
 	let signIn = $state(false);
 	let loadedFor = '';
+	let detail = $state<string | null>(null);
+
+	// QuestData icon and colour per quest (journey_screen _buildQuests): school, fire and bolt icons; blueAccent, deepOrangeAccent, amber.
+	const QUEST_LOOK: Record<string, { path: string; color: string }> = {
+		vocabulary: { path: 'M22 10 12 5 2 10l10 5 10-5ZM6 12v5c3 2.5 9 2.5 12 0v-5', color: '#448aff' },
+		streak: { path: 'M12 2c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 .3 1.5 1 2 2 2-1-3 0-5 1-8Z', color: '#ff6e40' },
+		xp_milestone: { path: 'M13 2 4 14h7l-1 8 9-12h-7l1-8Z', color: '#ffc107' }
+	};
+	const look = (id: string) => QUEST_LOOK[id] ?? QUEST_LOOK.xp_milestone;
+	let dialog = $state<{ close(): void } | undefined>();
 
 	const doc = $derived(session.profile?.doc ?? {});
 	const me = $derived(session.user?.uid ?? '');
@@ -30,6 +42,7 @@
 	const language = $derived(session.profile?.currentLanguage ?? '');
 	const wordsThisWeek = $derived(items.filter((v) => v.status > 0 && v.language === language && v.learnedAt !== null && v.learnedAt.getTime() > Date.now() - 7 * 86400000).length);
 	const quests = $derived(weeklyQuests({ wordsThisWeek, streakDays: num('streakDays'), xp: num('xp') }));
+	const detailQuest = $derived(quests.find((q) => q.id === detail) ?? null);
 	const learner = $derived<Learner>({ id: me, currentLanguage: language, nativeLanguage: session.profile?.nativeLanguage ?? '', topics: session.profile?.topics ?? [], lessonsCompleted: num('lessonsCompleted') });
 	const ranked = $derived(rankCandidates(learner, candidates));
 	const practicedToday = $derived.by(() => {
@@ -106,7 +119,7 @@
 			<h1 id="jr-h">{t('Your Journey')}</h1>
 			<p data-testid="jr-greeting">{greeting(session.profile?.displayName ?? '', new Date().getHours())}</p>
 			<p class="small" data-testid="jr-streak-label">{streakStatusLabel(num('streakDays'), practicedToday, new Date())}</p>
-			<p class="pills"><span class="pill" data-testid="jr-streak">🔥 {num('streakDays')}</span> <span class="pill" data-testid="jr-xp">⚡ {num('xp')} XP</span></p>
+			<p class="pills"><span class="pill" class:risk={!practicedToday} data-testid="jr-streak" data-at-risk={!practicedToday}><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M12 2c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 .3 1.5 1 2 2 2-1-3 0-5 1-8Z" /></svg> <span class="sl">{t('{count}-day streak', { count: num('streakDays') })}</span>{#if !practicedToday}<span class="warnline" data-testid="jr-streak-risk">⚠️ {t('Practice needed!')}</span>{/if}</span> <span class="pill" data-testid="jr-xp">⚡ {num('xp')} XP</span></p>
 			<p class="cta">
 				<a class="hero-btn solid" href="/progress" data-testid="jr-stats"><span aria-hidden="true">📊</span>{t('See Full Stats')}</a>
 				<a class="hero-btn glass" href="/leaderboard" data-testid="jr-leaderboard"><span aria-hidden="true">🏆</span>{t('Leaderboard')}</a>
@@ -117,15 +130,43 @@
 			<summary><b>{t('OPTIONAL CHALLENGES')}</b> <span class="muted">{t('Extra goals if you want them')}</span></summary>
 			<ul>
 				{#each quests as qu (qu.id)}
-					<li data-testid={`jr-quest-${qu.id}`}>
-						<b>{t(qu.label)}</b>
-						<span class="muted">{qu.current}/{qu.total}</span>
-						<progress max={qu.total} value={qu.current} aria-label={t(qu.label)}></progress>
-						<span class="small muted">{t(qu.description)}</span>
+					{@const done = qu.current >= qu.total}
+					{@const pct = Math.min(100, Math.max(0, (qu.current / qu.total) * 100))}
+					<li data-testid={`jr-quest-${qu.id}`} data-done={done}>
+						<button type="button" class="quest" onclick={() => (detail = qu.id)} data-testid={`jr-quest-open-${qu.id}`} aria-haspopup="dialog">
+							<span class="qbody">
+								<span class="qtitle">
+									<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke={look(qu.id).color} stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-testid={`jr-quest-icon-${qu.id}`}><path d={look(qu.id).path} /></svg>
+									<b>{t(qu.label)}</b>
+								</span>
+								<span class="rail" role="progressbar" aria-label={t(qu.label)} aria-valuemin="0" aria-valuemax={qu.total} aria-valuenow={Math.min(qu.current, qu.total)}><span class="fill" style:inline-size={`${pct}%`} style:background={done ? 'var(--c-known)' : look(qu.id).color}></span></span>
+								<span class="count">{qu.current}/{qu.total}</span>
+							</span>
+							<RewardChest {done} xp={qu.xp} testid={`jr-chest-${qu.id}`} />
+						</button>
 					</li>
 				{/each}
 			</ul>
 		</details>
+
+		{#if detailQuest}
+			{@const q = detailQuest}
+			{@const pct = Math.min(100, Math.max(0, (q.current / q.total) * 100))}
+			<Modal bind:this={dialog} title={t(q.label)} onclose={() => (detail = null)} testid="jr-quest-dialog">
+				<div class="qd">
+					<span class="qd-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d={look(q.id).path} /></svg></span>
+					<p class="qd-desc">{t(q.description)}</p>
+					<div class="qd-row"><span class="qd-k">{t('Progress')}</span><span><b data-testid="jr-quest-dialog-count">{q.current}</b><span class="muted"> / {q.total}</span></span></div>
+					<span class="rail big" role="progressbar" aria-label={t('Progress')} aria-valuemin="0" aria-valuemax={q.total} aria-valuenow={Math.min(q.current, q.total)}><span class="fill grad" style:inline-size={`${pct}%`}></span></span>
+					<div class="qd-reward">
+						<span class="qd-chest"><svg viewBox="0 0 100 100" width="32" height="32" aria-hidden="true"><rect x="5" y="52" width="90" height="45" rx="8" fill="#7C3AED" /><rect x="5" y="60" width="90" height="9" fill="#D97706" /><g transform="rotate(-15,50,6)"><rect x="2" y="6" width="96" height="38" rx="8" fill="#9333EA" /></g><g fill="#FCD34D" stroke="#D97706" stroke-width="1.5"><circle cx="34" cy="50" r="7" /><circle cx="50" cy="44" r="8" /><circle cx="66" cy="50" r="7" /></g></svg></span>
+						<span class="qd-rt"><span class="qd-k">{t('Reward')}</span><b>{t('Completion Bonus')}</b></span>
+						<b class="qd-xp" data-testid="jr-quest-dialog-xp">+{q.xp} XP</b>
+					</div>
+					<Button variant="primary" onclick={() => dialog?.close()} data-testid="jr-quest-dialog-ok">{t('Got it!')}</Button>
+				</div>
+			</Modal>
+		{/if}
 
 		{#if following.length > 0}
 			<h2>{t('FRIEND ACTIVITY')}</h2>
@@ -274,15 +315,149 @@
 		list-style: none;
 	}
 	.quests li {
-		display: grid;
-		gap: var(--space-1);
 		padding: var(--space-3);
 		background: var(--c-surface);
 		border: 1px solid var(--c-border);
 		border-radius: var(--radius);
 	}
-	.quests progress {
+	.pill.risk {
+		background: rgb(239 68 68 / 0.28);
+		border: 1px solid rgb(254 202 202 / 0.7);
+	}
+	.pill svg {
+		vertical-align: -2px;
+		color: #fcd34d;
+	}
+	.pill.risk svg {
+		color: #fecaca;
+	}
+	.warnline {
+		display: block;
+		font-size: 0.6875rem;
+		font-weight: 700;
+	}
+	.quest {
+		display: flex;
 		inline-size: 100%;
+		gap: var(--space-3);
+		align-items: center;
+		padding: 0;
+		font: inherit;
+		color: inherit;
+		text-align: start;
+		background: none;
+		border: 0;
+		border-radius: var(--radius);
+		cursor: pointer;
+	}
+	.quest:focus-visible {
+		outline: 3px solid var(--c-focus);
+		outline-offset: 4px;
+	}
+	.qbody {
+		display: grid;
+		flex: 1;
+		gap: var(--space-2);
+		min-inline-size: 0;
+	}
+	.qtitle {
+		display: flex;
+		gap: var(--space-2);
+		align-items: center;
+	}
+	.rail {
+		display: block;
+		block-size: 0.5rem;
+		overflow: hidden;
+		background: var(--c-accent-soft);
+		border-radius: 8px;
+	}
+	.rail.big {
+		block-size: 0.875rem;
+		border-radius: 10px;
+	}
+	.fill {
+		display: block;
+		block-size: 100%;
+		border-radius: inherit;
+		transition: inline-size var(--duration-base) var(--ease-out);
+	}
+	.fill.grad {
+		background: linear-gradient(90deg, #5b52f0, #6366f1);
+	}
+	:global(:root[data-reduce-motion='true']) .fill {
+		transition: none;
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.fill {
+			transition: none;
+		}
+	}
+	.count {
+		font-size: 0.6875rem;
+		font-weight: 900;
+		color: var(--c-muted);
+	}
+	.qd {
+		display: grid;
+		gap: var(--space-3);
+		justify-items: center;
+		text-align: center;
+	}
+	.qd-icon {
+		display: grid;
+		place-items: center;
+		padding: var(--space-4);
+		background: linear-gradient(135deg, #7c6fff, #5b52f0);
+		border-radius: 50%;
+		box-shadow: 0 8px 20px rgb(91 82 240 / 0.4);
+	}
+	.qd-desc {
+		color: var(--c-muted);
+		line-height: 1.5;
+	}
+	.qd-row {
+		display: flex;
+		justify-content: space-between;
+		inline-size: 100%;
+	}
+	.qd-k {
+		font-size: 0.6875rem;
+		font-weight: 900;
+		letter-spacing: 0.1em;
+		color: var(--c-muted);
+		text-transform: uppercase;
+	}
+	.qd .rail {
+		inline-size: 100%;
+	}
+	.qd-reward {
+		display: flex;
+		gap: var(--space-3);
+		align-items: center;
+		inline-size: 100%;
+		padding: var(--space-3);
+		text-align: start;
+		background: var(--c-surface);
+		border: 1px solid var(--c-border);
+		border-radius: var(--radius-lg);
+	}
+	.qd-chest {
+		padding: var(--space-2);
+		background: var(--c-gold-soft);
+		border-radius: 12px;
+	}
+	.qd-rt {
+		display: grid;
+		flex: 1;
+	}
+	.qd-xp {
+		font-size: 1.125rem;
+		color: var(--c-gold);
+	}
+	.qd :global(.btn) {
+		inline-size: 100%;
+		min-block-size: 3rem;
 	}
 	.circles {
 		display: flex;
