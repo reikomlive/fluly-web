@@ -105,7 +105,8 @@
 	// "Back" returns to the screen the lesson was opened from; a lesson opened directly goes to Home.
 	let openedInApp = false;
 	afterNavigate(({ from, to }) => {
-		if (to?.url.pathname.startsWith('/lesson/')) openedInApp = !!from && !from.url.pathname.startsWith('/lesson/');
+		// A failed load gives a navigation target with no url, so both sides are read optionally.
+		if (to?.url?.pathname.startsWith('/lesson/')) openedInApp = !!from?.url && !from.url.pathname.startsWith('/lesson/');
 	});
 	function back(e: MouseEvent) {
 		if (!openedInApp || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
