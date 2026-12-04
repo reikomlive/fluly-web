@@ -1094,5 +1094,7 @@
  "Fullscreen": "Buong screen",
  "Exit fullscreen": "Lumabas sa buong screen",
  "Captions": "Mga caption",
- "Show the current sentence over the fullscreen video": "Ipakita ang kasalukuyang pangungusap sa ibabaw ng buong-screen na video"
+ "Show the current sentence over the fullscreen video": "Ipakita ang kasalukuyang pangungusap sa ibabaw ng buong-screen na video",
+ "Series Playlist": "Playlist ng serye",
+ "{count} Videos": "{count} video"
 }

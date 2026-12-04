@@ -78,6 +78,23 @@ html:has(.lesson .media[data-media]:not([data-collapsed])) {
 /* Every word is tappable (hit-tested from the pointer position, not separate elements): show the hand, not the text caret. */
 .lesson .text p { cursor: pointer; }
 
+/* Desktop media workspace: on wide screens a video lesson shows the video, then only the active sentence (the first before playback) large under it;
+   with a series the episodes column takes the right edge. Not in fullscreen or sentence mode (those have their own layout). */
+@media (min-width: 901px) {
+	html[data-reader-ws]:not([data-reader-fs]) .lesson { max-inline-size: none; }
+	html[data-reader-ws][data-reader-series]:not([data-reader-fs]) .lesson { margin-inline-end: clamp(260px, 29vw, 350px); }
+	html[data-reader-ws]:not([data-reader-fs]) .lesson .media[data-media]:not([data-collapsed]) ~ .text:not([data-mode='sentence']) p { display: none; }
+	html[data-reader-ws]:not([data-reader-fs]) .lesson .media[data-media]:not([data-collapsed]) ~ .text:not([data-mode='sentence']) p[aria-current='true'],
+	html[data-reader-ws]:not([data-reader-fs]) .lesson .media[data-media]:not([data-collapsed]) ~ .text:not([data-mode='sentence']):not(:has(p[aria-current='true'])) p:first-child {
+		display: block;
+		margin: var(--space-4) auto;
+		max-inline-size: 60rem;
+		font-size: 1.6em;
+		line-height: 1.6;
+		text-align: center;
+	}
+}
+
 /* Fullscreen subtitles: the media frame covers the page, the active sentence is the caption over it (60% black, white text).
    The bar (z 20) and the word card stay above. Without an active sentence nothing is shown. */
 html[data-reader-fs] { overflow: hidden; }

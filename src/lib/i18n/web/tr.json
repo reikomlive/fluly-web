@@ -1090,5 +1090,7 @@
  "Fullscreen": "Tam ekran",
  "Exit fullscreen": "Tam ekrandan çık",
  "Captions": "Altyazılar",
- "Show the current sentence over the fullscreen video": "Geçerli cümleyi tam ekran videonun üzerinde göster"
+ "Show the current sentence over the fullscreen video": "Geçerli cümleyi tam ekran videonun üzerinde göster",
+ "Series Playlist": "Seri oynatma listesi",
+ "{count} Videos": "{count} video"
 }

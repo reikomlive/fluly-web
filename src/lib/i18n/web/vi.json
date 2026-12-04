@@ -1090,5 +1090,7 @@
  "Fullscreen": "Toàn màn hình",
  "Exit fullscreen": "Thoát toàn màn hình",
  "Captions": "Phụ đề",
- "Show the current sentence over the fullscreen video": "Hiển thị câu hiện tại trên video toàn màn hình"
+ "Show the current sentence over the fullscreen video": "Hiển thị câu hiện tại trên video toàn màn hình",
+ "Series Playlist": "Danh sách phát của series",
+ "{count} Videos": "{count} video"
 }

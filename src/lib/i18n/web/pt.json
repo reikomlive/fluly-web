@@ -1090,5 +1090,7 @@
  "Fullscreen": "Tela cheia",
  "Exit fullscreen": "Sair da tela cheia",
  "Captions": "Legendas",
- "Show the current sentence over the fullscreen video": "Mostrar a frase atual sobre o vídeo em tela cheia"
+ "Show the current sentence over the fullscreen video": "Mostrar a frase atual sobre o vídeo em tela cheia",
+ "Series Playlist": "Playlist da série",
+ "{count} Videos": "{count} vídeos"
 }

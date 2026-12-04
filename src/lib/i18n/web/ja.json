@@ -1090,5 +1090,7 @@
  "Fullscreen": "全画面",
  "Exit fullscreen": "全画面を終了",
  "Captions": "字幕",
- "Show the current sentence over the fullscreen video": "全画面の動画に現在の文を表示"
+ "Show the current sentence over the fullscreen video": "全画面の動画に現在の文を表示",
+ "Series Playlist": "シリーズのプレイリスト",
+ "{count} Videos": "{count}本の動画"
 }

@@ -1090,5 +1090,7 @@
  "Fullscreen": "Pełny ekran",
  "Exit fullscreen": "Wyjdź z pełnego ekranu",
  "Captions": "Napisy",
- "Show the current sentence over the fullscreen video": "Pokaż bieżące zdanie na filmie w pełnym ekranie"
+ "Show the current sentence over the fullscreen video": "Pokaż bieżące zdanie na filmie w pełnym ekranie",
+ "Series Playlist": "Playlista serii",
+ "{count} Videos": "{count} filmów"
 }

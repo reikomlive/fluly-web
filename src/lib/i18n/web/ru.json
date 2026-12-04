@@ -1090,5 +1090,7 @@
  "Fullscreen": "Во весь экран",
  "Exit fullscreen": "Выйти из полноэкранного режима",
  "Captions": "Субтитры",
- "Show the current sentence over the fullscreen video": "Показывать текущее предложение поверх видео на весь экран"
+ "Show the current sentence over the fullscreen video": "Показывать текущее предложение поверх видео на весь экран",
+ "Series Playlist": "Плейлист серии",
+ "{count} Videos": "Видео: {count}"
 }

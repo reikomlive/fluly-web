@@ -1090,5 +1090,7 @@
  "Fullscreen": "পূর্ণ পর্দা",
  "Exit fullscreen": "পূর্ণ পর্দা থেকে বের হন",
  "Captions": "ক্যাপশন",
- "Show the current sentence over the fullscreen video": "পূর্ণ পর্দার ভিডিওর উপরে বর্তমান বাক্য দেখান"
+ "Show the current sentence over the fullscreen video": "পূর্ণ পর্দার ভিডিওর উপরে বর্তমান বাক্য দেখান",
+ "Series Playlist": "সিরিজ প্লেলিস্ট",
+ "{count} Videos": "{count}টি ভিডিও"
 }

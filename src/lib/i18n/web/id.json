@@ -1090,5 +1090,7 @@
  "Fullscreen": "Layar penuh",
  "Exit fullscreen": "Keluar dari layar penuh",
  "Captions": "Teks",
- "Show the current sentence over the fullscreen video": "Tampilkan kalimat saat ini di atas video layar penuh"
+ "Show the current sentence over the fullscreen video": "Tampilkan kalimat saat ini di atas video layar penuh",
+ "Series Playlist": "Playlist serial",
+ "{count} Videos": "{count} video"
 }

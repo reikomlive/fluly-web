@@ -1090,5 +1090,7 @@
  "Fullscreen": "फ़ुलस्क्रीन",
  "Exit fullscreen": "फ़ुलस्क्रीन से बाहर निकलें",
  "Captions": "कैप्शन",
- "Show the current sentence over the fullscreen video": "फ़ुलस्क्रीन वीडियो पर वर्तमान वाक्य दिखाएँ"
+ "Show the current sentence over the fullscreen video": "फ़ुलस्क्रीन वीडियो पर वर्तमान वाक्य दिखाएँ",
+ "Series Playlist": "सीरीज़ प्लेलिस्ट",
+ "{count} Videos": "{count} वीडियो"
 }

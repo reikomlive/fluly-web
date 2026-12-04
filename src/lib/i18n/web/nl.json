@@ -1090,5 +1090,7 @@
  "Fullscreen": "Volledig scherm",
  "Exit fullscreen": "Volledig scherm verlaten",
  "Captions": "Ondertitels",
- "Show the current sentence over the fullscreen video": "Toon de huidige zin over de video op volledig scherm"
+ "Show the current sentence over the fullscreen video": "Toon de huidige zin over de video op volledig scherm",
+ "Series Playlist": "Serie-afspeellijst",
+ "{count} Videos": "{count} video's"
 }

@@ -1090,5 +1090,7 @@
  "Fullscreen": "Plein écran",
  "Exit fullscreen": "Quitter le plein écran",
  "Captions": "Sous-titres",
- "Show the current sentence over the fullscreen video": "Afficher la phrase actuelle sur la vidéo en plein écran"
+ "Show the current sentence over the fullscreen video": "Afficher la phrase actuelle sur la vidéo en plein écran",
+ "Series Playlist": "Playlist de la série",
+ "{count} Videos": "{count} vidéos"
 }

@@ -1090,5 +1090,7 @@
  "Fullscreen": "ملء الشاشة",
  "Exit fullscreen": "إنهاء ملء الشاشة",
  "Captions": "الترجمة",
- "Show the current sentence over the fullscreen video": "عرض الجملة الحالية فوق الفيديو بملء الشاشة"
+ "Show the current sentence over the fullscreen video": "عرض الجملة الحالية فوق الفيديو بملء الشاشة",
+ "Series Playlist": "قائمة السلسلة",
+ "{count} Videos": "{count} فيديو"
 }

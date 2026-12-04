@@ -1090,5 +1090,7 @@
  "Fullscreen": "전체 화면",
  "Exit fullscreen": "전체 화면 종료",
  "Captions": "자막",
- "Show the current sentence over the fullscreen video": "전체 화면 영상 위에 현재 문장 표시"
+ "Show the current sentence over the fullscreen video": "전체 화면 영상 위에 현재 문장 표시",
+ "Series Playlist": "시리즈 재생목록",
+ "{count} Videos": "동영상 {count}개"
 }

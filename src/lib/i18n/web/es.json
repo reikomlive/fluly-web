@@ -1090,5 +1090,7 @@
  "Fullscreen": "Pantalla completa",
  "Exit fullscreen": "Salir de pantalla completa",
  "Captions": "Subtítulos",
- "Show the current sentence over the fullscreen video": "Mostrar la frase actual sobre el vídeo en pantalla completa"
+ "Show the current sentence over the fullscreen video": "Mostrar la frase actual sobre el vídeo en pantalla completa",
+ "Series Playlist": "Lista de la serie",
+ "{count} Videos": "{count} vídeos"
 }

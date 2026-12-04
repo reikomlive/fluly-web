@@ -310,6 +310,24 @@
 			root.removeAttribute('data-reader-nocaps');
 		};
 	});
+	// Desktop media workspace (wide screens, video lessons): the video on the left with the active sentence big below it, and the series episodes in a
+	// right column when the lesson belongs to a series. Layout is CSS on two <html> attributes; the sidebar is a separate chunk loaded only here.
+	let Series = $state<typeof import('./SeriesSidebar.svelte').default | null>(null);
+	let seriesShown = $state(false);
+	$effect(() => {
+		const root = document.documentElement;
+		if (!hasVideoFrame) return;
+		root.setAttribute('data-reader-ws', '');
+		root.toggleAttribute('data-reader-series', seriesShown);
+		return () => {
+			root.removeAttribute('data-reader-ws');
+			root.removeAttribute('data-reader-series');
+		};
+	});
+	onMount(() => {
+		if (!hasVideoFrame || !matchMedia('(min-width: 901px)').matches) return;
+		void import('./SeriesSidebar.svelte').then((m) => (Series = m.default));
+	});
 	function toggleFullscreen(): void {
 		fullscreen = !fullscreen;
 		if (fullscreen) {
@@ -752,6 +770,9 @@
 
 {#if ReaderTools && toolsOpen}
 	<ReaderTools onclose={() => (toolsOpen = false)} onspeaking={() => openSpeaking()} onappearance={openAppearance} oncloze={view.chunks.length > 0 ? startCloze : undefined} {captions} oncaptions={canCaption ? setCaptions : undefined} autoMark={reader.autoMarkMode} onautomark={(m) => void reader.setAutoMarkMode(m)} />
+{/if}
+{#if Series && !fullscreen}
+	<Series lessonId={view.id} lang={view.lang} onready={(v) => (seriesShown = v)} />
 {/if}
 {#if Cloze && cloze}
 	<Cloze bind:this={clozeEl} session={cloze} lang={view.lang} dir={view.dir} signedIn={session.status === 'signed-in'} onplay={playCloze} onnext={clozeNext} onclose={exitCloze} />

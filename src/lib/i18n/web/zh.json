@@ -1090,5 +1090,7 @@
  "Fullscreen": "全屏",
  "Exit fullscreen": "退出全屏",
  "Captions": "字幕",
- "Show the current sentence over the fullscreen video": "在全屏视频上显示当前句子"
+ "Show the current sentence over the fullscreen video": "在全屏视频上显示当前句子",
+ "Series Playlist": "系列播放列表",
+ "{count} Videos": "{count} 个视频"
 }
