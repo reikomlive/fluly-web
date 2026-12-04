@@ -42,7 +42,7 @@ filters "Clear" empty state.
 - Settings: Learning Experience (native, learning language, correction style), Support & Data (blocked people, report a bug
   -> `bug_reports`, export data), push/reminder hour, analytics toggle (product decision: owner removed the Home checkbox, ask),
   retake onboarding, clear cache.
-- Edit profile: photo upload, full searchable language pickers, level format check ("A1 - Newcomer" vs "A1").
+- Edit profile (done, 5838191 web, 98b7d8e server; `practice-upload` kind `profile` deploy pending): photo upload, full searchable language pickers, level format check ("A1 - Newcomer" vs "A1"). The profile suggestion card now offers the photo too.
 
 ## Round 5: Speak
 - Persistent call: RoomSession in an app-level store + floating mini player in the (app) layout.
