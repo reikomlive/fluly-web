@@ -57,3 +57,56 @@ media workspace with series sidebar, fullscreen subtitles, completion block, voc
 detail dialog, at-risk streak), leaderboard league card and trophies, public profile hero, community and forum cards (avatars,
 follow, share), practice share, games visuals (duel timer bar, challenge countdown sheet), quiz visuals, login split layout and
 show-password, placement "perfect first lesson", loading skeletons.
+
+## Round 7: gaps found by the second audit (2026-12-04)
+Three read-only audits compared Flutter with the web again and listed what Rounds 1 to 6 do not. Ordered by value to a learner.
+Flutter paths are under `packages/shared_ui/lib` unless written in full.
+
+### A. High value
+1. Lesson speaking practice (L). `screens/speaking/content_speaking_practice_screen.dart`, tasks from
+   `packages/learning_core/lib/src/speaking/content_speaking_builder.dart` (retell, opinion, roleplay, repeat, shadow); TTS model sentence,
+   speech to text, feedback JSON from `services/speaking/speaking_feedback_service.dart` (needs a server endpoint: web-tools
+   `speaking-feedback`, keep the local fallback). Writes `users/{uid}/contentSpeakingAttempts`, `todaySpeakingPracticesCompleted` and
+   `lastSpeakingPracticeDate`, mastery `spokenProduction`, streak `pronunciationPractice`. Entry points: reader tools "AI practice",
+   completion "Speak about this lesson", Today plan speaking step (today it goes to `/speak`, so the step can never complete on the web).
+2. Podcast practice (M). `screens/podcast/podcast_practice_button.dart` + `packages/learning_core/lib/src/podcast/podcast_study_builder.dart`:
+   approved comprehension checks, else practice checks, else 3 transcript cloze checks; clip playback gates the answers; mastery
+   `firstAttemptOnly`. Button in the reader header for podcasts.
+3. Push alerts and daily reminder (in progress): Settings switches, "Stay on track" prompt on Home, SW push, remove-push on sign out.
+4. Games entry and fallback words (M). Speak feed "Must-Play Games" row + incoming challenge sheet
+   (`games_lib/game_hub/widgets/challlenge_overlay.dart`); Word Duel and Lingua Squash fall back to recent lesson words, then a built-in
+   list, instead of "Add some words to your vocabulary first."
+5. Lesson search (S-M). Library page search; below 5 local hits query `lessons` by `title_lower` prefix for system authors
+   (`screens/discover/library_search_delegate.dart:110-170`).
+6. Inbox recommended partners (M). `screens/inbox/widgets/inbox_recommended_partners_section.dart`: top 5 by recommendation score,
+   "Complete your profile" card, links to `/people`; header group_add icon.
+7. Public profile content (S-M). `screens/people/profile_details_screen.dart`: location, About Me, Languages (native + learns with
+   level), References, Online/New badges, Lessons stat.
+8. Activity heartbeat (S). `services/logger/activity_heartbeat.dart`: `users/{uid}` lastActiveAt/tzOffsetMinutes/appLocale and
+   `users/{uid}/activeDays/{date}` opens; feeds retention and reminder timing.
+9. Email login (S). Terms & Privacy agreement line, Reset Password dialog with its own email field, "SIGN UP" offer when no account.
+
+### B. Medium value
+10. Offline audio downloads (L). Flutter Web has IndexedDB downloads (`services/audio/offline_audio_service_web.dart`): lesson menu
+    download/remove with progress, bulk podcast download, download manager sheet (storage limit, auto cleanup), Downloads playlist,
+    reader plays the stored blob.
+11. Smart Lesson Finder FAB on Home (M-L). `screens/home/widgets/overlays/smart_fab/*`: moods/topics, local scoring, AI only when
+    scores are thin (server side), tips. Pronunciation nudge snackbar.
+12. Recommended "See all" screen (M), series episodes sheet from Home cards (M), genre rows and Guided level tabs on Home (M/S).
+13. Share a lesson to recent chats (S): reuse the Send to sheet from `features/inbox/SharedLessonCard.svelte`.
+14. Speak feed sections (M): practice preview and people preview between rooms; "{Language} suggestions" header.
+15. Profile suggestion card (M). `widgets/contextual_profile_prompt.dart` + `services/profile/profile_prompt_policy.dart` limits.
+16. AI Rewrite of a lesson to a level (M), server-side; 2 per day free (`rewriteUsageCount`, `lastRewriteDate`).
+
+### C. Small
+17. "My Practice" on the own profile lists only my voice notes, empty state "Record a voice note".
+18. Practice partner preference sheet in People (writes `practicePartnerGenderPreference`).
+19. "Go live" in the chat composer and live stories bar opens Create room directly (`/speak?create=1`).
+20. Live-call limit: "Support Live Chat" dialog with "Upgrade to Pro" instead of "Unable to join room."
+21. Progress "Sessions this week" x/4 days chip with weekday dots.
+22. Online/offline banner in the app layout.
+23. Admin link in LearnNav for admins.
+24. "Download the app" button on Home for mobile browsers; `?tab=practice` deep link maps to `/speak`.
+25. AI word explanation in the word card (low; on Flutter Web only reachable from the fullscreen card).
+
+Not gaps: mobile-only reader overlays, Tatoeba playlists, review prompt, update prompts, app badge, Snapstack export.
