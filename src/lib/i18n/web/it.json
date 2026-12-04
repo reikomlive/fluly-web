@@ -1123,5 +1123,6 @@
  "Forces a fresh reload next launch": "Forza un ricaricamento pulito al prossimo avvio",
  "Cache cleared. Lessons will reload fresh.": "Cache svuotata. Le lezioni verranno ricaricate.",
  "Could not clear the cache.": "Impossibile svuotare la cache.",
- "Lessons saved by this browser for faster loading are removed and load fresh next time. Offline downloads, settings, vocabulary and sign-in are kept.": "Le lezioni salvate da questo browser per caricare più in fretta vengono rimosse e ricaricate la prossima volta. Download offline, impostazioni, vocabolario e accesso restano invariati."
+ "Lessons saved by this browser for faster loading are removed and load fresh next time. Offline downloads, settings, vocabulary and sign-in are kept.": "Le lezioni salvate da questo browser per caricare più in fretta vengono rimosse e ricaricate la prossima volta. Download offline, impostazioni, vocabolario e accesso restano invariati.",
+ "Up next": "Prossimo"
 }

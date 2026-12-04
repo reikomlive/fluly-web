@@ -1123,5 +1123,6 @@
  "Forces a fresh reload next launch": "Bir sonraki açılışta yeniden yüklemeye zorlar",
  "Cache cleared. Lessons will reload fresh.": "Önbellek temizlendi. Dersler yeniden yüklenecek.",
  "Could not clear the cache.": "Önbellek temizlenemedi.",
- "Lessons saved by this browser for faster loading are removed and load fresh next time. Offline downloads, settings, vocabulary and sign-in are kept.": "Bu tarayıcının daha hızlı yükleme için sakladığı dersler kaldırılır ve bir sonraki sefer yeniden yüklenir. Çevrimdışı indirmeler, ayarlar, kelime hazinesi ve oturum korunur."
+ "Lessons saved by this browser for faster loading are removed and load fresh next time. Offline downloads, settings, vocabulary and sign-in are kept.": "Bu tarayıcının daha hızlı yükleme için sakladığı dersler kaldırılır ve bir sonraki sefer yeniden yüklenir. Çevrimdışı indirmeler, ayarlar, kelime hazinesi ve oturum korunur.",
+ "Up next": "Sıradaki"
 }

@@ -1123,5 +1123,6 @@
  "Forces a fresh reload next launch": "يفرض إعادة تحميل جديدة عند التشغيل التالي",
  "Cache cleared. Lessons will reload fresh.": "تم مسح الذاكرة المؤقتة. ستُحمَّل الدروس من جديد.",
  "Could not clear the cache.": "تعذّر مسح الذاكرة المؤقتة.",
- "Lessons saved by this browser for faster loading are removed and load fresh next time. Offline downloads, settings, vocabulary and sign-in are kept.": "تتم إزالة الدروس التي يحفظها هذا المتصفح لتسريع التحميل وتُحمَّل من جديد في المرة القادمة. تبقى التنزيلات دون اتصال والإعدادات والمفردات وتسجيل الدخول كما هي."
+ "Lessons saved by this browser for faster loading are removed and load fresh next time. Offline downloads, settings, vocabulary and sign-in are kept.": "تتم إزالة الدروس التي يحفظها هذا المتصفح لتسريع التحميل وتُحمَّل من جديد في المرة القادمة. تبقى التنزيلات دون اتصال والإعدادات والمفردات وتسجيل الدخول كما هي.",
+ "Up next": "التالي"
 }

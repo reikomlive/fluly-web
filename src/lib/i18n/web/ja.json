@@ -1123,5 +1123,6 @@
  "Forces a fresh reload next launch": "次回の起動時に最新の状態で読み込みます",
  "Cache cleared. Lessons will reload fresh.": "キャッシュを消去しました。レッスンは再読み込みされます。",
  "Could not clear the cache.": "キャッシュを消去できませんでした。",
- "Lessons saved by this browser for faster loading are removed and load fresh next time. Offline downloads, settings, vocabulary and sign-in are kept.": "このブラウザが読み込みを速くするために保存したレッスンを削除し、次回は新しく読み込みます。オフラインダウンロード、設定、語彙、サインイン状態はそのまま残ります。"
+ "Lessons saved by this browser for faster loading are removed and load fresh next time. Offline downloads, settings, vocabulary and sign-in are kept.": "このブラウザが読み込みを速くするために保存したレッスンを削除し、次回は新しく読み込みます。オフラインダウンロード、設定、語彙、サインイン状態はそのまま残ります。",
+ "Up next": "次の再生"
 }

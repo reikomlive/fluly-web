@@ -1123,5 +1123,6 @@
  "Forces a fresh reload next launch": "下次启动时强制重新加载",
  "Cache cleared. Lessons will reload fresh.": "缓存已清除。课程将重新加载。",
  "Could not clear the cache.": "无法清除缓存。",
- "Lessons saved by this browser for faster loading are removed and load fresh next time. Offline downloads, settings, vocabulary and sign-in are kept.": "此浏览器为加快加载而保存的课程将被移除，下次重新加载。离线下载、设置、词汇和登录状态会保留。"
+ "Lessons saved by this browser for faster loading are removed and load fresh next time. Offline downloads, settings, vocabulary and sign-in are kept.": "此浏览器为加快加载而保存的课程将被移除，下次重新加载。离线下载、设置、词汇和登录状态会保留。",
+ "Up next": "接下来"
 }

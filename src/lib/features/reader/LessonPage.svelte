@@ -15,11 +15,13 @@
 	const view = $derived(timed && timed.id === base.id ? { ...base, chunks: timed.chunks, starts: timed.starts, ends: timed.ends } : base);
 	let active = $state(-1);
 	let Reader = $state<typeof import('./LessonReader.svelte').default | null>(null);
+	const startDelay = (q: URLSearchParams, id: string): number | null =>
+		q.has('speak') || q.has('play') ? 0 : q.has('list') || readSignedInHint() || hasResumeFor(id) ? 1500 : null;
 	onMount(() =>
 		// First interaction or Play loads the reader. Signed-in returners (hint) and lessons with a saved position also load it on idle.
 		loadReaderOnDemand(
 			() => void import('./LessonReader.svelte').then((m) => (Reader = m.default)),
-			new URLSearchParams(location.search).has('speak') ? 0 : readSignedInHint() || hasResumeFor(view.id) ? 1500 : null
+			startDelay(new URLSearchParams(location.search), view.id)
 		)
 	);
 	const origin = PUBLIC_SITE_ORIGIN || 'https://fluly.io';

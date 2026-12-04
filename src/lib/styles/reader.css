@@ -78,11 +78,18 @@ html:has(.lesson .media[data-media]:not([data-collapsed])) {
 /* Every word is tappable (hit-tested from the pointer position, not separate elements): show the hand, not the text caret. */
 .lesson .text p { cursor: pointer; }
 
-/* Desktop media workspace: on wide screens a video lesson shows the video, then only the active sentence (the first before playback) large under it;
-   with a series the episodes column takes the right edge. Not in fullscreen or sentence mode (those have their own layout). */
+/* The playlist beside a lesson (PlaylistPanel). On wide screens it is a fixed column at the inline end and the reader stays centered in the viewport:
+   the reader keeps its usual width, and only when the two do not fit does it shrink, by the same amount on both sides (the column's width and a
+   1rem gap, mirrored). Below 1100px the panel follows the lesson instead (its own styles). Fullscreen has its own layout and no panel. */
+:root { --reader-list-w: clamp(260px, 22vw, 350px); --reader-w: var(--measure); }
+@media (min-width: 1100px) {
+	html[data-reader-list]:not([data-reader-fs]) { --reader-w: min(var(--measure), calc(100vw - 2 * (var(--reader-list-w) + 1rem))); }
+	html[data-reader-list]:not([data-reader-fs]) .lesson { max-inline-size: var(--reader-w); }
+}
+
+/* Desktop media workspace: on wide screens a video lesson shows the video, then only the active sentence (the first before playback) large under it.
+   Not in fullscreen or sentence mode (those have their own layout). */
 @media (min-width: 901px) {
-	html[data-reader-ws]:not([data-reader-fs]) .lesson { max-inline-size: none; }
-	html[data-reader-ws][data-reader-series]:not([data-reader-fs]) .lesson { margin-inline-end: clamp(260px, 29vw, 350px); }
 	html[data-reader-ws]:not([data-reader-fs]) .lesson .media[data-media]:not([data-collapsed]) ~ .text:not([data-mode='sentence']) p { display: none; }
 	html[data-reader-ws]:not([data-reader-fs]) .lesson .media[data-media]:not([data-collapsed]) ~ .text:not([data-mode='sentence']) p[aria-current='true'],
 	html[data-reader-ws]:not([data-reader-fs]) .lesson .media[data-media]:not([data-collapsed]) ~ .text:not([data-mode='sentence']):not(:has(p[aria-current='true'])) p:first-child {

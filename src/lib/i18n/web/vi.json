@@ -1123,5 +1123,6 @@
  "Forces a fresh reload next launch": "Buộc tải mới ở lần mở tiếp theo",
  "Cache cleared. Lessons will reload fresh.": "Đã xóa bộ nhớ đệm. Bài học sẽ được tải lại.",
  "Could not clear the cache.": "Không thể xóa bộ nhớ đệm.",
- "Lessons saved by this browser for faster loading are removed and load fresh next time. Offline downloads, settings, vocabulary and sign-in are kept.": "Các bài học trình duyệt này đã lưu để tải nhanh hơn sẽ bị xóa và tải lại lần sau. Tệp tải xuống ngoại tuyến, cài đặt, từ vựng và trạng thái đăng nhập vẫn được giữ."
+ "Lessons saved by this browser for faster loading are removed and load fresh next time. Offline downloads, settings, vocabulary and sign-in are kept.": "Các bài học trình duyệt này đã lưu để tải nhanh hơn sẽ bị xóa và tải lại lần sau. Tệp tải xuống ngoại tuyến, cài đặt, từ vựng và trạng thái đăng nhập vẫn được giữ.",
+ "Up next": "Tiếp theo"
 }

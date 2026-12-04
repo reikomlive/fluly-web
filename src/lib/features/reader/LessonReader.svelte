@@ -2,6 +2,9 @@
 	// Client-side enhancement of the server-rendered lesson text: playback, word taps, highlights,
 	// keyboard navigation, sign-in. Everything heavy is a dynamic import.
 	import { onMount, tick, untrack } from 'svelte';
+	import { replaceState } from '$app/navigation';
+	import { page } from '$app/state';
+	import { parseListRef } from '$lib/domain/playlist';
 	import type { LessonView } from '$lib/domain/lesson-view';
 	import { generateCleanId } from '$lib/domain/language';
 	import { i18n } from '$lib/state/i18n.svelte';
@@ -310,23 +313,34 @@
 			root.removeAttribute('data-reader-nocaps');
 		};
 	});
-	// Desktop media workspace (wide screens, video lessons): the video on the left with the active sentence big below it, and the series episodes in a
-	// right column when the lesson belongs to a series. Layout is CSS on two <html> attributes; the sidebar is a separate chunk loaded only here.
-	let Series = $state<typeof import('./SeriesSidebar.svelte').default | null>(null);
-	let seriesShown = $state(false);
+	// Desktop media workspace (wide screens, video lessons): the video with the active sentence big below it. Layout is CSS on an <html> attribute.
 	$effect(() => {
-		const root = document.documentElement;
 		if (!hasVideoFrame) return;
+		const root = document.documentElement;
 		root.setAttribute('data-reader-ws', '');
-		root.toggleAttribute('data-reader-series', seriesShown);
-		return () => {
-			root.removeAttribute('data-reader-ws');
-			root.removeAttribute('data-reader-series');
-		};
+		return () => root.removeAttribute('data-reader-ws');
+	});
+	// The playlist beside the lesson (any kind of lesson): the one it was opened from (?list=), else the episodes of its series (video lessons).
+	// A separate chunk, fetched only when there is something to list. `data-reader-list` tells the CSS to keep the reader centered clear of the column.
+	let Panel = $state<typeof import('./PlaylistPanel.svelte').default | null>(null);
+	let listCtx = $state.raw<import('./list-context').ListContext | null>(null);
+	$effect(() => {
+		if (!listCtx || fullscreen) return;
+		const root = document.documentElement;
+		root.setAttribute('data-reader-list', '');
+		return () => root.removeAttribute('data-reader-list');
 	});
 	onMount(() => {
-		if (!hasVideoFrame || !matchMedia('(min-width: 901px)').matches) return;
-		void import('./SeriesSidebar.svelte').then((m) => (Series = m.default));
+		const ref = parseListRef(page.url.searchParams);
+		if (!ref && !hasVideoFrame) return;
+		void import('./list-context')
+			.then((m) => m.resolveListContext({ lessonId: view.id, lang: view.lang, ref, isVideo: hasVideoFrame, fallbackTitle: (k) => (k === 'series' ? t('Series Playlist') : t('Playlist')) }))
+			.then(async (ctx) => {
+				if (!ctx) return;
+				Panel = (await import('./PlaylistPanel.svelte')).default;
+				listCtx = ctx;
+			})
+			.catch(() => undefined);
 	});
 	function toggleFullscreen(): void {
 		fullscreen = !fullscreen;
@@ -560,6 +574,15 @@
 			reader.destroy(nowPlaying.adopt(pb, () => reader.persistProgress()));
 		};
 	});
+	// ?play=1 (Play all, a series opened from Home): start the lesson on arrival. Arriving by client navigation keeps the click's user activation, so
+	// the browser allows it; if it still refuses, nothing starts and the play button is simply in its normal state.
+	onMount(() => {
+		if (!page.url.searchParams.has('play')) return;
+		const url = new URL(location.href);
+		url.searchParams.delete('play');
+		replaceState(url, page.state);
+		if (!pb.playing && (pb.hasMedia || pb.canSpeak)) void pb.toggle();
+	});
 
 	let videoTracked = false;
 	$effect(() => {
@@ -771,8 +794,8 @@
 {#if ReaderTools && toolsOpen}
 	<ReaderTools onclose={() => (toolsOpen = false)} onspeaking={() => openSpeaking()} onappearance={openAppearance} oncloze={view.chunks.length > 0 ? startCloze : undefined} {captions} oncaptions={canCaption ? setCaptions : undefined} autoMark={reader.autoMarkMode} onautomark={(m) => void reader.setAutoMarkMode(m)} />
 {/if}
-{#if Series && !fullscreen}
-	<Series lessonId={view.id} lang={view.lang} onready={(v) => (seriesShown = v)} />
+{#if Panel && listCtx && !fullscreen}
+	<Panel ctx={listCtx} lessonId={view.id} />
 {/if}
 {#if Cloze && cloze}
 	<Cloze bind:this={clozeEl} session={cloze} lang={view.lang} dir={view.dir} signedIn={session.status === 'signed-in'} onplay={playCloze} onnext={clozeNext} onclose={exitCloze} />
@@ -824,7 +847,7 @@
 		inset-block-end: calc(0.75rem + env(safe-area-inset-bottom, 0px));
 		z-index: 20;
 		box-sizing: border-box;
-		inline-size: min(var(--measure), calc(100% - 1rem));
+		inline-size: min(var(--reader-w, var(--measure)), calc(100% - 1rem));
 		margin-inline: auto;
 		display: flex;
 		flex-wrap: wrap;

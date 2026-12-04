@@ -1123,5 +1123,6 @@
  "Forces a fresh reload next launch": "Wymusza świeże wczytanie przy następnym uruchomieniu",
  "Cache cleared. Lessons will reload fresh.": "Wyczyszczono pamięć podręczną. Lekcje wczytają się od nowa.",
  "Could not clear the cache.": "Nie udało się wyczyścić pamięci podręcznej.",
- "Lessons saved by this browser for faster loading are removed and load fresh next time. Offline downloads, settings, vocabulary and sign-in are kept.": "Lekcje zapisane przez tę przeglądarkę dla szybszego ładowania zostaną usunięte i wczytane od nowa następnym razem. Pobrane pliki offline, ustawienia, słownictwo i logowanie zostają."
+ "Lessons saved by this browser for faster loading are removed and load fresh next time. Offline downloads, settings, vocabulary and sign-in are kept.": "Lekcje zapisane przez tę przeglądarkę dla szybszego ładowania zostaną usunięte i wczytane od nowa następnym razem. Pobrane pliki offline, ustawienia, słownictwo i logowanie zostają.",
+ "Up next": "Następne"
 }

@@ -1123,5 +1123,6 @@
  "Forces a fresh reload next launch": "Memaksa muat ulang segar saat dibuka berikutnya",
  "Cache cleared. Lessons will reload fresh.": "Cache dihapus. Pelajaran akan dimuat ulang.",
  "Could not clear the cache.": "Cache tidak dapat dihapus.",
- "Lessons saved by this browser for faster loading are removed and load fresh next time. Offline downloads, settings, vocabulary and sign-in are kept.": "Pelajaran yang disimpan browser ini agar lebih cepat dimuat akan dihapus dan dimuat ulang lain kali. Unduhan offline, pengaturan, kosakata, dan status masuk tetap tersimpan."
+ "Lessons saved by this browser for faster loading are removed and load fresh next time. Offline downloads, settings, vocabulary and sign-in are kept.": "Pelajaran yang disimpan browser ini agar lebih cepat dimuat akan dihapus dan dimuat ulang lain kali. Unduhan offline, pengaturan, kosakata, dan status masuk tetap tersimpan.",
+ "Up next": "Berikutnya"
 }

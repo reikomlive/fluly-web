@@ -1123,5 +1123,6 @@
  "Forces a fresh reload next launch": "Force un rechargement complet au prochain lancement",
  "Cache cleared. Lessons will reload fresh.": "Cache vidé. Les leçons seront rechargées.",
  "Could not clear the cache.": "Impossible de vider le cache.",
- "Lessons saved by this browser for faster loading are removed and load fresh next time. Offline downloads, settings, vocabulary and sign-in are kept.": "Les leçons enregistrées par ce navigateur pour charger plus vite sont supprimées et seront rechargées la prochaine fois. Les téléchargements hors ligne, les réglages, le vocabulaire et la connexion sont conservés."
+ "Lessons saved by this browser for faster loading are removed and load fresh next time. Offline downloads, settings, vocabulary and sign-in are kept.": "Les leçons enregistrées par ce navigateur pour charger plus vite sont supprimées et seront rechargées la prochaine fois. Les téléchargements hors ligne, les réglages, le vocabulaire et la connexion sont conservés.",
+ "Up next": "À suivre"
 }
