@@ -21,6 +21,9 @@ export const DYNAMIC_KEYS: readonly string[] = [
 	// SettingsView
 	t('Light'), t('Dark'), t('Branded Light'), t('Branded Dark'), t('Sepia'), t('Sans-Serif (Modern)'), t('Serif (Classic)'), t('OpenDyslexic'),
 	t('Compact'), t('Standard'), t('Large'), t('Extra large'),
+	// Smart Lesson Finder mood chips (domain/smart-recommender.ts MOODS), also read by the scoring in English
+	t('Challenge me'), t('Something fun'), t('Short & quick'), t('I feel motivated'), t('Easy mode today'), t('Real-world topic'),
+	t('Video'), t('Reading'),
 	// Library, Home and Playlist section titles
 	t('Guided courses'), t('Podcasts and audio'), t('Stories'), t('Native videos'), t('More lessons'), t('Community lessons'),
 	// The Home's Immersion row and the course rows (domain/facets.ts), whose titles come from a table

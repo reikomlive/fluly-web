@@ -33,6 +33,7 @@
 	import StoryCreator from './StoryCreator.svelte';
 	import SignInDialog from '../auth/SignInDialog.svelte';
 	import ImportButton from '../library/ImportButton.svelte';
+	import LessonFinder from './LessonFinder.svelte';
 	import { knownWords } from './known.svelte';
 
 	const t = i18n.t;
@@ -338,6 +339,7 @@
 	</Modal>
 {/if}
 {#if learner}<ImportButton floating uid={learner.signedIn ? (learner.uid ?? null) : null} language={learner.language} onsignin={() => (signInOpen = true)} />{/if}
+{#if learner && loaded && !empty}<LessonFinder {learner} cards={loadedCards} {vocab} {seen} {inferredLevel} />{/if}
 {#if signInOpen}<SignInDialog onclose={() => (signInOpen = false)} />{/if}
 
 <style>
