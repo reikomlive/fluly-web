@@ -25,24 +25,25 @@ test('switching back to a light theme turns the landing page light', async ({ pa
 	expect(await bg(page)).toBe('rgb(246, 245, 255)');
 });
 
-test('the nav bar is the same colour on the website and in Learn', async ({ page }) => {
-	const navBg = () => page.evaluate(() => getComputedStyle(document.querySelector('.site-header')!).backgroundColor);
-	await page.goto('/');
-	const site = await navBg();
+// In Learn the header and the tab row are one bar in the theme's own background (the website's header keeps its brand colours).
+test('the nav bar in Learn is the theme background, the same as the tab row (light default)', async ({ page }) => {
+	const bgOf = (sel: string) => page.evaluate((q) => getComputedStyle(document.querySelector(q)!).backgroundColor, sel);
 	await page.goto('/home');
 	await page.locator('.site-header').waitFor();
-	expect(await navBg()).toBe(site);
-	expect(site).toBe('rgb(30, 27, 75)');
+	await page.locator('nav.learn-nav').waitFor();
+	expect(await bgOf('.site-header')).toBe('rgb(246, 245, 255)');
+	expect(await bgOf('nav.learn-nav')).toBe('rgb(246, 245, 255)');
 });
 
-for (const [style, colour] of [['3', 'rgb(17, 16, 42)'], ['1', 'rgb(24, 24, 24)']] as const) {
-	test(`a dark theme (${style}) darkens the nav bar on the website and in Learn`, async ({ page }) => {
+for (const [style, site, learn] of [['3', 'rgb(17, 16, 42)', 'rgb(30, 27, 75)'], ['1', 'rgb(24, 24, 24)', 'rgb(16, 16, 16)']] as const) {
+	test(`a dark theme (${style}) darkens the nav bar on the website; in Learn it matches the tab row`, async ({ page }) => {
 		await page.addInitScript((s) => localStorage.setItem('flutter.appThemeStyle', s), style);
-		const navBg = () => page.evaluate(() => getComputedStyle(document.querySelector('.site-header')!).backgroundColor);
+		const bgOf = (q: string) => page.evaluate((sel) => getComputedStyle(document.querySelector(sel)!).backgroundColor, q);
 		await page.goto('/');
-		expect(await navBg()).toBe(colour);
+		expect(await bgOf('.site-header')).toBe(site);
 		await page.goto('/home');
-		await page.locator('.site-header').waitFor();
-		expect(await navBg()).toBe(colour);
+		await page.locator('nav.learn-nav').waitFor();
+		expect(await bgOf('.site-header')).toBe(learn);
+		expect(await bgOf('nav.learn-nav')).toBe(learn);
 	});
 }
