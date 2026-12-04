@@ -8,6 +8,7 @@
 	import { page } from '$app/state';
 	import { loadReaderOnDemand } from '$lib/features/reader/lazy-reader';
 	import { nowPlaying } from '$lib/state/now-playing.svelte';
+	import { activeCall } from '$lib/state/active-call.svelte';
 	import '$lib/styles/tokens.css';
 	import '$lib/styles/base.css';
 	import '$lib/styles/reader.css';
@@ -111,6 +112,11 @@
 	$effect(() => {
 		if (nowPlaying.active && !NowPlayingBar) void import('$lib/features/playback/NowPlayingBar.svelte').then((m) => (NowPlayingBar = m.default));
 	});
+	// The floating mini player of a call that is still connected: its code loads only once a session exists (never on a first load).
+	let MiniRoom = $state<typeof import('$lib/features/rooms/MiniRoom.svelte').default | null>(null);
+	$effect(() => {
+		if (activeCall.session && !MiniRoom) void import('$lib/features/rooms/MiniRoom.svelte').then((m) => (MiniRoom = m.default));
+	});
 	$effect(() => {
 		if (guard && GUARDED.test(page.url.pathname)) guard.runGuard(page.url.pathname, page.url.search);
 	});
@@ -139,6 +145,7 @@
 	</div>
 	{#if ProfilePrompt}<ProfilePrompt />{/if}
 	{#if NowPlayingBar && nowPlaying.active}<NowPlayingBar />{/if}
+	{#if MiniRoom && activeCall.session && page.url.pathname !== `/speak/room/${encodeURIComponent(activeCall.session.roomId)}`}<MiniRoom {reading} />{/if}
 </div>
 
 <style>

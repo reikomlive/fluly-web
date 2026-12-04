@@ -6,6 +6,7 @@
 	import { joinCheck, liveStats, needsPassword, ROOM_REPORT_REASONS, youtubeLinkProblem, type RoomReportReason } from '$lib/domain/rooms';
 	import { i18n } from '$lib/state/i18n.svelte';
 	import { session } from '$lib/state/session.svelte';
+	import { activeCall } from '$lib/state/active-call.svelte';
 	import Button from '$lib/ui/Button.svelte';
 	import Modal from '$lib/ui/Modal.svelte';
 	import { RoomSession } from './room-session.svelte';
@@ -15,7 +16,15 @@
 
 	let { roomId }: { roomId: string } = $props();
 	const t = i18n.t;
-	const rs = new RoomSession(roomId);
+	// The call outlives this page (Flutter's RoomGlobalManager): coming back to the room reattaches to the live session instead of connecting again.
+	const held = activeCall.session;
+	// (another room's call that is still connected goes on in the mini player until this room is joined)
+	if (held && held.roomId === roomId && held.phase === 'ended') {
+		held.close();
+		activeCall.session = null;
+	}
+	const reattached = !!held && held.roomId === roomId && held.phase === 'live';
+	const rs = reattached && held ? held : new RoomSession(roomId);
 	let typed = $state('');
 	// "Support Live Chat": shown each time a join fails because the call server is at capacity; Close returns focus to Join (the dialog is unmounted by {#if})
 	let limitOpen = $state(false);
@@ -47,8 +56,26 @@
 	let dismissedSpot = $state<string | null>(null);
 	const room = $derived(rs.room);
 
-	onMount(() => void rs.open());
-	onDestroy(() => rs.close());
+	onMount(() => {
+		if (!reattached) void rs.open();
+	});
+	// A live call stays connected when the person navigates away (the mini player takes it over); anything else is closed.
+	onDestroy(() => {
+		if (rs.phase !== 'live') rs.close();
+	});
+	$effect(() => {
+		if (rs.phase === 'live') activeCall.session = rs;
+		else if (rs.phase === 'ended' && activeCall.session === rs) activeCall.session = null;
+	});
+	/** Joining a room ends the call of another room that is still connected. */
+	function joinNow() {
+		const other = activeCall.session;
+		if (other && other !== rs) {
+			activeCall.session = null;
+			other.close();
+		}
+		return rs.join(typed);
+	}
 
 	const full = $derived(!!room && rs.me !== '' && joinCheck(room, rs.me) === 'full');
 	const roster = $derived(
@@ -194,7 +221,7 @@
 			{#if needsPassword(room) && rs.me !== room.hostId}
 				<label>{t('Access code')}<input type="password" bind:value={typed} autocomplete="off" data-testid="rv-password" /></label>
 			{/if}
-			<Button variant="primary" onclick={() => rs.join(typed)} disabled={rs.phase === 'connecting' || full} data-testid="rv-join">{rs.phase === 'connecting' ? t('Connecting...') : t('Join')}</Button>
+			<Button variant="primary" onclick={joinNow} disabled={rs.phase === 'connecting' || full} data-testid="rv-join">{rs.phase === 'connecting' ? t('Connecting...') : t('Join')}</Button>
 		{/if}
 		{#if rs.problem}
 			<p role="alert" data-testid="rv-problem" hidden={rs.problem === 'limit'}>
