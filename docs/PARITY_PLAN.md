@@ -45,11 +45,11 @@ filters "Clear" empty state.
 - Edit profile (done, 5838191 web, 98b7d8e server; `practice-upload` kind `profile` deploy pending): photo upload, full searchable language pickers, level format check ("A1 - Newcomer" vs "A1"). The profile suggestion card now offers the photo too.
 
 ## Round 5: Speak
-- Persistent call: RoomSession in an app-level store + floating mini player in the (app) layout.
+- Persistent call (done, 31715bf): RoomSession in an app-level store + floating mini player in the (app) layout.
 - Rich RoomCard (flag, level, member avatar grid, seat counter, join states), card menu (share to chats, end room, report).
 - Tutors tab, TutorCard, create tutor profile, tutor sessions.
 - Create room: language list with flags, Unlimited, password only for premium with a 4-digit code (keep hashing).
-- Leave confirmation, chat panel beside video on desktop with unread badge, invite to recent chats.
+- Leave confirmation (done, 6ab7c78), chat panel beside video on desktop with unread badge (done, 47e50af), invite to recent chats (done, 2ceae2a).
 
 ## Round 6: Reader extras and visual polish
 Reader tools sheet (auto-mark, captions, appearance in the lesson), sentence view with translation, listening mode, cloze, desktop
