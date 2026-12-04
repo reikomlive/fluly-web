@@ -301,10 +301,33 @@ export class PlaybackController {
 		if (n === 0) return;
 		if (delta > 0 && this.activeIndex < n - 1) this.hooks.onNextSentence?.(this.activeIndex);
 		const next = Math.min(n - 1, Math.max(0, (this.activeIndex < 0 ? 0 : this.activeIndex) + delta));
-		if (this.hasTimedText && this.driver) this.seekToSentence(next);
+		// `_goToNextSentence` / `_goToPrevSentence`: media with a transcript seeks to the sentence and plays it.
+		if (this.hasMedia && this.hasTimedText) void this.tapSentence(next);
 		else {
 			this.setActive(next);
 			if (this.ttsRunning) void this.speakFrom(next);
+		}
+	}
+
+	/** `_playFromStartContinuous` (Restart Sentence in the sentence view): the active sentence again from its start, and on past its end. */
+	async restartSentence(): Promise<void> {
+		const index = Math.max(0, this.activeIndex);
+		const starts = this.view.starts;
+		if (this.hasMedia && starts) {
+			if (index >= starts.length) return;
+			const d = await this.ensureDriver();
+			if (!d) return;
+			this.resumed = true;
+			this.singleSentence = false;
+			this.setActive(index);
+			d.seek(starts[index]);
+			this.time = starts[index];
+			await this.playWithResume(d);
+		} else if (this.canSpeak && index < this.view.chunks.length) {
+			this.ttsRunning = false;
+			this.tts?.stop();
+			this.setActive(index);
+			await this.speakFrom(index);
 		}
 	}
 

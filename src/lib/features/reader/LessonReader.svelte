@@ -586,6 +586,11 @@
 				<Icon name={pb.playing ? 'pause' : 'play'} />
 				<span class="label">{pb.loading ? t('Loading...') : pb.playing ? t('Pause') : t('Play')}</span>
 			</Button>
+			{#if preferences.sentenceMode}
+				<Button variant="quiet" onclick={() => pb.restartSentence()} aria-label={t('Restart Sentence')} data-testid="restart-sentence">
+					<svg class="line" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5" /></svg>
+				</Button>
+			{/if}
 			<Button variant="quiet" onclick={() => pb.step(-1)} aria-label={t('Previous sentence')}><Icon name="prev" flip /></Button>
 			{#if preferences.sentenceMode}
 				<span class="count" data-testid="sentence-count">{Math.max(0, pb.activeIndex) + 1} / {view.chunks.length}</span>

@@ -1085,5 +1085,6 @@
  "You almost know every word in this lesson. Maximum XP awarded!": "Znasz prawie każde słowo z tej lekcji. Przyznano maksymalne XP!",
  "You've finished the lesson using Auto-Mark. To earn full exploration XP, try tapping words manually next time!": "Ukończyłeś lekcję z automatycznym oznaczaniem. Aby zdobyć pełne XP za odkrywanie, następnym razem dotykaj słów samodzielnie!",
  "Tap all unknown words and set status to 'Learning' or 'Known' to unlock max XP for this lesson.": "Dotknij wszystkich nieznanych słów i ustaw status 'Uczę się' lub 'Znane', aby odblokować maksymalne XP za tę lekcję.",
- "You started a {count}-day streak today!": "Dziś zaczynasz serię {count} dni!"
+ "You started a {count}-day streak today!": "Dziś zaczynasz serię {count} dni!",
+ "Restart Sentence": "Odtwórz zdanie od początku"
 }

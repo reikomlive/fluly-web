@@ -1085,5 +1085,6 @@
  "You almost know every word in this lesson. Maximum XP awarded!": "Je kent bijna elk woord in deze les. Maximale XP toegekend!",
  "You've finished the lesson using Auto-Mark. To earn full exploration XP, try tapping words manually next time!": "Je hebt de les afgerond met automatisch markeren. Tik de volgende keer zelf op woorden voor de volledige ontdekkings-XP!",
  "Tap all unknown words and set status to 'Learning' or 'Known' to unlock max XP for this lesson.": "Tik op alle onbekende woorden en zet de status op 'Leren' of 'Bekend' om de maximale XP van deze les te ontgrendelen.",
- "You started a {count}-day streak today!": "Je bent vandaag een reeks van {count} dagen gestart!"
+ "You started a {count}-day streak today!": "Je bent vandaag een reeks van {count} dagen gestart!",
+ "Restart Sentence": "Zin opnieuw starten"
 }

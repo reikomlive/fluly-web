@@ -43,3 +43,17 @@ test.describe('vocabulary progress banner (LessonVocabProgressBanner)', () => {
 		await expect(page.getByTestId('vocab-banner')).toHaveCount(0);
 	});
 });
+
+test.describe('sentence view: Restart Sentence', () => {
+	test('replays the shown sentence from its start, and only shows in sentence mode', async ({ page }) => {
+		await page.goto('/lesson/fx_audio_en');
+		await ready(page);
+		await expect(page.getByTestId('restart-sentence')).toHaveCount(0);
+		await page.getByLabel('Sentence mode').check();
+		await page.getByRole('button', { name: 'Next sentence' }).click();
+		await expect(page.getByTestId('sentence-count')).toHaveText('2 / 3');
+		await page.getByTestId('restart-sentence').click();
+		await expect(page.getByTestId('play')).toHaveAccessibleName('Pause');
+		await expect(page.locator('#lesson-text p:visible')).toHaveAttribute('data-i', '1');
+	});
+});
