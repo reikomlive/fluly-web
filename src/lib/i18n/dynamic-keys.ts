@@ -3,6 +3,8 @@
 const t = (s: string): string => s;
 
 export const DYNAMIC_KEYS: readonly string[] = [
+	// PodcastPractice (the button and dialog title come from practiceLabel)
+	t('Listen and understand'), t('Vocabulary'),
 	// SettingsView
 	t('Light'), t('Dark'), t('Branded Light'), t('Branded Dark'), t('Sepia'), t('Sans-Serif (Modern)'), t('Serif (Classic)'), t('OpenDyslexic'),
 	t('Compact'), t('Standard'), t('Large'), t('Extra large'),

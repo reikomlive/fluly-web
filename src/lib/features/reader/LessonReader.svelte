@@ -18,6 +18,7 @@
 	import { hitWord, rangeFor, wordTokens } from './word-hit';
 	import { shouldShowReaderTutorial } from '$lib/domain/tutorial';
 	import { browserPrefs } from '$lib/storage/prefs';
+	import { practiceLabel, selectChecks } from '$lib/domain/podcast-study';
 
 	let { view, onActive, onTimed }: { view: LessonView; onActive: (i: number) => void; onTimed?: (t: { chunks: string[]; starts: number[]; ends: number[] }) => void } = $props();
 	const t = i18n.t;
@@ -42,6 +43,17 @@
 	let NoticeDialog = $state<typeof import('./NoticeDialog.svelte').default | null>(null);
 	let HelpDialog = $state<typeof import('./HelpDialog.svelte').default | null>(null);
 	let helpOpen = $state(false);
+	// Podcast practice (PodcastPracticeButton): the checks come from the lesson metadata, else the transcript; the dialog loads on first use.
+	let PodcastPractice = $state<typeof import('./PodcastPractice.svelte').default | null>(null);
+	let practiceOpen = $state(false);
+	const practiceChecks = $derived(
+		view.podcast ? selectChecks(view.podcast, view.starts && view.ends ? view.chunks.map((text, i) => ({ text, start: view.starts![i], end: view.ends![i] })) : []) : []
+	);
+	async function openPractice() {
+		pb.pause();
+		PodcastPractice ??= (await import('./PodcastPractice.svelte')).default;
+		practiceOpen = true;
+	}
 	// First-time guide (TutorialBloc): coach marks over the reader, only while the shared Flutter flags say the flow is active.
 	let Coach = $state<typeof import('./ReaderTutorial.svelte').default | null>(null);
 	let announce = $state('');
@@ -515,13 +527,18 @@
 </nav>
 
 <!-- Reading mode keeps the account at the top right of the page, opposite the way back; it scrolls away with the title. -->
-<nav class="account" aria-label={t('Account')}>
-	{#if session.status === 'signed-in'}
-		<Button variant="quiet" onclick={() => session.signOut()}>{t('Sign out')}</Button>
-	{:else if session.status === 'guest'}
-		<Button onclick={openSignIn} data-testid="sign-in">{t('Sign in')}</Button>
+<div class="account">
+	{#if practiceChecks.length > 0}
+		<Button variant="quiet" onclick={openPractice} data-testid="podcast-practice-open">{t(practiceLabel(practiceChecks[0]))}</Button>
 	{/if}
-</nav>
+	<nav aria-label={t('Account')}>
+		{#if session.status === 'signed-in'}
+			<Button variant="quiet" onclick={() => session.signOut()}>{t('Sign out')}</Button>
+		{:else if session.status === 'guest'}
+			<Button onclick={openSignIn} data-testid="sign-in">{t('Sign in')}</Button>
+		{/if}
+	</nav>
+</div>
 
 <section class="finish" aria-labelledby="finish-h" data-testid="finish" data-complete={reader.completed}>
 	<h2 id="finish-h">{reader.completed ? t('Lesson complete') : t('Finish this lesson')}</h2>
@@ -558,6 +575,10 @@
 {#if Coach && textEl}
 	<Coach {textEl} lang={view.lang} modeEl={() => document.querySelector<HTMLElement>('[data-tutorial="mode"]')} ondone={() => (Coach = null)} />
 {/if}
+{#if PodcastPractice && practiceOpen}
+	<PodcastPractice {view} checks={practiceChecks} onclose={() => (practiceOpen = false)} />
+{/if}
+
 {#if HelpDialog && helpOpen}
 	<HelpDialog onclose={() => (helpOpen = false)} />
 {/if}
@@ -849,6 +870,9 @@
 		inset-block-start: var(--space-3);
 		inset-inline-end: var(--space-3);
 		z-index: 5;
+		display: flex;
+		gap: var(--space-2);
+		align-items: center;
 	}
 	.account :global(.btn) {
 		min-block-size: 2.375rem;

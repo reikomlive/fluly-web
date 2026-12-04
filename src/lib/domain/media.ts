@@ -44,3 +44,22 @@ export function youtubeIdForLesson(lesson: Pick<Lesson, 'id'>, url: string, from
 	if (!id) id = fromUrl(url);
 	return id;
 }
+
+/** LessonModel.isPodcast. */
+export function isPodcast(lesson: { userId: string; source: string; metadata: Record<string, unknown> }): boolean {
+	return lesson.userId === 'system_podcast' || lesson.source === 'podcast_rss' || lesson.metadata.contentType === 'podcast';
+}
+
+/** LessonModel.hasDirectAudioUrl: an audio lesson on an http(s) URL that is not YouTube. */
+export function hasDirectAudioUrl(lesson: { type: string; videoUrl: string | null }): boolean {
+	if (lesson.type !== 'audio') return false;
+	let url: URL;
+	try {
+		url = new URL(lesson.videoUrl ?? '');
+	} catch {
+		return false;
+	}
+	if (url.protocol !== 'http:' && url.protocol !== 'https:') return false;
+	const host = url.hostname.toLowerCase();
+	return host !== 'youtu.be' && host !== 'youtube.com' && !host.endsWith('.youtube.com');
+}

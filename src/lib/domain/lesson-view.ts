@@ -2,7 +2,7 @@
 // the page ships each sentence once, never the raw transcript + sentences + content again).
 import { canonicalLessonLanguage, isRTL } from './language';
 import { type Lesson, smartChunks } from './lesson';
-import { type MediaKind, determineMediaKind, usableMediaUrl } from './media';
+import { type MediaKind, determineMediaKind, hasDirectAudioUrl, isPodcast, usableMediaUrl } from './media';
 
 export interface LessonView {
 	id: string;
@@ -29,6 +29,8 @@ export interface LessonView {
 	/** Only for a lesson with no transcript: an SRT/VTT file the reader loads to make timed sentences (reader_screen_web.dart:296-304). */
 	subtitleUrl?: string | null;
 	description: string;
+	/** A podcast episode on direct audio: the raw practice-check metadata (validated by $lib/domain/podcast-study in the reader chunk). */
+	podcast?: { approved: unknown; practice: unknown; duration: unknown };
 	/** Bundled lessons only: search data computed at build time ($lib/server/lesson-seo). */
 	seo?: LessonSeo;
 }
@@ -67,6 +69,9 @@ export function toLessonView(lesson: Lesson): LessonView {
 		ends: timed ? lesson.transcript.map((t) => t.end) : null,
 		durationSeconds: typeof duration === 'number' ? duration : null,
 		subtitleUrl: !timed && lesson.subtitleUrl && lesson.subtitleUrl.trim() !== '' ? lesson.subtitleUrl.trim() : null,
+		...(isPodcast(lesson) && hasDirectAudioUrl(lesson)
+			? { podcast: { approved: lesson.metadata.comprehensionChecks ?? null, practice: lesson.metadata.practiceChecks ?? null, duration: lesson.metadata.durationSeconds ?? lesson.metadata.audioDurationSeconds ?? lesson.metadata.duration ?? null } }
+			: {}),
 		description: plain === '' ? fallbackDescription(lesson) : plain.length > 160 ? plain.slice(0, 157).trimEnd() + '...' : plain
 	};
 }

@@ -6,8 +6,42 @@ const PORT = Number(process.env.MOCK_PORT ?? 4390);
 const NUM = (n) => ({ integerValue: String(n) });
 const STR = (s) => ({ stringValue: s });
 const arr = (values) => ({ arrayValue: { values } });
+const DBL = (n) => ({ doubleValue: n });
+const map = (fields) => ({ mapValue: { fields } });
+const line = (text, start, end) => map({ text: STR(text), start: DBL(start), end: DBL(end) });
+const check = (id, extra = {}) => map({
+	id: STR(id), prompt: STR(`Question ${id}?`), answer: STR('Right'), options: arr([STR('Wrong'), STR('Right'), STR('Other')]),
+	start: DBL(extra.start ?? 0), end: DBL(extra.end ?? 1), reviewStatus: STR(extra.status ?? 'approvedHuman'),
+	...(extra.status === 'practiceOnly' ? {} : { reviewerId: STR('editor'), reviewedAt: { timestampValue: '2026-11-01T00:00:00Z' } }),
+	...(extra.explanation ? { explanation: STR(extra.explanation) } : {})
+});
+const PODCAST = {
+	language: STR('en'), type: STR('audio'), userId: STR('system_podcast'), isPublic: { booleanValue: true },
+	videoUrl: STR('http://localhost:4390/media/test.wav'),
+	transcript: arr([line('One small step.', 0, 1), line('Two small steps.', 1, 2), line('Three small steps.', 2, 3.5)]),
+	content: STR('One small step. Two small steps. Three small steps.')
+};
 
 const docs = {
+	// Podcast practice: curated checks (the second one outside the 3.5 s episode is dropped), pilot checks, and transcript vocabulary only.
+	'lessons/fs_pod_curated': {
+		...PODCAST, title: STR('Curated Podcast'),
+		metadata: map({ contentType: STR('podcast'), comprehensionChecks: arr([check('c1', { explanation: 'It was said first.' }), check('c2', { start: 1, end: 2 }), check('late', { start: 10, end: 11 })]) })
+	},
+	'lessons/fs_pod_pilot': {
+		...PODCAST, title: STR('Pilot Podcast'),
+		metadata: map({ contentType: STR('podcast'), practiceChecks: arr([check('p1', { status: 'practiceOnly' })]) })
+	},
+	'lessons/fs_pod_vocab': {
+		...PODCAST, title: STR('Vocabulary Podcast'), userId: STR('someone'), source: STR('podcast_rss'), metadata: map({}),
+		transcript: arr([
+			line('Today the scientists announced a remarkable discovery in Madrid.', 0, 1),
+			line('The research team studied the ancient material for several years.', 1, 2),
+			line('Their results could change how communities protect local history.', 2, 3.5)
+		])
+	},
+	// Audio that is not a podcast: no practice button.
+	'lessons/fs_not_pod': { ...PODCAST, title: STR('Plain Audio'), userId: STR('someone') },
 	'lessons/fs_lesson': {
 		title: STR('Firestore Lesson'), language: STR('en'), type: STR('text'), userId: STR('someone'),
 		content: STR('Served by Firestore. Second sentence here.'),
