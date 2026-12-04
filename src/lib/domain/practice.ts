@@ -83,7 +83,8 @@ export function newCorrectionDoc(a: { postId: string; uid: string; displayName: 
 
 export const PRACTICE_PAGE = 10;
 
-/** The practice post link (PracticePostOptionsSheet uses siteUrl/practice/<id>; the web writes its canonical domain). */
-export const practiceShareLink = (id: string): string => `https://fluly.io/practice/${encodeURIComponent(id)}`;
+/** The practice post link. PracticePostOptionsSheet writes siteUrl/practice/<id>, but neither the app nor the web has a page for one post,
+ *  so the link opens the Practice feed on the canonical domain instead of a dead page. */
+export const practiceShareLink = (_id: string): string => 'https://fluly.io/practice';
 /** PracticePostOptionsSheet._showShareSheet: the English text sent to a chat. */
 export const practiceShareText = (post: { displayName: string; textContent: string }): string => `${post.displayName} shared a practice post:\n\n"${post.textContent}"\n\nCheck it out on Fluly!`;
