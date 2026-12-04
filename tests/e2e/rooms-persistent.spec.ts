@@ -227,3 +227,42 @@ test.describe('the chat beside the video', () => {
 		expect(Math.abs(chat!.x - people!.x)).toBeLessThan(20);
 	});
 });
+
+test.describe('invite to recent chats', () => {
+	const chatDoc = (other: string, name: string, secAgo: number) => ({ id: ['u1', other].sort().join('_'), data: { participants: ['u1', other], lastMessage: 'Salut', lastMessageTime: { seconds: Math.floor(Date.now() / 1000) - secAgo, nanoseconds: 0 }, lastSenderId: other, isRead: true, unreadCount: 0, participantData: { u1: { name: 'Ana', photo: null }, [other]: { name, photo: null } } } });
+	const chats = [chatDoc('bob', 'Bob Lee', 60), chatDoc('cat', 'Cat Ross', 600), chatDoc('blocked1', 'Blocked One', 900)];
+	test('Invite lists recent chats (not blocked people); one tap sends the room message as Flutter does, then returns to the room controls', async ({ page }) => {
+		const { default: AxeBuilder } = await import('@axe-core/playwright');
+		await seedFake(page, base({ chats, users: { u1: { email: 'a@b.c', profile: { ...profile, doc: { blockedUsers: ['blocked1'] } } } } }));
+		await join(page);
+		await page.getByTestId('rv-menu').click();
+		await page.getByTestId('rv-invite').click();
+		const dlg = page.getByTestId('rv-invite-dialog');
+		await expect(dlg.getByRole('heading', { name: 'Invite' })).toBeVisible();
+		await expect(page.getByTestId('share-target')).toHaveText(['Bob Lee', 'Cat Ross']);
+		await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running' || a.effect?.getTiming().iterations === Infinity));
+		const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).include('[data-testid="rv-invite-dialog"]').analyze();
+		expect(r.violations.map((v) => v.id)).toEqual([]);
+		await page.getByTestId('share-target').filter({ hasText: 'Cat Ross' }).click();
+		await expect(page.getByTestId('toast')).toHaveText('Sent to Cat Ross');
+		await expect(dlg).toHaveCount(0);
+		await expect(page.getByTestId('rv-menu')).toBeFocused();
+		const sent = (await fake(page)).chatLog.filter((x: any) => x.op === 'sendChatMessage');
+		expect(sent).toHaveLength(1);
+		expect(sent[0].args).toMatchObject({ chatId: 'cat_u1', senderId: 'u1', text: 'Join my French class!\n\nRoom: Room abc23\nCode: abc23\nLink: https://fluly.io/r/abc23' });
+		expect(await count(page, 'disconnect')).toBe(0); // the call goes on
+	});
+	test('Copy Link copies the room link; Escape closes the sheet', async ({ page, context }) => {
+		await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+		await seedFake(page, base());
+		await join(page);
+		await page.getByTestId('rv-menu').click();
+		await page.getByTestId('rv-invite').click();
+		await expect(page.getByTestId('share-none')).toHaveText('No conversations yet.');
+		await page.getByTestId('share-copy').click();
+		expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('https://fluly.io/r/abc23');
+		await page.keyboard.press('Escape');
+		await expect(page.getByTestId('rv-invite-dialog')).toHaveCount(0);
+		await expect(page.getByTestId('rv-menu')).toBeFocused();
+	});
+});

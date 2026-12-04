@@ -10,7 +10,8 @@
 	import Button from '$lib/ui/Button.svelte';
 	import { toast } from '$lib/ui/toast';
 
-	let { lessonId, title, conversations, onclose, onsystemshare }: { lessonId: string; title: string; conversations?: readonly Conversation[]; onclose: () => void; onsystemshare?: () => void } = $props();
+	// `text` and `link` replace the lesson message and link (the room invitation reuses this sheet).
+	let { lessonId = '', title, text, link: linkOverride, conversations, onclose, onsystemshare }: { lessonId?: string; title: string; text?: string; link?: string; conversations?: readonly Conversation[]; onclose: () => void; onsystemshare?: () => void } = $props();
 	const t = i18n.t;
 	let loaded = $state.raw<Conversation[] | null>(null);
 	let sendingTo = $state<string[]>([]);
@@ -34,14 +35,15 @@
 	const list = $derived(conversations ?? loaded ?? (me ? null : []));
 	const blocked = $derived(Array.isArray(session.profile?.doc.blockedUsers) ? (session.profile!.doc.blockedUsers as string[]) : []);
 	const targets = $derived(list ? shareTargets(list, me, blocked) : []);
-	const link = $derived(lessonShareLink(lessonId));
+	const link = $derived(linkOverride ?? lessonShareLink(lessonId));
+	const message = $derived(text ?? lessonShareText(title, lessonId));
 
 	async function sendTo(target: (typeof targets)[number]) {
 		if (sendingTo.includes(target.id)) return;
 		sendingTo = [...sendingTo, target.id];
 		note = '';
 		try {
-			const result = await (await getBackend()).sendChatMessage({ chatId: target.chatId, senderId: me, text: lessonShareText(title, lessonId), senderName: session.profile?.displayName || 'User', senderPhoto: session.user?.photoUrl ?? null, otherName: target.name, otherPhoto: target.photo });
+			const result = await (await getBackend()).sendChatMessage({ chatId: target.chatId, senderId: me, text: message, senderName: session.profile?.displayName || 'User', senderPhoto: session.user?.photoUrl ?? null, otherName: target.name, otherPhoto: target.photo });
 			if (result === 'sent') {
 				toast(t('Sent to {name}', { name: target.name }));
 				onclose();
@@ -63,7 +65,7 @@
 	}
 	async function shareOut() {
 		try {
-			await navigator.share({ title, text: lessonShareText(title, lessonId) });
+			await navigator.share({ title, text: message });
 			onsystemshare?.();
 		} catch {
 			// cancelled

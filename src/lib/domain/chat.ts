@@ -133,6 +133,11 @@ export const lessonShareLink = (lessonId: string): string => `https://fluly.io/l
 /** `_getShareText` */
 export const lessonShareText = (title: string, lessonId: string): string => `Check out this lesson: ${title}\n\n${lessonShareLink(lessonId)}`;
 
+/** The room invitation link; the web writes its canonical domain (Flutter writes lingua-flowy.web.app), both are read back by extractRoomId. */
+export const roomShareLink = (roomId: string): string => `https://fluly.io/r/${encodeURIComponent(roomId)}`;
+/** RoomCard._shareRoom: the text Flutter sends to a chat (English, as there). */
+export const roomShareText = (room: { id: string; title: string; language: string }): string => `Join my ${room.language} class!\n\nRoom: ${room.title}\nCode: ${room.id}\nLink: ${roomShareLink(room.id)}`;
+
 export interface ShareTarget {
 	id: string;
 	chatId: string;

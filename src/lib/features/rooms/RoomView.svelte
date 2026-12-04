@@ -3,6 +3,7 @@
 	// the whiteboard and shared YouTube features, the settings menu (RoomMenuSheet), participant options, host tools, requests and chat.
 	import { onDestroy, onMount } from 'svelte';
 	import { goto } from '$app/navigation';
+	import { roomShareLink, roomShareText } from '$lib/domain/chat';
 	import { joinCheck, liveStats, needsPassword, ROOM_REPORT_REASONS, youtubeLinkProblem, type RoomReportReason } from '$lib/domain/rooms';
 	import { i18n } from '$lib/state/i18n.svelte';
 	import { session } from '$lib/state/session.svelte';
@@ -11,6 +12,7 @@
 	import Modal from '$lib/ui/Modal.svelte';
 	import { RoomSession } from './room-session.svelte';
 	import type { LiveParticipant } from './transport';
+	import LessonShareBody from '../inbox/LessonShareBody.svelte';
 	import LeaveConfirm from './LeaveConfirm.svelte';
 	import RoomYouTube from './RoomYouTube.svelte';
 	import Whiteboard from './Whiteboard.svelte';
@@ -53,6 +55,13 @@
 	let confirmLeave = $state(false);
 	let notice = $state('');
 	let menu = $state(false);
+	/** The invitation sheet: one tap sends the room link to a recent chat (ShareBottomSheet), plus Copy Link and the system share. */
+	let inviting = $state(false);
+	let inviteModal = $state<Modal>();
+	function closeInvite() {
+		inviting = false;
+		queueMicrotask(() => document.querySelector<HTMLElement>('[data-testid="rv-menu"]')?.focus()); // the Settings menu that opened it is gone
+	}
 	let requests = $state(false);
 	let edit = $state<{ title: string; description: string } | null>(null);
 	let ytInput = $state<{ url: string; error: string } | null>(null);
@@ -188,18 +197,6 @@
 		menu = false;
 		if (!rs.isHost && rs.hasYoutubeRequest) return void rs.cancelYoutubeRequest();
 		ytInput = { url: '', error: '' };
-	}
-	async function invite() {
-		const link = `${location.origin}/r/${encodeURIComponent(roomId)}`;
-		try {
-			if (navigator.share) await navigator.share({ text: `${t('Join room')}: ${link}` });
-			else {
-				await navigator.clipboard.writeText(link);
-				notice = t('Link copied.');
-			}
-		} catch {
-			// the person closed the share sheet
-		}
 	}
 	const label = (p: LiveParticipant) => rs.nameOf(p) + (p.local ? ` (${t('You')})` : '');
 </script>
@@ -373,12 +370,18 @@
 		{/if}
 		<h3>{t('General')}</h3>
 		<div class="opts">
-			<Button onclick={invite} data-testid="rv-invite">{t('Invite')}</Button>
+			<Button onclick={() => ((menu = false), (inviting = true))} data-testid="rv-invite">{t('Invite')}</Button>
 			<Button onclick={() => ((menu = false), (stats = true))} data-testid="rv-stats">{t('Live Performance')}</Button>
 			<Button onclick={() => ((menu = false), (reporting = { reason: 'Spam', description: '', sending: false }))} data-testid="rv-report">{t('Report')}</Button>
 			<Button onclick={() => ((menu = false), (confirmLeave = true))} data-testid="rv-menu-leave">{t('Leave')}</Button>
 			<Button variant="quiet" onclick={() => (menu = false)}>{t('Close')}</Button>
 		</div>
+	</Modal>
+{/if}
+
+{#if inviting && room}
+	<Modal bind:this={inviteModal} title={t('Invite')} onclose={closeInvite} testid="rv-invite-dialog">
+		<LessonShareBody title={room.title} text={roomShareText(room)} link={roomShareLink(room.id)} onclose={() => inviteModal?.close()} />
 	</Modal>
 {/if}
 
