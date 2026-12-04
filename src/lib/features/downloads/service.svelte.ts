@@ -285,6 +285,11 @@ class OfflineAudio {
 			if (stopped()) return;
 			const blob = new Blob(chunks as BlobPart[], { type: contentTypeFor(task.lesson.videoUrl as string) });
 			await writeBlob(key, blob);
+			// Canceled or removed while the blob was being written: the stored copy is dropped and the task is not marked completed.
+			if (stopped()) {
+				await deleteBlob(key).catch(() => undefined);
+				return;
+			}
 			this.set(key, { state: 'completed', receivedBytes: blob.size, totalBytes: blob.size, retryCount: 0, error: null });
 		} catch (error) {
 			if (stopped()) return;
