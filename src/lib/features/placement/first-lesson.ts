@@ -1,11 +1,11 @@
 // PlacementTestView._suggestLesson: the "perfect first lesson" after a calibrated placement. Flutter calls SmartRecommender.recommend with the
 // user's level for the language replaced by the placement's level and the mood "Recommend a balanced <overall level> lesson after a calibrated
-// placement.". The pool is the lessons of the current language. This reuses the web's recommender (domain/smart-recommender.ts) and the same
+// placement.". The candidates are all the lessons of the current language (all.json). This reuses the web's recommender (domain/smart-recommender.ts) and the same
 // signals and AI step as the Lesson Finder; every failure leaves the local pick, and no lessons means no suggestion.
 import type { Backend } from '../../firebase/backend';
 import type { LessonCard } from '../../domain/card';
 import { adaptiveLevel, aiRecommendation, parseChoice, recommendPlan, toCandidates } from '../../domain/smart-recommender';
-import { loadPool } from '../home/catalog-client';
+import { loadAll, loadPool } from '../home/catalog-client';
 import { loadRecentLessonIds, loadTrustedAdaptiveLevel } from '../recommendation/signals';
 import { webTools } from '../web-tools/web-tools';
 
@@ -25,7 +25,9 @@ export interface FirstLessonArgs {
 }
 
 export async function suggestFirstLesson(a: FirstLessonArgs): Promise<LessonCard | null> {
-	const pool = await loadPool(a.language);
+	// Flutter recommends from every lesson of the language; the pool only stands in when all.json is missing.
+	const everything = await loadAll(a.language);
+	const pool = everything.length > 0 ? everything : await loadPool(a.language);
 	if (pool.length === 0) return null;
 	// `_adaptiveLevel`: a trusted earlier placement wins over the level passed in; this runs before the new result is saved, as in the app.
 	const [seen, inferred] = await Promise.all([loadRecentLessonIds(a.backend, a.uid, 30), loadTrustedAdaptiveLevel(a.backend, a.uid, a.language)]);

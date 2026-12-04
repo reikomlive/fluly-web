@@ -13,12 +13,16 @@ const SEC: Record<string, string> = { system_course: 'guided', system_podcast: '
 const sec = (c: Card) => SEC[c.owner] ?? 'other';
 
 /** Pool, heads, and section pages (the feed's refill reads pages 1..n). */
-async function mockCatalog(page: Page, pool: Card[], pages: Record<string, Card[][]> = {}, requested: string[] = []) {
+async function mockCatalog(page: Page, pool: Card[], pages: Record<string, Card[][]> = {}, requested: string[] = [], all: Card[] | null = pool) {
+	// Cards the section pages add to the pool: the manifest counts them. all.json is the catalog (null: not available, the pages stand in).
+	const everyId = new Set(pool.map((c) => c.id));
+	for (const p of Object.values(pages)) for (const c of p.flat()) everyId.add(c.id);
 	const sections: Record<string, { count: number; pages: number }> = {};
 	for (const c of pool) (sections[sec(c)] ??= { count: 0, pages: 0 }).count++;
 	for (const [s, list] of Object.entries(pages)) (sections[s] ??= { count: 0, pages: 0 }).pages = list.length;
-	await page.route('**/catalog/cards/fr/manifest.json', (r) => r.fulfill({ json: { language: 'fr', total: pool.length, pageSize: 50, sections } }));
+	await page.route('**/catalog/cards/fr/manifest.json', (r) => r.fulfill({ json: { language: 'fr', total: all ? all.length : everyId.size, pageSize: 50, sections } }));
 	await page.route('**/catalog/cards/fr/pool.json', (r) => r.fulfill({ json: pool }));
+	await page.route('**/catalog/cards/fr/all.json', (r) => (all ? r.fulfill({ json: all }) : r.fulfill({ status: 404, body: '' })));
 	await page.route('**/catalog/cards/fr/pool-words.json', (r) => (requested.push('pool-words'), r.fulfill({ json: {} })));
 	await page.route('**/catalog/cards/fr/*/head.json', (r) => {
 		const s = r.request().url().split('/').at(-2)!;
@@ -34,11 +38,28 @@ const profile = (level = 'A1') => ({ currentLanguage: 'fr', nativeLanguage: 'en'
 const word = (w: string, status: number) => ({ word: w, translation: '', language: 'fr', status, lastReviewed: { seconds: 1, nanoseconds: 0 }, createdAt: { seconds: 1, nanoseconds: 0 } });
 
 test.describe('Home recommendations (RecommendationBloc parity)', () => {
+	test('the candidates are every lesson of the language: one that is only in all.json reaches For You (or Today), once, and the feed ends without paging', async ({ page }) => {
+		const pool = Array.from({ length: 12 }, (_, i) => card(`p${String(i).padStart(2, '0')}`, 'A1', 'system_storybooks'));
+		const deep = Array.from({ length: 5 }, (_, i) => card(`deep${i}`, 'A1', 'system_storybooks'));
+		const requested: string[] = [];
+		await mockCatalog(page, pool, { stories: [[...pool, ...deep]] }, requested, [...pool, ...deep]);
+		await seedFake(page, { sessionUid: 'u1', users: { u1: { email: 'a@b.c', profile: profile() } } });
+		await page.goto('/home');
+		const feed = page.getByTestId('for-you');
+		await expect(page.getByTestId('for-you-end')).toBeVisible({ timeout: 15000 });
+		const titles = await feed.getByTestId('lesson-card').allTextContents();
+		const plan = (await page.getByTestId('plan-lesson').textContent()) ?? '';
+		const all = [...titles.map((t) => t.match(/Lesson (\w+)/)![1]), ...(plan.match(/Lesson (\w+)/) ? [plan.match(/Lesson (\w+)/)![1]] : [])];
+		expect(new Set(all).size).toBe(all.length); // nothing twice
+		expect(all.filter((id) => id.startsWith('deep')).length).toBe(5); // every all.json only lesson is offered
+		expect(requested.filter((r) => /^stories\/\d+$/.test(r))).toEqual([]); // the catalog is covered: no section page is read
+	});
+
 	test('For You is an endless feed at the end: ten at a time, refilled from further pages, never repeating, then the end', async ({ page }) => {
 		const pool = Array.from({ length: 23 }, (_, i) => card(`p${String(i).padStart(2, '0')}`, 'A1', 'system_storybooks'));
 		const extra = Array.from({ length: 6 }, (_, i) => card(`x${i}`, 'A1', 'system_storybooks'));
 		const requested: string[] = [];
-		await mockCatalog(page, pool, { stories: [[...pool.slice(0, 5), ...extra]] }, requested);
+		await mockCatalog(page, pool, { stories: [[...pool.slice(0, 5), ...extra]] }, requested, null);
 		await seedFake(page, { sessionUid: 'u1', users: { u1: { email: 'a@b.c', profile: profile() } } });
 		await page.goto('/home');
 		const feed = page.getByTestId('for-you');

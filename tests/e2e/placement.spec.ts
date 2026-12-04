@@ -116,6 +116,7 @@ test.describe('/placement-test', () => {
 
 	test('the result recommends a perfect first lesson (the app\'s SmartRecommender), which saves the level and opens the lesson', async ({ page }) => {
 		await page.route('**/catalog/cards/es/pool.json', (r) => r.fulfill({ json: [lessonCard('es_first')] }));
+		await page.route('**/catalog/cards/es/all.json', (r) => r.fulfill({ json: [lessonCard('es_first')] }));
 		await seedFake(page, seed({ placementBanks: { es: bank } }));
 		await page.goto('/placement-test?lang=es&level=A1');
 		await answerAll(page, 5);
@@ -135,8 +136,18 @@ test.describe('/placement-test', () => {
 		expect(upd[0].fields.languageLevels).toMatchObject({ spanish: expect.stringMatching(/^(a1|a2|b1|b2|c1|c2)$/) });
 	});
 
+	test('the first lesson is chosen among every lesson of the language, not only the pool', async ({ page }) => {
+		await page.route('**/catalog/cards/es/pool.json', (r) => r.fulfill({ json: [] }));
+		await page.route('**/catalog/cards/es/all.json', (r) => r.fulfill({ json: [lessonCard('es_only_in_all')] }));
+		await seedFake(page, seed({ placementBanks: { es: bank } }));
+		await page.goto('/placement-test?lang=es&level=A1');
+		await answerAll(page, 5);
+		await expect(page.getByTestId('pt-first-lesson')).toContainText('Lesson es_only_in_all');
+	});
+
 	test('without lessons for the language the result has no first lesson card', async ({ page }) => {
 		await page.route('**/catalog/cards/es/pool.json', (r) => r.fulfill({ json: [] }));
+		await page.route('**/catalog/cards/es/all.json', (r) => r.fulfill({ json: [] }));
 		await seedFake(page, seed({ placementBanks: { es: bank } }));
 		await page.goto('/placement-test?lang=es&level=A1');
 		await answerAll(page, 5);

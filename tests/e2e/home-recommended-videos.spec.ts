@@ -16,12 +16,16 @@ const sec = (c: Card) => SEC[c.owner] ?? 'other';
 const profile = { currentLanguage: 'fr', nativeLanguage: 'en', targetLanguages: ['fr'], languageLevels: { fr: 'A1' }, displayName: 'Ana', email: 'a@b.c' };
 
 /** The pool, a head per section, and further pages of the sections (the next recommendations read them). */
-async function mockCatalog(page: Page, pool: Card[], pages: Record<string, Card[][]> = {}, requested: string[] = []) {
+async function mockCatalog(page: Page, pool: Card[], pages: Record<string, Card[][]> = {}, requested: string[] = [], all: Card[] | null = pool) {
+	// Cards the section pages add to the pool: the manifest counts them. all.json is the catalog (null: not available, the pages stand in).
+	const everyId = new Set(pool.map((c) => c.id));
+	for (const p of Object.values(pages)) for (const c of p.flat()) everyId.add(c.id);
 	const sections: Record<string, { count: number; pages: number }> = {};
 	for (const c of pool) (sections[sec(c)] ??= { count: 0, pages: 0 }).count++;
 	for (const [s, list] of Object.entries(pages)) (sections[s] ??= { count: 0, pages: 0 }).pages = list.length;
-	await page.route('**/catalog/cards/fr/manifest.json', (r) => r.fulfill({ json: { language: 'fr', total: pool.length, pageSize: 50, sections } }));
+	await page.route('**/catalog/cards/fr/manifest.json', (r) => r.fulfill({ json: { language: 'fr', total: all ? all.length : everyId.size, pageSize: 50, sections } }));
 	await page.route('**/catalog/cards/fr/pool.json', (r) => r.fulfill({ json: pool }));
+	await page.route('**/catalog/cards/fr/all.json', (r) => (all ? r.fulfill({ json: all }) : r.fulfill({ status: 404, body: '' })));
 	await page.route('**/catalog/cards/fr/pool-words.json', (r) => r.fulfill({ json: {} }));
 	await page.route('**/catalog/cards/fr/*/head.json', (r) => r.fulfill({ json: pool.filter((c) => sec(c) === r.request().url().split('/').at(-2)).slice(0, 4) }));
 	await page.route(/\/catalog\/cards\/fr\/\w+\/\d+\.json$/, (r) => {
@@ -104,7 +108,7 @@ test.describe('Recommended videos: See all', () => {
 	test('Load more recommendations ranks the next catalog pages: never a repeat, no section that cannot hold videos, gone at the end', async ({ page }) => {
 		const pool = [video('p1'), video('p2')];
 		const requested: string[] = [];
-		await mockCatalog(page, pool, { native: [[video('p2'), video('n1'), video('n2'), card('t', 'A1', 'system_native')]], guided: [[video('g1')]] }, requested);
+		await mockCatalog(page, pool, { native: [[video('p2'), video('n1'), video('n2'), card('t', 'A1', 'system_native')]], guided: [[video('g1')]] }, requested, null);
 		await seedFake(page, { sessionUid: 'u1', users: { u1: { email: 'a@b.c', profile } } });
 		await page.goto('/home?videos=recommended');
 		await expect(page.getByTestId('rv-list').getByTestId('lesson-card')).toHaveCount(5);
@@ -116,7 +120,7 @@ test.describe('Recommended videos: See all', () => {
 	});
 
 	test('with no video in the pool the next page loads by itself, and the page has no accessibility violations', async ({ page }) => {
-		await mockCatalog(page, [card('t1', 'A1', 'system_storybooks')], { native: [[video('n1')]] });
+		await mockCatalog(page, [card('t1', 'A1', 'system_storybooks')], { native: [[video('n1')]] }, [], null);
 		await seedFake(page, { sessionUid: 'u1', users: { u1: { email: 'a@b.c', profile } } });
 		await page.goto('/home?videos=recommended');
 		// no video in the pool and the page is within reach: it loads the next page by itself

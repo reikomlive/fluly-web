@@ -88,7 +88,7 @@
 				}
 			}
 			const pages = await Promise.all(
-				VIDEO_SECTIONS.filter((s) => (nextPage[s] ?? 1) <= (r.manifest.sections[s]?.pages ?? 0)).map((s) => {
+				VIDEO_SECTIONS.filter((s) => r.ranked.length < r.manifest.total && (nextPage[s] ?? 1) <= (r.manifest.sections[s]?.pages ?? 0)).map((s) => {
 					const n = nextPage[s] ?? 1;
 					nextPage[s] = n + 1;
 					return loadPage(l.language, s, n);
@@ -99,7 +99,7 @@
 			for (const c of unseen) offered.add(c.id);
 			const newVideos = r.rank(unseen.filter(isVideoCard));
 			all = [...all, ...newVideos];
-			if (VIDEO_SECTIONS.every((s) => (nextPage[s] ?? 1) > (r.manifest.sections[s]?.pages ?? 0))) reachedMax = true;
+			if (r.ranked.length >= r.manifest.total || VIDEO_SECTIONS.every((s) => (nextPage[s] ?? 1) > (r.manifest.sections[s]?.pages ?? 0))) reachedMax = true;
 		} catch {
 			reachedMax = true;
 		} finally {

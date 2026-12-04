@@ -50,12 +50,34 @@
 		nextPage = Object.fromEntries(SECTIONS.map((s) => [s, 1]));
 		more();
 	}
-	// A new ranking (language, signals) starts the feed again.
+	/**
+	 * The same learner's ranking was widened (the pool's first ranking became the ranking of every lesson, see HomeView): the cards
+	 * already rendered stay where they are; the lessons still waiting are replaced by the better ordered ones.
+	 */
+	function widen(): void {
+		const have = new Set(shown.map((c) => c.id));
+		const ids = new Set(ranked.map((c) => c.id));
+		// Cards that came from elsewhere (the person's own lessons, paged sections) and still wait stay in line behind the ranked ones.
+		const extra = queue.filter((c) => !ids.has(c.id));
+		queue = [...ranked.filter((c) => c.id !== exclude && !have.has(c.id)), ...extra];
+		offered = new Set([...have, ...queue.map((c) => c.id)]);
+		if (done && queue.length > 0) done = false;
+		if (!busy && shown.length < PAGE) void more();
+	}
+	// A new ranking (language, signals) starts the feed again; the same context with more candidates only widens it.
+	let seenCtx: RankContext | null = null;
+	let seenExclude: string | null | undefined;
 	$effect(() => {
 		void ranked;
-		void ctx;
-		void exclude;
-		untrack(reset);
+		const c = ctx;
+		const e = exclude;
+		untrack(() => {
+			const same = seenCtx === c && seenExclude === e && shown.length > 0;
+			seenCtx = c;
+			seenExclude = e;
+			if (same) widen();
+			else reset();
+		});
 	});
 
 	/** _refillPool: the next candidates nobody has been offered yet, ranked. */
@@ -70,8 +92,10 @@
 				// own lessons are optional here
 			}
 		}
+		// A ranking of every lesson of the language has nothing left to page in: only the person's own lessons are new.
+		const covered = ranked.length >= ctx.manifest.total;
 		const pages = await Promise.all(
-			SECTIONS.filter((s) => (nextPage[s] ?? 1) <= (ctx.manifest.sections[s]?.pages ?? 0)).map(async (s) => {
+			SECTIONS.filter((s) => !covered && (nextPage[s] ?? 1) <= (ctx.manifest.sections[s]?.pages ?? 0)).map(async (s) => {
 				const n = nextPage[s] ?? 1;
 				nextPage = { ...nextPage, [s]: n + 1 };
 				return loadPage(ctx.language, s, n);

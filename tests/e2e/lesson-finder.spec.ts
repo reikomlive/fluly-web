@@ -10,9 +10,10 @@ const card = (id: string, o: Record<string, unknown> = {}) => ({
 });
 // Plain and News tie for a beginner (level +3); Adv is far above. Math.random is 0 in these tests, so the best of the top three wins.
 const CARDS = [card('plain'), card('news1', { genre: 'News' }), card('adv', { difficulty: 'C1' })];
-async function mock(page: Page, cards = CARDS) {
+async function mock(page: Page, cards = CARDS, all = cards) {
 	await page.route('**/catalog/cards/fr/manifest.json', (r) => r.fulfill({ json: { language: 'fr', total: cards.length, pageSize: 50, sections: { other: { count: cards.length, pages: 1 } } } }));
 	await page.route('**/catalog/cards/fr/pool.json', (r) => r.fulfill({ json: cards }));
+	await page.route('**/catalog/cards/fr/all.json', (r) => r.fulfill({ json: all }));
 	await page.route('**/catalog/cards/fr/other/head.json', (r) => r.fulfill({ json: cards }));
 }
 // Active today (no daily reminder banner) and already asked about push (no "Stay on track" dialog): neither covers the button.
@@ -22,7 +23,7 @@ const HOUR = 3_600_000;
 const word = (w: string, o: Record<string, unknown> = {}) => ({ word: w, baseForm: w, language: 'fr', translation: `t-${w}`, status: 1, timesEncountered: 1, reviewCount: 1, stability: 2, difficulty: 5, lastReviewed: new Date(Date.now() - 72 * HOUR).toISOString(), createdAt: new Date(Date.now() - 300 * HOUR).toISOString(), dueAt: new Date(Date.now() - 5 * HOUR).toISOString(), userId: 'u1', ...o });
 const words = (n: number, o: Record<string, unknown> = {}) => Object.fromEntries(Array.from({ length: n }, (_, i) => [`w${i}`, word(`mot${String.fromCharCode(97 + (i % 26))}${i}`, o)]));
 
-async function open(page: Page, s: unknown = seed(), cards = CARDS) {
+async function open(page: Page, s: unknown = seed(), cards = CARDS, all = cards) {
 	await page.addInitScript(() => {
 		Math.random = () => 0;
 		localStorage.setItem('flutter.push_opt_in_asked_u1', 'true');
@@ -30,7 +31,7 @@ async function open(page: Page, s: unknown = seed(), cards = CARDS) {
 	await seedFake(page, s);
 	// a thin local signal asks the AI (ai-tools.spec.ts): here there is no key, so the local result stands
 	await page.route('**/functions/v1/web-tools', (r) => r.fulfill({ json: { configured: false }, headers: { 'access-control-allow-origin': '*' } }));
-	await mock(page, cards);
+	await mock(page, cards, all);
 	await page.goto('/home');
 	await expect(page.getByTestId('finder-fab')).toBeVisible();
 }
@@ -78,6 +79,13 @@ test.describe('Smart Lesson Finder', () => {
 		await page.getByTestId('finder-find').click();
 		await page.getByTestId('finder-start').click();
 		await page.waitForURL(/\/lesson\/plain/);
+	});
+
+	test('the finder searches every lesson of the language, not only the pool', async ({ page }) => {
+		await open(page, seed(), [card('adv', { difficulty: 'C1' })], CARDS);
+		await openSheet(page);
+		await page.getByTestId('finder-find').click();
+		await expect(page.getByTestId('finder-title')).toHaveText('Lesson plain');
 	});
 
 	test('a mood chip and a typed description change the result, and typing clears the chip', async ({ page }) => {
