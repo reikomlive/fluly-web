@@ -106,7 +106,7 @@ Flutter paths are under `packages/shared_ui/lib` unless written in full.
 21. Progress "Sessions this week" x/4 days chip with weekday dots.
 22. Online/offline banner in the app layout.
 23. Admin link in LearnNav for admins.
-24. "Download the app" button on Home for mobile browsers; `?tab=practice` deep link maps to `/speak`.
+24. (done, 3950f7f) "Download the app" button on Home for mobile browsers; `?tab=practice` deep link maps to `/speak`.
 25. AI word explanation in the word card (low; on Flutter Web only reachable from the fullscreen card).
 
 Not gaps: mobile-only reader overlays, Tatoeba playlists, review prompt, update prompts, app badge, Snapstack export.
