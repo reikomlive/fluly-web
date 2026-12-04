@@ -1117,5 +1117,10 @@
  "Hide password": "पासवर्ड छिपाएँ",
  "Perfect first lesson for you": "आपके लिए सही पहला पाठ",
  "Based on your {level} placement, this lesson will help you bridge any gaps.": "आपके {level} प्लेसमेंट के आधार पर यह पाठ किसी भी कमी को भरने में मदद करेगा।",
- "Start Reading": "पढ़ना शुरू करें"
+ "Start Reading": "पढ़ना शुरू करें",
+ "Clear Lesson Cache": "पाठ कैश साफ़ करें",
+ "Forces a fresh reload next launch": "अगली बार खोलने पर नए सिरे से लोड होगा",
+ "Cache cleared. Lessons will reload fresh.": "कैश साफ़ हो गया। पाठ नए सिरे से लोड होंगे।",
+ "Could not clear the cache.": "कैश साफ़ नहीं किया जा सका।",
+ "Lessons saved by this browser for faster loading are removed and load fresh next time. Offline downloads, settings, vocabulary and sign-in are kept.": "तेज़ लोडिंग के लिए इस ब्राउज़र में सहेजे गए पाठ हटा दिए जाएँगे और अगली बार नए सिरे से लोड होंगे। ऑफ़लाइन डाउनलोड, सेटिंग, शब्दावली और साइन-इन बने रहेंगे।"
 }

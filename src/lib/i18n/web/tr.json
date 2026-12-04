@@ -1117,5 +1117,10 @@
  "Hide password": "Parolayı gizle",
  "Perfect first lesson for you": "Senin için mükemmel ilk ders",
  "Based on your {level} placement, this lesson will help you bridge any gaps.": "{level} seviye belirleme sonucuna göre bu ders eksiklerini kapatmana yardımcı olacak.",
- "Start Reading": "Okumaya başla"
+ "Start Reading": "Okumaya başla",
+ "Clear Lesson Cache": "Ders önbelleğini temizle",
+ "Forces a fresh reload next launch": "Bir sonraki açılışta yeniden yüklemeye zorlar",
+ "Cache cleared. Lessons will reload fresh.": "Önbellek temizlendi. Dersler yeniden yüklenecek.",
+ "Could not clear the cache.": "Önbellek temizlenemedi.",
+ "Lessons saved by this browser for faster loading are removed and load fresh next time. Offline downloads, settings, vocabulary and sign-in are kept.": "Bu tarayıcının daha hızlı yükleme için sakladığı dersler kaldırılır ve bir sonraki sefer yeniden yüklenir. Çevrimdışı indirmeler, ayarlar, kelime hazinesi ve oturum korunur."
 }

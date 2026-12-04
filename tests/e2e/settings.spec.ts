@@ -230,6 +230,50 @@ test.describe('/settings', () => {
 		await expect(page.getByTestId('set-reminder')).toBeVisible();
 		const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
 		expect(r.violations.map((v) => `${v.id} ${v.nodes.map((n) => n.target).join(' ')}`)).toEqual([]);
+		await page.evaluate(() => (document.documentElement.dataset.theme = 'dark'));
+		await page.waitForTimeout(300);
+		const d = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+		expect(d.violations.map((v) => `${v.id} ${v.nodes.map((n) => n.target).join(' ')}`)).toEqual([]);
+	});
+
+	test('Clear Lesson Cache confirms, removes the lesson and catalog caches, keeps the core precache, offline audio, settings and sign-in, and says so', async ({ page }) => {
+		await seedFake(page, seed());
+		await page.goto('/settings');
+		await page.getByTestId('set-size').selectOption('1.5');
+		await page.evaluate(async () => {
+			for (const n of ['fluly-sk-core-v1', 'fluly-sk-lessons-v1', 'fluly-sk-catalog-v1', 'fluly-sk-lessons-v0', 'other-cache']) await (await caches.open(n)).put(`/x/${n}`, new Response('x'));
+			await new Promise<void>((resolve, reject) => {
+				const open = indexedDB.open('fluly_offline_audio_v1', 1);
+				open.onupgradeneeded = () => open.result.createObjectStore('audio');
+				open.onsuccess = () => {
+					const tx = open.result.transaction('audio', 'readwrite');
+					tx.objectStore('audio').put(new Blob(['mp3']), 'keep-me');
+					tx.oncomplete = () => (open.result.close(), resolve());
+					tx.onerror = () => reject(tx.error);
+				};
+			});
+			localStorage.setItem('flutter.offline_audio_web_manifest_v1', '"manifest"');
+		});
+		await page.getByTestId('set-clear-cache').click();
+		const dialog = page.getByTestId('set-cache-dialog');
+		await expect(dialog).toBeVisible();
+		await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running' || a.effect?.getTiming().iterations === Infinity));
+		const { default: AxeBuilder } = await import('@axe-core/playwright');
+		expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+		await page.keyboard.press('Escape');
+		await expect(dialog).toBeHidden();
+		await expect(page.getByTestId('set-clear-cache')).toBeFocused();
+		expect(await page.evaluate(() => caches.keys().then((k) => k.length))).toBe(5); // cancel clears nothing
+		await page.getByTestId('set-clear-cache').click();
+		await page.getByTestId('set-cache-confirm').click();
+		await expect(page.getByTestId('toast')).toHaveText('Cache cleared. Lessons will reload fresh.');
+		await expect(dialog).toBeHidden();
+		expect((await page.evaluate(() => caches.keys())).sort()).toEqual(['fluly-sk-core-v1', 'other-cache']);
+		expect(await page.evaluate(() => new Promise((resolve) => { const o = indexedDB.open('fluly_offline_audio_v1', 1); o.onsuccess = () => { const g = o.result.transaction('audio').objectStore('audio').get('keep-me'); g.onsuccess = () => resolve(g.result instanceof Blob); }; }))).toBe(true);
+		expect(await lsJson(page, 'fontScale')).toBe(1.5);
+		expect(await page.evaluate(() => localStorage.getItem('flutter.offline_audio_web_manifest_v1'))).toBe('"manifest"');
+		await expect(page.getByTestId('set-delete')).toBeVisible(); // still signed in
+		expect((await fake(page)).profileUpdates ?? []).toEqual([]);
 	});
 });
 

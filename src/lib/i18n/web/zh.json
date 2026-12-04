@@ -1117,5 +1117,10 @@
  "Hide password": "隐藏密码",
  "Perfect first lesson for you": "最适合你的第一课",
  "Based on your {level} placement, this lesson will help you bridge any gaps.": "根据你的 {level} 分级结果，这节课将帮助你弥补任何不足。",
- "Start Reading": "开始阅读"
+ "Start Reading": "开始阅读",
+ "Clear Lesson Cache": "清除课程缓存",
+ "Forces a fresh reload next launch": "下次启动时强制重新加载",
+ "Cache cleared. Lessons will reload fresh.": "缓存已清除。课程将重新加载。",
+ "Could not clear the cache.": "无法清除缓存。",
+ "Lessons saved by this browser for faster loading are removed and load fresh next time. Offline downloads, settings, vocabulary and sign-in are kept.": "此浏览器为加快加载而保存的课程将被移除，下次重新加载。离线下载、设置、词汇和登录状态会保留。"
 }

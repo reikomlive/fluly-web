@@ -1121,5 +1121,10 @@
  "Hide password": "Itago ang password",
  "Perfect first lesson for you": "Ang perpektong unang aralin para sa iyo",
  "Based on your {level} placement, this lesson will help you bridge any gaps.": "Batay sa iyong {level} na placement, makakatulong ang araling ito na punan ang anumang kulang.",
- "Start Reading": "Magsimulang magbasa"
+ "Start Reading": "Magsimulang magbasa",
+ "Clear Lesson Cache": "I-clear ang cache ng aralin",
+ "Forces a fresh reload next launch": "Pipilitin ang bagong load sa susunod na bukas",
+ "Cache cleared. Lessons will reload fresh.": "Na-clear ang cache. Muling ilo-load ang mga aralin.",
+ "Could not clear the cache.": "Hindi ma-clear ang cache.",
+ "Lessons saved by this browser for faster loading are removed and load fresh next time. Offline downloads, settings, vocabulary and sign-in are kept.": "Aalisin ang mga aralin na sine-save ng browser na ito para sa mas mabilis na pag-load at ilo-load muli sa susunod. Mananatili ang offline downloads, settings, bokabularyo, at sign-in."
 }

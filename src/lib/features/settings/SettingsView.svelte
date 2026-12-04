@@ -56,6 +56,22 @@
 		void goto('/onboarding');
 	}
 
+	// ClearCacheButton: a confirmation, then the lesson caches go and a message says so (a SnackBar in the app).
+	let cacheOpen = $state(false);
+	let cacheBusy = $state(false);
+	async function clearCache() {
+		cacheBusy = true;
+		try {
+			await (await import('$lib/sw/clear')).clearLessonCache();
+			toast(t('Cache cleared. Lessons will reload fresh.'));
+		} catch {
+			toast(t('Could not clear the cache.'));
+		}
+		cacheBusy = false;
+		cacheOpen = false;
+		queueMicrotask(() => document.querySelector<HTMLElement>('[data-testid="set-clear-cache"]')?.focus());
+	}
+
 	// Support & Data
 	let blockedOpen = $state(false);
 	let blocked = $state<PublicUserCard[] | null>(null);
@@ -283,6 +299,10 @@
 				<Button onclick={retakeOnboarding} data-testid="set-onboarding">{t('Retake Onboarding')}</Button>
 				<span class="hint">{t('Reset preferences')}</span>
 			</div>
+			<div>
+				<Button onclick={() => (cacheOpen = true)} data-testid="set-clear-cache">{t('Clear Lesson Cache')}</Button>
+				<span class="hint">{t('Forces a fresh reload next launch')}</span>
+			</div>
 		</section>
 
 		<section aria-labelledby="ac">
@@ -341,6 +361,16 @@
 		</section>
 	{/if}
 </section>
+
+{#if cacheOpen}
+	<Modal title={t('Clear Lesson Cache')} onclose={() => (cacheOpen = false)} testid="set-cache-dialog" dismissible>
+		<p>{t('Lessons saved by this browser for faster loading are removed and load fresh next time. Offline downloads, settings, vocabulary and sign-in are kept.')}</p>
+		<div class="row">
+			<Button onclick={() => (cacheOpen = false)} data-testid="set-cache-cancel">{t('Cancel')}</Button>
+			<Button variant="primary" onclick={clearCache} disabled={cacheBusy} data-testid="set-cache-confirm">{t('Clear')}</Button>
+		</div>
+	</Modal>
+{/if}
 
 {#if blockedOpen}
 	<Modal title={t('Blocked people')} onclose={() => (blockedOpen = false)} testid="set-blocked-list" dismissible>

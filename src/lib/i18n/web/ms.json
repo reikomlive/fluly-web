@@ -1117,5 +1117,10 @@
  "Hide password": "Sembunyikan kata laluan",
  "Perfect first lesson for you": "Pelajaran pertama yang sesuai untuk anda",
  "Based on your {level} placement, this lesson will help you bridge any gaps.": "Berdasarkan penempatan {level} anda, pelajaran ini akan membantu menampung sebarang kekurangan.",
- "Start Reading": "Mula membaca"
+ "Start Reading": "Mula membaca",
+ "Clear Lesson Cache": "Kosongkan cache pelajaran",
+ "Forces a fresh reload next launch": "Memaksa muat semula baharu pada pelancaran seterusnya",
+ "Cache cleared. Lessons will reload fresh.": "Cache dikosongkan. Pelajaran akan dimuat semula.",
+ "Could not clear the cache.": "Cache tidak dapat dikosongkan.",
+ "Lessons saved by this browser for faster loading are removed and load fresh next time. Offline downloads, settings, vocabulary and sign-in are kept.": "Pelajaran yang disimpan pelayar ini untuk pemuatan lebih pantas akan dibuang dan dimuat semula pada kali seterusnya. Muat turun luar talian, tetapan, perbendaharaan kata dan log masuk dikekalkan."
 }

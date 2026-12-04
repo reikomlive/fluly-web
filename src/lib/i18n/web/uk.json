@@ -1117,5 +1117,10 @@
  "Hide password": "Сховати пароль",
  "Perfect first lesson for you": "Ідеальний перший урок для вас",
  "Based on your {level} placement, this lesson will help you bridge any gaps.": "Згідно з вашим рівнем {level} за тестом, цей урок допоможе заповнити прогалини.",
- "Start Reading": "Почати читати"
+ "Start Reading": "Почати читати",
+ "Clear Lesson Cache": "Очистити кеш уроків",
+ "Forces a fresh reload next launch": "Примусово завантажить усе заново під час наступного запуску",
+ "Cache cleared. Lessons will reload fresh.": "Кеш очищено. Уроки завантажаться заново.",
+ "Could not clear the cache.": "Не вдалося очистити кеш.",
+ "Lessons saved by this browser for faster loading are removed and load fresh next time. Offline downloads, settings, vocabulary and sign-in are kept.": "Уроки, збережені цим браузером для швидшого завантаження, буде видалено, і наступного разу вони завантажаться заново. Офлайн-завантаження, налаштування, словник і вхід збережуться."
 }

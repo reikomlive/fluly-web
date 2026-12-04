@@ -83,6 +83,30 @@ test.describe('service worker (fluly.io)', () => {
 		await expect.poll(async () => (await page.evaluate(async () => { const k = (await caches.keys()).find((n) => n.includes('lessons'))!; return (await (await caches.open(k)).keys()).length; }))).toBeLessThanOrEqual(30);
 	});
 
+	test('Settings > Clear Lesson Cache empties the lesson and catalog caches, keeps the core precache, and the lesson no longer opens offline until it is visited again', async ({ page, context }) => {
+		await seedFake(page, { sessionUid: 'u1', users: { u1: { ...USER } } });
+		await opened(page);
+		const before = await cachedUrls(page);
+		const coreBefore = Object.entries(before).find(([k]) => k.includes('core'))![1];
+		expect(Object.entries(before).some(([k, v]) => k.includes('lessons') && v.includes(LESSON))).toBe(true);
+		await page.goto('/settings');
+		await controlled(page);
+		await page.getByTestId('set-clear-cache').click();
+		await page.getByTestId('set-cache-confirm').click();
+		await expect(page.getByTestId('toast')).toHaveText('Cache cleared. Lessons will reload fresh.');
+		const after = await cachedUrls(page);
+		expect(Object.keys(after).filter((k) => k.includes('lessons') || k.includes('catalog'))).toEqual([]);
+		expect(Object.entries(after).find(([k]) => k.includes('core'))![1]).toEqual(coreBefore);
+		// the lesson is gone from the offline cache: the offline page answers
+		await context.setOffline(true);
+		await page.goto(LESSON).catch(() => undefined);
+		await expect(page.locator('h1')).not.toHaveText('The Tall Man');
+		await context.setOffline(false);
+		// visiting it again stores it again
+		await page.goto(LESSON);
+		await expect.poll(async () => Object.entries(await cachedUrls(page)).some(([k, v]) => k.includes('lessons') && v.includes(LESSON))).toBe(true);
+	});
+
 	test('no response to an authenticated request is ever stored in Cache Storage', async ({ page }) => {
 		await seedFake(page, { sessionUid: 'u1', users: { u1: { ...USER } } });
 		await opened(page);

@@ -1117,5 +1117,10 @@
  "Hide password": "Wachtwoord verbergen",
  "Perfect first lesson for you": "De perfecte eerste les voor jou",
  "Based on your {level} placement, this lesson will help you bridge any gaps.": "Op basis van je plaatsing op {level} helpt deze les om eventuele hiaten te dichten.",
- "Start Reading": "Begin met lezen"
+ "Start Reading": "Begin met lezen",
+ "Clear Lesson Cache": "Lescache wissen",
+ "Forces a fresh reload next launch": "Dwingt bij de volgende start een verse download af",
+ "Cache cleared. Lessons will reload fresh.": "Cache gewist. Lessen worden opnieuw geladen.",
+ "Could not clear the cache.": "De cache kon niet worden gewist.",
+ "Lessons saved by this browser for faster loading are removed and load fresh next time. Offline downloads, settings, vocabulary and sign-in are kept.": "Lessen die deze browser heeft opgeslagen voor sneller laden worden verwijderd en de volgende keer opnieuw geladen. Offline downloads, instellingen, woordenschat en aanmelding blijven behouden."
 }

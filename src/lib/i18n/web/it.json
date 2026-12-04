@@ -1117,5 +1117,10 @@
  "Hide password": "Nascondi password",
  "Perfect first lesson for you": "La prima lezione perfetta per te",
  "Based on your {level} placement, this lesson will help you bridge any gaps.": "In base al tuo livello {level} nel test di posizionamento, questa lezione ti aiuterà a colmare le lacune.",
- "Start Reading": "Inizia a leggere"
+ "Start Reading": "Inizia a leggere",
+ "Clear Lesson Cache": "Svuota cache delle lezioni",
+ "Forces a fresh reload next launch": "Forza un ricaricamento pulito al prossimo avvio",
+ "Cache cleared. Lessons will reload fresh.": "Cache svuotata. Le lezioni verranno ricaricate.",
+ "Could not clear the cache.": "Impossibile svuotare la cache.",
+ "Lessons saved by this browser for faster loading are removed and load fresh next time. Offline downloads, settings, vocabulary and sign-in are kept.": "Le lezioni salvate da questo browser per caricare più in fretta vengono rimosse e ricaricate la prossima volta. Download offline, impostazioni, vocabolario e accesso restano invariati."
 }

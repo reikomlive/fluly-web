@@ -59,3 +59,10 @@ export const staleCaches = (keys: readonly string[], version: string): string[] 
 	const keep = new Set(Object.values(cacheNames(version)));
 	return keys.filter((k) => k.startsWith(CACHE_PREFIX) && !keep.has(k));
 };
+
+/**
+ * What Settings > Clear Lesson Cache removes: the worker's runtime caches (opened lesson pages, lesson and catalog data) of any version.
+ * The core precache (the app files and the offline page) stays, so the app keeps working offline; it is not lesson data.
+ */
+export const clearableCaches = (keys: readonly string[]): string[] =>
+	keys.filter((k) => k.startsWith(`${CACHE_PREFIX}lessons-`) || k.startsWith(`${CACHE_PREFIX}catalog-`));

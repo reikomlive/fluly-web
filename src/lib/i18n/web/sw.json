@@ -1117,5 +1117,10 @@
  "Hide password": "Ficha nenosiri",
  "Perfect first lesson for you": "Somo bora la kwanza kwako",
  "Based on your {level} placement, this lesson will help you bridge any gaps.": "Kulingana na kiwango chako cha {level} cha jaribio, somo hili litakusaidia kuziba mapengo.",
- "Start Reading": "Anza kusoma"
+ "Start Reading": "Anza kusoma",
+ "Clear Lesson Cache": "Futa kache ya masomo",
+ "Forces a fresh reload next launch": "Inalazimisha upakiaji mpya wakati ujao",
+ "Cache cleared. Lessons will reload fresh.": "Kache imefutwa. Masomo yatapakiwa upya.",
+ "Could not clear the cache.": "Kache haikuweza kufutwa.",
+ "Lessons saved by this browser for faster loading are removed and load fresh next time. Offline downloads, settings, vocabulary and sign-in are kept.": "Masomo yaliyohifadhiwa na kivinjari hiki ili kupakia haraka yataondolewa na kupakiwa upya wakati ujao. Vipakuliwa vya nje ya mtandao, mipangilio, msamiati na kuingia vinabaki."
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MAX_LESSON_ENTRIES, OFFLINE_URL, cacheNames, isCatalogData, isImmutableAsset, isLessonData, isLessonPage, isStorable, lessonKey, shouldHandle, staleCaches } from '../../src/lib/sw/rules';
+import { MAX_LESSON_ENTRIES, OFFLINE_URL, cacheNames, isCatalogData, isImmutableAsset, isLessonData, isLessonPage, isStorable, lessonKey, shouldHandle, staleCaches, clearableCaches } from '../../src/lib/sw/rules';
 
 const H = (o: Record<string, string>) => ({ has: (n: string) => n.toLowerCase() in o });
 const req = (url: string, headers: Record<string, string> = {}, method = 'GET') => ({ method, url, headers: H(headers) });
@@ -42,6 +42,13 @@ describe('what may be stored', () => {
 		expect(isStorable(res(200, { 'cache-control': 'no-store' }))).toBe(false);
 		expect(isStorable(res(200, { 'cache-control': 'public, s-maxage=300' }))).toBe(true);
 		expect(isStorable(res(200, { 'set-cookie': 'a=b' }))).toBe(false);
+	});
+});
+
+describe('clear lesson cache', () => {
+	it('removes the lesson and catalog caches of every version and keeps the core precache and foreign caches', () => {
+		const keys = [...Object.values(cacheNames('v1')), ...Object.values(cacheNames('v2')), 'fluly_offline_audio_v1', 'other'];
+		expect(clearableCaches(keys).sort()).toEqual([cacheNames('v1').catalog, cacheNames('v1').lessons, cacheNames('v2').catalog, cacheNames('v2').lessons].sort());
 	});
 });
 
