@@ -3,20 +3,16 @@
 // the open lesson agree (Flutter's card splits on spaces and drops non-ASCII letters, which miscounts accented and CJK text).
 import { generateCleanId, tokenizeText } from './language';
 
-/** Catalog word lists keep this many distinct words per lesson: the first few hundred cover most of a text, and pages stay small. */
-export const CARD_WORD_CAP = 300;
-
 /** A clean id keeps hyphens and apostrophes, so a lone "-" survives: only ids with a letter or a digit count as words. */
 const WORDY = /[\p{L}\p{N}]/u;
 
-/** Distinct clean ids in reading order, at most `cap`. */
-export function lessonWordIds(text: string, language: string, cap = CARD_WORD_CAP): string[] {
+/** Every distinct clean id in reading order (Flutter's getLessonStats counts all of them, however long the lesson). */
+export function lessonWordIds(text: string, language: string): string[] {
 	const out = new Set<string>();
 	for (const w of tokenizeText(text, language)) {
 		const id = generateCleanId(w);
 		if (!WORDY.test(id)) continue;
 		out.add(id);
-		if (out.size >= cap) break;
 	}
 	return [...out];
 }

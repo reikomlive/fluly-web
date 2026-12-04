@@ -147,7 +147,7 @@ const newestFirst = (a: LessonCard, b: LessonCard) => time(b) - time(a) || (a.id
  *   <lang>/all.json                     every card of the language, newest first, with metaText (search, filters, recommendation candidates; loaded on demand)
  *   <lang>/pool.json                    160 candidates spread over the levels (recommender), with metaText
  *   <lang>/all-words.json               every lesson's word counts, for the recommender's vocabulary coverage (fetched when it applies)
- *   <lang>/words/<id>.json              the lesson's first distinct words as reader clean ids, for the card's "% known" bar;
+ *   <lang>/words/<id>.json              every distinct word of the lesson as reader clean ids, for the card's "% known" bar;
  *                                       fetched by a card only when it is on screen for a signed-in learner
  */
 function emitCards(dir: string, lessons: Map<string, Lesson>, owners: Map<string, string>): void {

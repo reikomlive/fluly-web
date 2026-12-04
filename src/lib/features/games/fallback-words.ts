@@ -1,5 +1,5 @@
 // Where the games get words when the vocabulary has none: the person's own lessons, the catalog lessons of their level
-// (static/catalog/cards/<lang>/words/<id>.json keeps the first 300 distinct words of each), translated with the word card's lookup.
+// (static/catalog/cards/<lang>/words/<id>.json keeps the distinct words of each), translated with the word card's lookup.
 import type { LessonCard } from '$lib/domain/card';
 import { builtinWords, extractWords, interleave, isAppropriateForLevel, lessonTokens, type WordPair } from '$lib/domain/fallback-words';
 import type { DuelWord } from '$lib/domain/games';

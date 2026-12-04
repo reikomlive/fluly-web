@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CARD_WORD_CAP, knownStats, lessonWordIds } from '../../src/lib/domain/known-words';
+import { knownStats, lessonWordIds } from '../../src/lib/domain/known-words';
 
 describe('% known on lesson cards', () => {
 	it('lists distinct reader clean ids in order, without punctuation-only tokens', () => {
@@ -8,9 +8,9 @@ describe('% known on lesson cards', () => {
 	it('reads Chinese one character at a time, as the reader does', () => {
 		expect(lessonWordIds('我爱你。我', 'zh')).toEqual(['我', '爱', '你']);
 	});
-	it('stops at the cap', () => {
-		const text = Array.from({ length: CARD_WORD_CAP + 50 }, (_, i) => `w${i}`).join(' ');
-		expect(lessonWordIds(text, 'en')).toHaveLength(CARD_WORD_CAP);
+	it('keeps every distinct word of a long lesson (no 300 word cap)', () => {
+		const text = Array.from({ length: 1200 }, (_, i) => `w${i}`).join(' ') + ' w0 w1';
+		expect(lessonWordIds(text, 'en')).toHaveLength(1200);
 	});
 	it('counts status above 0 as known and floors the percent like toInt()', () => {
 		const status: Record<string, number> = { le: 1, chat: 5, et: 0 };
