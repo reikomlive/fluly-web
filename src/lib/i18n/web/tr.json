@@ -935,5 +935,22 @@
  "Short & quick": "Kısa ve hızlı",
  "I feel motivated": "Motive hissediyorum",
  "Easy mode today": "Bugün kolay mod",
- "Real-world topic": "Gerçek dünyadan bir konu"
+ "Real-world topic": "Gerçek dünyadan bir konu",
+ "AI Rewrite": "Yapay Zekayla Yeniden Yaz",
+ "Please login to use AI features": "Yapay zeka özelliklerini kullanmak için giriş yapın",
+ "Target Level": "Hedef Seviye",
+ "The AI will rewrite this story for you.": "Yapay zeka bu hikayeyi sizin için yeniden yazacak.",
+ "Rewriting to Level": "Seviyeye göre yeniden yazılıyor",
+ "Lesson rewritten! ✨": "Ders yeniden yazıldı! ✨",
+ "AI Limit reached. Upgrade to Pro.": "Yapay zeka sınırına ulaşıldı. Pro'ya yükseltin.",
+ "Upgrade": "Yükselt",
+ "AI is not available right now. Please try again later.": "Yapay zeka şu anda kullanılamıyor. Lütfen daha sonra tekrar deneyin.",
+ "Pro": "Pro",
+ "Explain with AI": "Yapay Zekayla Açıkla",
+ "Explaining...": "Açıklanıyor...",
+ "You've used your 5 free AI explanations for today.": "Bugünkü 5 ücretsiz yapay zeka açıklamanızı kullandınız.",
+ "The explanation service is temporarily unavailable. Please try again in a moment.": "Açıklama hizmeti geçici olarak kullanılamıyor. Lütfen biraz sonra tekrar deneyin.",
+ "Deep Analysis": "Derin Analiz",
+ "Analyzing lessons...": "Dersler analiz ediliyor...",
+ "Chosen by AI based on your profile.": "Profilinize göre yapay zeka tarafından seçildi."
 }

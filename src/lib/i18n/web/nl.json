@@ -935,5 +935,22 @@
  "Short & quick": "Kort en snel",
  "I feel motivated": "Ik voel me gemotiveerd",
  "Easy mode today": "Rustige modus vandaag",
- "Real-world topic": "Onderwerp uit de echte wereld"
+ "Real-world topic": "Onderwerp uit de echte wereld",
+ "AI Rewrite": "Herschrijven met AI",
+ "Please login to use AI features": "Log in om AI-functies te gebruiken",
+ "Target Level": "Doelniveau",
+ "The AI will rewrite this story for you.": "De AI herschrijft dit verhaal voor je.",
+ "Rewriting to Level": "Herschrijven naar niveau",
+ "Lesson rewritten! ✨": "Les herschreven! ✨",
+ "AI Limit reached. Upgrade to Pro.": "AI-limiet bereikt. Upgrade naar Pro.",
+ "Upgrade": "Upgraden",
+ "AI is not available right now. Please try again later.": "AI is nu niet beschikbaar. Probeer het later opnieuw.",
+ "Pro": "Pro",
+ "Explain with AI": "Uitleggen met AI",
+ "Explaining...": "Uitleg wordt opgehaald...",
+ "You've used your 5 free AI explanations for today.": "Je hebt vandaag je 5 gratis AI-uitleggen gebruikt.",
+ "The explanation service is temporarily unavailable. Please try again in a moment.": "De uitlegservice is tijdelijk niet beschikbaar. Probeer het zo meteen opnieuw.",
+ "Deep Analysis": "Diepteanalyse",
+ "Analyzing lessons...": "Lessen analyseren...",
+ "Chosen by AI based on your profile.": "Gekozen door AI op basis van je profiel."
 }

@@ -935,5 +935,22 @@
  "Short & quick": "Ngắn và nhanh",
  "I feel motivated": "Tôi đang có động lực",
  "Easy mode today": "Hôm nay chế độ dễ",
- "Real-world topic": "Chủ đề đời thực"
+ "Real-world topic": "Chủ đề đời thực",
+ "AI Rewrite": "Viết lại bằng AI",
+ "Please login to use AI features": "Vui lòng đăng nhập để dùng tính năng AI",
+ "Target Level": "Cấp độ mục tiêu",
+ "The AI will rewrite this story for you.": "AI sẽ viết lại câu chuyện này cho bạn.",
+ "Rewriting to Level": "Đang viết lại theo cấp độ",
+ "Lesson rewritten! ✨": "Đã viết lại bài học! ✨",
+ "AI Limit reached. Upgrade to Pro.": "Đã đạt giới hạn AI. Hãy nâng cấp lên Pro.",
+ "Upgrade": "Nâng cấp",
+ "AI is not available right now. Please try again later.": "AI hiện chưa khả dụng. Vui lòng thử lại sau.",
+ "Pro": "Pro",
+ "Explain with AI": "Giải thích bằng AI",
+ "Explaining...": "Đang giải thích...",
+ "You've used your 5 free AI explanations for today.": "Bạn đã dùng hết 5 lượt giải thích AI miễn phí hôm nay.",
+ "The explanation service is temporarily unavailable. Please try again in a moment.": "Dịch vụ giải thích tạm thời không khả dụng. Vui lòng thử lại sau ít phút.",
+ "Deep Analysis": "Phân tích chuyên sâu",
+ "Analyzing lessons...": "Đang phân tích bài học...",
+ "Chosen by AI based on your profile.": "AI chọn dựa trên hồ sơ của bạn."
 }

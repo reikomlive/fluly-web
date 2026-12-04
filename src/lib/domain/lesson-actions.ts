@@ -3,12 +3,14 @@
 import { cardImage, type LessonCard } from './card';
 import type { LessonView } from './lesson-view';
 
-export type LessonAction = 'publish' | 'download' | 'bulk' | 'favorite' | 'playlist' | 'share' | 'delete';
+export type LessonAction = 'rewrite' | 'publish' | 'download' | 'bulk' | 'favorite' | 'playlist' | 'share' | 'delete';
 
 export interface LessonMenuEntry {
 	action: LessonAction;
 	/** The English label (an i18n key). */
 	label: string;
+	/** The Pro badge of a tile (AI Rewrite for a person without Premium). */
+	pro?: boolean;
 }
 
 /** Owner: `card.owner` is the Firestore userId of the lesson (the signed-in person's uid for their own lessons). */
@@ -22,12 +24,19 @@ export function isCreatedByMe(card: Pick<LessonCard, 'owner' | 'originalAuthorId
 }
 
 /**
- * Flutter's order: Publish/Unpublish (owner), Download and Bulk download (direct audio that may be saved, `downloads`), Favorite/Unfavorite
+ * Flutter's order: AI Rewrite, Publish/Unpublish (owner), Download and Bulk download (direct audio that may be saved, `downloads`), Favorite/Unfavorite
  * or Save & Copy, Playlist, Share, Delete (owner). Guests get Download and Share: the other actions need an account (Flutter does nothing for them).
  */
-export function menuEntries(card: Pick<LessonCard, 'owner' | 'isFavorite' | 'isPublic'>, uid: string | null, downloads: { label: string; bulk: boolean } | null = null): LessonMenuEntry[] {
+export function menuEntries(
+	card: Pick<LessonCard, 'owner' | 'isFavorite' | 'isPublic'>,
+	uid: string | null,
+	downloads: { label: string; bulk: boolean } | null = null,
+	/** Given: AI Rewrite comes first, for everyone (a guest is asked to sign in), with the Pro badge unless the person has Premium. */
+	rewrite: { premium: boolean } | null = null
+): LessonMenuEntry[] {
 	const owner = isOwnLesson(card, uid);
 	const out: LessonMenuEntry[] = [];
+	if (rewrite) out.push({ action: 'rewrite', label: 'AI Rewrite', pro: !rewrite.premium });
 	if (uid) {
 		if (owner) out.push({ action: 'publish', label: card.isPublic ? 'Unpublish' : 'Publish' });
 	}

@@ -28,6 +28,8 @@ async function open(page: Page, s: unknown = seed(), cards = CARDS) {
 		localStorage.setItem('flutter.push_opt_in_asked_u1', 'true');
 	});
 	await seedFake(page, s);
+	// a thin local signal asks the AI (ai-tools.spec.ts): here there is no key, so the local result stands
+	await page.route('**/functions/v1/web-tools', (r) => r.fulfill({ json: { configured: false }, headers: { 'access-control-allow-origin': '*' } }));
 	await mock(page, cards);
 	await page.goto('/home');
 	await expect(page.getByTestId('finder-fab')).toBeVisible();
@@ -63,8 +65,8 @@ test.describe('Smart Lesson Finder', () => {
 		await expect(page.getByTestId('finder-input')).toBeVisible();
 		await expect(page.getByRole('button', { name: /Challenge me/ })).toBeVisible();
 		await expect(page.getByRole('button', { name: /Easy mode today/ })).toBeVisible();
-		// no AI step: there is no Deep Analysis
-		await expect(page.getByText('Deep Analysis')).toHaveCount(0);
+		// Deep Analysis is offered to a signed-in person (its AI step is covered in ai-tools.spec.ts)
+		await expect(page.getByTestId('finder-deep')).toBeVisible();
 		await axe(page);
 		await page.getByTestId('finder-find').click();
 		await expect(page.getByTestId('finder-result')).toBeVisible();

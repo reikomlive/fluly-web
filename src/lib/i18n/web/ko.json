@@ -935,5 +935,22 @@
  "Short & quick": "짧고 빠르게",
  "I feel motivated": "의욕이 넘쳐요",
  "Easy mode today": "오늘은 쉬운 모드",
- "Real-world topic": "실생활 주제"
+ "Real-world topic": "실생활 주제",
+ "AI Rewrite": "AI로 다시 쓰기",
+ "Please login to use AI features": "AI 기능을 사용하려면 로그인하세요",
+ "Target Level": "목표 레벨",
+ "The AI will rewrite this story for you.": "AI가 이 이야기를 다시 써 드립니다.",
+ "Rewriting to Level": "레벨에 맞게 다시 쓰는 중",
+ "Lesson rewritten! ✨": "레슨을 다시 썼어요! ✨",
+ "AI Limit reached. Upgrade to Pro.": "AI 사용 한도에 도달했어요. Pro로 업그레이드하세요.",
+ "Upgrade": "업그레이드",
+ "AI is not available right now. Please try again later.": "지금은 AI를 사용할 수 없어요. 나중에 다시 시도해 주세요.",
+ "Pro": "Pro",
+ "Explain with AI": "AI로 설명",
+ "Explaining...": "설명하는 중...",
+ "You've used your 5 free AI explanations for today.": "오늘의 무료 AI 설명 5회를 모두 사용했어요.",
+ "The explanation service is temporarily unavailable. Please try again in a moment.": "설명 서비스를 일시적으로 사용할 수 없어요. 잠시 후 다시 시도해 주세요.",
+ "Deep Analysis": "심층 분석",
+ "Analyzing lessons...": "레슨을 분석하는 중...",
+ "Chosen by AI based on your profile.": "프로필을 바탕으로 AI가 골랐어요."
 }

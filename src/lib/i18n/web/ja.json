@@ -935,5 +935,22 @@
  "Short & quick": "短くてすぐ",
  "I feel motivated": "やる気があります",
  "Easy mode today": "今日はやさしく",
- "Real-world topic": "実生活のトピック"
+ "Real-world topic": "実生活のトピック",
+ "AI Rewrite": "AIでリライト",
+ "Please login to use AI features": "AI機能を使うにはログインしてください",
+ "Target Level": "目標レベル",
+ "The AI will rewrite this story for you.": "AIがこのストーリーを書き直します。",
+ "Rewriting to Level": "レベルに合わせてリライト中",
+ "Lesson rewritten! ✨": "レッスンを書き直しました！ ✨",
+ "AI Limit reached. Upgrade to Pro.": "AIの利用上限に達しました。Proにアップグレードしてください。",
+ "Upgrade": "アップグレード",
+ "AI is not available right now. Please try again later.": "現在AIを利用できません。後でもう一度お試しください。",
+ "Pro": "Pro",
+ "Explain with AI": "AIで解説",
+ "Explaining...": "解説しています...",
+ "You've used your 5 free AI explanations for today.": "本日の無料AI解説5回を使い切りました。",
+ "The explanation service is temporarily unavailable. Please try again in a moment.": "解説サービスは一時的に利用できません。しばらくしてからもう一度お試しください。",
+ "Deep Analysis": "ディープ分析",
+ "Analyzing lessons...": "レッスンを分析しています...",
+ "Chosen by AI based on your profile.": "あなたのプロフィールをもとにAIが選びました。"
 }

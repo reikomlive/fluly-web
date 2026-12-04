@@ -935,5 +935,22 @@
  "Short & quick": "Breve e veloce",
  "I feel motivated": "Mi sento motivato",
  "Easy mode today": "Modalità facile oggi",
- "Real-world topic": "Argomento del mondo reale"
+ "Real-world topic": "Argomento del mondo reale",
+ "AI Rewrite": "Riscrivi con l'IA",
+ "Please login to use AI features": "Accedi per usare le funzioni IA",
+ "Target Level": "Livello di destinazione",
+ "The AI will rewrite this story for you.": "L'IA riscriverà questa storia per te.",
+ "Rewriting to Level": "Riscrittura al livello",
+ "Lesson rewritten! ✨": "Lezione riscritta! ✨",
+ "AI Limit reached. Upgrade to Pro.": "Limite IA raggiunto. Passa a Pro.",
+ "Upgrade": "Passa a Premium",
+ "AI is not available right now. Please try again later.": "L'IA non è disponibile al momento. Riprova più tardi.",
+ "Pro": "Pro",
+ "Explain with AI": "Spiega con l'IA",
+ "Explaining...": "Spiegazione in corso...",
+ "You've used your 5 free AI explanations for today.": "Hai usato le tue 5 spiegazioni IA gratuite di oggi.",
+ "The explanation service is temporarily unavailable. Please try again in a moment.": "Il servizio di spiegazione non è al momento disponibile. Riprova tra poco.",
+ "Deep Analysis": "Analisi approfondita",
+ "Analyzing lessons...": "Analisi delle lezioni...",
+ "Chosen by AI based on your profile.": "Scelta dall'IA in base al tuo profilo."
 }

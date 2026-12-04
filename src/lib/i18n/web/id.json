@@ -935,5 +935,22 @@
  "Short & quick": "Singkat dan cepat",
  "I feel motivated": "Saya termotivasi",
  "Easy mode today": "Mode santai hari ini",
- "Real-world topic": "Topik dunia nyata"
+ "Real-world topic": "Topik dunia nyata",
+ "AI Rewrite": "Tulis Ulang dengan AI",
+ "Please login to use AI features": "Silakan masuk untuk memakai fitur AI",
+ "Target Level": "Level Target",
+ "The AI will rewrite this story for you.": "AI akan menulis ulang cerita ini untukmu.",
+ "Rewriting to Level": "Menulis ulang ke level",
+ "Lesson rewritten! ✨": "Pelajaran selesai ditulis ulang! ✨",
+ "AI Limit reached. Upgrade to Pro.": "Batas AI tercapai. Tingkatkan ke Pro.",
+ "Upgrade": "Tingkatkan",
+ "AI is not available right now. Please try again later.": "AI sedang tidak tersedia. Coba lagi nanti.",
+ "Pro": "Pro",
+ "Explain with AI": "Jelaskan dengan AI",
+ "Explaining...": "Sedang menjelaskan...",
+ "You've used your 5 free AI explanations for today.": "Kamu sudah memakai 5 penjelasan AI gratis hari ini.",
+ "The explanation service is temporarily unavailable. Please try again in a moment.": "Layanan penjelasan sedang tidak tersedia. Coba lagi sebentar lagi.",
+ "Deep Analysis": "Analisis Mendalam",
+ "Analyzing lessons...": "Menganalisis pelajaran...",
+ "Chosen by AI based on your profile.": "Dipilih oleh AI berdasarkan profilmu."
 }

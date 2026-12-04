@@ -52,7 +52,7 @@ test.describe('offline audio downloads', () => {
 		await page.goto('/library');
 		await menuOf(page, 'Episode ep').click();
 		const dlg = page.getByTestId('lesson-options');
-		await expect(dlg.getByRole('button')).toHaveText(['Publish', 'Download', 'Bulk download', 'Favorite', 'Playlist', 'Share', 'Delete']);
+		await expect(dlg.getByRole('button')).toHaveText(['AI Rewrite Pro', 'Publish', 'Download', 'Bulk download', 'Favorite', 'Playlist', 'Share', 'Delete']);
 		await page.keyboard.press('Escape');
 		for (const title of ['Episode plain', 'Episode yt', 'Texte']) {
 			await menuOf(page, title).click();

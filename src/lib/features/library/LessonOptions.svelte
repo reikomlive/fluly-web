@@ -12,6 +12,7 @@
 	import Button from '$lib/ui/Button.svelte';
 	import Modal from '$lib/ui/Modal.svelte';
 	import LessonShareBody from '../inbox/LessonShareBody.svelte';
+	import { session } from '$lib/state/session.svelte';
 	import { toast } from '$lib/ui/toast';
 
 	let {
@@ -23,7 +24,7 @@
 	}: { card: LessonCard; uid: string | null; onclose: () => void; onupdate?: (id: string, patch: Partial<LessonCard>) => void; onremove?: (id: string) => void } = $props();
 	const t = i18n.t;
 
-	type View = 'menu' | 'playlist' | 'publish' | 'delete' | 'share' | 'download' | 'bulk' | 'manager';
+	type View = 'menu' | 'rewrite' | 'playlist' | 'publish' | 'delete' | 'share' | 'download' | 'bulk' | 'manager';
 	let view = $state<View>('menu');
 	let busy = $state(false);
 	let message = $state('');
@@ -38,6 +39,7 @@
 	let stored = $state(false);
 	let DownloadView = $state.raw<Component<any> | null>(null);
 	let BulkView = $state.raw<Component<any> | null>(null);
+	let RewriteBody = $state.raw<Component<any> | null>(null);
 	let ManagerBody = $state.raw<Component<any> | null>(null);
 	let sub = $state('');
 	let bulkResult: BulkResult | null = null;
@@ -60,9 +62,10 @@
 	});
 	const dlSnap = $derived(svc && dlLesson ? (svc.snapshots.find((s) => s.id === downloadId(dlLesson as DownloadLesson)) ?? null) : null);
 	const isStored = $derived(dlSnap ? dlSnap.state === 'completed' : stored);
-	const entries = $derived(menuEntries(card, uid, dlLesson ? { label: menuLabel(isStored, dlSnap?.state), bulk: isPodcast({ userId: dlLesson.userId, source: dlLesson.source, metadata: dlLesson.metadata }) } : null));
+	const entries = $derived(menuEntries(card, uid, dlLesson ? { label: menuLabel(isStored, dlSnap?.state), bulk: isPodcast({ userId: dlLesson.userId, source: dlLesson.source, metadata: dlLesson.metadata }) } : null, { premium: session.profile?.isPremium === true }));
 	const createdByMe = $derived(isCreatedByMe(card, uid));
 	const ICONS: Record<LessonAction, string> = {
+		rewrite: 'M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z',
 		publish: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18',
 		favorite: 'm12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.2 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z',
 		playlist: 'M4 6h12M4 11h12M4 16h7M17 14v6l5-3z',
@@ -74,7 +77,8 @@
 
 	function pick(a: LessonAction) {
 		message = '';
-		if (a === 'share') view = 'share';
+		if (a === 'rewrite') void openRewrite();
+		else if (a === 'share') view = 'share';
 		else if (a === 'download') void download();
 		else if (a === 'bulk') void openBulk();
 		else if (a === 'favorite') void favorite();
@@ -118,6 +122,14 @@
 		if (close) modal.close();
 	}
 
+	async function openRewrite() {
+		if (!uid) {
+			toast(t('Please login to use AI features'));
+			return onclose();
+		}
+		RewriteBody ??= (await import('./RewriteBody.svelte')).default;
+		view = 'rewrite';
+	}
 	async function openBulk() {
 		BulkView ??= (await import('../downloads/BulkView.svelte')).default;
 		view = 'bulk';
@@ -237,7 +249,7 @@
 	}
 
 	const title = $derived(
-		view === 'download' || view === 'bulk' ? sub : view === 'manager' ? t('Offline downloads') : view === 'share' ? t('Share') : view === 'publish' ? t('Share to Community?') : view === 'delete' ? t('Delete Lesson?') : view === 'playlist' ? t('Select Playlist') : card.title
+		view === 'rewrite' ? t('Target Level') : view === 'download' || view === 'bulk' ? sub : view === 'manager' ? t('Offline downloads') : view === 'share' ? t('Share') : view === 'publish' ? t('Share to Community?') : view === 'delete' ? t('Delete Lesson?') : view === 'playlist' ? t('Select Playlist') : card.title
 	);
 </script>
 
@@ -251,11 +263,14 @@
 							<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill={e.action === 'favorite' && card.isFavorite ? 'currentColor' : 'none'} stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d={ICONS[e.action]} /></svg>
 						</span>
 						{t(e.label)}
+						{#if e.pro}<span class="pro" data-testid="opt-pro">{t('Pro')}</span>{/if}
 					</button>
 				</li>
 			{/each}
 		</ul>
 		{#if message}<p role="alert" class="err" data-testid="opt-message">{message}</p>{/if}
+	{:else if view === 'rewrite' && RewriteBody && uid}
+		<RewriteBody {card} {uid} source={copySource} {onclose} onbusy={(b: boolean) => (busy = b)} />
 	{:else if view === 'download' && DownloadView && dlLesson}
 		<DownloadView lesson={dlLesson} bind:title={sub} onfinish={(started: boolean) => void finishDownload(started)} onmanager={() => void openManager()} />
 	{:else if view === 'bulk' && BulkView && dlLesson}
@@ -338,6 +353,20 @@
 	}
 	.grid button:active {
 		transform: scale(0.97);
+	}
+	.grid li {
+		position: relative;
+	}
+	.pro {
+		position: absolute;
+		inset-block-start: 0.25rem;
+		inset-inline-end: 0.25rem;
+		padding: 0 0.4rem;
+		font-size: 0.6875rem;
+		font-weight: 800;
+		color: #422006;
+		background: #fbbf24;
+		border-radius: 999px;
 	}
 	.ico {
 		display: grid;

@@ -935,5 +935,22 @@
  "Short & quick": "ছোট ও দ্রুত",
  "I feel motivated": "আমি অনুপ্রাণিত",
  "Easy mode today": "আজ সহজ মোড",
- "Real-world topic": "বাস্তব জীবনের বিষয়"
+ "Real-world topic": "বাস্তব জীবনের বিষয়",
+ "AI Rewrite": "এআই রিরাইট",
+ "Please login to use AI features": "এআই সুবিধা ব্যবহার করতে লগইন করুন",
+ "Target Level": "লক্ষ্য স্তর",
+ "The AI will rewrite this story for you.": "এআই আপনার জন্য এই গল্পটি নতুন করে লিখবে।",
+ "Rewriting to Level": "স্তর অনুযায়ী পুনরায় লেখা হচ্ছে",
+ "Lesson rewritten! ✨": "পাঠ নতুন করে লেখা হয়েছে! ✨",
+ "AI Limit reached. Upgrade to Pro.": "এআই সীমা শেষ। Pro-তে আপগ্রেড করুন।",
+ "Upgrade": "আপগ্রেড",
+ "AI is not available right now. Please try again later.": "এআই এখন পাওয়া যাচ্ছে না। পরে আবার চেষ্টা করুন।",
+ "Pro": "Pro",
+ "Explain with AI": "এআই দিয়ে ব্যাখ্যা করুন",
+ "Explaining...": "ব্যাখ্যা করা হচ্ছে...",
+ "You've used your 5 free AI explanations for today.": "আজকের জন্য আপনার ৫টি বিনামূল্যের এআই ব্যাখ্যা শেষ হয়েছে।",
+ "The explanation service is temporarily unavailable. Please try again in a moment.": "ব্যাখ্যা পরিষেবা সাময়িকভাবে পাওয়া যাচ্ছে না। একটু পরে আবার চেষ্টা করুন।",
+ "Deep Analysis": "গভীর বিশ্লেষণ",
+ "Analyzing lessons...": "পাঠ বিশ্লেষণ করা হচ্ছে...",
+ "Chosen by AI based on your profile.": "আপনার প্রোফাইলের ভিত্তিতে এআই বেছে নিয়েছে।"
 }

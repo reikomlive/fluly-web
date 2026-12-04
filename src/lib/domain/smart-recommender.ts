@@ -1,4 +1,4 @@
-// Port of screens/home/widgets/overlays/smart_fab/recommender/smart_recommender.dart (the local scoring only, no AI):
+// Port of screens/home/widgets/overlays/smart_fab/recommender/smart_recommender.dart (local scoring, and the candidates and answer of the AI step):
 // level, topic, mood, recency, popularity and system-content scores, a -5 penalty for lessons in the recent history,
 // then one of the best three. Pure: the clock and the random source are arguments.
 import type { LessonCard } from './card';
@@ -117,6 +117,8 @@ export interface Recommendation {
 	card: LessonCard;
 	score: number;
 	reasons: Reason[];
+	/** Set when the AI chose the lesson: its one-sentence reason (empty when it gave none). */
+	aiReason?: string;
 }
 
 /** `SmartRecommender.recommend` without the AI step: the best local result is shown even when its score is under 2. Null with no lessons. */
@@ -124,4 +126,74 @@ export function recommend(cards: readonly LessonCard[], language: string, input:
 	if (cards.length === 0) return null;
 	const picked = pickFromTop(scoreLessons(cards, language, input), rng);
 	return picked ? { card: picked.card, score: picked.score, reasons: reasonsFor(picked.card, input) } : null;
+}
+
+/** Under this best score the local signal is thin and the AI is asked (`topScore < 2`), when the pool has at least three lessons. */
+export const AI_SCORE_BELOW = 2;
+export const AI_MIN_POOL = 3;
+/** Lessons the AI chooses from (`take(20)`); the server accepts up to 40. */
+export const AI_CANDIDATES = 20;
+
+export interface AiPlan {
+	local: Recommendation | null;
+	/** The best local lessons for the AI to choose from, when the local signal is thin; otherwise null. */
+	candidates: LessonCard[] | null;
+}
+
+/** `recommend` with the AI decision: the local pick, and the candidates when the best score is under 2 and the pool has three lessons or more. */
+export function recommendPlan(cards: readonly LessonCard[], language: string, input: ScoreInput, rng?: () => number): AiPlan {
+	if (cards.length === 0) return { local: null, candidates: null };
+	const scored = scoreLessons(cards, language, input);
+	const picked = pickFromTop(scored, rng);
+	const local = picked ? { card: picked.card, score: picked.score, reasons: reasonsFor(picked.card, input) } : null;
+	const thin = scored.length >= AI_MIN_POOL && scored[0].score < AI_SCORE_BELOW;
+	return { local, candidates: thin ? scored.slice(0, AI_CANDIDATES).map((x) => x.card) : null };
+}
+
+/** `deepRecommend`: twenty lessons of the language (all of them when none matches) in a random order, whatever their score. */
+export function deepCandidates(cards: readonly LessonCard[], language: string, rng: () => number = Math.random): LessonCard[] {
+	const code = language.trim() === '' ? '' : getLangCode(language);
+	let pool = code ? cards.filter((c) => getLangCode(c.language) === code) : [...cards];
+	if (pool.length === 0) pool = [...cards];
+	for (let i = pool.length - 1; i > 0; i--) {
+		const j = Math.floor(rng() * (i + 1));
+		[pool[i], pool[j]] = [pool[j], pool[i]];
+	}
+	return pool.slice(0, AI_CANDIDATES);
+}
+
+export interface AiCandidate {
+	id: string;
+	title: string;
+	genre: string;
+	level: string;
+	type: string;
+}
+
+/** What web-tools accepts of a lesson (ids of 64 word characters, a title, short genre and level); a lesson that does not fit is left out. */
+export function toCandidates(cards: readonly LessonCard[]): AiCandidate[] {
+	const out: AiCandidate[] = [];
+	for (const c of cards) {
+		const title = c.title.replace(/\s+/g, ' ').trim().slice(0, 120);
+		if (!/^[\w.:~-]{1,64}$/.test(c.id) || title === '') continue;
+		out.push({ id: c.id, title, genre: c.genre.slice(0, 40), level: c.difficulty.slice(0, 16), type: c.type.slice(0, 12) });
+	}
+	return out;
+}
+
+export type AiChoice = { kind: 'choice'; id: string; reason: string } | { kind: 'off' } | { kind: 'bad' };
+
+/** The server's answer; an id that is not one of the candidates sent is unusable (`candidates.where(id == lessonId)` is empty in the app). */
+export function parseChoice(data: unknown, sent: readonly { id: string }[]): AiChoice {
+	if (typeof data !== 'object' || data === null || Array.isArray(data)) return { kind: 'bad' };
+	const d = data as Record<string, unknown>;
+	if (d.configured === false) return { kind: 'off' };
+	if (typeof d.lessonId !== 'string' || !sent.some((c) => c.id === d.lessonId)) return { kind: 'bad' };
+	return { kind: 'choice', id: d.lessonId, reason: typeof d.reason === 'string' ? d.reason.trim() : '' };
+}
+
+/** The recommendation of the AI's choice among `cards`; null when the id is not among them. */
+export function aiRecommendation(cards: readonly LessonCard[], choice: { id: string; reason: string }): Recommendation | null {
+	const card = cards.find((c) => c.id === choice.id);
+	return card ? { card, score: 0, reasons: [], aiReason: choice.reason } : null;
 }

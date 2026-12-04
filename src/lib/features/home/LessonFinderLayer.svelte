@@ -1,11 +1,12 @@
 <script lang="ts">
 	// What the Smart Lesson Finder button opens (loaded on the first tap): the sheet with its input and result phases, the rotating tips and the
-	// speaking nudge, with Flutter's timing (smart_lesson_fab.dart). There is no AI step: the best local result is always shown.
+	// speaking nudge, with Flutter's timing (smart_lesson_fab.dart). When the local signal is thin (best score under 2), and for Deep Analysis, the
+	// AI chooses among the candidates (web-tools action `lesson-analysis`); without a key or on any error the best local result is shown.
 	import { onDestroy } from 'svelte';
 	import { goto } from '$app/navigation';
 	import type { LessonCard } from '$lib/domain/card';
 	import { dailyQueue, DEFAULT_DAILY_LIMIT, eligibleItemsForLanguage, MAX_DAILY_LIMIT, MIN_DAILY_LIMIT } from '$lib/domain/srs';
-	import { adaptiveLevel, MOODS, recommend, type Reason, type Recommendation } from '$lib/domain/smart-recommender';
+	import { adaptiveLevel, aiRecommendation, deepCandidates, MOODS, parseChoice, recommendPlan, toCandidates, type Reason, type Recommendation } from '$lib/domain/smart-recommender';
 	import { NUDGE_COOLDOWN_MS, NUDGE_IDLE_DELAY_MS, NUDGE_PASS, NUDGE_XP, nextPronunciationCounters, nudgeWord, pickTip, TIP_DISMISS_COOLDOWN_MS, TIP_GLOBAL_COOLDOWN_MS, TIP_INITIAL_DELAY_MS, type Tip } from '$lib/domain/finder-tips';
 	import { transcriptMatch, matchFeedback } from '$lib/domain/speaking';
 	import { readDate } from '$lib/domain/streak-sync';
@@ -16,6 +17,7 @@
 	import { browserPrefs } from '$lib/storage/prefs';
 	import Button from '$lib/ui/Button.svelte';
 	import Modal from '$lib/ui/Modal.svelte';
+	import { webTools } from '../web-tools/web-tools';
 	import { recognitionAvailable, type Listener } from '$lib/features/games/squash/speech';
 	import type { Learner } from './learner.svelte';
 
@@ -35,7 +37,8 @@
 
 	// ---- the sheet -------------------------------------------------------------------------------------------------------------------
 	let modal = $state<{ close(): void } | undefined>();
-	let phase = $state<'input' | 'result'>('input');
+	let phase = $state<'input' | 'thinking' | 'result'>('input');
+	let ticket = 0;
 	let chip = $state<string | null>(null);
 	let text = $state('');
 	let result = $state<Recommendation | null>(null);
@@ -46,14 +49,34 @@
 	const level = $derived(adaptiveLevel({ inferredLevel, level: learner.level }));
 	const mood = $derived(chip ?? text);
 
-	function find() {
-		const r = recommend(cards, learner.language, { level, topics: learner.rec.topics, mood: mood.trim(), seen });
+	/** One go: the local pick, then (thin signal, or Deep Analysis) the AI's choice among the candidates; any failure leaves the local pick. */
+	async function find(deep = false) {
+		const input = { level, topics: learner.rec.topics, mood: mood.trim(), seen };
+		const plan = recommendPlan(cards, learner.language, input);
+		const mine = ++ticket;
+		let r = plan.local;
+		const asked = learner.signedIn && r !== null && (deep || plan.candidates !== null);
+		if (asked) {
+			phase = 'thinking';
+			queueMicrotask(() => heading?.focus());
+			const sent = deep ? deepCandidates(cards, learner.language) : (plan.candidates ?? []);
+			const candidates = toCandidates(sent);
+			try {
+				const answer = candidates.length ? parseChoice(await webTools('lesson-analysis', { mood: input.mood, level: input.level, topics: input.topics.slice(0, 10).map((x) => x.slice(0, 40)), candidates }), candidates) : null;
+				const ai = answer?.kind === 'choice' ? aiRecommendation(sent, answer) : null;
+				if (ai) r = ai;
+			} catch {
+				// no AI this time: the local pick stands
+			}
+			if (mine !== ticket) return;
+		}
 		result = r;
 		failed = r === null;
 		phase = r ? 'result' : 'input';
 		queueMicrotask(() => (r ? heading : firstChip)?.focus());
 	}
 	function again() {
+		ticket++;
 		phase = 'input';
 		queueMicrotask(() => firstChip?.focus());
 	}
@@ -89,6 +112,7 @@
 			stopListening();
 		}
 		if (!now && wasOpen) {
+			ticket++;
 			phase = 'input';
 			chip = null;
 			text = '';
@@ -252,8 +276,13 @@
 					<textarea rows="2" bind:value={text} oninput={() => (chip = null)} placeholder={t('e.g. "a short news story about food culture"')} data-testid="finder-text"></textarea>
 				</label>
 				{#if failed}<p class="err" role="alert" data-testid="finder-error">{t("Couldn't find a match.")}</p>{/if}
-				<Button variant="primary" class="cta" onclick={find} data-testid="finder-find">{t('Find my perfect lesson')}</Button>
+				<Button variant="primary" class="cta" onclick={() => void find()} data-testid="finder-find">{t('Find my perfect lesson')}</Button>
+				{#if learner.signedIn}<Button class="cta" onclick={() => void find(true)} data-testid="finder-deep">{t('Deep Analysis')}</Button>{/if}
 				{#if moved}<Button variant="quiet" onclick={() => (modal?.close(), onreset())} data-testid="finder-reset">{t('Reset button position')}</Button>{/if}
+			</div>
+		{:else if phase === 'thinking'}
+			<div class="result" role="status" data-testid="finder-thinking">
+				<p class="match" tabindex="-1" bind:this={heading}>{t('Analyzing lessons...')}</p>
 			</div>
 		{:else if result}
 			<div class="result" data-testid="finder-result">
@@ -262,7 +291,11 @@
 					<div class="meta"><span class="tag">{t(kindOf(result.card))}</span><span class="tag diff">{result.card.difficulty}</span></div>
 					<h3 data-testid="finder-title">{result.card.title}</h3>
 					<ul class="why">
-						{#each result.reasons as r (r.kind)}<li>{reasonText(r)}</li>{:else}<li>{t('This lesson looks like a great fit for you!')}</li>{/each}
+						{#if result.aiReason !== undefined}
+							<li data-testid="finder-ai-reason">{result.aiReason || t('Chosen by AI based on your profile.')}</li>
+						{:else}
+							{#each result.reasons as r (r.kind)}<li>{reasonText(r)}</li>{:else}<li>{t('This lesson looks like a great fit for you!')}</li>{/each}
+						{/if}
 					</ul>
 				</div>
 				<Button variant="primary" class="cta" onclick={start} data-testid="finder-start">{t('Start lesson')}</Button>

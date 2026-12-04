@@ -23,7 +23,7 @@ test.describe('lesson options menu', () => {
 		await page.goto('/library');
 		await menuOf(page, 'Mine a').click();
 		const dlg = page.getByTestId('lesson-options');
-		await expect(dlg.getByRole('button')).toHaveText(['Publish', 'Favorite', 'Playlist', 'Share', 'Delete']);
+		await expect(dlg.getByRole('button')).toHaveText(['AI Rewrite Pro', 'Publish', 'Favorite', 'Playlist', 'Share', 'Delete']);
 		await page.keyboard.press('Escape');
 		await expect(dlg).toHaveCount(0);
 		await expect(menuOf(page, 'Mine a')).toBeFocused();
@@ -196,7 +196,7 @@ test.describe('lesson options menu', () => {
 		await seedFake(page, signedIn());
 		await page.goto('/home/browse');
 		await menuOf(page, 'Course one').click();
-		await expect(page.getByTestId('lesson-options').getByRole('button')).toHaveText(['Save & Copy', 'Playlist', 'Share']);
+		await expect(page.getByTestId('lesson-options').getByRole('button')).toHaveText(['AI Rewrite Pro', 'Save & Copy', 'Playlist', 'Share']);
 		await page.getByTestId('opt-favorite').click();
 		await expect(page.getByTestId('toast')).toHaveText('Saved to your library.');
 		expect((await fake(page)).communityLog).toEqual([{ op: 'saveLessonToLibrary', args: { id: undefined, uid: 'u1', favorite: true } }]);
@@ -207,7 +207,7 @@ test.describe('lesson options menu', () => {
 		await page.addInitScript(() => localStorage.setItem('flutter.guest_language_code', '"fr"'));
 		await page.goto('/home/browse');
 		await menuOf(page, 'Course one').click();
-		await expect(page.getByTestId('lesson-options').getByRole('button')).toHaveText(['Share']);
+		await expect(page.getByTestId('lesson-options').getByRole('button')).toHaveText(['AI Rewrite Pro', 'Share']);
 	});
 
 	test('axe is clean with the menu and the playlist picker open; nothing overflows at 360px', async ({ page }) => {

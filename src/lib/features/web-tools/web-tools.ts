@@ -5,7 +5,7 @@ import { getBackend } from '../../firebase/backend';
 
 export class WebToolsError extends Error {
 	/** `reached`: the request went to the server and this is its answer (false for "not signed in" and for network failures). */
-	constructor(message: string, readonly status: number, readonly reached = status !== 0) {
+	constructor(message: string, readonly status: number, readonly reached = status !== 0, /** The server's reason of a refusal (`free-limit`, `limit`, `busy`), when it names one. */ readonly code: string | null = null) {
 		super(message);
 	}
 }
@@ -36,6 +36,9 @@ export async function webTools<T = Record<string, unknown>>(action: string, fiel
 		throw new WebToolsError('The service returned an invalid response.', res.status);
 	}
 	if (!data || typeof data !== 'object' || Array.isArray(data)) throw new WebToolsError('The service returned an invalid response.', res.status);
-	if (res.status !== 200) throw new WebToolsError(String((data as { error?: unknown }).error ?? 'The service is temporarily unavailable.'), res.status);
+	if (res.status !== 200) {
+		const d = data as { error?: unknown; code?: unknown };
+		throw new WebToolsError(String(d.error ?? 'The service is temporarily unavailable.'), res.status, true, typeof d.code === 'string' ? d.code : null);
+	}
 	return data as T;
 }

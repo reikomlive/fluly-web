@@ -935,5 +935,22 @@
  "Short & quick": "Kurz und knapp",
  "I feel motivated": "Ich bin motiviert",
  "Easy mode today": "Heute entspannt",
- "Real-world topic": "Thema aus dem echten Leben"
+ "Real-world topic": "Thema aus dem echten Leben",
+ "AI Rewrite": "KI-Umschreiben",
+ "Please login to use AI features": "Bitte melde dich an, um KI-Funktionen zu nutzen",
+ "Target Level": "Zielniveau",
+ "The AI will rewrite this story for you.": "Die KI schreibt diese Geschichte für dich um.",
+ "Rewriting to Level": "Umschreiben auf Niveau",
+ "Lesson rewritten! ✨": "Lektion umgeschrieben! ✨",
+ "AI Limit reached. Upgrade to Pro.": "KI-Limit erreicht. Upgrade auf Pro.",
+ "Upgrade": "Upgrade",
+ "AI is not available right now. Please try again later.": "KI ist gerade nicht verfügbar. Bitte versuche es später erneut.",
+ "Pro": "Pro",
+ "Explain with AI": "Mit KI erklären",
+ "Explaining...": "Wird erklärt ...",
+ "You've used your 5 free AI explanations for today.": "Du hast heute deine 5 kostenlosen KI-Erklärungen verbraucht.",
+ "The explanation service is temporarily unavailable. Please try again in a moment.": "Der Erklärdienst ist vorübergehend nicht verfügbar. Bitte versuche es gleich noch einmal.",
+ "Deep Analysis": "Tiefenanalyse",
+ "Analyzing lessons...": "Lektionen werden analysiert ...",
+ "Chosen by AI based on your profile.": "Von der KI anhand deines Profils ausgewählt."
 }

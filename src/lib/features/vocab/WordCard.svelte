@@ -1,6 +1,6 @@
 <script lang="ts">
 	// Non-modal <dialog> with a labelled heading. Side panel above 900 px, bottom sheet below.
-	import { onMount, tick } from 'svelte';
+	import { onMount, tick, type Component } from 'svelte';
 	import { i18n } from '$lib/state/i18n.svelte';
 	import { session } from '$lib/state/session.svelte';
 	import Button from '$lib/ui/Button.svelte';
@@ -34,6 +34,18 @@
 	const RANKS = [0, 1, 2, 3, 4, 5] as const;
 	const label = (level: number) => (level === 0 ? t('New') : level === 5 ? t('Known') : String(level));
 	const canSpeak = Tts.supported();
+
+	// "Explain with AI": the explanation lives in its own chunk, fetched on the first press. A new word closes it.
+	let Explain = $state.raw<Component<{ text: string; target: string; native: string }> | null>(null);
+	let explaining = $state(false);
+	$effect(() => {
+		void card?.cleanId;
+		explaining = false;
+	});
+	async function explain() {
+		Explain ??= (await import('./ExplainWord.svelte')).default;
+		explaining = true;
+	}
 </script>
 
 {#if card}
@@ -55,6 +67,13 @@
 			<p class="root" data-testid="root-form">
 				<span class="muted">{t('Root: ')}</span><b lang={reader.view.lang} dir={reader.view.dir}>{card.baseForm}</b>{#if card.root}<span class="muted"> ({card.root})</span>{/if}
 			</p>
+		{/if}
+		{#if session.status === 'signed-in' && !card.loading && card.text.length <= 200}
+			{#if explaining && Explain}
+				<Explain text={card.text} target={reader.lang} native={reader.nativeLanguage} />
+			{:else}
+				<Button variant="quiet" class="explain-btn" onclick={explain} data-testid="explain-open">{t('Explain with AI')}</Button>
+			{/if}
 		{/if}
 		<p class="rank-title" id="rank-title">{t('Rank word knowledge')}</p>
 		<div class="ranks" role="group" aria-labelledby="rank-title">

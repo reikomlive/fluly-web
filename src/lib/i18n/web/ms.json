@@ -935,5 +935,22 @@
  "Short & quick": "Pendek dan pantas",
  "I feel motivated": "Saya bermotivasi",
  "Easy mode today": "Mod mudah hari ini",
- "Real-world topic": "Topik dunia sebenar"
+ "Real-world topic": "Topik dunia sebenar",
+ "AI Rewrite": "Tulis Semula dengan AI",
+ "Please login to use AI features": "Sila log masuk untuk menggunakan ciri AI",
+ "Target Level": "Tahap Sasaran",
+ "The AI will rewrite this story for you.": "AI akan menulis semula cerita ini untuk anda.",
+ "Rewriting to Level": "Menulis semula ke tahap",
+ "Lesson rewritten! ✨": "Pelajaran telah ditulis semula! ✨",
+ "AI Limit reached. Upgrade to Pro.": "Had AI dicapai. Naik taraf ke Pro.",
+ "Upgrade": "Naik taraf",
+ "AI is not available right now. Please try again later.": "AI tidak tersedia sekarang. Sila cuba lagi nanti.",
+ "Pro": "Pro",
+ "Explain with AI": "Terangkan dengan AI",
+ "Explaining...": "Sedang menerangkan...",
+ "You've used your 5 free AI explanations for today.": "Anda telah menggunakan 5 penerangan AI percuma hari ini.",
+ "The explanation service is temporarily unavailable. Please try again in a moment.": "Perkhidmatan penerangan tidak tersedia buat sementara waktu. Sila cuba lagi sebentar lagi.",
+ "Deep Analysis": "Analisis Mendalam",
+ "Analyzing lessons...": "Menganalisis pelajaran...",
+ "Chosen by AI based on your profile.": "Dipilih oleh AI berdasarkan profil anda."
 }
