@@ -122,6 +122,9 @@ html:has(.lesson .media[data-media]:not([data-collapsed])) {
 		line-height: 1.6;
 		text-align: center;
 	}
+	/* Only one sentence shows here, so "Lesson complete" would sit right under the first one: it waits for the last sentence (or a completed lesson),
+	   like sentence mode. */
+	html[data-reader-ws]:not([data-reader-fs]):has(.lesson .media[data-media]:not([data-collapsed]) ~ .text:not([data-mode='sentence'])):not(:has(.lesson .text p:last-child[aria-current='true'])) [data-testid='finish']:not([data-complete='true']) { display: none; }
 }
 
 /* Fullscreen subtitles: the media frame covers the page, the active sentence is the caption over it (60% black, white text).

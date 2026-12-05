@@ -71,6 +71,22 @@ test.describe('desktop reader header', () => {
 		expect(Math.abs(mid((await page.locator('nav.bar').boundingBox())!) - mid(back))).toBeLessThanOrEqual(2);
 	});
 
+	test('"Lesson complete" waits for the last sentence while only the current sentence shows under the video', async ({ page }) => {
+		await routes(page);
+		await page.goto('/lesson/fs_video');
+		await ready(page);
+		// With the video hidden the whole text shows and the block sits after it, as before.
+		await expect(page.getByTestId('finish')).toBeVisible();
+		await page.getByTestId('video-toggle').click();
+		await expect(page.locator('.lesson .media[data-media]:not([data-collapsed])')).toHaveCount(1);
+		await expect(page.getByTestId('finish')).toBeHidden();
+		const next = page.getByRole('button', { name: 'Next sentence' });
+		const last = page.locator('#lesson-text p').last();
+		for (let i = 0; i < 10 && (await last.getAttribute('aria-current')) !== 'true'; i++) await next.click();
+		await expect(last).toHaveAttribute('aria-current', 'true');
+		await expect(page.getByTestId('finish')).toBeVisible();
+	});
+
 	test('a text lesson has the same single-line header and no video', async ({ page }) => {
 		await page.goto('/lesson/fx_story_en');
 		await ready(page);
