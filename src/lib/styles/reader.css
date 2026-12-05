@@ -31,7 +31,7 @@ html:has(.lesson .media[data-media]:not([data-collapsed])) {
 	scroll-padding-block-start: calc(var(--lesson-media-h, 0px) + 0.75rem);
 }
 @media (prefers-reduced-motion: reduce) {
-	.lesson .media[data-media], .lesson .media[data-media] ~ .text, [data-testid='vocab-banner'] { transition: none; }
+	.lesson .media[data-media], .lesson .media[data-media] ~ .text, [data-testid='vocab-banner'], [data-testid='lesson-bar'] { transition: none; }
 }
 
 /* Sentence mode (SentenceModeView): one sentence at a time, large, in a card. */
@@ -103,6 +103,10 @@ html:has(.lesson .media[data-media]:not([data-collapsed])) {
 	html[data-reader-playing]:not([data-reader-fs]) [data-testid='vocab-banner'] { translate: calc(var(--reader-panel) / -2) 0; }
 	html[data-reader-playing]:not([data-reader-fs]) .lesson .media[data-media]:not([data-collapsed]) ~ .text { translate: calc(var(--reader-panel) / -2) 0; }
 	html[data-reader-playing]:not([data-reader-fs]) .lesson[dir='rtl'] .media[data-media]:not([data-collapsed]) ~ .text { translate: calc(var(--reader-panel) / 2) 0; }
+	/* The lesson controls bar follows the video and the sentence the same way. */
+	[data-testid='lesson-bar'] { transition: translate 300ms ease-in-out; }
+	html[data-reader-playing]:not([data-reader-fs]):has(.lesson .media[data-media]:not([data-collapsed])) [data-testid='lesson-bar'] { translate: calc(var(--reader-panel) / -2) 0; }
+	html[data-reader-playing]:not([data-reader-fs]):has(.lesson[dir='rtl'] .media[data-media]:not([data-collapsed])) [data-testid='lesson-bar'] { translate: calc(var(--reader-panel) / 2) 0; }
 }
 
 /* Desktop media workspace: on wide screens a video lesson shows the video, then only the active sentence (the first before playback) large under it.

@@ -58,12 +58,17 @@ test.describe('desktop reader header', () => {
 		const bar = (await page.locator('nav.bar').boundingBox())!;
 		const sentence = (await page.locator('#lesson-text p:visible').boundingBox())!;
 		expect(sentence.y + sentence.height).toBeLessThanOrEqual(bar.y);
+		// The controls bar moves with the video and the sentence: all three share one centre.
+		const mid = (b: { x: number; width: number }) => b.x + b.width / 2;
+		expect(Math.abs(mid(bar) - mid(wide))).toBeLessThanOrEqual(2);
+		expect(Math.abs(mid(sentence) - mid(wide))).toBeLessThanOrEqual(2);
 		await page.getByTestId('play').click();
 		await expect(page.locator('html')).not.toHaveAttribute('data-reader-playing', '');
 		await settle(page);
 		const back = (await media.boundingBox())!;
 		expect(back.width).toBeLessThan(wide.width);
 		expect(back.width).toBeLessThanOrEqual(column.width);
+		expect(Math.abs(mid((await page.locator('nav.bar').boundingBox())!) - mid(back))).toBeLessThanOrEqual(2);
 	});
 
 	test('a text lesson has the same single-line header and no video', async ({ page }) => {
