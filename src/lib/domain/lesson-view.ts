@@ -48,10 +48,16 @@ export interface LessonSeo {
 	jsonLd: string;
 }
 
+export const GENERATED_SERIES_TITLE = 'Guided Lessons';
+
 export function toLessonView(lesson: Lesson): LessonView {
 	const chunks = smartChunks(lesson);
 	const timed = lesson.transcript.length > 0;
 	const duration = lesson.metadata.durationSeconds;
+	// A generated Guided Lesson is stored without a series; the app stamps its level's series on it (guided_courses_section.dart `generated_<level>`),
+	// the catalog calls it system_generated_<level>.
+	const generated = !lesson.seriesId && lesson.userId === 'system_generated' && lesson.difficulty.trim() !== '';
+	const seriesId = generated ? `system_generated_${lesson.difficulty}` : lesson.seriesId;
 	const plain = chunks.join(' ').replace(/\s+/g, ' ').trim();
 	return {
 		id: lesson.id,
@@ -62,8 +68,8 @@ export function toLessonView(lesson: Lesson): LessonView {
 		type: lesson.type,
 		difficulty: lesson.difficulty,
 		genre: lesson.genre,
-		seriesTitle: lesson.seriesTitle,
-		...(lesson.seriesId ? { seriesId: lesson.seriesId } : {}),
+		seriesTitle: generated ? `${GENERATED_SERIES_TITLE} \u00b7 ${lesson.difficulty}` : lesson.seriesTitle,
+		...(seriesId ? { seriesId } : {}),
 		...(lesson.seriesIndex !== null ? { seriesIndex: lesson.seriesIndex } : {}),
 		tags: lesson.tags,
 		imageUrl: lesson.imageUrl && /^https?:\/\//i.test(lesson.imageUrl) ? lesson.imageUrl : null,

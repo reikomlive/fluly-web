@@ -22,8 +22,9 @@ let last: { key: string; value: Promise<ListContext | null> } | null = null;
 
 export function resolveListContext(args: { lessonId: string; lang: string; ref: ListRef | null; isVideo: boolean; seriesId?: string | null; fallbackTitle: (kind: 'playlist' | 'series') => string }): Promise<ListContext | null> {
 	const { lessonId, lang, ref, isVideo } = args;
-	// A Tatoeba episode is a text lesson but always part of its playlist (Flutter hands the playlist over when it opens one).
-	if (!ref && !isVideo && !parseTatoebaId(lessonId)) return Promise.resolve(null);
+	// A Tatoeba episode is a text lesson but always part of its playlist (Flutter hands the playlist over when it opens one); any other lesson,
+	// text included, has one when it belongs to a series (the series is looked up from the catalog's own files, never from Firestore).
+	if (!ref && !isVideo && !args.seriesId && !parseTatoebaId(lessonId)) return Promise.resolve(null);
 	// A series is the same list for each of its episodes; a playlist is one list for every lesson in it.
 	const key = ref ? `list|${listKey(ref)}|${lang}` : `series|${lang}`;
 	if (last && last.key === key && ref) return last.value;

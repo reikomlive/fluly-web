@@ -411,7 +411,7 @@
 			/* default: expanded */
 		}
 		const ref = parseListRef(page.url.searchParams);
-		if (!ref && !hasVideoFrame && !parseTatoebaId(view.id)) return () => mq.removeEventListener('change', onwide);
+		if (!ref && !hasVideoFrame && !view.seriesId && !parseTatoebaId(view.id)) return () => mq.removeEventListener('change', onwide);
 		void import('./list-context')
 			.then((m) => m.resolveListContext({ lessonId: view.id, lang: view.lang, ref, isVideo: hasVideoFrame, seriesId: view.seriesId, fallbackTitle: (k) => (k === 'series' ? t('Series Playlist') : t('Playlist')) }))
 			.then(async (ctx) => {

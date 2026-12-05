@@ -1,6 +1,7 @@
 // Series of lessons (utils/show_playlist_bottom_sheet.dart): the episodes a video series card opens in its sheet, and one card per series
 // in a row (deduplicateSeries).
 import type { LessonCard } from './card';
+import { isTatoebaCard } from './tatoeba-id';
 import { isVideoCard } from './video-identity';
 
 /** The group a lesson belongs to: its series, or its level when it has none (the app's `seriesId ?? "level_<difficulty>"`). */
@@ -8,6 +9,9 @@ export const seriesKey = (c: Pick<LessonCard, 'seriesId' | 'difficulty'>): strin
 
 /** Video lessons that belong to a series open the episodes sheet instead of the lesson. */
 export const isSeriesVideo = (c: LessonCard): boolean => (c.seriesId ?? '') !== '' && isVideoCard(c);
+
+/** Text lessons of a series (the Guided Lessons of a level, a course, a book's chapters) open the series like a video does; Tatoeba has its own playlists. */
+export const isSeriesText = (c: Pick<LessonCard, 'id' | 'seriesId' | 'genre'>, isText: boolean): boolean => isText && (c.seriesId ?? '') !== '' && !(c.seriesId ?? '').startsWith('ai_generated_') && !isTatoebaCard(c);
 
 /** showPlaylistBottomSheet: the lessons of the same series in `pool`, each once, ordered by their index in the series (a stable sort). */
 export function episodesOf(current: LessonCard, pool: Iterable<LessonCard>): LessonCard[] {

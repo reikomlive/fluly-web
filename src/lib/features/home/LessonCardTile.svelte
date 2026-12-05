@@ -4,7 +4,7 @@
 	import { cardImage, isTextCard, previewOf, type LessonCard } from '$lib/domain/card';
 	import { i18n } from '$lib/state/i18n.svelte';
 	import { lessonHref, type ListRef } from '$lib/domain/playlist';
-	import { episodesOf, isSeriesVideo } from '$lib/domain/series';
+	import { episodesOf, isSeriesText, isSeriesVideo } from '$lib/domain/series';
 	import { session } from '$lib/state/session.svelte';
 	import { knownWords } from './known.svelte';
 	import { loadSeriesEpisodes } from './catalog-client';
@@ -28,7 +28,8 @@
 	// A video that belongs to a series opens the first episode of the series and starts it (the episodes are the reader's playlist panel);
 	// with a single episode, or a click with a modifier key, the link works as a link. Client navigation keeps the click's user activation, so playback may start.
 	let tileEl: HTMLAnchorElement;
-	const series = $derived(pool !== undefined && isSeriesVideo(card));
+	// A text lesson of a series does the same (Flutter's openPlaylistFirstLesson for a Guided Lessons card, a course or a book series); a Tatoeba card has its own.
+	const series = $derived(pool !== undefined && (isSeriesVideo(card) || isSeriesText(card, isTextCard(card, community))));
 	// The episodes come from the series' own file (the pool is only a sample of the catalog, so it may lack the first episode); the pool
 	// lists them for a series with no file.
 	async function openSeries(e: MouseEvent) {
