@@ -88,3 +88,30 @@ test.describe('mobile reader header', () => {
 		expect(h1.y).toBeGreaterThan(exit.y + exit.height);
 	});
 });
+
+test.describe('narrow reader toolbar', () => {
+	for (const width of [320, 360, 390, 430]) {
+		test(`${width}px: the back pill and the buttons do not overlap, axe clean`, async ({ page }) => {
+			await page.setViewportSize({ width, height: 800 });
+			await routes(page);
+			await page.goto('/lesson/fs_video');
+			await ready(page);
+			const exit = (await page.getByTestId('reader-exit').boundingBox())!;
+			const ids = ['speaking-open', 'listening-toggle', 'tools-open', 'sign-in'];
+			const boxes: { x: number; width: number; y: number; height: number }[] = [];
+			for (const id of ids) boxes.push((await page.getByTestId(id).boundingBox())!);
+			expect(Math.min(...boxes.map((b) => b.x))).toBeGreaterThanOrEqual(exit.x + exit.width + 2);
+			for (const b of boxes) {
+				expect(b.x + b.width).toBeLessThanOrEqual(width);
+				expect(b.y).toBeLessThan(exit.y + exit.height);
+			}
+			// the buttons do not overlap each other either
+			const sorted = [...boxes].sort((a, b) => a.x - b.x);
+			for (let i = 1; i < sorted.length; i++) expect(sorted[i].x).toBeGreaterThanOrEqual(sorted[i - 1].x + sorted[i - 1].width - 0.5);
+			await expect(page.getByRole('button', { name: 'AI practice' })).toBeVisible();
+			await settle(page);
+			const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+			expect(r.violations.map((v) => `${v.id} ${v.nodes.map((n) => n.target).join(' ')}`)).toEqual([]);
+		});
+	}
+});

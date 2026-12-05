@@ -54,12 +54,15 @@ test.describe('Home: Tatoeba playlists in Guided courses', () => {
 		await page.goto('/home');
 		await page.getByRole('tab', { name: 'Beginner' }).click();
 		await cards(page).first().click();
-		await expect(page).toHaveURL(new RegExp(`/lesson/${FIRST}\\?play=1$`));
+		// The reader strips ?play=1 as soon as it starts the lesson, so the URL is only asserted after that: the lesson opened, and it plays.
+		await expect(page).toHaveURL(new RegExp(`/lesson/${FIRST}(\\?play=1)?$`));
 		await expect(page.getByRole('heading', { level: 1 })).toContainText('French Beginner – Part 1');
 		await expect(page.locator('article')).toContainText('Salut 15.');
 		await expect(page.locator('article')).not.toContainText('Salut 16.');
 		await expect(page.getByTestId('playlist-count')).toBeVisible();
 		await expect(page.getByTestId('playlist-next')).toContainText('French Beginner – Part 2');
+		await expect(page).toHaveURL(new RegExp(`/lesson/${FIRST}$`));
+		await expect(page.getByTestId('play')).toHaveAccessibleName('Pause');
 	});
 
 	test('a playlist of one part opens that lesson without the playlist', async ({ page }) => {

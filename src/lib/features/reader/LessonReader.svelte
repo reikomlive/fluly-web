@@ -791,9 +791,15 @@
 
 <!-- Reading mode keeps the account at the top right of the page, opposite the way back; it scrolls away with the title. -->
 <div class="account" data-session={session.status} bind:this={accountEl}>
-	<Button variant="quiet" onclick={() => openSpeaking()} data-testid="speaking-open">{t('AI practice')}</Button>
+	<Button variant="quiet" class="wl" onclick={() => openSpeaking()} aria-label={t('AI practice')} title={t('AI practice')} data-testid="speaking-open">
+		<span class="lbl">{t('AI practice')}</span>
+		<svg class="line ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" /></svg>
+	</Button>
 	{#if practiceChecks.length > 0}
-		<Button variant="quiet" onclick={openPractice} data-testid="podcast-practice-open">{t(practiceLabel(practiceChecks[0]))}</Button>
+		<Button variant="quiet" class="wl" onclick={openPractice} aria-label={t(practiceLabel(practiceChecks[0]))} title={t(practiceLabel(practiceChecks[0]))} data-testid="podcast-practice-open">
+			<span class="lbl">{t(practiceLabel(practiceChecks[0]))}</span>
+			<svg class="line ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="m8 12.5 3 3 5-6" /></svg>
+		</Button>
 	{/if}
 	<Button variant="quiet" onclick={() => (listening = !listening)} aria-pressed={listening} aria-label={t('Listening mode')} data-testid="listening-toggle">
 		<svg class="line" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8.5a6 6 0 0 1 12 0c0 3-2 4-3 6-.7 1.5-1 3.5-3.5 3.5a2.5 2.5 0 0 1-2.5-2.5" /><path d="M9 8.5a3 3 0 0 1 6 0" />{#if !listening}<path d="M3 3l18 18" />{/if}</svg>
@@ -1139,6 +1145,9 @@
 			inset-inline-end: calc(var(--reader-list-w) + var(--space-3));
 		}
 	}
+	.account .ico {
+		display: none;
+	}
 	.account :global(.btn) {
 		min-block-size: 2.375rem;
 		padding-inline: 0.85rem;
@@ -1152,6 +1161,25 @@
 		color: var(--c-accent-text);
 		background: var(--c-accent-grad, var(--c-accent));
 		border-color: transparent;
+	}
+	/* Phones: the buttons that carry a word become icons (the word stays as the name and the tooltip), so the group fits beside the back pill at 320px. */
+	@media (max-width: 480px) {
+		.account {
+			gap: 0.25rem;
+		}
+		.account :global(.btn.wl .lbl) {
+			display: none;
+		}
+		.account :global(.btn.wl .ico) {
+			display: block;
+		}
+		.account :global(.btn) {
+			min-inline-size: 2.25rem;
+			padding-inline: 0.5rem;
+		}
+		.account :global(.btn[data-testid='sign-in']) {
+			padding-inline: 0.65rem;
+		}
 	}
 	/* Listening mode: the sentence is blurred from behind, and the label sits above it unblurred. */
 	:global(.lesson .text[data-listening] p:not([data-revealed])) {

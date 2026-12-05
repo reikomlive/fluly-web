@@ -249,6 +249,15 @@
 		background: var(--c-gold-bright);
 		border-radius: 50%;
 	}
+	/* The narrowest phones: the back pill is just its arrow, leaving the room to the reader's buttons. */
+	@media (max-width: 359px) {
+		.exit {
+			padding-inline: 0.5rem;
+		}
+		.brand {
+			display: none;
+		}
+	}
 	@media (prefers-reduced-motion: reduce) {
 		.exit,
 		.exit:hover {
