@@ -112,16 +112,16 @@ function emitSeries(dir: string, lessons: Map<string, Lesson>, owners: Map<strin
 		byKey.get(key)!.push(toCard(lesson, owners.get(id) ?? '', false));
 	}
 	// Firestore episodes join the bundled ones of the same series (fetchLessonsBySeries asks Firestore first, then the bundled lessons).
-	for (const { lesson, owner } of fold.remote.values()) {
+	for (const { lesson, owner, preview } of fold.remote.values()) {
 		const sid = lesson.seriesId ?? '';
 		if (sid === '' || sid.startsWith('ai_generated_') || owner === 'system_generated') continue;
 		const key = `${encodeURIComponent(lesson.language.toLowerCase())}/${catalogFileName(sid)}`;
 		if (!byKey.has(key)) byKey.set(key, []);
-		byKey.get(key)!.push(toCard(lesson, owner, false));
+		byKey.get(key)!.push(toCard(lesson, owner, false, preview));
 	}
 	for (const [path, episodes] of fold.generatedSeries) {
 		const [lang, sid] = [path.slice(0, path.indexOf('/')), path.slice(path.indexOf('/') + 1)];
-		byKey.set(`${encodeURIComponent(lang)}/${catalogFileName(sid)}`, episodes.map((l) => toCard(l, 'system_generated', false)));
+		byKey.set(`${encodeURIComponent(lang)}/${catalogFileName(sid)}`, episodes.map((l) => toCard(l, 'system_generated', false, fold.previews.get(l.id))));
 	}
 	for (const [key, cards] of byKey) {
 		if (cards.length < 2) continue;
@@ -174,10 +174,10 @@ function emitCards(dir: string, lessons: Map<string, Lesson>, owners: Map<string
 		if (!byLanguage.has(lang)) byLanguage.set(lang, []);
 		byLanguage.get(lang)!.push({ card: toCard(lesson, owners.get(id) ?? '', false), lesson });
 	}
-	for (const { lesson, owner, freq } of fold.remote.values()) {
+	for (const { lesson, owner, freq, preview } of fold.remote.values()) {
 		const lang = lesson.language.toLowerCase();
 		if (!byLanguage.has(lang)) byLanguage.set(lang, []);
-		byLanguage.get(lang)!.push({ card: toCard(lesson, owner, false), lesson, freq });
+		byLanguage.get(lang)!.push({ card: toCard(lesson, owner, false, preview), lesson, freq });
 	}
 	const remoteIds = new Set(fold.remote.keys());
 	rmSync(dir, { recursive: true, force: true });

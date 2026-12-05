@@ -367,7 +367,7 @@
 			<section aria-labelledby="cl-h" data-testid="community-preview">
 				<h2 id="cl-h"><a href="/community/feed">{t('Community lessons')}</a></h2>
 				<p class="sub">{t('Picked for your level & interests')}</p>
-				<div class="grid" data-testid="row-community">{#each community as c (c.id)}<LessonCardTile card={c} />{/each}</div>
+				<div class="grid" data-testid="row-community">{#each community as c (c.id)}<LessonCardTile card={c} community />{/each}</div>
 			</section>
 		{/if}
 		{#if feedCtx}<ForYouFeed {ranked} ctx={feedCtx} exclude={planLessonId} />{/if}

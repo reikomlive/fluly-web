@@ -4,6 +4,7 @@
 // A snapshot record is the CARD-level part of a lesson: no content, sentences or transcript (those are 330 MB for 8.7k lessons; the
 // lesson page reads them from Firestore when it opens, the way it already does for every lesson that is not bundled). `freq` is the
 // word count of the full text, computed at sync time, because the recommender's vocabulary coverage needs it and the text is not kept.
+// `p` is the short preview of a text lesson's text (the text card's preview line), for the same reason.
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -22,6 +23,8 @@ export interface SnapshotRecord {
 	d: Record<string, unknown>;
 	/** [token count, "word count word count ..."] of the full text (catalog-builder wordFrequencies); absent without text. */
 	f?: [number, string];
+	/** The start of the text of a text card (previewOf, about 140 characters), stored at sync time because the text is not kept; absent for other lessons. */
+	p?: string;
 }
 
 export function slimDoc(doc: Record<string, unknown>): Record<string, unknown> {

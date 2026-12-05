@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { Component } from 'svelte';
 	import { goto } from '$app/navigation';
-	import { cardImage, type LessonCard } from '$lib/domain/card';
+	import { cardImage, isTextCard, previewOf, type LessonCard } from '$lib/domain/card';
 	import { i18n } from '$lib/state/i18n.svelte';
 	import { lessonHref, type ListRef } from '$lib/domain/playlist';
 	import { episodesOf, isSeriesVideo } from '$lib/domain/series';
@@ -10,7 +10,7 @@
 	import { loadSeriesEpisodes } from './catalog-client';
 	import { isTatoebaCard } from '$lib/domain/tatoeba-id';
 
-	let { card, pool, list, onupdate, onremove }: { card: LessonCard; /** The playlist this card is listed in: the lesson opens with it beside the reader. */ list?: ListRef; /** The lessons loaded around this card: a video series card lists its episodes from them (showPlaylistBottomSheet). */ pool?: readonly LessonCard[]; onupdate?: (id: string, patch: Partial<LessonCard>) => void; onremove?: (id: string) => void } = $props();
+	let { card, pool, list, community = false, onupdate, onremove }: { card: LessonCard; /** A card of the community row: any lesson that is not a video or audio is a text card there (community_lessons_preview_section.dart). */ community?: boolean; /** The playlist this card is listed in: the lesson opens with it beside the reader. */ list?: ListRef; /** The lessons loaded around this card: a video series card lists its episodes from them (showPlaylistBottomSheet). */ pool?: readonly LessonCard[]; onupdate?: (id: string, patch: Partial<LessonCard>) => void; onremove?: (id: string) => void } = $props();
 	const t = i18n.t;
 	// The ⋮ menu (favorite, playlist, share, publish, delete) is loaded the first time it is opened.
 	let Options = $state<Component<any> | null>(null);
@@ -37,12 +37,17 @@
 		if (episodes.length < 2 && pool) episodes = episodesOf(card, pool);
 		void goto(lessonHref(episodes.length < 2 ? card.id : episodes[0].id, null, episodes.length >= 2));
 	}
-	// A Tatoeba playlist card is Flutter's TextLessonCard (title, a preview of the sentences, "% known"), not a thumbnail card. It opens the first part
-	// with the playlist and starts it (openPlaylistFirstLesson); a playlist of one part opens that lesson.
-	const text = $derived(isTatoebaCard(card));
-	const preview = $derived((card.text ?? '').replace(/\s+/g, ' '));
+	// A text lesson (and a Tatoeba playlist) is Flutter's TextLessonCard (title, the start of the text, "% known"), not a thumbnail card: isTextCard
+	// holds the app's rule. A Tatoeba card opens the first part with the playlist and starts it (openPlaylistFirstLesson); a playlist of one part
+	// opens that lesson.
+	const text = $derived(isTextCard(card, community));
+	const tatoeba = $derived(isTatoebaCard(card));
+	// The start of the text: stored on the card, else cut from the text the card carries; a snapshot card without either (until the next sync)
+	// shows its tags, so the card is never an empty box.
+	const preview = $derived(card.preview ?? previewOf(card.text ?? ''));
+	const fallback = $derived(preview === '' ? card.tags.join(' \u00b7 ') : '');
 	async function openTatoeba(e: MouseEvent) {
-		if (!text || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+		if (!tatoeba || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
 		e.preventDefault();
 		const { loadTatoebaSet } = await import('./tatoeba-client');
 		const set = await loadTatoebaSet(session.profile?.nativeLanguage || 'en', card.language);
@@ -66,11 +71,13 @@
 </script>
 
 <div class="wrap">
-<a class="tile" href={lessonHref(card.id, list ?? null)} bind:this={tileEl} onclick={text ? openTatoeba : openSeries} data-testid="lesson-card" data-text={text ? '' : undefined}>
+<a class="tile" href={lessonHref(card.id, list ?? null)} bind:this={tileEl} onclick={tatoeba ? openTatoeba : openSeries} data-testid="lesson-card" data-text={text ? '' : undefined}>
 	{#if text}
 		<span class="body textbody">
 			<span class="title">{card.title}</span>
-			<span class="preview" data-testid="card-preview">{preview}</span>
+			<span class="preview" class:fallback={preview === ''} data-testid="card-preview">{preview || fallback}</span>
+			{#if preview === ''}<span class="meta"><span class="pill">{card.difficulty}</span></span>{/if}
+			{#if card.genre === 'short_story'}<span class="story-badge">Short Story</span>{/if}
 			{#if known}
 				<span class="known" data-testid="card-known">
 					<span class="pct">{t('{percent}% known', { percent: known.percent })}</span>
@@ -292,11 +299,27 @@
 		font-size: 0.8125rem;
 		line-height: 1.4;
 		display: -webkit-box;
-		-webkit-line-clamp: 5;
-		line-clamp: 5;
+		/* Fills the card like Flutter's TextLessonCard (the whole text, faded at the bottom). */
+		-webkit-line-clamp: 9;
+		line-clamp: 9;
 		-webkit-box-orient: vertical;
 		overflow: hidden;
 		overflow-wrap: anywhere;
+		/* TextOverflow.fade: the last line fades out. */
+		mask-image: linear-gradient(to bottom, #000 62%, transparent);
+	}
+	.preview.fallback {
+		text-transform: capitalize;
+		mask-image: none;
+	}
+	.story-badge {
+		justify-self: start;
+		padding: 0.125rem 0.4rem;
+		font-size: 0.625rem;
+		font-weight: 700;
+		color: var(--c-text);
+		background: rgba(245, 124, 0, 0.18);
+		border-radius: 4px;
 	}
 	.meta {
 		display: flex;

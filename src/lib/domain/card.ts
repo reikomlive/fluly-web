@@ -3,6 +3,7 @@
 import type { Lesson } from './lesson';
 import { dartString, parseTier, type RecLesson } from './recommendation';
 import { determineMediaKind } from './media';
+import { isTatoebaCard } from './tatoeba-id';
 
 export interface LessonCard {
 	id: string;
@@ -38,6 +39,49 @@ export interface LessonCard {
 	metaText?: string;
 	/** The whole text, on cards built from Firestore lessons: "% known" and the recommender's coverage read it. */
 	text?: string;
+	/** The start of the lesson's text (previewOf, at most PREVIEW_MAX characters), only on text cards: the text card's preview line. */
+	preview?: string;
+}
+
+/** Characters of text a card carries (enough to fill the text card, about nine lines; Flutter shows what fits and fades the rest out). */
+export const PREVIEW_MAX = 360;
+
+/**
+ * The text card's preview: `rawContent.replaceAll('\n', ' ')` of text_lesson_card.dart, whitespace collapsed and cut at the last whole word that
+ * fits in `max` characters (text without spaces, like Japanese, is cut at `max`), with an ellipsis when it was cut.
+ */
+export function previewOf(text: string, max = PREVIEW_MAX): string {
+	const flat = text.slice(0, max * 4).replace(/\s+/g, ' ').trim();
+	const chars = Array.from(flat);
+	if (chars.length <= max && text.length <= max * 4) return flat;
+	let cut = chars.slice(0, max).join('');
+	if (chars.length > max && chars[max] !== ' ') {
+		const space = cut.lastIndexOf(' ');
+		if (space > max * 0.5) cut = cut.slice(0, space);
+	}
+	return cut.trimEnd().replace(/[,;:\-]+$/, '') + '\u2026';
+}
+
+/** The text text_lesson_card.dart previews: the content, else the sentences joined, else the transcript's lines. */
+export function previewSource(lesson: Pick<Lesson, 'content' | 'sentences' | 'transcript'>): string {
+	if (lesson.content.trim() !== '') return lesson.content;
+	if (lesson.sentences.length > 0) return lesson.sentences.join(' ');
+	return lesson.transcript.map((t) => t.text).join(' ');
+}
+
+/**
+ * Which cards are Flutter's TextLessonCard (title, the start of the text, "% known") and not the thumbnail VideoLessonCard.
+ * The app's rule is `lesson.type == 'text'` (home_lesson_content.dart:112, filtered_generated_list.dart:230, content_search_delegate.dart:149,
+ * library_search_delegate.dart:229, library_screen.dart:475, text_lessons_section.dart:214); the Guided row also uses it for the generated
+ * lessons and the Tatoeba playlists (guided_courses_section.dart:304,331), and the community row for any lesson that is not a video or
+ * audio (community_lessons_preview_section.dart:268, `community`). Beyond the app: a card with no media and no picture has no thumbnail
+ * to show (Flutter draws a play icon), so it reads as text too.
+ */
+export function isTextCard(c: Pick<LessonCard, 'id' | 'type' | 'genre' | 'owner' | 'mediaKind' | 'imageUrl'>, community = false): boolean {
+	if (c.type === 'text' || c.owner === 'system_generated' || isTatoebaCard(c)) return true;
+	if (c.mediaKind !== 'none') return false;
+	if (community) return c.type !== 'video' && c.type !== 'audio';
+	return cardImage(c) === null && c.type !== 'video' && c.type !== 'audio';
 }
 
 export const META_TEXT_MAX = 400;
@@ -55,8 +99,26 @@ export function cefrFallback(lesson: Lesson): { cefrRange?: string } {
 	return parseTier(text) === null ? {} : { cefrRange: text };
 }
 
-/** `withMeta`: false for the build's section pages and series files, which do not carry the recommender's metadata text. */
-export function toCard(lesson: Lesson, owner: string, withMeta = true): LessonCard {
+/** What a text card of a lesson with no text shows instead: the topic the lesson was generated for (metadata.topic). */
+function topicPreview(lesson: Lesson): string {
+	const topic = lesson.metadata.topic;
+	return typeof topic === 'string' ? previewOf(topic) : '';
+}
+
+/**
+ * `withMeta`: false for the build's section pages and series files, which do not carry the recommender's metadata text.
+ * `preview`: the stored start of the text of a lesson whose text is not at hand (the Firestore snapshot); a text card without any
+ * text falls back to its topic.
+ */
+export function toCard(lesson: Lesson, owner: string, withMeta = true, preview?: string): LessonCard {
+	const card = baseCard(lesson, owner, withMeta);
+	if (!isTextCard(card, true)) return card;
+	const text = preview ?? previewOf(previewSource(lesson));
+	const shown = text !== '' ? text : topicPreview(lesson);
+	return shown === '' ? card : { ...card, preview: shown };
+}
+
+function baseCard(lesson: Lesson, owner: string, withMeta: boolean): LessonCard {
 	const dur = lesson.metadata.durationSeconds;
 	const rate = Number(lesson.metadata.speechRateWpm);
 	return {

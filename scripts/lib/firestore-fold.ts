@@ -12,6 +12,8 @@ export interface RemoteEntry {
 	owner: string;
 	/** Word counts of the full text, from the snapshot. */
 	freq?: [number, string];
+	/** The snapshot's stored preview of the text (toCard's `preview`). */
+	preview?: string;
 }
 
 export interface FoldResult {
@@ -19,6 +21,8 @@ export interface FoldResult {
 	remote: Map<string, RemoteEntry>;
 	/** `<language>/<series id>` to the episodes of a generated-lesson series, newest first. */
 	generatedSeries: Map<string, Lesson[]>;
+	/** Lesson id to the snapshot's stored text preview, of the generated lessons (the series episodes are cards too). */
+	previews: Map<string, string>;
 	/** Ids of bundled lessons that took the Firestore metadata. */
 	merged: string[];
 }
@@ -52,6 +56,7 @@ export function foldSnapshot(records: Array<{ language: string; record: Snapshot
 	const remote = new Map<string, RemoteEntry>();
 	const merged: string[] = [];
 	const generated = new Map<string, Lesson[]>(); // `<language>/<level>`
+	const previews = new Map<string, string>();
 	for (const { language, record } of records) {
 		const owner = typeof record.d.userId === 'string' && record.d.userId !== '' ? record.d.userId : 'system';
 		const lesson = mapCatalogLesson(record.d, language, owner);
@@ -64,8 +69,9 @@ export function foldSnapshot(records: Array<{ language: string; record: Snapshot
 			const key = `${lesson.language.toLowerCase()}/${lesson.difficulty}`;
 			if (!generated.has(key)) generated.set(key, []);
 			generated.get(key)!.push(lesson);
+			if (record.p) previews.set(lesson.id, record.p);
 		} else if (!remote.has(lesson.id)) {
-			remote.set(lesson.id, { lesson, owner, freq: record.f });
+			remote.set(lesson.id, { lesson, owner, freq: record.f, preview: record.p });
 		}
 	}
 	const generatedSeries = new Map<string, Lesson[]>();
@@ -78,9 +84,9 @@ export function foldSnapshot(records: Array<{ language: string; record: Snapshot
 			.sort((a, b) => time(b) - time(a) || (a.id < b.id ? -1 : 1)) // the app's query: createdAt descending
 			.map((l, i) => ({ ...l, seriesId, seriesTitle, seriesIndex: i + 1 }));
 		generatedSeries.set(`${language}/${seriesId}`, episodes);
-		if (!remote.has(episodes[0].id)) remote.set(episodes[0].id, { lesson: episodes[0], owner: GENERATED_OWNER });
+		if (!remote.has(episodes[0].id)) remote.set(episodes[0].id, { lesson: episodes[0], owner: GENERATED_OWNER, preview: previews.get(episodes[0].id) });
 	}
-	return { remote, generatedSeries, merged };
+	return { remote, generatedSeries, previews, merged };
 }
 
 export { readSnapshot, mapCatalogLesson };

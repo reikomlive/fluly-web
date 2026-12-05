@@ -6,6 +6,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { mapCatalogLesson } from '../src/lib/domain/lesson';
+import { isTextCard, previewOf, previewSource, toCard } from '../src/lib/domain/card';
 import { isEmptyCatalogVideo } from '../src/lib/domain/lesson-search';
 import { fetchWhereEquals } from './lib/firestore-rest';
 import { GENERATED_OWNER, SYSTEM_OWNERS, slimDoc, writeSnapshot, type SnapshotRecord } from './lib/firestore-snapshot';
@@ -44,6 +45,12 @@ const add = (doc: Record<string, unknown>, owner: string) => {
 	const record: SnapshotRecord = { d: slimDoc({ ...doc, userId: owner === GENERATED_OWNER ? GENERATED_OWNER : (doc.userId ?? owner) }) };
 	// The recommender only ranks the cards the Home lists; generated lessons are listed as one card per level, so they need no word counts.
 	if (hasText && owner !== GENERATED_OWNER) record.f = cappedFrequencies(lesson);
+	// A text card shows the start of its text; the snapshot keeps no text, so the short preview is stored with the card.
+	const owned = owner === GENERATED_OWNER ? GENERATED_OWNER : String(record.d.userId ?? owner);
+	if (hasText && isTextCard(toCard(lesson, owned, false), true)) {
+		const p = previewOf(previewSource(lesson));
+		if (p !== '') record.p = p;
+	}
 	const key = lesson.language.toLowerCase();
 	if (!byLanguage.has(key)) byLanguage.set(key, []);
 	byLanguage.get(key)!.push(record);
