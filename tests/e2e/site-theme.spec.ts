@@ -35,12 +35,13 @@ test('the nav bar in Learn is the theme background, the same as the tab row (lig
 	expect(await bgOf('nav.learn-nav')).toBe('rgb(246, 245, 255)');
 });
 
-for (const [style, site, learn] of [['3', 'rgb(17, 16, 42)', 'rgb(30, 27, 75)'], ['1', 'rgb(24, 24, 24)', 'rgb(16, 16, 16)']] as const) {
-	test(`a dark theme (${style}) darkens the nav bar on the website; in Learn it matches the tab row`, async ({ page }) => {
+for (const [style, site, learn] of [['3', 'rgb(30, 27, 75)', 'rgb(30, 27, 75)'], ['1', 'rgb(30, 27, 75)', 'rgb(16, 16, 16)']] as const) {
+	test(`a dark theme (${style}): the website nav bar is the page's own dark background; in Learn it matches the tab row`, async ({ page }) => {
 		await page.addInitScript((s) => localStorage.setItem('flutter.appThemeStyle', s), style);
 		const bgOf = (q: string) => page.evaluate((sel) => getComputedStyle(document.querySelector(sel)!).backgroundColor, q);
 		await page.goto('/');
 		expect(await bgOf('.site-header')).toBe(site);
+		expect(await bgOf('body')).toBe(site);
 		await page.goto('/home');
 		await page.locator('nav.learn-nav').waitFor();
 		expect(await bgOf('.site-header')).toBe(learn);

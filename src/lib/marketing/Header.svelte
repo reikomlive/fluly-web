@@ -512,12 +512,9 @@
     }
   }
 
-  /* A dark app theme (Settings) darkens the bar: deep indigo for Branded Dark, the theme's own grey panel for Standard Dark. */
+  /* A dark app theme (Settings) gives the bar the page's own dark background, so bar and page are one surface (no separate near-black strip). */
   :global(:root[data-theme='dark']) .site-header:not(.in-app) {
-    background-color: #11102a;
-  }
-  :global(:root[data-theme-style='standardDark']) .site-header:not(.in-app) {
-    background-color: #181818;
+    background-color: var(--m-bg);
   }
 
   /* ── In the app: one bar with the tab row under it. Header, placeholder and tab row all use the theme's --c-bg (branded light,
