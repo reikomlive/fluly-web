@@ -732,6 +732,7 @@
  "{count}h ago": "il y a {count} h",
  "{count}m ago": "il y a {count} min",
  "{language} level": "Niveau en {language}",
+ "{minutes} min read": "{minutes} min de lecture",
  "{name} challenged you to a Word Duel": "{name} vous a défié à un Duel de mots",
  "{name}'s Board": "Tableau de {name}",
  "{percent}% confidence": "{percent} % de confiance",

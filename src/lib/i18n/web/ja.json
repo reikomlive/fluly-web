@@ -732,6 +732,7 @@
  "{count}h ago": "{count}時間前",
  "{count}m ago": "{count}分前",
  "{language} level": "{language}のレベル",
+ "{minutes} min read": "読了 {minutes} 分",
  "{name} challenged you to a Word Duel": "{name}さんがワードデュエルに挑戦しました",
  "{name}'s Board": "{name}のボード",
  "{percent}% confidence": "信頼度 {percent}%",

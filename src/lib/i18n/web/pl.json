@@ -732,6 +732,7 @@
  "{count}h ago": "{count} godz. temu",
  "{count}m ago": "{count} min temu",
  "{language} level": "Poziom: {language}",
+ "{minutes} min read": "{minutes} min czytania",
  "{name} challenged you to a Word Duel": "{name} wyzywa Cię na pojedynek słów",
  "{name}'s Board": "Tablica: {name}",
  "{percent}% confidence": "Pewność {percent}%",

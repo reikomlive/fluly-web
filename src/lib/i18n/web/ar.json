@@ -732,6 +732,7 @@
  "{count}h ago": "قبل {count} س",
  "{count}m ago": "قبل {count} د",
  "{language} level": "مستوى {language}",
+ "{minutes} min read": "قراءة {minutes} د",
  "{name} challenged you to a Word Duel": "{name} تحداك في مبارزة كلمات",
  "{name}'s Board": "سبورة {name}",
  "{percent}% confidence": "ثقة {percent}%",

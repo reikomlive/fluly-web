@@ -732,6 +732,7 @@
  "{count}h ago": "{count}小时前",
  "{count}m ago": "{count}分钟前",
  "{language} level": "{language}水平",
+ "{minutes} min read": "阅读 {minutes} 分钟",
  "{name} challenged you to a Word Duel": "{name} 向你发起了单词对决挑战",
  "{name}'s Board": "{name} 的白板",
  "{percent}% confidence": "可信度 {percent}%",

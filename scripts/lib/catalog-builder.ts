@@ -7,7 +7,7 @@ import { gunzipSync } from 'node:zlib';
 import { mapCatalogLesson, type Lesson } from '../../src/lib/domain/lesson';
 import { lessonWordIds } from '../../src/lib/domain/known-words';
 import { smartChunks } from '../../src/lib/domain/lesson';
-import { SECTIONS, metaTextOf, sectionOf, toCard, toRec, type CardManifest, type LessonCard, type Section } from '../../src/lib/domain/card';
+import { SECTIONS, isTextCard, metaTextOf, sectionOf, toCard, toRec, type CardManifest, type LessonCard, type Section } from '../../src/lib/domain/card';
 import { facetsOfCard } from '../../src/lib/domain/facets';
 import { lessonTier } from '../../src/lib/domain/recommendation';
 import { catalogFileName } from '../../src/lib/catalog-path';
@@ -149,6 +149,11 @@ export function wordFrequencies(lesson: Lesson): [number, string] {
 	return [total, all.map(([w, n]) => `${w} ${n}`).join(' ')];
 }
 
+/** The word total of the text (the same token count as all-words.json) on a text card; no total, no field. */
+function withWords(card: LessonCard, freq: [number, string] | undefined): LessonCard {
+	return freq && freq[0] > 0 && isTextCard(card, true) ? { ...card, words: freq[0] } : card;
+}
+
 /** "For you" candidate pool per language. */
 export const POOL_SIZE = 160;
 
@@ -172,12 +177,13 @@ function emitCards(dir: string, lessons: Map<string, Lesson>, owners: Map<string
 	for (const [id, lesson] of lessons) {
 		const lang = lesson.language.toLowerCase();
 		if (!byLanguage.has(lang)) byLanguage.set(lang, []);
-		byLanguage.get(lang)!.push({ card: toCard(lesson, owners.get(id) ?? '', false), lesson });
+		const freq = wordFrequencies(lesson);
+		byLanguage.get(lang)!.push({ card: withWords(toCard(lesson, owners.get(id) ?? '', false), freq), lesson, freq });
 	}
 	for (const { lesson, owner, freq, preview } of fold.remote.values()) {
 		const lang = lesson.language.toLowerCase();
 		if (!byLanguage.has(lang)) byLanguage.set(lang, []);
-		byLanguage.get(lang)!.push({ card: toCard(lesson, owner, false, preview), lesson, freq });
+		byLanguage.get(lang)!.push({ card: withWords(toCard(lesson, owner, false, preview), freq), lesson, freq });
 	}
 	const remoteIds = new Set(fold.remote.keys());
 	rmSync(dir, { recursive: true, force: true });
@@ -230,7 +236,7 @@ function emitCards(dir: string, lessons: Map<string, Lesson>, owners: Map<string
 		// text). Fetched only for learners with enough saved words for that term to count, so the first render does not grow.
 		const allWords: Record<string, [number, string]> = {};
 		for (const c of cards) {
-			const freq = freqOf.get(c.id) ?? (remoteIds.has(c.id) ? null : wordFrequencies(lessonOf.get(c.id)!));
+			const freq = freqOf.get(c.id) ?? null;
 			if (freq) allWords[c.id] = freq;
 		}
 		writeFileSync(join(base, 'all-words.json'), JSON.stringify(allWords));

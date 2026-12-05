@@ -732,6 +732,7 @@
  "{count}h ago": "saa {count} zilizopita",
  "{count}m ago": "dakika {count} zilizopita",
  "{language} level": "Kiwango cha {language}",
+ "{minutes} min read": "dakika {minutes} za kusoma",
  "{name} challenged you to a Word Duel": "{name} amekupa changamoto ya Pambano la Maneno",
  "{name}'s Board": "Ubao wa {name}",
  "{percent}% confidence": "Uhakika wa {percent}%",

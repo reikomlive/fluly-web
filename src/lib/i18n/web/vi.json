@@ -732,6 +732,7 @@
  "{count}h ago": "{count} giờ trước",
  "{count}m ago": "{count} phút trước",
  "{language} level": "Trình độ {language}",
+ "{minutes} min read": "{minutes} phút đọc",
  "{name} challenged you to a Word Duel": "{name} thách đấu bạn trong Đấu từ",
  "{name}'s Board": "Bảng của {name}",
  "{percent}% confidence": "Độ tin cậy {percent}%",

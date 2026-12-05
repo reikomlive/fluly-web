@@ -732,6 +732,7 @@
  "{count}h ago": "{count}시간 전",
  "{count}m ago": "{count}분 전",
  "{language} level": "{language} 수준",
+ "{minutes} min read": "읽기 {minutes}분",
  "{name} challenged you to a Word Duel": "{name}님이 단어 대결을 신청했습니다",
  "{name}'s Board": "{name}님의 보드",
  "{percent}% confidence": "신뢰도 {percent}%",

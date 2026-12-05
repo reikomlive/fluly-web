@@ -732,6 +732,7 @@
  "{count}h ago": "hace {count} h",
  "{count}m ago": "hace {count} min",
  "{language} level": "Nivel de {language}",
+ "{minutes} min read": "{minutes} min de lectura",
  "{name} challenged you to a Word Duel": "{name} te retó a un Duelo de palabras",
  "{name}'s Board": "Pizarra de {name}",
  "{percent}% confidence": "{percent} % de confianza",

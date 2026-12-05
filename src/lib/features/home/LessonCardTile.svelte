@@ -9,6 +9,7 @@
 	import { knownWords } from './known.svelte';
 	import { loadSeriesEpisodes } from './catalog-client';
 	import { isTatoebaCard } from '$lib/domain/tatoeba-id';
+	import { cardInfo, isInfoCard } from '$lib/domain/card-info';
 
 	let { card, pool, list, community = false, onupdate, onremove }: { card: LessonCard; /** A card of the community row: any lesson that is not a video or audio is a text card there (community_lessons_preview_section.dart). */ community?: boolean; /** The playlist this card is listed in: the lesson opens with it beside the reader. */ list?: ListRef; /** The lessons loaded around this card: a video series card lists its episodes from them (showPlaylistBottomSheet). */ pool?: readonly LessonCard[]; onupdate?: (id: string, patch: Partial<LessonCard>) => void; onremove?: (id: string) => void } = $props();
 	const t = i18n.t;
@@ -45,7 +46,13 @@
 	// The start of the text: stored on the card, else cut from the text the card carries; a snapshot card without either (until the next sync)
 	// shows its tags, so the card is never an empty box.
 	const preview = $derived(card.preview ?? previewOf(card.text ?? ''));
-	const fallback = $derived(preview === '' ? card.tags.join(' \u00b7 ') : '');
+	// A text card without lesson text (the Firestore snapshot keeps none) shows what the card knows instead: topic, level, genre, tags, length.
+	const infoMode = $derived(isInfoCard(card));
+	const info = $derived(cardInfo(card));
+	const lengthText = $derived(
+		info.words === null ? '' : [t('{count} words', { count: info.words.toLocaleString(i18n.locale) }), info.minutes === null ? '' : t('{minutes} min read', { minutes: info.minutes })].filter(Boolean).join(' \u00b7 ')
+	);
+	const levelText = $derived(info.code && info.band ? `${info.code} \u00b7 ${t(info.band)}` : info.band ? t(info.band) : card.difficulty);
 	async function openTatoeba(e: MouseEvent) {
 		if (!tatoeba || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
 		e.preventDefault();
@@ -70,22 +77,50 @@
 	}
 </script>
 
+{#snippet knownBlock()}
+	{#if known}
+		<span class="known" data-testid="card-known">
+			<span class="pct">{t('{percent}% known', { percent: known.percent })}</span>
+			<span class="bar" aria-hidden="true"><span class="fill" style:inline-size={`${known.ratio * 100}%`}></span></span>
+			<span class="new">{t('{count} New', { count: known.newCount })}</span>
+		</span>
+	{/if}
+{/snippet}
+
 <div class="wrap">
 <a class="tile" href={lessonHref(card.id, list ?? null)} bind:this={tileEl} onclick={tatoeba ? openTatoeba : openSeries} data-testid="lesson-card" data-text={text ? '' : undefined}>
 	{#if text}
+		{#if infoMode}
+		<span class="body infobody" data-testid="card-info">
+			<span class="top">
+				<span class="title">{card.title}</span>
+				{#if info.topic}<span class="lead" data-testid="card-topic">{info.topic}</span>{/if}
+				<span class="meta">
+					<span class="pill" data-testid="card-level">{levelText}</span>
+					{#if info.genre}<span class="genre" data-testid="card-genre">{t(info.genre)}</span>{/if}
+				</span>
+				{#if info.tags.length}
+					<span class="tags" data-testid="card-tags">{#each info.tags as tag (tag)}<span class="chip">{tag}</span>{/each}</span>
+				{/if}
+			</span>
+			<span class="bottom">
+				{#if info.part !== null || info.words !== null}
+					<span class="facts">
+						{#if info.part !== null}<span class="part" data-testid="card-part"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M4 7h12M4 12h12M4 17h7M17 13v6l4-3z" /></svg>{t('Part {number}', { number: info.part })}</span>{/if}
+						{#if info.words !== null}<span class="length" data-testid="card-length">{lengthText}</span>{/if}
+					</span>
+				{/if}
+				{@render knownBlock()}
+			</span>
+		</span>
+		{:else}
 		<span class="body textbody">
 			<span class="title">{card.title}</span>
-			<span class="preview" class:fallback={preview === ''} data-testid="card-preview">{preview || fallback}</span>
-			{#if preview === ''}<span class="meta"><span class="pill">{card.difficulty}</span></span>{/if}
+			<span class="preview" data-testid="card-preview">{preview}</span>
 			{#if card.genre === 'short_story'}<span class="story-badge">Short Story</span>{/if}
-			{#if known}
-				<span class="known" data-testid="card-known">
-					<span class="pct">{t('{percent}% known', { percent: known.percent })}</span>
-					<span class="bar" aria-hidden="true"><span class="fill" style:inline-size={`${known.ratio * 100}%`}></span></span>
-					<span class="new">{t('{count} New', { count: known.newCount })}</span>
-				</span>
-			{/if}
+			{@render knownBlock()}
 		</span>
+		{/if}
 	{:else}
 	<span class="thumb" data-ready={ready ? '' : undefined}>
 		{#if image}<img src={image} alt="" loading="lazy" decoding="async" width="320" height="180" use:watchLoad onload={() => (readyFor = image)} onerror={() => (readyFor = image)} />{/if}
@@ -308,9 +343,79 @@
 		/* TextOverflow.fade: the last line fades out. */
 		mask-image: linear-gradient(to bottom, #000 62%, transparent);
 	}
-	.preview.fallback {
-		text-transform: capitalize;
-		mask-image: none;
+	/* The info card: the lead line and the chips on top, the length and "% known" at the bottom, so the card is filled and balanced. */
+	.infobody {
+		grid-template-rows: 1fr auto;
+		gap: var(--space-3);
+	}
+	.top,
+	.bottom {
+		display: grid;
+		gap: var(--space-2);
+		align-content: start;
+		min-inline-size: 0;
+	}
+	.bottom {
+		align-content: end;
+	}
+	/* The lead starts below the ⋮ button, which hangs into the top right corner. */
+	.infobody .title {
+		padding-inline-end: 2.5rem;
+		min-block-size: 1.75rem;
+	}
+	.lead {
+		font-size: 1rem;
+		font-weight: 500;
+		line-height: 1.4;
+		color: var(--c-text);
+		display: -webkit-box;
+		-webkit-line-clamp: 3;
+		line-clamp: 3;
+		-webkit-box-orient: vertical;
+		overflow: hidden;
+		overflow-wrap: anywhere;
+	}
+	.meta {
+		flex-wrap: wrap;
+	}
+	.genre {
+		text-transform: none;
+		font-weight: 600;
+	}
+	.tags {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-1) 0.375rem;
+	}
+	.chip {
+		padding: 0.0625rem 0.5rem;
+		font-size: 0.75rem;
+		color: var(--c-muted);
+		border: 1px solid var(--c-border);
+		border-radius: 999px;
+		overflow-wrap: anywhere;
+	}
+	.facts {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--space-1) var(--space-3);
+		font-size: 0.8125rem;
+		color: var(--c-muted);
+	}
+	.part {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.3rem;
+		font-weight: 700;
+		color: var(--c-text);
+	}
+	.part svg {
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 2.2;
+		stroke-linecap: round;
+		stroke-linejoin: round;
 	}
 	.story-badge {
 		justify-self: start;

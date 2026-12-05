@@ -732,6 +732,7 @@
  "{count}h ago": "{count} год тому",
  "{count}m ago": "{count} хв тому",
  "{language} level": "Рівень: {language}",
+ "{minutes} min read": "{minutes} хв читання",
  "{name} challenged you to a Word Duel": "{name} викликає вас на дуель слів",
  "{name}'s Board": "Дошка: {name}",
  "{percent}% confidence": "Достовірність {percent}%",

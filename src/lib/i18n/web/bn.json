@@ -732,6 +732,7 @@
  "{count}h ago": "{count} ঘণ্টা আগে",
  "{count}m ago": "{count} মিনিট আগে",
  "{language} level": "{language} স্তর",
+ "{minutes} min read": "পড়তে {minutes} মিনিট",
  "{name} challenged you to a Word Duel": "{name} আপনাকে ওয়ার্ড ডুয়েলে চ্যালেঞ্জ করেছে",
  "{name}'s Board": "{name}-এর বোর্ড",
  "{percent}% confidence": "{percent}% আত্মবিশ্বাস",

@@ -41,6 +41,10 @@ export interface LessonCard {
 	text?: string;
 	/** The start of the lesson's text (previewOf, at most PREVIEW_MAX characters), only on text cards: the text card's preview line. */
 	preview?: string;
+	/** `topic` when the preview is only the topic the lesson was generated for (no lesson text at hand): the card shows its info layout. */
+	previewKind?: 'topic';
+	/** Words in the lesson's text (the build's token total, as in all-words.json), on text cards; absent without a count. */
+	words?: number;
 }
 
 /** Characters of text a card carries (enough to fill the text card, about nine lines; Flutter shows what fits and fades the rest out). */
@@ -114,8 +118,9 @@ export function toCard(lesson: Lesson, owner: string, withMeta = true, preview?:
 	const card = baseCard(lesson, owner, withMeta);
 	if (!isTextCard(card, true)) return card;
 	const text = preview ?? previewOf(previewSource(lesson));
-	const shown = text !== '' ? text : topicPreview(lesson);
-	return shown === '' ? card : { ...card, preview: shown };
+	if (text !== '') return { ...card, preview: text };
+	const topic = topicPreview(lesson);
+	return topic === '' ? card : { ...card, preview: topic, previewKind: 'topic' };
 }
 
 function baseCard(lesson: Lesson, owner: string, withMeta: boolean): LessonCard {

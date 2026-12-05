@@ -732,6 +732,7 @@
  "{count}h ago": "{count} ч назад",
  "{count}m ago": "{count} мин назад",
  "{language} level": "Уровень: {language}",
+ "{minutes} min read": "{minutes} мин чтения",
  "{name} challenged you to a Word Duel": "{name} вызывает вас на дуэль слов",
  "{name}'s Board": "Доска: {name}",
  "{percent}% confidence": "Достоверность {percent}%",
