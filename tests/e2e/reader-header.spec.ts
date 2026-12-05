@@ -24,6 +24,8 @@ test.describe('desktop reader header', () => {
 		await expect(page.getByTestId('playlist-panel')).toBeVisible();
 		await expect(page.locator('h1')).toHaveCount(1);
 		await expect(page.locator('.lesson .eyebrow')).toBeHidden();
+		// Level and genre are not in the desktop header; the title (and the language link) sit centred over the text where the buttons allow.
+		await expect(page.locator('.lesson .meta .level').first()).toBeHidden();
 		const h1 = (await page.locator('h1').boundingBox())!;
 		const meta = (await page.locator('.lesson .meta').boundingBox())!;
 		const exit = (await page.getByTestId('reader-exit').boundingBox())!;

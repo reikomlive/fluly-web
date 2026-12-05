@@ -40,7 +40,7 @@
 				</button>
 			{/if}
 		</div>
-		<p class="meta">{view.difficulty} &middot; {view.genre}{#if view.seo?.directory} &middot; <a href={view.seo.directory} data-sveltekit-reload data-testid="lesson-directory">{view.seo.languageName} lessons</a>{/if}</p>
+		<p class="meta"><span class="level">{view.difficulty} &middot; {view.genre}</span>{#if view.seo?.directory}<span class="level"> &middot; </span><a href={view.seo.directory} data-sveltekit-reload data-testid="lesson-directory">{view.seo.languageName} lessons</a>{/if}</p>
 	</header>
 
 	{#if framed}
@@ -155,9 +155,13 @@
 		.head {
 			position: absolute;
 			inset-block-start: var(--space-3);
-			inset-inline: 8.25rem calc(var(--reader-panel, 0px) + var(--space-3) * 2 + var(--reader-account-w, 24rem));
+			/* Centred over the reading text (--head-c is its centre, --head-w its width), but never under the back pill or the buttons. */
+			--head-c: 50%;
+			--head-w: calc(var(--measure) - var(--space-4) * 2);
+			inset-inline: max(8.25rem, calc(var(--head-c) - var(--head-w) / 2)) max(calc(100% - var(--head-c) - var(--head-w) / 2), calc(var(--reader-panel, 0px) + var(--space-3) * 2 + var(--reader-account-w, 24rem)));
 			z-index: 5;
 			display: flex;
+			justify-content: center;
 			gap: var(--space-3);
 			align-items: center;
 			min-block-size: 2.375rem;
@@ -167,8 +171,16 @@
 			pointer-events: auto;
 		}
 		.eyebrow,
-		.more {
+		.more,
+		.level {
 			display: none;
+		}
+		:global(html[data-reader-list]) .head {
+			--head-w: calc(var(--reader-w) - var(--space-4) * 2);
+		}
+		/* While the video plays, the text is centred under the widened video, in the column left of the playlist. */
+		:global(html[data-reader-playing]) .head {
+			--head-c: calc((100% - var(--reader-panel, 0px)) / 2);
 		}
 		.title-row {
 			display: contents;
