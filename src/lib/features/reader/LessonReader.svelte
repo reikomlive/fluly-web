@@ -9,7 +9,7 @@
 	import { onMount, tick, untrack } from 'svelte';
 	import { replaceState } from '$app/navigation';
 	import { page } from '$app/state';
-	import { parseListRef } from '$lib/domain/playlist';
+	import { lessonHref, parseListRef } from '$lib/domain/playlist';
 	import { parseTatoebaId } from '$lib/domain/tatoeba-id';
 	import type { LessonView } from '$lib/domain/lesson-view';
 	import { generateCleanId } from '$lib/domain/language';
@@ -349,6 +349,30 @@
 	// A separate chunk, fetched only when there is something to list. `data-reader-list` tells the CSS to keep the reader centered clear of the column.
 	let Panel = $state<typeof import('./PlaylistPanel.svelte').default | null>(null);
 	let listCtx = $state.raw<import('./list-context').ListContext | null>(null);
+	// "Next lesson" in the completion block: the next item of the playlist or series; with no list, a guest gets the next recommended lesson of
+	// the saved language and level (looked up shortly before the block comes into view, from the bundled catalog).
+	let guestNext = $state.raw<{ id: string; title: string } | null>(null);
+	const listNext = $derived.by(() => {
+		if (!listCtx) return null;
+		const at = listCtx.items.findIndex((c) => c.id === view.id);
+		const n = at >= 0 ? listCtx.items[at + 1] : null;
+		return n ? { href: listCtx.hrefOf(n.id), title: n.title } : null;
+	});
+	const nextLesson = $derived(listNext ?? (guestNext ? { href: lessonHref(guestNext.id, null), title: guestNext.title } : null));
+	onMount(() => {
+		const el = document.querySelector('[data-testid="finish"]');
+		if (!el || typeof IntersectionObserver === 'undefined') return;
+		const io = new IntersectionObserver(
+			(entries) => {
+				if (!entries.some((e) => e.isIntersecting) || session.status === 'signed-in') return;
+				io.disconnect();
+				void import('./next-lesson').then((m) => m.findNextLesson(view)).then((n) => (guestNext = n)).catch(() => undefined);
+			},
+			{ rootMargin: '900px 0px' }
+		);
+		io.observe(el);
+		return () => io.disconnect();
+	});
 	// From 1100px the list is a column beside the reader that the Playlist button collapses or expands (remembered); below it the button opens it as a sheet.
 	let wide = $state(false);
 	let listCollapsed = $state(false);
@@ -820,7 +844,7 @@
 	{/if}
 </div>
 
-<CompletionBlock {reader} title={view.title} signedIn={session.status === 'signed-in'} hidden={preferences.sentenceMode && pb.activeIndex < view.chunks.length - 1} onfinish={finish} onspeak={() => openSpeaking()} />
+<CompletionBlock {reader} title={view.title} signedIn={session.status === 'signed-in'} next={nextLesson} onsignup={session.status === 'guest' ? () => void openSignIn() : undefined} hidden={preferences.sentenceMode && pb.activeIndex < view.chunks.length - 1} onfinish={finish} onspeak={() => openSpeaking()} />
 {#if !preferences.sentenceMode}
 	<VocabBanner unknown={reader.unknownCount} tapped={reader.tappedUnknownCount} explored={reader.explored} />
 {/if}

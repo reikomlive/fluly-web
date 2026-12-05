@@ -1127,5 +1127,6 @@
  "Up next": "接下来",
  "Collapse playlist": "收起播放列表",
  "Expand playlist": "展开播放列表",
- "Next: {title}": "下一个：{title}"
+ "Next: {title}": "下一个：{title}",
+ "Next lesson": "下一课"
 }

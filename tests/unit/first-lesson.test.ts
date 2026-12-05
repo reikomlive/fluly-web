@@ -56,3 +56,32 @@ describe('pickFirstLessonFromCatalog (StepFirstActivity._loadLesson over all.jso
 		expect(pickFirstLessonFromCatalog(cards, 'tr', 'advanced', code)).toBeNull();
 	});
 });
+
+describe('quick start picks (landing "Get started")', () => {
+	const c = (id: string, owner: string, difficulty: string, extra: Partial<LessonCard> = {}) => ({ id, owner, difficulty, language: 'French', seriesId: null, seriesIndex: null, ...extra }) as LessonCard;
+	const code = () => 'fr';
+	it('the level bands save the CEFR code the app maps back to the same band', async () => {
+		const { START_LEVELS } = await import('../../src/lib/domain/first-lesson');
+		expect(START_LEVELS.map((l) => l.code)).toEqual(['A1', 'B1', 'C1']);
+		expect(START_LEVELS.map((l) => targetDifficultyFor(l.code))).toEqual(['beginner', 'intermediate', 'advanced']);
+	});
+	it('prefers the onboarding pick, then the nearest easier system lesson, never a person\'s own lesson, else null', async () => {
+		const { pickStartLesson } = await import('../../src/lib/domain/first-lesson');
+		expect(pickStartLesson([c('g', 'system', 'A1'), c('course', 'system_course', 'A1')], 'fr', 'beginner', code)?.id).toBe('course');
+		expect(pickStartLesson([c('adv', 'system', 'C1'), c('easy', 'system_podcast', 'A2')], 'fr', 'intermediate', code)?.id).toBe('easy');
+		expect(pickStartLesson([c('mine', 'uid123', 'A1')], 'fr', 'beginner', code)).toBeNull();
+		expect(pickStartLesson([c('adv', 'system', 'C1')], 'fr', 'beginner', code)).toBeNull();
+		expect(pickStartLesson([], 'fr', 'beginner', code)).toBeNull();
+	});
+	it('next lesson: the next episode of the series, else the following lesson of the level, never the same lesson', async () => {
+		const { pickNextLesson } = await import('../../src/lib/domain/first-lesson');
+		const s = (id: string, i: number) => c(id, 'system_course', 'A1', { seriesId: 'S', seriesIndex: i });
+		const cur = { id: 'e1', seriesId: 'S', seriesIndex: 1 };
+		expect(pickNextLesson([s('e3', 3), s('e1', 1), s('e2', 2)], cur, 'fr', 'beginner', code)?.id).toBe('e2');
+		const plain = [c('a', 'system', 'A1'), c('b', 'system', 'A1'), c('c', 'system', 'A1')];
+		expect(pickNextLesson(plain, { id: 'a', seriesId: null, seriesIndex: null }, 'fr', 'beginner', code)?.id).toBe('b');
+		expect(pickNextLesson(plain, { id: 'c', seriesId: null, seriesIndex: null }, 'fr', 'beginner', code)?.id).toBe('a'); // the end of the list wraps to the first
+		expect(pickNextLesson(plain, { id: 'zzz', seriesId: null, seriesIndex: null }, 'fr', 'beginner', code)?.id).toBe('a');
+		expect(pickNextLesson([c('only', 'system', 'A1')], { id: 'only', seriesId: null, seriesIndex: null }, 'fr', 'beginner', code)).toBeNull();
+	});
+});

@@ -85,7 +85,7 @@
   
   time {
     font-size: 0.875rem;
-    color: var(--color-brand-gold);
+    color: var(--m-gold-text);
     display: block;
     margin-bottom: 0.5rem;
   }
@@ -108,7 +108,7 @@
   }
   
   .read-more {
-    color: var(--color-light-purple);
+    color: var(--m-accent);
     font-weight: 600;
     margin-top: auto;
   }

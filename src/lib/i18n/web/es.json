@@ -1127,5 +1127,6 @@
  "Up next": "A continuación",
  "Collapse playlist": "Contraer la lista de reproducción",
  "Expand playlist": "Expandir la lista de reproducción",
- "Next: {title}": "Siguiente: {title}"
+ "Next: {title}": "Siguiente: {title}",
+ "Next lesson": "Siguiente lección"
 }

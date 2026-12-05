@@ -157,14 +157,14 @@
 
   /* Gold accent button */
   .btn-accent {
-    background: #D97706;
+    background: #B45309;
     color: #ffffff;
     border: none;
     box-shadow: 0 4px 20px rgba(217, 119, 6, 0.35);
   }
 
   .btn-accent:hover {
-    background: #b45309;
+    background: #92400e;
     box-shadow: 0 6px 28px rgba(217, 119, 6, 0.45);
   }
 

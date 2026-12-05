@@ -55,7 +55,7 @@
   
   .view-all {
     font-weight: 600;
-    color: var(--color-light-purple);
+    color: var(--m-accent);
   }
   
   .view-all:hover {

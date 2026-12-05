@@ -11,15 +11,19 @@
       <p class="hero-subtitle">
         Free language learning app using the <a href="/blog/what-is-the-immersion-method" style="color: var(--m-accent); text-decoration: underline;">immersion method</a>.
       Learn French, Spanish, Japanese and 300+ more languages naturally through <a href="/blog/immersion-language-learning" style="color: var(--m-accent); text-decoration: underline;">immersion language learning</a>.</p>
-      <p class="hero-subtitle">
+      <p class="hero-subtitle hero-subtitle--more">
       Learn With real movies, books, games, and podcasts.
         No textbook drills. Free on iOS and Android.
         Fluly is the fastest way to learn a language. Stop wasting time with
         traditional methods and start speaking with confidence today.
       </p>
       <div class="hero-cta">
-        <a href="https://apps.apple.com/us/app/fluly-learn-a-language/id6772330879" class="btn btn-accent">Download on App Store</a>
-        <a href="https://github.com/reikomlive/download-fluly/releases/download/1.2.3/Fluly-arm64-v8a-release.apk" class="btn btn-accent">Download on Android</a>
+        <div class="store-row">
+          <a href="https://apps.apple.com/us/app/fluly-learn-a-language/id6772330879" class="btn btn-accent">Download on App Store</a>
+          <a href="https://github.com/reikomlive/download-fluly/releases/download/1.2.3/Fluly-arm64-v8a-release.apk" class="btn btn-accent">Download on Android</a>
+        </div>
+        <!-- No script on this page: a plain link to the start flow (/start), which is its own lazy route. -->
+        <a href="/start" class="btn btn-start" data-sveltekit-reload data-testid="get-started">Get started<span aria-hidden="true"> &rarr;</span></a>
         <a href="/learn-more" class="btn btn-outline">Learn More</a>
       </div>
       <p class="hero-trust">★★★★★ Rated 5 on the App Store</p>
@@ -183,7 +187,7 @@
     font-weight: 600;
     letter-spacing: 0.04em;
     text-transform: uppercase;
-    color: var(--m-accent-2);
+    color: var(--m-accent-3);
     background: rgba(91,82,240,0.12);
     border: 1px solid rgba(91,82,240,0.22);
     border-radius: 9999px;
@@ -215,16 +219,45 @@
   }
 
   .hero-cta {
+    display: grid;
+    gap: 0.875rem;
+    justify-items: stretch;
+    max-width: 100%;
+    margin-bottom: 1.5rem;
+  }
+
+  .store-row {
     display: flex;
     flex-wrap: wrap;
     gap: 0.875rem;
-    margin-bottom: 1.5rem;
+  }
+
+  /* The main action: solid brand colour (readable in both themes), larger than the store buttons. */
+  .btn-start {
+    padding: 1rem 2rem;
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: #ffffff;
+    background: var(--color-brand-purple);
+    border-radius: 9999px;
+    box-shadow: 0 8px 24px rgba(91,82,240,0.4);
+  }
+
+  .btn-start:hover {
+    background: var(--color-light-purple);
+    color: #ffffff;
+    box-shadow: 0 10px 30px rgba(91,82,240,0.5);
+  }
+
+  .btn-start:focus-visible {
+    outline: 3px solid var(--color-accent-gold);
+    outline-offset: 3px;
   }
 
   .btn-outline {
     background: transparent;
-    color: var(--color-light-purple);
-    border: 1px solid var(--color-light-purple);
+    color: var(--m-accent);
+    border: 1px solid var(--m-accent);
     padding: 0.875rem 1.75rem;
     border-radius: 9999px;
     font-weight: 600;
@@ -235,15 +268,15 @@
   }
 
   .btn-outline:hover {
-    background: var(--color-light-purple);
-    color: #ffffff;
+    background: var(--m-accent);
+    color: var(--m-bg);
     transform: translateY(-2px);
     box-shadow: 0 6px 20px rgba(124,111,255,0.35);
   }
 
   .hero-trust {
     font-size: 0.85rem;
-    color: #64748B;
+    color: var(--m-muted);
     margin: 0;
   }
 
@@ -331,7 +364,7 @@
 
   .card__lesson-meta {
     font-size: 0.72rem;
-    color: #64748B;
+    color: var(--m-muted);
     margin: 0;
   }
 
@@ -481,7 +514,13 @@
       margin-right: auto;
     }
 
-    .hero-cta { justify-content: center; }
+    .hero-cta { justify-items: stretch; width: min(100%, 26rem); }
+
+    /* On a phone the actions come right after the first paragraph (the second one is long), so Get started is on the first screen. */
+    .hero-cta { order: 2; }
+    .hero-subtitle--more { order: 3; margin-bottom: 1.25rem; }
+    .hero-trust { order: 4; }
+    .store-row { justify-content: center; }
 
     h1 { font-size: 2.5rem; }
 

@@ -129,7 +129,7 @@
   .footer-tagline {
     font-size: 0.92rem;
     line-height: 1.55;
-    color: #64748B;
+    color: var(--m-muted);
     margin-bottom: 1.25rem;
     max-width: 240px;
   }
@@ -144,7 +144,7 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    color: #64748B;
+    color: var(--m-muted);
     transition: color 0.2s ease;
   }
 
@@ -172,7 +172,7 @@
   }
 
   .footer-col a {
-    color: #64748B;
+    color: var(--m-muted);
     text-decoration: none;
     font-size: 0.9rem;
     transition: color 0.2s ease;
@@ -200,13 +200,13 @@
 
   .copyright {
     font-size: 0.82rem;
-    color: #475569;
+    color: var(--m-muted);
     margin: 0;
   }
 
   .made-with {
     font-size: 0.82rem;
-    color: #475569;
+    color: var(--m-muted);
     margin: 0;
   }
 

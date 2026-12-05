@@ -5,7 +5,7 @@
 	import Button from '$lib/ui/Button.svelte';
 	import type { ReaderController } from './reader.svelte';
 
-	let { reader, title, signedIn, hidden = false, onfinish, onspeak }: { reader: ReaderController; title: string; signedIn: boolean; hidden?: boolean; onfinish: () => void; onspeak: () => void } = $props();
+	let { reader, title, signedIn, next = null, onsignup, hidden = false, onfinish, onspeak }: { reader: ReaderController; title: string; signedIn: boolean; next?: { href: string; title: string } | null; onsignup?: () => void; hidden?: boolean; onfinish: () => void; onspeak: () => void } = $props();
 	const t = i18n.t;
 	/** `isManualMastery`: the manual taps reach the number of words that were unknown when the lesson opened. */
 	const mastery = $derived(reader.tappedCount >= reader.unknownCount);
@@ -35,7 +35,17 @@
 		<div class="bar" role="progressbar" aria-label={t('Progress')} aria-valuemin="0" aria-valuemax="100" aria-valuenow={Math.round(progress * 100)}><i style:inline-size={`${Math.round(progress * 100)}%`}></i></div>
 	</div>
 	{#if reader.completed}<Button onclick={onspeak} data-testid="finish-speak">{t('Speak about this lesson')}</Button>{/if}
-	<Button variant="primary" class={reader.explored ? 'green' : ''} onclick={onfinish} data-testid="finish-btn">{reader.explored ? t('Finish Lesson') : t('Finish Anyway')}</Button>
+	{#if next}
+		<a class="btn primary next" href={next.href} data-testid="finish-next"><span>{t('Next lesson')}</span><span class="next-title">{next.title}</span></a>
+	{/if}
+	<Button variant={next ? 'default' : 'primary'} class={reader.explored && !next ? 'green' : ''} onclick={onfinish} data-testid="finish-btn">{reader.explored ? t('Finish Lesson') : t('Finish Anyway')}</Button>
+	<a class="btn explore" href="/home" data-testid="finish-explore">{t('Explore lessons')}</a>
+	{#if onsignup}
+		<p class="signup" data-testid="finish-signup">
+			<span>{t('Sign up to save your progress & learn a language for free')}</span>
+			<Button variant="quiet" onclick={onsignup} data-testid="finish-signup-btn">{t('Sign up')}</Button>
+		</p>
+	{/if}
 </section>
 
 <style>
@@ -145,6 +155,26 @@
 	}
 	.done .bar i {
 		background: #43a047;
+	}
+	.next {
+		flex-direction: column;
+		gap: 0.125rem;
+		text-decoration: none;
+	}
+	.next-title {
+		max-inline-size: 100%;
+		overflow: hidden;
+		font-size: 0.8125rem;
+		font-weight: 400;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	.signup {
+		display: grid;
+		gap: var(--space-1);
+		margin: 0;
+		color: var(--c-muted);
+		font-size: 0.875rem;
 	}
 	.finish :global(.btn) {
 		justify-content: center;

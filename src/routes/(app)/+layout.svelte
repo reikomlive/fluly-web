@@ -94,19 +94,22 @@
 	// whole screen. The Learn navigation (sidebar on desktop, row on phones) is its own component, fetched on the first app
 	// screen, never on a lesson.
 	const reading = $derived(page.url.pathname.startsWith('/lesson/'));
+	// The quick start ("Get started" on the landing page) is a short funnel: no Learn navigation to wander off into before the first lesson.
+	const focused = $derived(page.url.pathname === '/start');
 	let LearnNav = $state<typeof import('$lib/features/learn/LearnNav.svelte').default | null>(null);
 	// The site header too: no lesson shows it, so it stays out of the lesson page's first load (a same-size bar holds its place).
 	let Header = $state<typeof import('$lib/marketing/Header.svelte').default | null>(null);
 	$effect(() => {
 		if (reading) return;
-		if (!LearnNav) void import('$lib/features/learn/LearnNav.svelte').then((m) => (LearnNav = m.default));
+		if (!LearnNav && !focused) void import('$lib/features/learn/LearnNav.svelte').then((m) => (LearnNav = m.default));
 		if (!Header) void import('$lib/marketing/Header.svelte').then((m) => (Header = m.default));
 	});
 	// "Back" returns to the screen the lesson was opened from; a lesson opened directly goes to Home.
 	let openedInApp = false;
 	afterNavigate(({ from, to }) => {
 		// A failed load gives a navigation target with no url, so both sides are read optionally.
-		if (to?.url?.pathname.startsWith('/lesson/')) openedInApp = !!from?.url && !from.url.pathname.startsWith('/lesson/');
+		if (to?.url?.pathname.startsWith('/lesson/')) // The quick start replaces itself with the lesson: Back then goes to the Learn tab (/home), not to the landing page behind it.
+			openedInApp = !!from?.url && !from.url.pathname.startsWith('/lesson/') && from.url.pathname !== '/start';
 	});
 	function back(e: MouseEvent) {
 		if (!openedInApp || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
@@ -148,8 +151,8 @@
 	{:else}
 		<div class="header-space" aria-hidden="true"></div>
 	{/if}
-	<div class="learn" class:has-nav={!reading}>
-		{#if !reading}
+	<div class="learn" class:has-nav={!reading && !focused}>
+		{#if !reading && !focused}
 			{#if LearnNav}<LearnNav />{:else}<div class="nav-space" aria-hidden="true"></div>{/if}
 		{/if}
 		<main id="main" tabindex="-1">
