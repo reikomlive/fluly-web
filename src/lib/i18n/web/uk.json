@@ -1129,5 +1129,9 @@
  "Collapse playlist": "Згорнути плейлист",
  "Expand playlist": "Розгорнути плейлист",
  "Next: {title}": "Далі: {title}",
- "Next lesson": "Наступний урок"
+ "Next lesson": "Наступний урок",
+ "Reading mode": "Режим читання",
+ "Switch to video": "Перемкнутися на відео",
+ "Switch to reading": "Перемкнутися на читання",
+ "Hide the video and show the whole text; the audio keeps playing": "Сховати відео й показати весь текст; звук триває"
 }

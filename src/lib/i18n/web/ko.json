@@ -1129,5 +1129,9 @@
  "Collapse playlist": "재생목록 접기",
  "Expand playlist": "재생목록 펼치기",
  "Next: {title}": "다음: {title}",
- "Next lesson": "다음 레슨"
+ "Next lesson": "다음 레슨",
+ "Reading mode": "읽기 모드",
+ "Switch to video": "영상으로 전환",
+ "Switch to reading": "읽기로 전환",
+ "Hide the video and show the whole text; the audio keeps playing": "영상을 숨기고 전체 텍스트를 보여 줍니다. 오디오는 계속 재생됩니다"
 }

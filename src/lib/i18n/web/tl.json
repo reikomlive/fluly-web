@@ -1133,5 +1133,9 @@
  "Collapse playlist": "I-collapse ang playlist",
  "Expand playlist": "I-expand ang playlist",
  "Next: {title}": "Susunod: {title}",
- "Next lesson": "Susunod na aralin"
+ "Next lesson": "Susunod na aralin",
+ "Reading mode": "Reading mode",
+ "Switch to video": "Lumipat sa video",
+ "Switch to reading": "Lumipat sa pagbabasa",
+ "Hide the video and show the whole text; the audio keeps playing": "Itago ang video at ipakita ang buong teksto; tuloy ang audio"
 }

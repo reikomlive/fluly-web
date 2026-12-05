@@ -1129,5 +1129,9 @@
  "Collapse playlist": "Playlist einklappen",
  "Expand playlist": "Playlist ausklappen",
  "Next: {title}": "Als Nächstes: {title}",
- "Next lesson": "Nächste Lektion"
+ "Next lesson": "Nächste Lektion",
+ "Reading mode": "Lesemodus",
+ "Switch to video": "Zum Video wechseln",
+ "Switch to reading": "Zum Lesen wechseln",
+ "Hide the video and show the whole text; the audio keeps playing": "Video ausblenden und den ganzen Text zeigen; der Ton läuft weiter"
 }

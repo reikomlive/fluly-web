@@ -1129,5 +1129,9 @@
  "Collapse playlist": "Thu gọn danh sách phát",
  "Expand playlist": "Mở rộng danh sách phát",
  "Next: {title}": "Tiếp theo: {title}",
- "Next lesson": "Bài học tiếp theo"
+ "Next lesson": "Bài học tiếp theo",
+ "Reading mode": "Chế độ đọc",
+ "Switch to video": "Chuyển sang video",
+ "Switch to reading": "Chuyển sang đọc",
+ "Hide the video and show the whole text; the audio keeps playing": "Ẩn video và hiện toàn bộ văn bản; âm thanh vẫn phát"
 }

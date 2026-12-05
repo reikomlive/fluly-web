@@ -7,12 +7,15 @@ import { resolveLocale } from './i18n.svelte';
 const EASY_LOCALIZATION_KEY = 'locale';
 // Web-only key: deliberately NOT under the Flutter shared_preferences layout.
 const SENTENCE_MODE_KEY = 'fluly_web.sentence_mode';
+const READING_MODE_KEY = 'fluly_web.reading_mode';
 const NATIVE_LANGUAGE_KEY = 'fluly_web.native_language';
 
 class Preferences {
 	uiLocale = $state('en');
 	nativeLanguage = $state('en');
 	sentenceMode = $state(false);
+	/** Video lessons: the video is collapsed away and the full text shows (the audio keeps playing). Kept for the next video lesson. */
+	readingMode = $state(false);
 
 	/** Locale resolution order from the plan: stored (Flutter) preference, navigator.languages, en. */
 	init(): void {
@@ -36,6 +39,11 @@ class Preferences {
 		} catch {
 			this.sentenceMode = false;
 		}
+		try {
+			this.readingMode = localStorage.getItem(READING_MODE_KEY) === '1';
+		} catch {
+			this.readingMode = false;
+		}
 	}
 }
 
@@ -45,6 +53,15 @@ export function persistSentenceMode(value: boolean): void {
 	preferences.sentenceMode = value;
 	try {
 		localStorage.setItem(SENTENCE_MODE_KEY, value ? '1' : '0');
+	} catch {
+		// ignore
+	}
+}
+
+export function persistReadingMode(value: boolean): void {
+	preferences.readingMode = value;
+	try {
+		localStorage.setItem(READING_MODE_KEY, value ? '1' : '0');
 	} catch {
 		// ignore
 	}

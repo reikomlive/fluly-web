@@ -1129,5 +1129,9 @@
  "Collapse playlist": "プレイリストを閉じる",
  "Expand playlist": "プレイリストを開く",
  "Next: {title}": "次: {title}",
- "Next lesson": "次のレッスン"
+ "Next lesson": "次のレッスン",
+ "Reading mode": "読書モード",
+ "Switch to video": "動画に切り替え",
+ "Switch to reading": "読書に切り替え",
+ "Hide the video and show the whole text; the audio keeps playing": "動画を隠して本文全体を表示します。音声は流れ続けます"
 }

@@ -1129,5 +1129,9 @@
  "Collapse playlist": "प्लेलिस्ट समेटें",
  "Expand playlist": "प्लेलिस्ट फैलाएं",
  "Next: {title}": "अगला: {title}",
- "Next lesson": "अगला पाठ"
+ "Next lesson": "अगला पाठ",
+ "Reading mode": "पढ़ने का मोड",
+ "Switch to video": "वीडियो पर जाएँ",
+ "Switch to reading": "पढ़ने पर जाएँ",
+ "Hide the video and show the whole text; the audio keeps playing": "वीडियो छिपाएँ और पूरा पाठ दिखाएँ; ऑडियो चलता रहेगा"
 }

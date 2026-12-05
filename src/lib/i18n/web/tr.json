@@ -1129,5 +1129,9 @@
  "Collapse playlist": "Oynatma listesini daralt",
  "Expand playlist": "Oynatma listesini genişlet",
  "Next: {title}": "Sıradaki: {title}",
- "Next lesson": "Sonraki ders"
+ "Next lesson": "Sonraki ders",
+ "Reading mode": "Okuma modu",
+ "Switch to video": "Videoya geç",
+ "Switch to reading": "Okumaya geç",
+ "Hide the video and show the whole text; the audio keeps playing": "Videoyu gizler ve metnin tamamını gösterir; ses çalmaya devam eder"
 }

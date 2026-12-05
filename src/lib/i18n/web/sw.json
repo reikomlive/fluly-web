@@ -1129,5 +1129,9 @@
  "Collapse playlist": "Kunja orodha ya kucheza",
  "Expand playlist": "Panua orodha ya kucheza",
  "Next: {title}": "Inayofuata: {title}",
- "Next lesson": "Somo linalofuata"
+ "Next lesson": "Somo linalofuata",
+ "Reading mode": "Hali ya kusoma",
+ "Switch to video": "Badili kwenda video",
+ "Switch to reading": "Badili kwenda kusoma",
+ "Hide the video and show the whole text; the audio keeps playing": "Ficha video na uonyeshe maandishi yote; sauti inaendelea"
 }

@@ -1129,5 +1129,9 @@
  "Collapse playlist": "Réduire la playlist",
  "Expand playlist": "Développer la playlist",
  "Next: {title}": "Suivant : {title}",
- "Next lesson": "Leçon suivante"
+ "Next lesson": "Leçon suivante",
+ "Reading mode": "Mode lecture",
+ "Switch to video": "Passer à la vidéo",
+ "Switch to reading": "Passer à la lecture",
+ "Hide the video and show the whole text; the audio keeps playing": "Masque la vidéo et affiche tout le texte ; l’audio continue"
 }

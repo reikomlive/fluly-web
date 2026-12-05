@@ -1129,5 +1129,9 @@
  "Collapse playlist": "Afspeellijst inklappen",
  "Expand playlist": "Afspeellijst uitklappen",
  "Next: {title}": "Volgende: {title}",
- "Next lesson": "Volgende les"
+ "Next lesson": "Volgende les",
+ "Reading mode": "Leesmodus",
+ "Switch to video": "Naar video wisselen",
+ "Switch to reading": "Naar lezen wisselen",
+ "Hide the video and show the whole text; the audio keeps playing": "Verberg de video en toon de hele tekst; de audio blijft spelen"
 }

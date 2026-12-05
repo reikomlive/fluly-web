@@ -1129,5 +1129,9 @@
  "Collapse playlist": "প্লেলিস্ট সংকুচিত করুন",
  "Expand playlist": "প্লেলিস্ট প্রসারিত করুন",
  "Next: {title}": "পরবর্তী: {title}",
- "Next lesson": "পরবর্তী পাঠ"
+ "Next lesson": "পরবর্তী পাঠ",
+ "Reading mode": "পড়ার মোড",
+ "Switch to video": "ভিডিওতে যান",
+ "Switch to reading": "পড়ায় যান",
+ "Hide the video and show the whole text; the audio keeps playing": "ভিডিও লুকিয়ে পুরো লেখা দেখান; অডিও চলতে থাকবে"
 }

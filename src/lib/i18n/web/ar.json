@@ -1129,5 +1129,9 @@
  "Collapse playlist": "طيّ قائمة التشغيل",
  "Expand playlist": "توسيع قائمة التشغيل",
  "Next: {title}": "التالي: {title}",
- "Next lesson": "الدرس التالي"
+ "Next lesson": "الدرس التالي",
+ "Reading mode": "وضع القراءة",
+ "Switch to video": "التبديل إلى الفيديو",
+ "Switch to reading": "التبديل إلى القراءة",
+ "Hide the video and show the whole text; the audio keeps playing": "إخفاء الفيديو وعرض النص كاملاً مع استمرار الصوت"
 }

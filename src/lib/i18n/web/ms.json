@@ -1129,5 +1129,9 @@
  "Collapse playlist": "Runtuhkan senarai main",
  "Expand playlist": "Kembangkan senarai main",
  "Next: {title}": "Seterusnya: {title}",
- "Next lesson": "Pelajaran seterusnya"
+ "Next lesson": "Pelajaran seterusnya",
+ "Reading mode": "Mod bacaan",
+ "Switch to video": "Tukar ke video",
+ "Switch to reading": "Tukar ke bacaan",
+ "Hide the video and show the whole text; the audio keeps playing": "Sembunyikan video dan tunjukkan keseluruhan teks; audio terus dimainkan"
 }

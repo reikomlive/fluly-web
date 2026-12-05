@@ -5,7 +5,7 @@
 	import { AUTO_MARK_MODES, type AutoMarkMode } from '$lib/domain/auto-mark';
 	import Modal from '$lib/ui/Modal.svelte';
 
-	let { onclose, onspeaking, onappearance, oncloze, autoMark, onautomark, captions, oncaptions }: { captions: boolean; oncaptions?: (on: boolean) => void; onclose: () => void; onspeaking: () => void; onappearance: () => void; oncloze?: () => void; autoMark: AutoMarkMode; onautomark: (mode: AutoMarkMode) => void } = $props();
+	let { onclose, onspeaking, onappearance, oncloze, autoMark, onautomark, captions, oncaptions, reading = false, onreading }: { reading?: boolean; onreading?: (on: boolean) => void; captions: boolean; oncaptions?: (on: boolean) => void; onclose: () => void; onspeaking: () => void; onappearance: () => void; oncloze?: () => void; autoMark: AutoMarkMode; onautomark: (mode: AutoMarkMode) => void } = $props();
 	const MODE_LABELS: Record<AutoMarkMode, string> = { off: 'Off', unknownOnly: 'New words only', learningAndNew: 'Learning and new words', all: 'All words' };
 	const t = i18n.t;
 	let modal: Modal;
@@ -35,6 +35,9 @@
 				<label><input type="radio" name="auto-mark" value={m} checked={autoMark === m} onchange={() => choose(() => onautomark(m))} data-testid={`auto-mark-${m}`} />{t(MODE_LABELS[m])}</label>
 			{/each}
 		</fieldset>
+		{#if onreading}
+			<label class="switch"><input type="checkbox" role="switch" checked={reading} onchange={(e) => onreading(e.currentTarget.checked)} data-testid="tools-reading-mode" />{t('Reading mode')}<small>{t('Hide the video and show the whole text; the audio keeps playing')}</small></label>
+		{/if}
 		{#if oncaptions}
 			<label class="switch"><input type="checkbox" role="switch" checked={captions} onchange={(e) => oncaptions(e.currentTarget.checked)} data-testid="tools-captions" />{t('Captions')}<small>{t('Show the current sentence over the fullscreen video')}</small></label>
 		{/if}

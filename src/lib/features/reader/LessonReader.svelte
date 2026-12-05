@@ -18,7 +18,7 @@
 	import { nowPlaying } from '$lib/state/now-playing.svelte';
 	import { readSignedInHint } from '$lib/state/hint';
 	import { session } from '$lib/state/session.svelte';
-	import { persistSentenceMode, preferences } from '$lib/state/preferences.svelte';
+	import { persistReadingMode, persistSentenceMode, preferences } from '$lib/state/preferences.svelte';
 	import Button from '$lib/ui/Button.svelte';
 	import Icon from '$lib/ui/Icon.svelte';
 	import { ReaderController } from './reader.svelte';
@@ -273,7 +273,7 @@
 		return true;
 	}
 
-	// The video frame: pinned at the top, collapsible from the bar. Hiding it pauses, showing it plays (onReadingViewTap).
+	// The video frame: pinned at the top, collapsible from the bar (reading mode); hiding it keeps the audio playing.
 	let mediaEl = $state<HTMLElement | null>(null);
 	// The player bar can shrink to a round button in the bottom start corner; the choice is kept for the next lesson.
 	const BAR_MIN_KEY = 'fluly_web.player_minimized';
@@ -451,6 +451,7 @@
 		fullscreen = on;
 		if (on) {
 			enterRealFullscreen();
+			fsReading = videoHidden; // the video is needed for the duration: reading mode comes back on leaving
 			showVideo();
 			if (!pb.playing) void pb.toggle();
 		} else leaveRealFullscreen();
@@ -471,21 +472,36 @@
 			leaveRealFullscreen();
 		};
 	});
+	// The player is never removed or display:none (that would stop YouTube): hidden, the frame sits off-screen at full size (reader.css) and is inert.
+	$effect(() => {
+		if (!mediaEl) return;
+		mediaEl.toggleAttribute('data-collapsed', videoHidden);
+		mediaEl.toggleAttribute('inert', videoHidden);
+	});
 	function showVideo(): void {
 		videoHidden = false;
-		mediaEl?.removeAttribute('data-collapsed');
 	}
-	// Anything that starts playback (Play, a sentence tap, the space key) opens the video.
+	// Anything that starts playback (Play, a sentence tap, the space key) opens the video, unless the learner chose reading mode.
 	$effect(() => {
-		if (pb.playing && untrack(() => videoHidden)) showVideo();
+		if (pb.playing && untrack(() => videoHidden && !preferences.readingMode)) showVideo();
 	});
-	function toggleVideo(): void {
-		if (!mediaEl) return;
-		videoHidden = !videoHidden;
-		mediaEl.toggleAttribute('data-collapsed', videoHidden);
-		if (videoHidden && pb.playing) void pb.toggle();
-		else if (!videoHidden && !pb.playing) void pb.toggle();
+	// Reading mode (Flutter's isReadingView): the video collapses and the whole text shows. Unlike Flutter, the audio keeps playing: the toggle
+	// neither pauses nor plays, so it resumes at the same time. The choice is kept for the next video lesson.
+	function setReading(on: boolean): void {
+		videoHidden = on;
+		persistReadingMode(on);
 	}
+	function toggleVideo(): void {
+		setReading(!videoHidden);
+	}
+	// Leaving fullscreen puts reading mode back when it was on before.
+	let fsReading = false;
+	$effect(() => {
+		if (!fullscreen && fsReading) {
+			fsReading = false;
+			videoHidden = true;
+		}
+	});
 
 	function selectionPhrase(): { text: string; rect: DOMRect; sentence: number } | null {
 		const sel = getSelection();
@@ -828,13 +844,20 @@
 			</label>
 		{/if}
 		{#if mediaEl}
-			<Button variant="quiet" onclick={toggleVideo} aria-pressed={!videoHidden} aria-label={videoHidden ? t('Show video') : t('Hide video')} data-testid="video-toggle">
-				{#if videoHidden}
-					<svg class="line" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="14" height="14" rx="2.5" /><path d="m16.5 10 5-3v10l-5-3" /></svg>
-				{:else}
-					<svg class="line" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10" /></svg>
-				{/if}
-			</Button>
+			<button
+				type="button"
+				class="mode readmode"
+				class:on={videoHidden}
+				onclick={toggleVideo}
+				aria-pressed={videoHidden}
+				disabled={fullscreen}
+				aria-label={t('Reading mode')}
+				title={videoHidden ? t('Switch to video') : t('Switch to reading')}
+				data-testid="video-toggle"
+			>
+				<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10.3 5.2 8 4.7 4 4.8v13c4-.1 6.3.4 8 1.7 1.7-1.3 4-1.8 8-1.7v-13c-4-.1-6.3.4-8 1.7ZM12 6.5v13" /></svg>
+				<span class="label">{t('Reading mode')}</span>
+			</button>
 		{/if}
 		{#if mediaEl && hasVideoFrame}
 			<Button variant="quiet" onclick={toggleFullscreen} aria-pressed={fullscreen} aria-label={fullscreen ? t('Exit fullscreen') : t('Fullscreen')} data-testid="fullscreen-toggle">
@@ -926,7 +949,7 @@
 {/if}
 
 {#if ReaderTools && toolsOpen}
-	<ReaderTools onclose={() => (toolsOpen = false)} onspeaking={() => openSpeaking()} onappearance={openAppearance} oncloze={view.chunks.length > 0 ? startCloze : undefined} {captions} oncaptions={canCaption ? setCaptions : undefined} autoMark={reader.autoMarkMode} onautomark={(m) => void reader.setAutoMarkMode(m)} />
+	<ReaderTools onclose={() => (toolsOpen = false)} onspeaking={() => openSpeaking()} onappearance={openAppearance} oncloze={view.chunks.length > 0 ? startCloze : undefined} {captions} oncaptions={canCaption ? setCaptions : undefined} reading={videoHidden} onreading={mediaEl && !fullscreen ? setReading : undefined} autoMark={reader.autoMarkMode} onautomark={(m) => void reader.setAutoMarkMode(m)} />
 {/if}
 {#if Panel && listCtx && !fullscreen}
 	{#if wide}
@@ -1120,6 +1143,22 @@
 	}
 	.mode:hover {
 		background: var(--c-accent-soft);
+	}
+	button.readmode {
+		color: inherit;
+		font-family: inherit;
+		background: transparent;
+	}
+	button.readmode:disabled {
+		opacity: 0.45;
+		cursor: default;
+	}
+	button.readmode.on:hover {
+		background: var(--c-accent-grad, var(--c-accent));
+	}
+	button.readmode:focus-visible {
+		outline: 2px solid var(--c-focus);
+		outline-offset: 2px;
 	}
 	/* A pill switch: the checkbox stays for keyboard and screen readers, the pill shows the state. */
 	.mode input {
