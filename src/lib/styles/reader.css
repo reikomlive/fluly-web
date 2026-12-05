@@ -1,12 +1,22 @@
 /* Global rules the reader needs (pseudo-elements Svelte cannot scope).
    Word tints follow Flutter's ReaderUtils.getWordColor: unseen words blue, statuses 1 to 4 yellow to orange, Known has no tint.
-   Statuses 1 to 4 always use dark text (getTextColorForStatus), including in dark mode. */
-::highlight(fluly-w0) { background-color: var(--c-word-0); }
-::highlight(fluly-w1) { background-color: var(--c-word-1); color: var(--c-word-text); }
-::highlight(fluly-w2) { background-color: var(--c-word-2); color: var(--c-word-text); }
-::highlight(fluly-w3) { background-color: var(--c-word-3); color: var(--c-word-text); }
-::highlight(fluly-w4) { background-color: var(--c-word-4); color: var(--c-word-text); }
-::highlight(fluly-cursor) { background-color: var(--c-accent); color: var(--c-accent-text); }
+   Statuses 1 to 4 always use dark text (getTextColorForStatus), including in dark mode.
+   The tint itself is a rounded chip (Flutter: padding 4 x 2, radius 4) drawn by WordHighlighter in a layer behind each sentence's text, because a
+   ::highlight() background cannot have padding or a radius and Safari paints it over the whole line box. The highlights only set the text colour. */
+::highlight(fluly-w1), ::highlight(fluly-w2), ::highlight(fluly-w3), ::highlight(fluly-w4) { color: var(--c-word-text); }
+::highlight(fluly-cursor) { color: var(--c-accent-text); }
+/* Each sentence is its own stacking context, so the chip layer (z-index -1) paints above the sentence's own background (active, sentence-mode card,
+   caption) and below its text. */
+.lesson .text p { position: relative; isolation: isolate; }
+.lesson .text .wb { position: absolute; inset: 0; z-index: -1; pointer-events: none; user-select: none; }
+.lesson .text .wb i { position: absolute; border-radius: 4px; }
+.wb i[data-s='0'] { background-color: var(--c-word-0); }
+.wb i[data-s='1'] { background-color: var(--c-word-1); }
+.wb i[data-s='2'] { background-color: var(--c-word-2); }
+.wb i[data-s='3'] { background-color: var(--c-word-3); }
+.wb i[data-s='4'] { background-color: var(--c-word-4); }
+.wb i[data-s='5'] { display: none; }
+.wb i[data-s='c'] { background-color: var(--c-accent); }
 
 .lesson-video { inline-size: 100%; block-size: 100%; background: #000; }
 .media iframe { inline-size: 100%; block-size: 100%; border: 0; }

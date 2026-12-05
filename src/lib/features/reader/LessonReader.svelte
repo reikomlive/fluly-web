@@ -488,6 +488,7 @@
 		const tok = wordTokens(p.textContent ?? '', view.lang)[cursor.word];
 		if (!tok) {
 			registry.delete('fluly-cursor');
+			highlighter?.setCursor(null);
 			return;
 		}
 		const r = rangeFor(p, tok.start, tok.end);
@@ -496,6 +497,7 @@
 			const h = new H(r) as { priority: number };
 			h.priority = 1; // above the word tints
 			registry.set('fluly-cursor', h);
+			highlighter?.setCursor(p, tok.start, tok.end); // the accent box behind the word
 		}
 		announce = tok.text;
 		p.scrollIntoView({ block: 'nearest' });

@@ -353,11 +353,123 @@ test.describe('guest', () => {
 	});
 });
 
+
+/** Number of painted-layer word chips of a status (the tint boxes behind the lesson text). */
+const chips = (page: import('@playwright/test').Page, status: string) =>
+	page.evaluate((st) => document.querySelectorAll(`#lesson-text .wb i[data-s="${st}"]`).length, status);
+
+test.describe('word chips look like the Flutter app', () => {
+	test.use({ viewport: { width: 390, height: 844 } });
+	for (const theme of ['light', 'dark', 'sepia']) {
+		test(`rounded 4px boxes hugging each word, one height, clear space between lines (${theme})`, async ({ page }) => {
+			await page.goto('/lesson/fs_long');
+			await ready(page);
+			await page.evaluate((th) => (document.documentElement.dataset.readerTheme = th), theme);
+			await expect.poll(() => chips(page, '0')).toBeGreaterThan(20);
+			const m = await page.evaluate(() => {
+				const p = document.querySelector('p[data-i="0"]') as HTMLElement;
+				const text = p.firstChild as Text;
+				const pr = p.getBoundingClientRect();
+				const els = [...p.querySelectorAll<HTMLElement>('.wb i')];
+				const boxes = els.map((e) => e.getBoundingClientRect());
+				// each word's glyph rect, in order
+				const words: DOMRect[] = [];
+				for (const mt of text.data.matchAll(/\p{L}+/gu)) {
+					const r = document.createRange();
+					r.setStart(text, mt.index!);
+					r.setEnd(text, mt.index! + mt[0].length);
+					words.push(...r.getClientRects());
+				}
+				const radius = getComputedStyle(els[0]).borderTopLeftRadius;
+				const lineH = parseFloat(getComputedStyle(p).lineHeight);
+				const rows = [...new Set(boxes.map((b) => Math.round(b.top)))].sort((a, b) => a - b);
+				return {
+					radius, lineH, n: boxes.length, words: words.length,
+					heights: boxes.map((b) => b.height),
+					padX: boxes.map((b, i) => [words[i].left - b.left, b.right - words[i].right]),
+					padY: boxes.map((b, i) => (b.height - words[i].height) / 2),
+					overlap: boxes.some((b, i) => i > 0 && Math.abs(b.top - boxes[i - 1].top) < 2 && b.left < boxes[i - 1].right - 0.5),
+					rowGap: rows.length > 1 ? Math.min(...rows.slice(1).map((r, i) => r - rows[i])) - Math.max(...boxes.map((b) => b.height)) : 99,
+					inside: boxes.every((b) => b.left >= pr.left - 5 && b.right <= pr.right + 5)
+				};
+			});
+			expect(m.radius).toBe('4px');
+			expect(m.n).toBe(m.words);
+			expect(Math.max(...m.heights) - Math.min(...m.heights)).toBeLessThan(0.6); // one height
+			for (const y of m.padY) expect(y).toBeCloseTo(2, 0); // about 2px above and below the glyph box
+			for (const [l, r] of m.padX) { expect(l).toBeGreaterThan(1); expect(l).toBeLessThanOrEqual(4.5); expect(r).toBeLessThanOrEqual(4.5); }
+			expect(m.overlap).toBe(false); // translucent tints never double up
+			expect(m.rowGap).toBeGreaterThanOrEqual(6); // clear space between lines of boxes (Flutter runSpacing 8)
+			expect(m.heights[0]).toBeLessThan(m.lineH - 6);
+		});
+	}
+
+	test('the chips are behind the text and add no layout: the text does not move, selection and taps still work', async ({ page }) => {
+		await page.goto('/lesson/fs_long');
+		await ready(page);
+		await expect.poll(() => chips(page, '0')).toBeGreaterThan(20);
+		const before = await page.locator('p[data-i="0"]').boundingBox();
+		await page.evaluate(() => document.querySelectorAll('#lesson-text .wb').forEach((e) => ((e as HTMLElement).style.display = 'none')));
+		const after = await page.locator('p[data-i="0"]').boundingBox();
+		expect(after).toEqual(before);
+		const z = await page.evaluate(() => getComputedStyle(document.querySelector('#lesson-text .wb')!).zIndex);
+		expect(z).toBe('-1');
+		await expect(page.locator('p[data-i="0"]')).toHaveText(/^The /); // the layer holds no text
+	});
+
+	test('a 5000-word lesson stays responsive: only the paragraphs near the screen have chips, scrolling and a status change are quick', async ({ page }) => {
+		await page.route('https://translate.googleapis.com/**', (r) => r.fulfill({ json: [[['hola', 'x', null, null, 1]], null, 'en'] }));
+		await seedFake(page, { sessionUid: 'u1', users: { u1: USER } });
+		await page.goto('/lesson/fs_long');
+		await ready(page);
+		await expect.poll(() => chips(page, '0')).toBeGreaterThan(20);
+		const stats = await page.evaluate(async () => {
+			const long: number[] = [];
+			const po = new PerformanceObserver((l) => l.getEntries().forEach((e) => long.push(e.duration)));
+			po.observe({ entryTypes: ['longtask'] });
+			let maxChips = 0;
+			const step = async (y: number) => {
+				window.scrollTo(0, y);
+				await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+				maxChips = Math.max(maxChips, document.querySelectorAll('#lesson-text .wb i').length);
+			};
+			const t0 = performance.now();
+			for (let i = 1; i <= 60; i++) await step(i * 900);
+			const scrollMs = performance.now() - t0;
+			await step(document.documentElement.scrollHeight);
+			await new Promise((r) => setTimeout(r, 200));
+			return { maxChips, scrollMs, longest: Math.max(0, ...long), total: document.querySelectorAll('#lesson-text .wb i').length };
+		});
+		expect(stats.maxChips).toBeLessThan(800); // paragraphs near the screen only (about 340 measured), never all 5000 words
+		expect(stats.longest).toBeLessThan(250);
+		expect(stats.scrollMs / 60).toBeLessThan(120);
+		// a status change repaints the visible words quickly
+		await page.evaluate(() => window.scrollTo(0, 0));
+		await expect.poll(() => chips(page, '0')).toBeGreaterThan(20);
+		await mockTranslation(page);
+		await tapWord(page, 0, 'lighthouse');
+		await expect(page.getByTestId('translation')).toHaveText(CARD_TRANSLATION);
+		await page.evaluate(() => {
+			(window as any).__t0 = performance.now();
+			new MutationObserver((_, o) => {
+				if (document.querySelector('#lesson-text .wb i[data-s="2"]')) {
+					(window as any).__ms = performance.now() - (window as any).__t0;
+					o.disconnect();
+				}
+			}).observe(document.querySelector('#lesson-text')!, { subtree: true, attributes: true, childList: true });
+		});
+		await page.getByTestId('save-2').click();
+		await expect.poll(() => page.evaluate(() => (window as any).__ms ?? null), { timeout: 3000 }).not.toBeNull();
+		const ms = await page.evaluate(() => (window as any).__ms as number);
+		expect(ms).toBeLessThan(1000); // click to repainted chip, including the fake backend round trip
+	});
+});
+
 test.describe('word colours as a guest', () => {
 	test('every word is new (blue); axe stays clean in light, dark and each reader theme', async ({ page }) => {
 		await page.goto('/lesson/fx_story_en');
 		await ready(page);
-		await expect.poll(() => page.evaluate(() => (CSS as any).highlights.has('fluly-w0')), { timeout: 2000 }).toBe(true);
+		await expect.poll(() => chips(page, '0'), { timeout: 2000 }).toBeGreaterThan(0);
 		for (const scheme of ['light', 'dark'] as const) {
 			for (const theme of ['sepia', 'dark', 'light']) {
 				await page.emulateMedia({ colorScheme: scheme });
@@ -543,8 +655,10 @@ test.describe('signed in', () => {
 		});
 		expect(w.write.learnedAt).toHaveProperty('$timestamp');
 		await expect
-			.poll(() => page.evaluate(() => (CSS as any).highlights.has('fluly-w2')), { timeout: 1000 })
-			.toBe(true);
+			.poll(() => chips(page, '2'), { timeout: 1000 })
+			.toBe(1);
+		// the word's chip changed colour from blue to the status 2 yellow, and 'Hello' stays blue
+		expect(await page.evaluate(() => getComputedStyle(document.querySelector('p[data-i="0"] .wb i[data-s="2"]')!).backgroundColor)).toBe('rgb(255, 245, 157)');
 	});
 
 	test('vocabulary listener: opened once for the signed-in user, removed on sign-out', async ({ page }) => {
@@ -561,17 +675,22 @@ test.describe('signed in', () => {
 		await seedFake(page, { ...seed, vocab: { u1: { hello: { word: 'Hello', language: 'en', status: 4, translation: 'hola' } } } });
 		await page.goto('/lesson/fx_story_en');
 		await ready(page);
-		await expect.poll(() => page.evaluate(() => (CSS as any).highlights.has('fluly-w4')), { timeout: 2000 }).toBe(true);
+		await expect.poll(() => chips(page, '4'), { timeout: 2000 }).toBe(1);
 	});
 
 	test('word colours: unseen words blue, 1 to 4 tinted, Known has no tint', async ({ page }) => {
 		await seedFake(page, { ...seed, vocab: { u1: { hello: { word: 'Hello', language: 'en', status: 5, translation: 'hola' }, world: { word: 'world', language: 'en', status: 3, translation: 'mundo' } } } });
 		await page.goto('/lesson/fx_story_en');
 		await ready(page);
-		await expect.poll(() => page.evaluate(() => (CSS as any).highlights.has('fluly-w3')), { timeout: 2000 }).toBe(true);
-		const names = await page.evaluate(() => [...(CSS as any).highlights.keys()].filter((k: string) => k.startsWith('fluly-w')));
-		expect(names).toContain('fluly-w0');
-		expect(names).not.toContain('fluly-w5');
+		await expect.poll(() => chips(page, '3'), { timeout: 2000 }).toBe(1);
+		expect(await chips(page, '0')).toBeGreaterThan(0);
+		expect(await chips(page, '5')).toBe(1); // Known: its chip exists but is not painted
+		expect(await page.evaluate(() => getComputedStyle(document.querySelector('.wb i[data-s="5"]')!).display)).toBe('none');
+		const colours = await page.evaluate(() => {
+			const c = (s: string) => getComputedStyle(document.querySelector(`#lesson-text .wb i[data-s="${s}"]`)!).backgroundColor;
+			return [c('0'), c('3')];
+		});
+		expect(colours).toEqual(['rgba(33, 150, 243, 0.15)', 'rgb(255, 204, 128)']);
 	});
 
 	test('free-tier dictionary limit: 500 per local day blocks the lookup; transaction increments below it', async ({ page }) => {

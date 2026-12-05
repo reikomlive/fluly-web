@@ -74,6 +74,15 @@ const docs = {
 			STR('Hello big world')
 		])
 	},
+	// A 5000-word text (250 sentences of 20 words): the word chips and the status updates must stay smooth on it.
+	'lessons/fs_long': (() => {
+		const w = ['the', 'old', 'lighthouse', 'keeper', 'walked', 'slowly', 'toward', 'harbour', 'every', 'morning', 'because', 'storms', 'often', 'changed', 'quickly', 'along', 'northern', 'coast', 'before', 'sunrise'];
+		const sentences = Array.from({ length: 250 }, (_, i) => w.map((x, j) => (j === 0 ? x[0].toUpperCase() + x.slice(1) : j === 19 ? x + '.' : w[(j + i) % 20])).join(' '));
+		return {
+			title: STR('Long Lesson'), language: STR('en'), type: STR('text'), userId: STR('someone'), isPublic: { booleanValue: true },
+			content: STR(sentences.join(' ')), sentences: arr(sentences.map(STR))
+		};
+	})(),
 	'lessons/fs_lesson': {
 		title: STR('Firestore Lesson'), language: STR('en'), type: STR('text'), userId: STR('someone'),
 		content: STR('Served by Firestore. Second sentence here.'),
