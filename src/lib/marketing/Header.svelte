@@ -248,7 +248,7 @@
     position: relative;
     font-size: 1.4rem;
     font-weight: 800;
-    color: #ffffff;
+    color: var(--m-nav-ink, #ffffff);
     letter-spacing: -0.04em;
     text-decoration: none;
     transition: opacity 0.2s ease;
@@ -298,7 +298,7 @@
     left: 50%;
     width: 0;
     height: 1.5px;
-    background-color: #ffffff;
+    background-color: var(--m-nav-ink, #ffffff);
     transition: width 0.3s ease, left 0.3s ease;
     border-radius: 1px;
   }
@@ -310,7 +310,7 @@
   .site-header[data-current='/community'] .main-nav > ul > li > a[href='/community'],
   .site-header[data-current='/pricing'] .main-nav > ul > li > a[href='/pricing'],
   .site-header[data-current='/about'] .main-nav > ul > li > a[href='/about'] {
-    color: #ffffff;
+    color: var(--m-nav-ink, #ffffff);
   }
 
   .main-nav a:hover::after,
@@ -392,7 +392,7 @@
 
   .nav-dropdown-menu a:hover {
     background: rgba(168, 157, 255, 0.12);
-    color: #ffffff;
+    color: var(--m-nav-ink, #ffffff);
   }
 
   /* ── Mobile hamburger ── */
@@ -419,7 +419,7 @@
   }
 
   .mobile-menu-toggle:hover .hamburger-line {
-    background-color: #ffffff;
+    background-color: var(--m-nav-ink, #ffffff);
   }
 
   /* ── Mobile menu styles ── */
@@ -515,6 +515,52 @@
   /* A dark app theme (Settings) gives the bar the page's own dark background, so bar and page are one surface (no separate near-black strip). */
   :global(:root[data-theme='dark']) .site-header:not(.in-app) {
     background-color: var(--m-bg);
+  }
+
+  /* A light app theme (the default) gives the website bar the page's own light background and dark text, like the dark themes match their page. */
+  :global(:root:not([data-theme='dark'])) .site-header:not(.in-app),
+  :global(:root:not([data-theme='dark'])) .site-header:not(.in-app) .main-nav.active {
+    background-color: var(--m-bg);
+  }
+  :global(:root:not([data-theme='dark'])) .site-header:not(.in-app) {
+    border-bottom: 1px solid rgb(var(--m-ink) / 0.08);
+    --m-nav-ink: var(--m-heading);
+  }
+  :global(:root:not([data-theme='dark'])) .site-header:not(.in-app) .main-nav.active {
+    border-bottom: 1px solid rgb(var(--m-ink) / 0.08);
+  }
+  :global(:root:not([data-theme='dark'])) .site-header:not(.in-app) .logo {
+    color: var(--m-heading);
+  }
+  :global(:root:not([data-theme='dark'])) .site-header:not(.in-app) .brand .app-slot-start:not(:empty) {
+    border-inline-start-color: rgb(var(--m-ink) / 0.12);
+  }
+  :global(:root:not([data-theme='dark'])) .site-header:not(.in-app) .main-nav a {
+    color: var(--m-muted);
+  }
+  :global(:root:not([data-theme='dark'])) .site-header:not(.in-app) .main-nav a::after {
+    background-color: var(--m-heading);
+  }
+  :global(:root:not([data-theme='dark'])) .site-header:not(.in-app) .main-nav a:hover,
+  :global(:root:not([data-theme='dark'])) .site-header:not(.in-app) .main-nav > ul > li > a[aria-current='page'] {
+    color: var(--m-heading);
+  }
+  :global(:root:not([data-theme='dark'])) .site-header:not(.in-app) .hamburger-line {
+    background-color: var(--m-muted);
+  }
+  :global(:root:not([data-theme='dark'])) .site-header:not(.in-app) .mobile-menu-toggle:hover .hamburger-line {
+    background-color: var(--m-heading);
+  }
+  :global(:root:not([data-theme='dark'])) .site-header:not(.in-app) .nav-dropdown-menu {
+    background: var(--m-bg-raised);
+    border-color: rgb(var(--m-ink) / 0.1);
+  }
+  :global(:root:not([data-theme='dark'])) .site-header:not(.in-app) .nav-dropdown-menu a {
+    color: var(--m-muted);
+  }
+  :global(:root:not([data-theme='dark'])) .site-header:not(.in-app) .nav-dropdown-menu a:hover {
+    background: rgb(var(--m-ink) / 0.06);
+    color: var(--m-heading);
   }
 
   /* ── In the app: one bar with the tab row under it. Header, placeholder and tab row all use the theme's --c-bg (branded light,
