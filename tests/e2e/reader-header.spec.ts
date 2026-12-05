@@ -1,0 +1,90 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, type Page } from '@playwright/test';
+import { ready, test } from './helpers';
+
+test.use({ locale: 'en-US' });
+const settle = (page: Page) => page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running' || a.effect?.getTiming().iterations === Infinity));
+const card = (id: string, index: number) => ({
+	id, title: `Episode ${index}`, language: 'en', type: 'video', owner: 'x', imageUrl: null, difficulty: 'beginner', genre: 'x',
+	seriesId: 's_demo', seriesTitle: 'Demo Series', seriesIndex: index, tags: [], durationSeconds: 60, createdAt: null, createdAtKind: 'missing', mediaKind: 'video'
+});
+const pool = [card('fs_other', 3), card('fs_video', 2), card('fs_first', 1)];
+const routes = async (page: Page) => {
+	await page.route('**/catalog/cards/en/pool.json', (r) => r.fulfill({ json: pool }));
+	await page.route('**/catalog/cards/en/all.json', (r) => r.fulfill({ json: pool }));
+};
+
+test.describe('desktop reader header', () => {
+	test.use({ viewport: { width: 1512, height: 900 } });
+
+	test('title and meta share one line with the buttons, exactly one h1, no series line', async ({ page }) => {
+		await routes(page);
+		await page.goto('/lesson/fs_video');
+		await ready(page);
+		await expect(page.getByTestId('playlist-panel')).toBeVisible();
+		await expect(page.locator('h1')).toHaveCount(1);
+		await expect(page.locator('.lesson .eyebrow')).toBeHidden();
+		const h1 = (await page.locator('h1').boundingBox())!;
+		const meta = (await page.locator('.lesson .meta').boundingBox())!;
+		const exit = (await page.getByTestId('reader-exit').boundingBox())!;
+		const tools = (await page.getByTestId('tools-open').boundingBox())!;
+		const centre = (b: { y: number; height: number }) => b.y + b.height / 2;
+		for (const b of [h1, meta, tools]) expect(Math.abs(centre(b) - centre(exit))).toBeLessThanOrEqual(4);
+		expect(h1.x).toBeGreaterThanOrEqual(exit.x + exit.width);
+		expect(meta.x).toBeGreaterThanOrEqual(h1.x + h1.width - 1);
+		expect(meta.x + meta.width).toBeLessThanOrEqual(tools.x);
+		await expect(page.locator('h1')).toHaveAttribute('title', 'Demo Series: Video Lesson');
+		await settle(page);
+		const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+		expect(r.violations.map((v) => `${v.id} ${v.nodes.map((n) => n.target).join(' ')}`)).toEqual([]);
+	});
+
+	test('the video widens while playing and returns to the reading column when paused', async ({ page }) => {
+		await routes(page);
+		await page.goto('/lesson/fs_video');
+		await ready(page);
+		const media = page.locator('.lesson .media');
+		const side = (await page.getByTestId('playlist-panel').boundingBox())!;
+		await page.getByTestId('play').click();
+		await expect(page.locator('html')).toHaveAttribute('data-reader-playing', '');
+		await settle(page);
+		const wide = (await media.boundingBox())!;
+		const column = (await page.locator('article.lesson').boundingBox())!;
+		expect(wide.width).toBeGreaterThan(column.width);
+		expect(wide.x + wide.width).toBeLessThanOrEqual(side.x);
+		expect(wide.height).toBeLessThanOrEqual(900 * 0.7 + 1);
+		const bar = (await page.locator('nav.bar').boundingBox())!;
+		const sentence = (await page.locator('#lesson-text p:visible').boundingBox())!;
+		expect(sentence.y + sentence.height).toBeLessThanOrEqual(bar.y);
+		await page.getByTestId('play').click();
+		await expect(page.locator('html')).not.toHaveAttribute('data-reader-playing', '');
+		await settle(page);
+		const back = (await media.boundingBox())!;
+		expect(back.width).toBeLessThan(wide.width);
+		expect(back.width).toBeLessThanOrEqual(column.width);
+	});
+
+	test('a text lesson has the same single-line header and no video', async ({ page }) => {
+		await page.goto('/lesson/fx_story_en');
+		await ready(page);
+		await expect(page.locator('h1')).toHaveCount(1);
+		const h1 = (await page.locator('h1').boundingBox())!;
+		const exit = (await page.getByTestId('reader-exit').boundingBox())!;
+		expect(Math.abs(h1.y + h1.height / 2 - (exit.y + exit.height / 2))).toBeLessThanOrEqual(4);
+		await expect(page.locator('.lesson .media')).toHaveCount(0);
+	});
+});
+
+test.describe('mobile reader header', () => {
+	test.use({ viewport: { width: 390, height: 800 } });
+	test('the header stays above the text with its series line', async ({ page }) => {
+		await routes(page);
+		await page.goto('/lesson/fs_video');
+		await ready(page);
+		await expect(page.locator('h1')).toHaveCount(1);
+		await expect(page.locator('.lesson .eyebrow')).toBeVisible();
+		const h1 = (await page.locator('h1').boundingBox())!;
+		const exit = (await page.getByTestId('reader-exit').boundingBox())!;
+		expect(h1.y).toBeGreaterThan(exit.y + exit.height);
+	});
+});

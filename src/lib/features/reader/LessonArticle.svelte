@@ -33,7 +33,7 @@
 	<header class="head">
 		{#if view.seriesTitle}<p class="eyebrow">{view.seriesTitle}</p>{/if}
 		<div class="title-row">
-			<h1 id="lesson-title" class:full bind:this={titleEl}>{view.title}</h1>
+			<h1 id="lesson-title" class:full bind:this={titleEl} title={view.seriesTitle ? `${view.seriesTitle}: ${view.title}` : view.title}>{view.title}</h1>
 			{#if cut}
 				<button type="button" class="more" aria-expanded={full} aria-controls="lesson-title" aria-label={full ? 'Show less of the title' : 'Show the full title'} onclick={() => (full = !full)} data-testid="title-toggle">
 					<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
@@ -147,6 +147,58 @@
 		inline-size: 100%;
 		block-size: 100%;
 		object-fit: cover;
+	}
+	/* Desktop: the title and the meta share one line with the buttons at the top (the back pill at the start, the reader buttons at the end).
+	   The series name is in the playlist panel header and in the title attribute, so its own line goes. The reader sets --reader-account-w
+	   from the buttons' real width; --reader-panel is the playlist column (0 without it). */
+	@media (min-width: 1100px) {
+		.head {
+			position: absolute;
+			inset-block-start: var(--space-3);
+			inset-inline: 8.25rem calc(var(--reader-panel, 0px) + var(--space-3) * 2 + var(--reader-account-w, 24rem));
+			z-index: 5;
+			display: flex;
+			gap: var(--space-3);
+			align-items: center;
+			min-block-size: 2.375rem;
+			pointer-events: none;
+		}
+		.head a {
+			pointer-events: auto;
+		}
+		.eyebrow,
+		.more {
+			display: none;
+		}
+		.title-row {
+			display: contents;
+		}
+		h1,
+		h1.full {
+			flex: 0 1 auto;
+			display: block;
+			min-inline-size: 5rem;
+			margin: 0;
+			font-size: 0.9375rem;
+			font-weight: 600;
+			line-height: 1.3;
+			white-space: nowrap;
+			text-overflow: ellipsis;
+			overflow: hidden;
+			pointer-events: auto;
+		}
+		.meta {
+			flex: 0 100 auto;
+			min-inline-size: 0;
+			margin: 0;
+			font-size: 0.8125rem;
+			white-space: nowrap;
+			text-overflow: ellipsis;
+			overflow: hidden;
+		}
+	}
+	:global(html[data-reader-fs]) .head {
+		visibility: hidden;
 	}
 	.text {
 		font-family: var(--reader-font);

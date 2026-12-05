@@ -18,7 +18,7 @@
 	inset-block-start: 0;
 	z-index: 4;
 	max-block-size: 46vh;
-	transition: max-block-size 250ms ease-in-out, margin 250ms ease-in-out, opacity 200ms ease-in-out;
+	transition: max-block-size 250ms ease-in-out, margin 250ms ease-in-out, opacity 200ms ease-in-out, inline-size 300ms ease-in-out;
 }
 .lesson .media[data-media][data-collapsed] {
 	max-block-size: 0;
@@ -31,7 +31,7 @@ html:has(.lesson .media[data-media]:not([data-collapsed])) {
 	scroll-padding-block-start: calc(var(--lesson-media-h, 0px) + 0.75rem);
 }
 @media (prefers-reduced-motion: reduce) {
-	.lesson .media[data-media] { transition: none; }
+	.lesson .media[data-media], .lesson .media[data-media] ~ .text, [data-testid='vocab-banner'] { transition: none; }
 }
 
 /* Sentence mode (SentenceModeView): one sentence at a time, large, in a card. */
@@ -85,6 +85,24 @@ html:has(.lesson .media[data-media]:not([data-collapsed])) {
 @media (min-width: 1100px) {
 	html[data-reader-list]:not([data-reader-fs]) { --reader-w: min(var(--measure), calc(100vw - 2 * (var(--reader-list-w) + 1rem))); }
 	html[data-reader-list]:not([data-reader-fs]) .lesson { max-inline-size: var(--reader-w); }
+}
+
+/* Desktop (the playlist column's breakpoint): while the video plays it grows to the main column, the area left of the playlist column, as wide as
+   its height cap allows (70vh and clear of the sentence and the bar), and the sentence under it follows its center. Only the container is resized,
+   so the player is never re-mounted. --reader-panel is the playlist column's width (0 without it). */
+@media (min-width: 1100px) {
+	:root { --reader-panel: 0px; }
+	html[data-reader-list]:not([data-reader-fs]) { --reader-panel: var(--reader-list-w); }
+	html[data-reader-playing]:not([data-reader-fs]) .lesson .media[data-media]:not([data-collapsed]) {
+		--vw: min(calc(100vw - var(--reader-panel) - 3rem), calc(min(70vh, 100vh - var(--lesson-bar-h, 4.5rem) - 14rem) * 16 / 9));
+		inline-size: var(--vw);
+		max-block-size: none;
+		margin-inline-start: calc((100% - var(--vw)) / 2 - var(--reader-panel) / 2);
+	}
+	.lesson .media[data-media] ~ .text, [data-testid='vocab-banner'] { transition: translate 300ms ease-in-out; }
+	html[data-reader-playing]:not([data-reader-fs]) [data-testid='vocab-banner'] { translate: calc(var(--reader-panel) / -2) 0; }
+	html[data-reader-playing]:not([data-reader-fs]) .lesson .media[data-media]:not([data-collapsed]) ~ .text { translate: calc(var(--reader-panel) / -2) 0; }
+	html[data-reader-playing]:not([data-reader-fs]) .lesson[dir='rtl'] .media[data-media]:not([data-collapsed]) ~ .text { translate: calc(var(--reader-panel) / 2) 0; }
 }
 
 /* Desktop media workspace: on wide screens a video lesson shows the video, then only the active sentence (the first before playback) large under it.

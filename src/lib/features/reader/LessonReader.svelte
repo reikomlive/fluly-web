@@ -326,6 +326,25 @@
 		root.setAttribute('data-reader-ws', '');
 		return () => root.removeAttribute('data-reader-ws');
 	});
+	// While the video plays (and is shown), the CSS widens it on desktop; only the container resizes, the player stays mounted.
+	$effect(() => {
+		const on = hasVideoFrame && pb.playing && !videoHidden;
+		document.documentElement.toggleAttribute('data-reader-playing', on);
+		return () => document.documentElement.removeAttribute('data-reader-playing');
+	});
+	// The article's header shares the top line with these buttons: it needs their real width (they differ with the account state and the lesson).
+	let accountEl = $state<HTMLElement | null>(null);
+	$effect(() => {
+		if (!accountEl) return;
+		const root = document.documentElement;
+		const el = accountEl;
+		const ro = new ResizeObserver(() => root.style.setProperty('--reader-account-w', `${el.getBoundingClientRect().width}px`));
+		ro.observe(el);
+		return () => {
+			ro.disconnect();
+			root.style.removeProperty('--reader-account-w');
+		};
+	});
 	// The playlist beside the lesson (any kind of lesson): the one it was opened from (?list=), else the episodes of its series (video lessons).
 	// A separate chunk, fetched only when there is something to list. `data-reader-list` tells the CSS to keep the reader centered clear of the column.
 	let Panel = $state<typeof import('./PlaylistPanel.svelte').default | null>(null);
@@ -771,7 +790,7 @@
 </nav>
 
 <!-- Reading mode keeps the account at the top right of the page, opposite the way back; it scrolls away with the title. -->
-<div class="account" data-session={session.status}>
+<div class="account" data-session={session.status} bind:this={accountEl}>
 	<Button variant="quiet" onclick={() => openSpeaking()} data-testid="speaking-open">{t('AI practice')}</Button>
 	{#if practiceChecks.length > 0}
 		<Button variant="quiet" onclick={openPractice} data-testid="podcast-practice-open">{t(practiceLabel(practiceChecks[0]))}</Button>
