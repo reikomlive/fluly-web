@@ -62,6 +62,8 @@ interface YTPlayer {
 	getPlayerState(): number;
 	setPlaybackRate(r: number): void;
 	destroy(): void;
+	/** Documented but not in every player build: turns a player module (captions, cc) off. */
+	unloadModule?(name: string): void;
 }
 interface YTNamespace {
 	Player: new (el: HTMLElement, opts: Record<string, unknown>) => YTPlayer;
@@ -102,10 +104,29 @@ export async function createYouTubeDriver(videoId: string, container: HTMLElemen
 		videoId,
 		width: '100%',
 		height: '100%',
-		playerVars: { playsinline: 1, controls: 1, fs: 0, rel: 0, iv_load_policy: 3, origin: location.origin },
+		playerVars: { playsinline: 1, controls: 1, fs: 0, rel: 0, iv_load_policy: 3, cc_load_policy: 0, origin: location.origin },
 		// PlayerState.ended is 0 (reader_screen_web.dart: the web YouTube listener marks the lesson complete)
-		events: { onReady: () => ready(), onStateChange: (e: { data: number }) => e.data === 0 && onEnded?.() }
+		events: {
+			onReady: () => {
+				captionsOff();
+				ready();
+			},
+			onStateChange: (e: { data: number }) => {
+				if (e.data === 1) captionsOff(); // the module loads again with the first frames when the viewer keeps captions on in YouTube
+				if (e.data === 0) onEnded?.();
+			}
+		}
 	});
+	// The reader draws its own sentence captions (the Captions switch); YouTube's own track, which a viewer's account setting turns on whatever
+	// cc_load_policy says, would be a second layer over the first.
+	const captionsOff = () => {
+		try {
+			player.unloadModule?.('captions');
+			player.unloadModule?.('cc');
+		} catch {
+			// a player without the module API keeps its own captions
+		}
+	};
 	setTimeout(ready, 4000);
 	return {
 		ready: readyPromise,

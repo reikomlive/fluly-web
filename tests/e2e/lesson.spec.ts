@@ -583,6 +583,24 @@ test.describe('playback', () => {
 		await expect(page.getByTestId('sentence-tr-mymemory')).toHaveCount(0);
 	});
 
+	test('the embedded YouTube player has its own captions turned off (the reader draws the sentence captions)', async ({ page }) => {
+		await page.route('https://www.youtube.com/iframe_api', (r) =>
+			r.fulfill({
+				contentType: 'text/javascript',
+				body: `window.__ytCalls=[];window.YT={Player:class{constructor(el,o){this.s=2;window.__ytVars=o.playerVars;el.setAttribute('data-yt',o.videoId);setTimeout(()=>o.events.onReady(),0)}
+				unloadModule(n){window.__ytCalls.push(n)}playVideo(){this.s=1}pauseVideo(){this.s=2}seekTo(){}getCurrentTime(){return 0.5}getDuration(){return 4}getPlayerState(){return this.s}setPlaybackRate(){}destroy(){}}};
+				window.onYouTubeIframeAPIReady&&window.onYouTubeIframeAPIReady();`
+			})
+		);
+		await page.route('https://i.ytimg.com/**', (r) => r.fulfill({ status: 204 }));
+		await page.goto('/lesson/yt_AAAAAAAAAAA');
+		await ready(page);
+		await page.getByTestId('play').click();
+		await expect(page.locator('[data-yt="AAAAAAAAAAA"]')).toHaveCount(1);
+		await expect.poll(() => page.evaluate(() => (window as any).__ytCalls)).toEqual(expect.arrayContaining(['captions', 'cc']));
+		expect(await page.evaluate(() => (window as any).__ytVars.cc_load_policy)).toBe(0);
+	});
+
 	test('YouTube lessons load the IFrame API only after Play (thumbnail facade before)', async ({ page }) => {
 		const hits: string[] = [];
 		await page.route('https://www.youtube.com/iframe_api', (r) => {

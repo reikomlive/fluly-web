@@ -422,13 +422,54 @@
 			.catch(() => undefined);
 		return () => mq.removeEventListener('change', onwide);
 	});
-	function toggleFullscreen(): void {
-		fullscreen = !fullscreen;
-		if (fullscreen) {
-			showVideo();
-			if (!pb.playing) void pb.toggle();
+	// Fullscreen is the page layout (data-reader-fs) plus the browser's real fullscreen where it is available (tabs, address bar and bookmarks go);
+	// when the browser refuses or has none (iPhone Safari has no element fullscreen) the page layout alone is the fullscreen.
+	type FsDoc = Document & { webkitFullscreenElement?: Element | null; webkitExitFullscreen?: () => Promise<void> | void };
+	type FsEl = HTMLElement & { webkitRequestFullscreen?: () => Promise<void> | void };
+	const realFullscreen = () => ((document as FsDoc).fullscreenElement ?? (document as FsDoc).webkitFullscreenElement) != null;
+	function enterRealFullscreen(): void {
+		const el = document.documentElement as FsEl;
+		try {
+			const done = el.requestFullscreen ? el.requestFullscreen({ navigationUI: 'hide' }) : el.webkitRequestFullscreen?.();
+			if (done && typeof (done as Promise<void>).catch === 'function') (done as Promise<void>).catch(() => undefined);
+		} catch {
+			// refused or unavailable: the in-page fullscreen stays
 		}
 	}
+	function leaveRealFullscreen(): void {
+		if (!realFullscreen()) return;
+		try {
+			const d = document as FsDoc;
+			const done = d.exitFullscreen ? d.exitFullscreen() : d.webkitExitFullscreen?.();
+			if (done && typeof (done as Promise<void>).catch === 'function') (done as Promise<void>).catch(() => undefined);
+		} catch {
+			// already out
+		}
+	}
+	function setFullscreen(on: boolean): void {
+		fullscreen = on;
+		if (on) {
+			enterRealFullscreen();
+			showVideo();
+			if (!pb.playing) void pb.toggle();
+		} else leaveRealFullscreen();
+	}
+	function toggleFullscreen(): void {
+		setFullscreen(!fullscreen);
+	}
+	// Esc or the browser's own exit leaves real fullscreen: the layout and the button follow. (Entering is only ever through setFullscreen.)
+	$effect(() => {
+		const onChange = () => {
+			if (!realFullscreen()) fullscreen = false;
+		};
+		document.addEventListener('fullscreenchange', onChange);
+		document.addEventListener('webkitfullscreenchange', onChange);
+		return () => {
+			document.removeEventListener('fullscreenchange', onChange);
+			document.removeEventListener('webkitfullscreenchange', onChange);
+			leaveRealFullscreen();
+		};
+	});
 	function showVideo(): void {
 		videoHidden = false;
 		mediaEl?.removeAttribute('data-collapsed');
@@ -565,7 +606,7 @@
 		if (e.ctrlKey || e.metaKey || e.altKey) return;
 		if (e.key === 'Escape') {
 			if (!reader.card && fullscreen) {
-				fullscreen = false;
+				setFullscreen(false);
 				barEl.querySelector<HTMLElement>('[data-testid="fullscreen-toggle"]')?.focus();
 				return;
 			}
