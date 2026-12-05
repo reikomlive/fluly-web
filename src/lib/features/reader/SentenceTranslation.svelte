@@ -7,7 +7,7 @@
 	import { i18n } from '$lib/state/i18n.svelte';
 	import { googleTranslate, myMemoryTranslate } from '../vocab/translate';
 
-	let { text, index, source, target }: { text: string; index: number; source: string; target: string } = $props();
+	let { text, index, source, target, known = null }: { text: string; index: number; source: string; target: string; known?: string | null } = $props();
 	const t = i18n.t;
 
 	type State = { kind: 'idle' } | { kind: 'loading' } | { kind: 'error' } | { kind: 'shown'; myMemory: string | null; google: string | null };
@@ -30,6 +30,13 @@
 			return;
 		}
 		if (state.kind === 'loading') return;
+		// A Tatoeba sentence already has its translation in the learner's language (ContentController reads metadata.nativeTranslations): it shows
+		// at once in the larger slot and nothing is asked of Google or MyMemory (Flutter also asks Google in the background; the web saves the call).
+		if (known) {
+			request++;
+			state = { kind: 'shown', myMemory: known, google: null };
+			return;
+		}
 		const s = getLangCode(source);
 		const to = getLangCode(target);
 		const id = ++request;

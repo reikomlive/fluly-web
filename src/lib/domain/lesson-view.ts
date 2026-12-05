@@ -29,6 +29,8 @@ export interface LessonView {
 	starts: number[] | null;
 	ends: number[] | null;
 	durationSeconds: number | null;
+	/** A Tatoeba episode: the native translation of each sentence (metadata.nativeTranslations, by sentence index) and the language it is in. */
+	nativeTranslations?: { lang: string; items: string[] };
 	/** Only for a lesson with no transcript: an SRT/VTT file the reader loads to make timed sentences (reader_screen_web.dart:296-304). */
 	subtitleUrl?: string | null;
 	description: string;
@@ -80,11 +82,20 @@ export function toLessonView(lesson: Lesson): LessonView {
 		ends: timed ? lesson.transcript.map((t) => t.end) : null,
 		durationSeconds: typeof duration === 'number' ? duration : null,
 		subtitleUrl: !timed && lesson.subtitleUrl && lesson.subtitleUrl.trim() !== '' ? lesson.subtitleUrl.trim() : null,
+		...tatoebaTranslations(lesson),
 		...(isPodcast(lesson) && hasDirectAudioUrl(lesson)
 			? { podcast: { approved: lesson.metadata.comprehensionChecks ?? null, practice: lesson.metadata.practiceChecks ?? null, duration: lesson.metadata.durationSeconds ?? lesson.metadata.audioDurationSeconds ?? lesson.metadata.duration ?? null } }
 			: {}),
 		description: plain === '' ? fallbackDescription(lesson) : plain.length > 160 ? plain.slice(0, 157).trimEnd() + '...' : plain
 	};
+}
+
+/** metadata.nativeTranslations / nativeLang of a Tatoeba episode (TatoebaPlaylistFactory), when it has them. */
+function tatoebaTranslations(lesson: Lesson): { nativeTranslations?: { lang: string; items: string[] } } {
+	const items = lesson.metadata.nativeTranslations;
+	const lang = lesson.metadata.nativeLang;
+	if (lesson.source !== 'tatoeba' || !Array.isArray(items) || typeof lang !== 'string' || lang === '') return {};
+	return { nativeTranslations: { lang, items: items.map((i) => (typeof i === 'string' ? i : String(i ?? ''))) } };
 }
 
 /** A lesson with no transcript, sentences or content (some podcasts) still needs a description for previews: title, then series. */

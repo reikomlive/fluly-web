@@ -48,3 +48,12 @@ export function dedupeSeries<T extends LessonCard>(cards: Iterable<T>): T[] {
 	}
 	return out;
 }
+
+/**
+ * The count line of a playlist or series. Flutter hard-codes "N Videos" for every playlist, Tatoeba's included
+ * (show_playlist_bottom_sheet.dart:204, reader_screen_web.dart:3374); the web says "Lessons" when the series has no video in it
+ * (a Tatoeba playlist, generated Guided Lessons, a book), and the card of a Tatoeba playlist has no count (text_lesson_card.dart).
+ */
+export function playlistCountWord(kind: 'playlist' | 'series', items: readonly Pick<LessonCard, 'mediaKind' | 'type'>[]): 'videos' | 'lessons' {
+	return kind === 'series' && items.some((c) => c.mediaKind === 'video' || c.type.toLowerCase() === 'video') ? 'videos' : 'lessons';
+}

@@ -4,6 +4,7 @@
 	// stays centered, see styles/reader.css); `sheet` is a dialog (a bottom sheet on phones) opened from the reader's Playlist button below 1100px,
 	// closed again when a row is chosen. Loaded only when the lesson has a playlist or belongs to a series.
 	import { cardImage } from '$lib/domain/card';
+	import { playlistCountWord } from '$lib/domain/series';
 	import { i18n } from '$lib/state/i18n.svelte';
 	import Modal from '$lib/ui/Modal.svelte';
 	import type { ListContext } from './list-context';
@@ -23,7 +24,7 @@
 	const index = $derived(ctx.items.findIndex((c) => c.id === lessonId));
 	const next = $derived(index >= 0 ? (ctx.items[index + 1] ?? null) : null);
 	const heading = $derived(ctx.titleIsKey ? t(ctx.title) : ctx.title);
-	const countText = $derived(ctx.kind === 'series' && ctx.items.some((c) => c.mediaKind === 'video' || c.type.toLowerCase() === 'video') ? t('{count} Videos', { count: ctx.items.length }) : `${ctx.items.length} ${t('Lessons')}`);
+	const countText = $derived(playlistCountWord(ctx.kind, ctx.items) === 'videos' ? t('{count} Videos', { count: ctx.items.length }) : `${ctx.items.length} ${t('Lessons')}`);
 
 	// The list scrolls inside itself (not the page) so that the current item is in view, in the middle when it can be. A dialog is laid out
 	// only once it is open, so the sheet measures a frame later.

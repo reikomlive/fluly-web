@@ -23,6 +23,7 @@
 	import Icon from '$lib/ui/Icon.svelte';
 	import { ReaderController } from './reader.svelte';
 	import SentenceTranslation from './SentenceTranslation.svelte';
+	import { tatoebaTranslation } from '$lib/domain/tatoeba-translation';
 	import CompletionBlock from './CompletionBlock.svelte';
 	import VocabBanner from './VocabBanner.svelte';
 	import { WordHighlighter } from './highlights';
@@ -749,7 +750,7 @@
 </script>
 
 {#if preferences.sentenceMode && pb.activeIndex >= 0 && view.chunks[pb.activeIndex]}
-	<SentenceTranslation text={view.chunks[pb.activeIndex]} index={pb.activeIndex} source={reader.lang} target={reader.nativeLanguage} />
+	<SentenceTranslation text={view.chunks[pb.activeIndex]} index={pb.activeIndex} source={reader.lang} target={reader.nativeLanguage} known={tatoebaTranslation(view.nativeTranslations, reader.nativeLanguage, pb.activeIndex)} />
 {/if}
 
 <nav class="bar" class:min={barMin} aria-label={t('Lesson controls')} data-testid="lesson-bar" bind:this={barEl}>
