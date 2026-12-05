@@ -106,6 +106,9 @@ test.describe('mobile reader header', () => {
 		await ready(page);
 		await expect(page.locator('h1')).toHaveCount(1);
 		await expect(page.locator('.lesson .eyebrow')).toBeVisible();
+		// Phones leave level and genre out too, and the title is compact.
+		await expect(page.locator('.lesson .meta .level').first()).toBeHidden();
+		expect(await page.locator('h1').evaluate((e) => parseFloat(getComputedStyle(e).fontSize))).toBeLessThanOrEqual(22);
 		const h1 = (await page.locator('h1').boundingBox())!;
 		const exit = (await page.getByTestId('reader-exit').boundingBox())!;
 		expect(h1.y).toBeGreaterThan(exit.y + exit.height);

@@ -80,7 +80,8 @@
 	h1 {
 		flex: 1;
 		min-inline-size: 0;
-		font-size: clamp(1.5rem, 1.2rem + 1.5vw, 2.25rem);
+		font-size: clamp(1.25rem, 1.05rem + 0.8vw, 1.6rem);
+		line-height: 1.25;
 		overflow-wrap: anywhere;
 		display: -webkit-box;
 		-webkit-box-orient: vertical;
@@ -124,8 +125,13 @@
 	.more[aria-expanded='true'] svg {
 		transform: rotate(180deg);
 	}
+	/* Level and genre are left out of the header at every width: the title and the language lessons link are enough. */
+	.level {
+		display: none;
+	}
 	.meta {
-		margin: 0 0 var(--space-4);
+		margin: var(--space-1) 0 var(--space-3);
+		font-size: 0.875rem;
 		color: var(--c-muted);
 		text-transform: capitalize;
 	}
