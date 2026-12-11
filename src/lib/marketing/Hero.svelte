@@ -118,16 +118,16 @@
   <!-- Screenshot row - full width below hero columns -->
 <div class="hero-screenshots">
   <div class="screenshot-item">
-    <img src="/images/fluly_home_lessons.webp" alt="Fluly home screen with guided courses" width="180" height="320" loading="lazy"/>
+    <img src="/images/fluly_home_lessons.webp" alt="Fluly home screen: pick up right where you left off" width="180" height="391" loading="lazy"/>
   </div>
   <div class="screenshot-item screenshot-item--raised">
-    <img src="/images/instant_definitions.webp" alt="Fluly instant word definitions feature" width="180" height="320" loading="lazy"/>
+    <img src="/images/instant_definitions.webp" alt="Fluly reader: tap any word to get its meaning instantly" width="180" height="391" loading="lazy"/>
   </div>
   <div class="screenshot-item">
-    <img src="/images/practice_speaking.webp" alt="Fluly speaking practice feature" width="180" height="320" loading="lazy"/>
+    <img src="/images/practice_speaking.webp" alt="Fluly speaking practice: live rooms with real people" width="180" height="391" loading="lazy"/>
   </div>
   <div class="screenshot-item screenshot-item--raised">
-    <img src="/images/vocabulary_quiz.webp" alt="Fluly vocabulary quiz feature" width="180" height="320" loading="lazy"/>
+    <img src="/images/vocabulary_quiz.webp" alt="Fluly vocabulary review with the sentence each word came from" width="180" height="391" loading="lazy"/>
   </div>
 </div>
 </section>
